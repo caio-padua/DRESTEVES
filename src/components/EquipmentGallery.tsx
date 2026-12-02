@@ -24,7 +24,7 @@ export function EquipmentGallery(): ReactNode {
 
   return (
     <div>
-      <div className="bevel-inset grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+      <div className="bevel-inset grid gap-px overflow-hidden rounded-2xl border border-primary/40 bg-primary/25 sm:grid-cols-2 lg:grid-cols-3">
         {equipment.map((item, index) => {
           const expanded = selected === index || hovered === index;
           return (

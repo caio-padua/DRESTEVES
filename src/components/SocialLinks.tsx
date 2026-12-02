@@ -32,7 +32,7 @@ export function SocialRow(): ReactNode {
           href={channel.href}
           target="_blank"
           rel="noreferrer"
-          className="bevel-button group flex items-center gap-3 rounded-full bg-card py-2 pr-6 pl-2 text-xs tracking-[0.18em] uppercase"
+          className="bevel-button group flex items-center gap-3 rounded-full border-primary/45 bg-card py-2 pr-6 pl-2 text-xs tracking-[0.18em] uppercase"
         >
           <span className="bevel-inset flex h-11 w-11 items-center justify-center rounded-full bg-gold text-primary-foreground transition group-hover:scale-105">
             <BrandIcon icon={channel.icon} />

@@ -66,7 +66,7 @@ const guests = [
   { img: g14, name: "Pacientes & amigos", handle: "" },
 ];
 
-const panel = "relative -mt-10 rounded-t-[2rem] border-t border-border shadow-panel md:rounded-t-[3rem]";
+const panel = "bevel-panel relative -mt-10 rounded-t-[2rem] md:rounded-t-[3rem]";
 
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: ReactNode }): ReactNode {
   return (
@@ -81,11 +81,14 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: ReactNode })
 function Index(): ReactNode {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-6">
-          <a href="#inicio" className="font-display text-2xl tracking-wide">
-            Dr. <span className="text-gold">Esteves</span>
-          </a>
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-primary/25 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-6">
+          <Link
+            to="/acesso"
+            className="bevel-button rounded-lg px-4 py-2.5 text-[0.65rem] tracking-[0.2em] text-foreground uppercase md:px-5"
+          >
+            Área restrita
+          </Link>
           <nav className="hidden gap-7 text-[0.65rem] tracking-[0.22em] text-muted-foreground uppercase lg:flex">
             <a href="#facetas" className="transition-colors hover:text-primary">Facetas</a>
             <a href="#tecnologia" className="transition-colors hover:text-primary">Tecnologia</a>
@@ -93,12 +96,15 @@ function Index(): ReactNode {
             <a href="#celebridades" className="transition-colors hover:text-primary">Celebridades</a>
             <a href="#contato" className="transition-colors hover:text-primary">Como chegar</a>
           </nav>
-          <Link
-            to="/acesso"
-            className="bevel-button rounded-lg px-4 py-2.5 text-[0.65rem] tracking-[0.2em] text-foreground uppercase md:px-5"
-          >
-            Área restrita
-          </Link>
+          <a href="#inicio" aria-label="Dr. Esteves — voltar ao início" className="group flex items-center gap-3">
+            <span className="hidden text-right sm:block">
+              <span className="text-steel block font-display text-xl leading-none tracking-[0.12em]">DR. ESTEVES</span>
+              <span className="mt-1 block text-[0.48rem] tracking-[0.28em] text-muted-foreground uppercase">Odontologia estética</span>
+            </span>
+            <span className="steel-frame flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5">
+              <span className="text-steel font-display text-2xl font-semibold tracking-tighter">BE</span>
+            </span>
+          </a>
         </div>
       </header>
 
@@ -113,11 +119,11 @@ function Index(): ReactNode {
         <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-background/35" />
         <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16">
           <Reveal>
-            <div className="bevel-inset mb-7 inline-flex items-center gap-3 rounded-full border border-border bg-background/55 px-4 py-2 backdrop-blur-md">
+            <p className="mb-4 text-xs tracking-[0.45em] text-primary uppercase">Dr. Bruno Esteves · Brasil</p>
+            <div className="bevel-inset mb-7 inline-flex items-center gap-3 rounded-full border border-primary/40 bg-background/55 px-4 py-2 backdrop-blur-md">
               <Award size={16} className="text-primary" />
               <span className="text-[0.65rem] tracking-[0.28em] text-foreground uppercase">20 anos de excelência</span>
             </div>
-            <p className="mb-5 text-xs tracking-[0.45em] text-primary uppercase">Dr. Bruno Esteves · Mogi das Cruzes</p>
             <h1 className="max-w-3xl font-display text-6xl leading-[0.92] md:text-8xl lg:text-9xl">
               A arte de criar sorrisos <em className="text-gold">lendários.</em>
             </h1>
@@ -172,7 +178,7 @@ function Index(): ReactNode {
           <div className="mx-auto max-w-7xl px-6 py-24 md:py-32">
             <div className="grid items-center gap-14 md:grid-cols-2 md:gap-16">
               <Reveal>
-                <div className="bevel-button overflow-hidden rounded-2xl">
+                <div className="bevel-button overflow-hidden rounded-2xl border-primary/45">
                   <img
                     src={lab.url}
                     alt="Facetas de porcelana artesanais"
@@ -191,7 +197,7 @@ function Index(): ReactNode {
                   Lâminas ultrafinas que preservam o esmalte natural e devolvem luz ao sorriso, com
                   durabilidade de décadas.
                 </p>
-                <div className="bevel-inset mt-10 grid grid-cols-3 gap-4 rounded-2xl border border-border bg-card/60 p-6">
+                <div className="bevel-inset mt-10 grid grid-cols-3 gap-4 rounded-2xl border border-primary/35 bg-card/60 p-6">
                   {[
                     ["20", "anos de experiência"],
                     ["72h", "planejamento digital"],
@@ -255,7 +261,7 @@ function Index(): ReactNode {
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
               {guests.map((guest, index) => (
                 <Reveal key={guest.img.url} delay={(index % 3) * 120}>
-                  <figure className="bevel-button group h-full overflow-hidden rounded-2xl bg-card">
+                  <figure className="bevel-button group h-full overflow-hidden rounded-2xl border-primary/40 bg-card">
                     <div className="overflow-hidden">
                       <img
                         src={guest.img.url}
@@ -292,7 +298,7 @@ function Index(): ReactNode {
             <div className="grid gap-6 md:grid-cols-3">
               {testimonials.map((testimonial, index) => (
                 <Reveal key={testimonial.name} delay={index * 150}>
-                  <figure className="bevel-inset h-full rounded-2xl border border-border bg-card p-8 md:p-10">
+                  <figure className="bevel-inset h-full rounded-2xl border border-primary/35 bg-card p-8 md:p-10">
                     <p className="font-display text-6xl leading-none text-primary">“</p>
                     <blockquote className="font-display text-2xl leading-snug italic">{testimonial.quote}</blockquote>
                     <figcaption className="mt-6 text-xs tracking-[0.25em] text-muted-foreground uppercase">{testimonial.name}</figcaption>

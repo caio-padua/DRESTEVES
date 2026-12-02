@@ -1,4 +1,8 @@
 # Roadmap
+- [x] Atualizar a capa para Dr. Bruno Esteves · Brasil e 20 anos de excelência
+- [x] Criar marca em aço escovado no canto superior direito
+- [x] Iluminar os painéis com contornos dourados e relevo mais marcante
+- [x] Validar as mudanças no desktop e no celular
 - [x] Restaurar o retrato do Dr. Bruno na capa principal
 - [x] Colocar o consultório panorâmico sob os painéis inferiores
 - [x] Validar a nova sequência de rolagem no desktop e no celular

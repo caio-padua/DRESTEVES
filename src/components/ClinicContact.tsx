@@ -21,7 +21,7 @@ export function ClinicContact(): ReactNode {
       <div>
         <p className="text-xs tracking-[0.35em] text-primary uppercase">Contato & localização</p>
         <h3 className="mt-4 font-display text-5xl">Como chegar</h3>
-        <div className="bevel-inset mt-7 rounded-2xl border border-border bg-background/45 p-6">
+        <div className="bevel-inset mt-7 rounded-2xl border border-primary/35 bg-background/45 p-6">
           <div className="flex items-start gap-4">
             <Building2 className="mt-1 shrink-0 text-primary" size={22} />
             <address className="space-y-2 text-base leading-relaxed text-muted-foreground not-italic">
