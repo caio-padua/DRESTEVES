@@ -55,3 +55,6 @@ them unused.
 
 - Login (patient and clinic) and all business logic run on the external PaxMed backend built by the user; the site has no own auth/database. Why: user owns the PaxMed engine.
 - Scroll reveal animations use src/components/Reveal.tsx (IntersectionObserver). Why: one consistent sliding effect.
+- Keep clinic contact and direction URLs in one shared module; contact buttons and map must use the same destination.
+- Equipment previews use accessible buttons with hover, focus and persistent tap selection; all visitors can inspect the same imagery.
+- Embed Google Maps only on credential-free app origins; local and credential-bearing previews retain a directions link to protect preview credentials.
