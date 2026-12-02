@@ -52,3 +52,6 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+- Login (patient and clinic) and all business logic run on the external PaxMed backend built by the user; the site has no own auth/database. Why: user owns the PaxMed engine.
+- Scroll reveal animations use src/components/Reveal.tsx (IntersectionObserver). Why: one consistent sliding effect.
