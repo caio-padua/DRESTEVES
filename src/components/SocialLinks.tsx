@@ -26,18 +26,18 @@ export function InstagramIcon({ size }: { size?: number }): ReactNode {
 export function SocialRow(): ReactNode {
   return (
     <div className="flex flex-wrap justify-center gap-4">
-      {socialChannels.map((c) => (
+      {socialChannels.map((channel) => (
         <a
-          key={c.name}
-          href={c.href}
+          key={channel.name}
+          href={channel.href}
           target="_blank"
           rel="noreferrer"
-          className="group flex items-center gap-3 rounded-full border border-primary/40 bg-card py-2 pr-6 pl-2 text-sm tracking-[0.2em] uppercase shadow-sm transition hover:-translate-y-0.5 hover:border-primary hover:shadow-md"
+          className="bevel-button group flex items-center gap-3 rounded-full bg-card py-2 pr-6 pl-2 text-xs tracking-[0.18em] uppercase"
         >
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-gold text-primary-foreground transition group-hover:scale-110">
-            <BrandIcon icon={c.icon} />
+          <span className="bevel-inset flex h-11 w-11 items-center justify-center rounded-full bg-gold text-primary-foreground transition group-hover:scale-105">
+            <BrandIcon icon={channel.icon} />
           </span>
-          {c.name}
+          {channel.name}
         </a>
       ))}
     </div>
@@ -46,29 +46,30 @@ export function SocialRow(): ReactNode {
 
 export function SocialDock(): ReactNode {
   const [open, setOpen] = useState(false);
+
   return (
-    <div className="social-dock fixed right-6 bottom-6 z-50 flex flex-col items-center gap-3" data-open={open ? "true" : "false"}>
-      {socialChannels.map((c, i) => (
+    <div className="social-dock fixed right-5 bottom-5 z-50 flex flex-col items-center gap-3 md:right-6 md:bottom-6" data-open={open ? "true" : "false"}>
+      {socialChannels.map((channel, index) => (
         <a
-          key={c.name}
-          href={c.href}
+          key={channel.name}
+          href={channel.href}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Falar pelo ${c.name}`}
-          title={c.name}
+          aria-label={`Falar pelo ${channel.name}`}
+          title={channel.name}
           tabIndex={open ? 0 : -1}
-          style={{ transitionDelay: open ? `${(socialChannels.length - i) * 50}ms` : "0ms" }}
-          className="social-dock-item flex h-12 w-12 items-center justify-center rounded-full bg-gold text-primary-foreground shadow-lg ring-2 ring-card transition hover:scale-110"
+          style={{ transitionDelay: open ? `${(socialChannels.length - index) * 50}ms` : "0ms" }}
+          className="social-dock-item bevel-button bevel-gold flex h-12 w-12 items-center justify-center rounded-full ring-2 ring-background"
         >
-          <BrandIcon icon={c.icon} />
+          <BrandIcon icon={channel.icon} />
         </a>
       ))}
       <button
         type="button"
-        onClick={() => { setOpen((v) => !v); }}
+        onClick={() => { setOpen((value) => !value); }}
         aria-expanded={open}
         aria-label={open ? "Fechar contatos" : "Abrir contatos: WhatsApp, Telegram e Instagram"}
-        className="flex h-16 w-16 items-center justify-center rounded-full bg-gold text-primary-foreground shadow-xl ring-4 ring-card transition hover:scale-105"
+        className="bevel-button bevel-gold flex h-16 w-16 items-center justify-center rounded-full ring-4 ring-background"
       >
         {open ? <X size={26} /> : <MessageCircle size={28} />}
       </button>

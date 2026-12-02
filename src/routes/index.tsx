@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { ArrowDown, Award, MapPin } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import { ClinicContact } from "@/components/ClinicContact";
 import { InstagramIcon, SocialDock, SocialRow, WhatsAppIcon } from "@/components/SocialLinks";
 import { EquipmentGallery } from "@/components/EquipmentGallery";
 import { clinicContact } from "@/lib/clinic-contact";
-import portrait from "@/assets/dr-esteves-portrait.jpg.asset.json";
+import consultorio from "@/assets/consultorio-panoramico.jpg";
 import printer from "@/assets/printer-3d.jpg.asset.json";
 import lab from "@/assets/veneers-lab.jpg.asset.json";
 import beforeAfter from "@/assets/before-after-1.jpg.asset.json";
@@ -20,16 +21,16 @@ import g14 from "@/assets/guest-14.jpg.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dr. Bruno Esteves — Facetas de Porcelana & Odontologia Estética" },
+      { title: "Dr. Bruno Esteves — 20 Anos de Odontologia Estética" },
       {
         name: "description",
         content:
-          "Facetas de porcelana sob medida, tecnologia 3D e atendimento exclusivo. Odontologia estética de alto padrão com o Dr. Bruno Esteves.",
+          "Há 20 anos criando sorrisos com facetas de porcelana, tecnologia 3D e atendimento exclusivo em Mogi das Cruzes. Conheça o Dr. Bruno Esteves.",
       },
-      { property: "og:title", content: "Dr. Bruno Esteves — Facetas de Porcelana" },
+      { property: "og:title", content: "Dr. Bruno Esteves — Sorrisos Lendários" },
       {
         property: "og:description",
-        content: "Odontologia estética de alto padrão, escolhida por celebridades.",
+        content: "20 anos de experiência em facetas de porcelana e odontologia estética de alto padrão.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -64,7 +65,7 @@ const guests = [
   { img: g14, name: "Pacientes & amigos", handle: "" },
 ];
 
-const panel = "relative -mt-10 rounded-t-[2.5rem] shadow-panel";
+const panel = "relative -mt-10 rounded-t-[2rem] border-t border-border shadow-panel md:rounded-t-[3rem]";
 
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: ReactNode }): ReactNode {
   return (
@@ -79,249 +80,241 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: ReactNode })
 function Index(): ReactNode {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/70 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-6">
           <a href="#inicio" className="font-display text-2xl tracking-wide">
             Dr. <span className="text-gold">Esteves</span>
           </a>
-          <nav className="hidden gap-8 text-xs tracking-[0.25em] text-muted-foreground uppercase md:flex">
+          <nav className="hidden gap-7 text-[0.65rem] tracking-[0.22em] text-muted-foreground uppercase lg:flex">
             <a href="#facetas" className="transition-colors hover:text-primary">Facetas</a>
             <a href="#tecnologia" className="transition-colors hover:text-primary">Tecnologia</a>
             <a href="#antes-depois" className="transition-colors hover:text-primary">Antes & Depois</a>
             <a href="#celebridades" className="transition-colors hover:text-primary">Celebridades</a>
-            <a href="#depoimentos" className="transition-colors hover:text-primary">Depoimentos</a>
+            <a href="#contato" className="transition-colors hover:text-primary">Como chegar</a>
           </nav>
           <Link
             to="/acesso"
-            className="border border-primary px-5 py-2 text-xs tracking-[0.25em] text-primary uppercase transition-colors hover:bg-primary hover:text-primary-foreground"
+            className="bevel-button rounded-lg px-4 py-2.5 text-[0.65rem] tracking-[0.2em] text-foreground uppercase md:px-5"
           >
             Área restrita
           </Link>
         </div>
       </header>
 
-      <section id="inicio" className="sticky top-0 flex h-screen items-end overflow-hidden">
+      <section id="inicio" className="sticky top-0 flex h-svh min-h-[680px] items-center overflow-hidden">
         <img
-          src={portrait.url}
-          alt="Dr. Bruno Esteves em seu consultório"
+          src={consultorio}
+          alt="Cadeira odontológica moderna em consultório com janela panorâmica e vista de Mogi das Cruzes"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
+          className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-background via-background/60 to-background/10" />
-        <div className="absolute inset-0 bg-linear-to-r from-background/90 via-background/30 to-transparent" />
-        <div className="relative mx-auto w-full max-w-7xl px-6 pb-24">
+        <div className="absolute inset-0 bg-linear-to-r from-background via-background/75 to-background/5" />
+        <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-background/35" />
+        <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16">
           <Reveal>
-            <p className="mb-6 text-xs tracking-[0.5em] text-primary uppercase">
-              Odontologia estética de alto padrão
-            </p>
-            <h1 className="max-w-3xl font-display text-6xl leading-[0.95] md:text-8xl">
-              A arte das <em className="text-gold">facetas de porcelana</em>
+            <div className="bevel-inset mb-7 inline-flex items-center gap-3 rounded-full border border-border bg-background/55 px-4 py-2 backdrop-blur-md">
+              <Award size={16} className="text-primary" />
+              <span className="text-[0.65rem] tracking-[0.28em] text-foreground uppercase">20 anos de excelência</span>
+            </div>
+            <p className="mb-5 text-xs tracking-[0.45em] text-primary uppercase">Dr. Bruno Esteves · Mogi das Cruzes</p>
+            <h1 className="max-w-3xl font-display text-6xl leading-[0.92] md:text-8xl lg:text-9xl">
+              A arte de criar sorrisos <em className="text-gold">lendários.</em>
             </h1>
-            <p className="mt-8 max-w-xl text-lg font-light text-muted-foreground">
-              Sorrisos esculpidos à mão, com tecnologia 3D e a assinatura do Dr. Bruno Esteves —
-              o dentista escolhido por celebridades.
+            <p className="mt-7 max-w-xl text-base leading-relaxed font-light text-muted-foreground md:text-lg">
+              Duas décadas dedicadas à odontologia estética. Facetas de porcelana desenhadas com precisão,
+              tecnologia e uma assinatura inconfundível.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <a
-                href={clinicContact.whatsapp} target="_blank" rel="noreferrer"
-                className="bg-gold px-8 py-4 text-xs font-medium tracking-[0.3em] text-primary-foreground uppercase"
+                href={clinicContact.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="bevel-button bevel-gold inline-flex items-center gap-3 rounded-xl px-7 py-4 text-xs font-semibold tracking-[0.22em] uppercase"
               >
-                Agendar avaliação
+                <WhatsAppIcon /> Agendar avaliação
               </a>
               <Link
                 to="/acesso"
-                className="border border-border px-8 py-4 text-xs tracking-[0.3em] uppercase transition-colors hover:border-primary"
+                className="bevel-button inline-flex items-center rounded-xl px-7 py-4 text-xs tracking-[0.22em] text-foreground uppercase"
               >
                 Portal do paciente
               </Link>
             </div>
+            <div className="mt-12 flex items-center gap-3 text-xs tracking-[0.2em] text-muted-foreground uppercase">
+              <ArrowDown size={16} className="text-primary" /> Deslize para descobrir
+            </div>
           </Reveal>
+        </div>
+        <div className="absolute right-6 bottom-6 hidden items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 text-xs text-muted-foreground backdrop-blur-md md:flex">
+          <MapPin size={14} className="text-primary" /> Sala 1412 · Vista panorâmica
         </div>
       </section>
 
       <div className="relative z-10">
-      <section id="facetas" className={`${panel} bg-background`}>
-        <div className="mx-auto max-w-7xl px-6 py-32">
-        <div className="grid items-center gap-16 md:grid-cols-2">
-          <Reveal>
-            <img
-              src={lab.url}
-              alt="Facetas de porcelana artesanais"
-              loading="lazy"
-              className="aspect-[4/5] w-full object-cover"
-            />
-          </Reveal>
-          <Reveal delay={150}>
-            <p className="mb-4 text-xs tracking-[0.4em] text-primary uppercase">A especialidade</p>
-            <h2 className="font-display text-5xl leading-tight">
-              Porcelana feldspática, <em className="text-gold">sem desgaste</em> desnecessário
-            </h2>
-            <p className="mt-6 font-light leading-relaxed text-muted-foreground">
-              Cada faceta é desenhada para o seu rosto: proporção, textura, translucidez e cor.
-              Lâminas ultrafinas que preservam o esmalte natural e devolvem luz ao sorriso, com
-              durabilidade de décadas.
-            </p>
-            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-border pt-8">
-              {[
-                ["+15", "anos de experiência"],
-                ["72h", "planejamento digital"],
-                ["0,3mm", "lâminas ultrafinas"],
-              ].map(([n, l]) => (
-                <div key={l}>
-                  <p className="font-display text-4xl text-gold">{n}</p>
-                  <p className="mt-1 text-xs tracking-wider text-muted-foreground uppercase">{l}</p>
+        <section id="facetas" className={`${panel} bg-background`}>
+          <div className="mx-auto max-w-7xl px-6 py-24 md:py-32">
+            <div className="grid items-center gap-14 md:grid-cols-2 md:gap-16">
+              <Reveal>
+                <div className="bevel-button overflow-hidden rounded-2xl">
+                  <img
+                    src={lab.url}
+                    alt="Facetas de porcelana artesanais"
+                    loading="lazy"
+                    className="aspect-[4/5] w-full object-cover"
+                  />
                 </div>
+              </Reveal>
+              <Reveal delay={150}>
+                <p className="mb-4 text-xs tracking-[0.4em] text-primary uppercase">20 anos de experiência</p>
+                <h2 className="font-display text-5xl leading-tight md:text-6xl">
+                  Porcelana feldspática, <em className="text-gold">sem desgaste</em> desnecessário
+                </h2>
+                <p className="mt-6 leading-relaxed font-light text-muted-foreground">
+                  Cada faceta é desenhada para o seu rosto: proporção, textura, translucidez e cor.
+                  Lâminas ultrafinas que preservam o esmalte natural e devolvem luz ao sorriso, com
+                  durabilidade de décadas.
+                </p>
+                <div className="bevel-inset mt-10 grid grid-cols-3 gap-4 rounded-2xl border border-border bg-card/60 p-6">
+                  {[
+                    ["20", "anos de experiência"],
+                    ["72h", "planejamento digital"],
+                    ["0,3mm", "lâminas ultrafinas"],
+                  ].map(([number, label]) => (
+                    <div key={label}>
+                      <p className="font-display text-4xl text-gold md:text-5xl">{number}</p>
+                      <p className="mt-2 text-[0.6rem] leading-relaxed tracking-wider text-muted-foreground uppercase">{label}</p>
+                    </div>
+                  ))}
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </section>
+
+        <section id="tecnologia" className={`${panel} overflow-hidden bg-card py-24 md:py-32`}>
+          <img
+            src={printer.url}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 h-full w-full object-cover opacity-10 grayscale"
+          />
+          <div className="absolute inset-0 bg-linear-to-b from-card via-card/85 to-card" />
+          <div className="relative mx-auto max-w-7xl px-6">
+            <Reveal>
+              <SectionTitle
+                eyebrow="Tecnologia"
+                title={<>Equipamentos de <em className="text-gold">última geração</em></>}
+              />
+            </Reveal>
+            <EquipmentGallery />
+          </div>
+        </section>
+
+        <section id="antes-depois" className={`${panel} bg-background`}>
+          <div className="mx-auto max-w-7xl px-6 py-24 md:py-32">
+            <Reveal>
+              <SectionTitle eyebrow="Resultados" title={<>Antes <em className="text-gold">&</em> depois</>} />
+            </Reveal>
+            <Reveal>
+              <div className="bevel-button relative overflow-hidden rounded-2xl">
+                <img
+                  src={beforeAfter.url}
+                  alt="Antes e depois de facetas de porcelana"
+                  loading="lazy"
+                  className="w-full object-cover"
+                />
+                <span className="bevel-inset absolute top-4 left-4 rounded-lg border border-border bg-background/85 px-4 py-2 text-xs tracking-[0.3em] uppercase md:top-6 md:left-6">Antes</span>
+                <span className="bevel-button bevel-gold absolute top-4 right-4 rounded-lg px-4 py-2 text-xs tracking-[0.3em] uppercase md:top-6 md:right-6">Depois</span>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section id="celebridades" className={`${panel} bg-secondary py-24 md:py-32`}>
+          <div className="mx-auto max-w-7xl px-6">
+            <Reveal>
+              <SectionTitle eyebrow="Quem confia" title={<>Sorrisos <em className="text-gold">famosos</em></>} />
+            </Reveal>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
+              {guests.map((guest, index) => (
+                <Reveal key={guest.img.url} delay={(index % 3) * 120}>
+                  <figure className="bevel-button group h-full overflow-hidden rounded-2xl bg-card">
+                    <div className="overflow-hidden">
+                      <img
+                        src={guest.img.url}
+                        alt={`Dr. Bruno Esteves com ${guest.name}`}
+                        loading="lazy"
+                        className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105"
+                      />
+                    </div>
+                    <figcaption className="px-4 py-4 md:px-5">
+                      <p className="font-display text-xl md:text-2xl">{guest.name}</p>
+                      {guest.handle === "" ? null : (
+                        <a
+                          href={`https://www.instagram.com/${guest.handle}/`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1 inline-flex items-center gap-2 text-xs text-primary hover:underline md:text-sm"
+                        >
+                          <InstagramIcon size={14} />@{guest.handle}
+                        </a>
+                      )}
+                    </figcaption>
+                  </figure>
+                </Reveal>
               ))}
             </div>
-          </Reveal>
-        </div>
-        </div>
-      </section>
-
-      <section id="tecnologia" className={`${panel} overflow-hidden bg-secondary py-32`}>
-        <img
-          src={printer.url}
-          alt=""
-          loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover opacity-15"
-        />
-        <div className="absolute inset-0 bg-linear-to-b from-secondary via-secondary/70 to-secondary" />
-        <div className="relative mx-auto max-w-7xl px-6">
-          <Reveal>
-            <SectionTitle
-              eyebrow="Tecnologia"
-              title={
-                <>
-                  Equipamentos de <em className="text-gold">última geração</em>
-                </>
-              }
-            />
-          </Reveal>
-          <EquipmentGallery />
-        </div>
-      </section>
-
-      <section id="antes-depois" className={`${panel} bg-background`}>
-        <div className="mx-auto max-w-7xl px-6 py-32">
-        <Reveal>
-          <SectionTitle
-            eyebrow="Resultados"
-            title={
-              <>
-                Antes <em className="text-gold">&</em> depois
-              </>
-            }
-          />
-        </Reveal>
-        <Reveal>
-          <div className="relative">
-            <img
-              src={beforeAfter.url}
-              alt="Antes e depois de facetas de porcelana"
-              loading="lazy"
-              className="w-full object-cover"
-            />
-            <span className="absolute top-6 left-6 bg-background/80 px-4 py-2 text-xs tracking-[0.3em] uppercase">
-              Antes
-            </span>
-            <span className="absolute top-6 right-6 bg-gold px-4 py-2 text-xs tracking-[0.3em] text-primary-foreground uppercase">
-              Depois
-            </span>
           </div>
-        </Reveal>
-        </div>
-      </section>
+        </section>
 
-      <section id="celebridades" className={`${panel} bg-card py-32`}>
-        <div className="mx-auto max-w-7xl px-6">
-          <Reveal>
-            <SectionTitle
-              eyebrow="Quem confia"
-              title={
-                <>
-                  Sorrisos <em className="text-gold">famosos</em>
-                </>
-              }
-            />
-          </Reveal>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
-            {guests.map((g, i) => (
-              <Reveal key={g.img.url} delay={(i % 3) * 120}>
-                <figure className="group overflow-hidden rounded-2xl bg-background shadow-sm">
-                  <div className="overflow-hidden">
-                    <img
-                      src={g.img.url}
-                      alt={`Dr. Bruno Esteves com ${g.name}`}
-                      loading="lazy"
-                      className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                  <figcaption className="px-5 py-4">
-                    <p className="font-display text-2xl">{g.name}</p>
-                    {g.handle === "" ? null : (
-                      <a href={`https://www.instagram.com/${g.handle}/`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-2 text-sm text-primary hover:underline">
-                        <InstagramIcon size={14} />@{g.handle}
-                      </a>
-                    )}
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="depoimentos" className={`${panel} bg-background`}>
-        <div className="mx-auto max-w-7xl px-6 py-32">
-        <Reveal>
-          <SectionTitle eyebrow="Depoimentos" title="O que dizem nossos pacientes" />
-        </Reveal>
-        <div className="grid gap-8 md:grid-cols-3">
-          {testimonials.map((t, i) => (
-            <Reveal key={t.name} delay={i * 150}>
-              <figure className="h-full rounded-2xl border border-border bg-card p-10 shadow-sm">
-                <p className="font-display text-6xl leading-none text-primary">“</p>
-                <blockquote className="font-display text-2xl leading-snug italic">
-                  {t.quote}
-                </blockquote>
-                <figcaption className="mt-6 text-xs tracking-[0.3em] text-muted-foreground uppercase">
-                  {t.name}
-                </figcaption>
-              </figure>
+        <section id="depoimentos" className={`${panel} bg-background`}>
+          <div className="mx-auto max-w-7xl px-6 py-24 md:py-32">
+            <Reveal>
+              <SectionTitle eyebrow="Depoimentos" title="O que dizem nossos pacientes" />
             </Reveal>
-          ))}
-        </div>
-        </div>
-      </section>
-
-      <section id="contato" className={`${panel} bg-secondary py-32 text-center`}>
-        <Reveal>
-          <h2 className="mx-auto max-w-3xl px-6 font-display text-5xl md:text-7xl">
-            Seu novo sorriso <em className="text-gold">começa aqui</em>
-          </h2>
-          <p className="mt-6 text-muted-foreground">Atendimento em Mogi das Cruzes · SP</p>
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <Button asChild size="lg" className="bg-gold text-primary-foreground">
-              <a href={clinicContact.whatsapp} target="_blank" rel="noreferrer">
-                <WhatsAppIcon /> Falar pelo WhatsApp
-              </a>
-            </Button>
-            <Link
-              to="/acesso"
-              className="border border-border px-8 py-4 text-xs tracking-[0.3em] uppercase hover:border-primary"
-            >
-              Área restrita
-            </Link>
+            <div className="grid gap-6 md:grid-cols-3">
+              {testimonials.map((testimonial, index) => (
+                <Reveal key={testimonial.name} delay={index * 150}>
+                  <figure className="bevel-inset h-full rounded-2xl border border-border bg-card p-8 md:p-10">
+                    <p className="font-display text-6xl leading-none text-primary">“</p>
+                    <blockquote className="font-display text-2xl leading-snug italic">{testimonial.quote}</blockquote>
+                    <figcaption className="mt-6 text-xs tracking-[0.25em] text-muted-foreground uppercase">{testimonial.name}</figcaption>
+                  </figure>
+                </Reveal>
+              ))}
+            </div>
           </div>
-          <div className="mt-12"><SocialRow /></div>
-        </Reveal>
-        <ClinicContact />
-      </section>
-      <SocialDock />
+        </section>
 
-      <footer className="border-t border-border bg-secondary py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
-        © Dr. Bruno Esteves · www.drbrunoesteves.com.br
-      </footer>
+        <section id="contato" className={`${panel} overflow-hidden bg-card py-24 text-center md:py-32`}>
+          <Reveal>
+            <p className="mb-4 text-xs tracking-[0.4em] text-primary uppercase">Seu sorriso merece essa experiência</p>
+            <h2 className="mx-auto max-w-4xl px-6 font-display text-5xl md:text-7xl">
+              Seu novo sorriso <em className="text-gold">começa aqui</em>
+            </h2>
+            <p className="mt-6 text-muted-foreground">Atendimento em Mogi das Cruzes · SP</p>
+            <div className="mt-10 flex flex-wrap justify-center gap-4 px-6">
+              <Button asChild size="lg" className="bevel-button bevel-gold h-auto rounded-xl px-7 py-4">
+                <a href={clinicContact.whatsapp} target="_blank" rel="noreferrer">
+                  <WhatsAppIcon /> Falar pelo WhatsApp
+                </a>
+              </Button>
+              <Link
+                to="/acesso"
+                className="bevel-button inline-flex items-center rounded-xl px-7 py-4 text-xs tracking-[0.22em] uppercase"
+              >
+                Área restrita
+              </Link>
+            </div>
+            <div className="mt-12 px-6"><SocialRow /></div>
+          </Reveal>
+          <ClinicContact />
+        </section>
+        <SocialDock />
+
+        <footer className="relative border-t border-border bg-background py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
+          © Dr. Bruno Esteves · www.drbrunoesteves.com.br
+        </footer>
       </div>
     </div>
   );

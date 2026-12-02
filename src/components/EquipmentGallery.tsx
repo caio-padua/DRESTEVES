@@ -21,19 +21,36 @@ const equipment = [
 export function EquipmentGallery(): ReactNode {
   const [selected, setSelected] = useState<number | null>(null);
   const [hovered, setHovered] = useState<number | null>(null);
+
   return (
     <div>
-      <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-3">
+      <div className="bevel-inset grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
         {equipment.map((item, index) => {
           const expanded = selected === index || hovered === index;
           return (
-            <div key={item.name} className="bg-background" onMouseEnter={() => { setHovered(index); }} onMouseLeave={() => { setHovered(null); }}>
-              <Button variant="ghost" aria-expanded={expanded} aria-controls={`equipment-${index}`} onFocus={() => { setHovered(index); }} onBlur={() => { setHovered(null); }} onClick={() => { setSelected(selected === index ? null : index); }} className="flex h-auto min-h-28 w-full justify-between rounded-none px-6 py-6 whitespace-normal text-left hover:bg-card">
-                <span className="font-display text-2xl">{item.name}</span>{expanded ? <Minus /> : <Plus />}
+            <div
+              key={item.name}
+              className="bg-background"
+              onMouseEnter={() => { setHovered(index); }}
+              onMouseLeave={() => { setHovered(null); }}
+            >
+              <Button
+                variant="ghost"
+                aria-expanded={expanded}
+                aria-controls={`equipment-${index}`}
+                onFocus={() => { setHovered(index); }}
+                onBlur={() => { setHovered(null); }}
+                onClick={() => { setSelected(selected === index ? null : index); }}
+                className="flex h-auto min-h-28 w-full justify-between rounded-none px-6 py-6 whitespace-normal text-left hover:bg-secondary"
+              >
+                <span className="font-display text-2xl">{item.name}</span>
+                <span className="bevel-button ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-primary">
+                  {expanded ? <Minus size={17} /> : <Plus size={17} />}
+                </span>
               </Button>
               <div id={`equipment-${index}`} className="equipment-detail" data-expanded={expanded}>
                 <div className="overflow-hidden">
-                  <img src={item.image} alt={item.name} loading="lazy" className="aspect-square w-full object-cover" />
+                  <img src={item.image} alt={item.name} loading="lazy" className="aspect-square w-full object-cover grayscale-[20%]" />
                   <p className="px-6 py-6 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
                 </div>
               </div>
@@ -41,7 +58,7 @@ export function EquipmentGallery(): ReactNode {
           );
         })}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">Imagens ilustrativas das tecnologias. A indicação dos equipamentos depende da avaliação clínica.</p>
+      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Imagens ilustrativas das tecnologias. A indicação dos equipamentos depende da avaliação clínica.</p>
     </div>
   );
 }
