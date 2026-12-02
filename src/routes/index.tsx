@@ -7,6 +7,7 @@ import { ClinicContact } from "@/components/ClinicContact";
 import { InstagramIcon, SocialDock, SocialRow, WhatsAppIcon } from "@/components/SocialLinks";
 import { EquipmentGallery } from "@/components/EquipmentGallery";
 import { clinicContact } from "@/lib/clinic-contact";
+import portrait from "@/assets/dr-esteves-portrait.jpg.asset.json";
 import consultorio from "@/assets/consultorio-panoramico.jpg";
 import printer from "@/assets/printer-3d.jpg.asset.json";
 import lab from "@/assets/veneers-lab.jpg.asset.json";
@@ -101,14 +102,14 @@ function Index(): ReactNode {
         </div>
       </header>
 
-      <section id="inicio" className="sticky top-0 flex h-svh min-h-[680px] items-center overflow-hidden">
+      <section id="inicio" className="relative flex h-svh min-h-[680px] items-center overflow-hidden">
         <img
-          src={consultorio}
-          alt="Cadeira odontológica moderna em consultório com janela panorâmica e vista de Mogi das Cruzes"
+          src={portrait.url}
+          alt="Dr. Bruno Esteves em seu consultório"
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[center_25%]"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-background via-background/75 to-background/5" />
+        <div className="absolute inset-0 bg-linear-to-r from-background via-background/70 to-background/10" />
         <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-background/35" />
         <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16">
           <Reveal>
@@ -145,8 +146,24 @@ function Index(): ReactNode {
             </div>
           </Reveal>
         </div>
-        <div className="absolute right-6 bottom-6 hidden items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 text-xs text-muted-foreground backdrop-blur-md md:flex">
-          <MapPin size={14} className="text-primary" /> Sala 1412 · Vista panorâmica
+      </section>
+
+      <section aria-label="Consultório panorâmico" className="sticky top-0 flex h-svh min-h-[680px] items-end overflow-hidden">
+        <img
+          src={consultorio}
+          alt="Cadeira odontológica moderna em consultório com janela panorâmica e vista de Mogi das Cruzes"
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-background via-background/15 to-background/20" />
+        <div className="relative mx-auto flex w-full max-w-7xl items-end justify-between gap-6 px-6 pb-24">
+          <Reveal>
+            <p className="mb-3 text-xs tracking-[0.4em] text-primary uppercase">Tecnologia · Precisão · Conforto</p>
+            <h2 className="max-w-2xl font-display text-4xl leading-tight md:text-6xl">Uma experiência à altura do seu sorriso</h2>
+          </Reveal>
+          <div className="hidden shrink-0 items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-2 text-xs text-muted-foreground backdrop-blur-md md:flex">
+            <MapPin size={14} className="text-primary" /> Sala 1412 · Vista panorâmica
+          </div>
         </div>
       </section>
 

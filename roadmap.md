@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Restaurar o retrato do Dr. Bruno na capa principal
+- [x] Colocar o consultório panorâmico sob os painéis inferiores
+- [x] Validar a nova sequência de rolagem no desktop e no celular
 - [x] Criar abertura com cadeira moderna e vista panorâmica de Mogi das Cruzes
 - [x] Aplicar identidade preto/grafite e botões com relevo/pressão
 - [x] Destacar 20 anos de experiência do Dr. Bruno
