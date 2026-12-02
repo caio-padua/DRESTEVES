@@ -58,3 +58,5 @@ them unused.
 - Keep clinic contact and direction URLs in one shared module; contact buttons and map must use the same destination.
 - Equipment previews use accessible buttons with hover, focus and persistent tap selection; all visitors can inspect the same imagery.
 - Embed Google Maps only on credential-free app origins; local and credential-bearing previews retain a directions link to protect preview credentials.
+- Social channels (WhatsApp, Telegram, Instagram) live in src/components/SocialLinks.tsx with simple-icons glyphs and URLs from src/lib/clinic-contact.ts. Why: one source for every contact button.
+- Home sections are stacked panels sliding over a sticky hero (rounded top, -mt-10, shadow-panel). Why: PaxMed-style layered scroll the user asked for.

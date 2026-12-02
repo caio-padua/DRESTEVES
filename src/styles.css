@@ -77,27 +77,28 @@
 
 :root {
   --radius: 0.25rem;
-  --background: oklch(0.14 0.008 60);
-  --foreground: oklch(0.95 0.015 85);
-  --card: oklch(0.18 0.01 60);
-  --card-foreground: oklch(0.95 0.015 85);
-  --popover: oklch(0.18 0.01 60);
-  --popover-foreground: oklch(0.95 0.015 85);
-  --primary: oklch(0.78 0.11 80);
-  --primary-foreground: oklch(0.15 0.01 60);
-  --secondary: oklch(0.22 0.012 60);
-  --secondary-foreground: oklch(0.95 0.015 85);
-  --muted: oklch(0.22 0.012 60);
-  --muted-foreground: oklch(0.7 0.02 80);
-  --accent: oklch(0.26 0.02 70);
-  --accent-foreground: oklch(0.95 0.015 85);
+  --background: oklch(0.975 0.012 85);
+  --foreground: oklch(0.24 0.02 60);
+  --card: oklch(0.995 0.005 85);
+  --card-foreground: oklch(0.24 0.02 60);
+  --popover: oklch(0.995 0.005 85);
+  --popover-foreground: oklch(0.24 0.02 60);
+  --primary: oklch(0.6 0.11 72);
+  --primary-foreground: oklch(0.99 0.005 85);
+  --secondary: oklch(0.94 0.02 82);
+  --secondary-foreground: oklch(0.24 0.02 60);
+  --muted: oklch(0.94 0.02 82);
+  --muted-foreground: oklch(0.45 0.025 65);
+  --accent: oklch(0.92 0.03 80);
+  --accent-foreground: oklch(0.24 0.02 60);
   --destructive: oklch(0.6 0.2 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.78 0.11 80 / 22%);
-  --input: oklch(0.78 0.11 80 / 30%);
-  --ring: oklch(0.78 0.11 80);
+  --border: oklch(0.6 0.11 72 / 25%);
+  --input: oklch(0.6 0.11 72 / 35%);
+  --ring: oklch(0.6 0.11 72);
   --gold-soft: oklch(0.88 0.07 85);
-  --gradient-gold: linear-gradient(120deg, oklch(0.7 0.1 70), oklch(0.9 0.08 90), oklch(0.7 0.1 70));
+  --shadow-panel: 0 -30px 60px -30px oklch(0.3 0.03 60 / 35%);
+  --gradient-gold: linear-gradient(120deg, oklch(0.55 0.1 68), oklch(0.74 0.11 82), oklch(0.55 0.1 68));
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -186,6 +187,20 @@
 }
 .equipment-detail[data-expanded="true"] {
   grid-template-rows: 1fr;
+}
+.social-dock-item {
+  opacity: 0;
+  transform: translateY(16px) scale(0.6);
+  pointer-events: none;
+  transition: opacity 250ms ease, transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+.social-dock[data-open="true"] .social-dock-item {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@utility shadow-panel {
+  box-shadow: var(--shadow-panel);
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }

@@ -2,26 +2,8 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { MapPin, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/SocialLinks";
 import { clinicContact, clinicDirections } from "@/lib/clinic-contact";
-
-export function WhatsAppIcon(): ReactNode {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.4-4.8a8.5 8.5 0 1 1 16.1-4.1Z" />
-      <path d="m8.1 7.4 1.4 2.5-.9 1.1a9.3 9.3 0 0 0 3.5 3.5l1.1-.9 2.5 1.4c-.2 1.4-1.2 2-2.5 1.7-3.6-.7-6.7-3.8-7.4-7.4-.3-1.3.3-2.3 1.7-2.5Z" />
-    </svg>
-  );
-}
-
-export function FloatingWhatsApp(): ReactNode {
-  return (
-    <Button asChild variant="outline" size="icon" className="fixed right-6 bottom-6 z-50 h-14 w-14 rounded-full border-primary bg-background text-primary shadow-lg" >
-      <a href={clinicContact.whatsapp} target="_blank" rel="noreferrer" aria-label="Conversar pelo WhatsApp" title="Conversar pelo WhatsApp">
-        <WhatsAppIcon />
-      </a>
-    </Button>
-  );
-}
 
 export function ClinicContact(): ReactNode {
   const [mapAvailable, setMapAvailable] = useState(false);

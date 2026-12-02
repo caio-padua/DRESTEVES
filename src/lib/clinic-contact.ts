@@ -12,3 +12,8 @@ export const clinicDirections = {
   waze: `https://www.waze.com/ul?q=${encodeURIComponent(destination)}&navigate=yes`,
   mapQuery: destination,
 };
+export const clinicSocial = {
+  telegram: "https://t.me/+5511964619998",
+  instagram: "https://www.instagram.com/dr.esteves/",
+  instagramHandle: "@dr.esteves",
+};

@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
-import { ClinicContact, FloatingWhatsApp, WhatsAppIcon } from "@/components/ClinicContact";
+import { ClinicContact } from "@/components/ClinicContact";
+import { InstagramIcon, SocialDock, SocialRow, WhatsAppIcon } from "@/components/SocialLinks";
 import { EquipmentGallery } from "@/components/EquipmentGallery";
 import { clinicContact } from "@/lib/clinic-contact";
 import portrait from "@/assets/dr-esteves-portrait.jpg.asset.json";
@@ -54,7 +55,16 @@ const testimonials = [
   },
 ];
 
-const guests = [g1, g2, g4, g11, g12, g14];
+const guests = [
+  { img: g1, name: "Nara Paraguaia", handle: "naraparaguaia" },
+  { img: g2, name: "Pet Jordan", handle: "petjordan" },
+  { img: g4, name: "Caio Cunha", handle: "sejacaiocunha" },
+  { img: g11, name: "Júlio Casal Nascimento", handle: "juliocasalnascimento" },
+  { img: g12, name: "Corbucci", handle: "corbucciats" },
+  { img: g14, name: "Pacientes & amigos", handle: "" },
+];
+
+const panel = "relative -mt-10 rounded-t-[2.5rem] shadow-panel";
 
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: ReactNode }): ReactNode {
   return (
@@ -90,7 +100,7 @@ function Index(): ReactNode {
         </div>
       </header>
 
-      <section id="inicio" className="relative flex min-h-screen items-end overflow-hidden">
+      <section id="inicio" className="sticky top-0 flex h-screen items-end overflow-hidden">
         <img
           src={portrait.url}
           alt="Dr. Bruno Esteves em seu consultório"
@@ -129,7 +139,9 @@ function Index(): ReactNode {
         </div>
       </section>
 
-      <section id="facetas" className="mx-auto max-w-7xl px-6 py-32">
+      <div className="relative z-10">
+      <section id="facetas" className={`${panel} bg-background`}>
+        <div className="mx-auto max-w-7xl px-6 py-32">
         <div className="grid items-center gap-16 md:grid-cols-2">
           <Reveal>
             <img
@@ -163,16 +175,17 @@ function Index(): ReactNode {
             </div>
           </Reveal>
         </div>
+        </div>
       </section>
 
-      <section id="tecnologia" className="relative overflow-hidden py-32">
+      <section id="tecnologia" className={`${panel} overflow-hidden bg-secondary py-32`}>
         <img
           src={printer.url}
           alt=""
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
+          className="absolute inset-0 h-full w-full object-cover opacity-15"
         />
-        <div className="absolute inset-0 bg-linear-to-b from-background via-background/70 to-background" />
+        <div className="absolute inset-0 bg-linear-to-b from-secondary via-secondary/70 to-secondary" />
         <div className="relative mx-auto max-w-7xl px-6">
           <Reveal>
             <SectionTitle
@@ -188,7 +201,8 @@ function Index(): ReactNode {
         </div>
       </section>
 
-      <section id="antes-depois" className="mx-auto max-w-7xl px-6 py-32">
+      <section id="antes-depois" className={`${panel} bg-background`}>
+        <div className="mx-auto max-w-7xl px-6 py-32">
         <Reveal>
           <SectionTitle
             eyebrow="Resultados"
@@ -215,9 +229,10 @@ function Index(): ReactNode {
             </span>
           </div>
         </Reveal>
+        </div>
       </section>
 
-      <section id="celebridades" className="bg-card py-32">
+      <section id="celebridades" className={`${panel} bg-card py-32`}>
         <div className="mx-auto max-w-7xl px-6">
           <Reveal>
             <SectionTitle
@@ -231,29 +246,40 @@ function Index(): ReactNode {
           </Reveal>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             {guests.map((g, i) => (
-              <Reveal key={g.url} delay={(i % 3) * 120}>
-                <div className="group overflow-hidden">
-                  <img
-                    src={g.url}
-                    alt="Dr. Bruno Esteves com paciente"
-                    loading="lazy"
-                    className="aspect-[3/4] w-full object-cover grayscale-[40%] transition duration-700 group-hover:scale-105 group-hover:grayscale-0"
-                  />
-                </div>
+              <Reveal key={g.img.url} delay={(i % 3) * 120}>
+                <figure className="group overflow-hidden rounded-2xl bg-background shadow-sm">
+                  <div className="overflow-hidden">
+                    <img
+                      src={g.img.url}
+                      alt={`Dr. Bruno Esteves com ${g.name}`}
+                      loading="lazy"
+                      className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105"
+                    />
+                  </div>
+                  <figcaption className="px-5 py-4">
+                    <p className="font-display text-2xl">{g.name}</p>
+                    {g.handle === "" ? null : (
+                      <a href={`https://www.instagram.com/${g.handle}/`} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-2 text-sm text-primary hover:underline">
+                        <InstagramIcon size={14} />@{g.handle}
+                      </a>
+                    )}
+                  </figcaption>
+                </figure>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="depoimentos" className="mx-auto max-w-7xl px-6 py-32">
+      <section id="depoimentos" className={`${panel} bg-background`}>
+        <div className="mx-auto max-w-7xl px-6 py-32">
         <Reveal>
           <SectionTitle eyebrow="Depoimentos" title="O que dizem nossos pacientes" />
         </Reveal>
         <div className="grid gap-8 md:grid-cols-3">
           {testimonials.map((t, i) => (
             <Reveal key={t.name} delay={i * 150}>
-              <figure className="h-full border border-border p-10">
+              <figure className="h-full rounded-2xl border border-border bg-card p-10 shadow-sm">
                 <p className="font-display text-6xl leading-none text-primary">“</p>
                 <blockquote className="font-display text-2xl leading-snug italic">
                   {t.quote}
@@ -265,9 +291,10 @@ function Index(): ReactNode {
             </Reveal>
           ))}
         </div>
+        </div>
       </section>
 
-      <section id="contato" className="border-t border-border py-32 text-center">
+      <section id="contato" className={`${panel} bg-secondary py-32 text-center`}>
         <Reveal>
           <h2 className="mx-auto max-w-3xl px-6 font-display text-5xl md:text-7xl">
             Seu novo sorriso <em className="text-gold">começa aqui</em>
@@ -286,14 +313,16 @@ function Index(): ReactNode {
               Área restrita
             </Link>
           </div>
+          <div className="mt-12"><SocialRow /></div>
         </Reveal>
         <ClinicContact />
       </section>
-      <FloatingWhatsApp />
+      <SocialDock />
 
-      <footer className="border-t border-border py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
+      <footer className="border-t border-border bg-secondary py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
         © Dr. Bruno Esteves · www.drbrunoesteves.com.br
       </footer>
+      </div>
     </div>
   );
 }
