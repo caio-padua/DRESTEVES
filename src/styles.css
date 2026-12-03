@@ -57,18 +57,18 @@
 :root {
   color-scheme: dark;
   --radius: 0.75rem;
-  --background: oklch(0.205 0.009 75);
+  --background: oklch(0.205 0.002 250);
   --foreground: oklch(0.96 0.008 85);
-  --card: oklch(0.255 0.011 75);
+  --card: oklch(0.31 0.003 250);
   --card-foreground: oklch(0.96 0.008 85);
   --popover: oklch(0.255 0.011 75);
   --popover-foreground: oklch(0.96 0.008 85);
   --primary: oklch(0.79 0.085 82);
   --primary-foreground: oklch(0.18 0.01 75);
-  --secondary: oklch(0.295 0.012 75);
+  --secondary: oklch(0.35 0.003 250);
   --secondary-foreground: oklch(0.96 0.008 85);
-  --muted: oklch(0.315 0.012 75);
-  --muted-foreground: oklch(0.76 0.014 80);
+  --muted: oklch(0.38 0.003 250);
+  --muted-foreground: oklch(0.82 0.005 250);
   --accent: oklch(0.35 0.016 75);
   --accent-foreground: oklch(0.96 0.008 85);
   --destructive: oklch(0.64 0.2 27);
@@ -85,7 +85,16 @@
   --shadow-bevel-active: inset 0 4px 10px oklch(0.03 0 0 / 65%), inset 0 -1px 0 oklch(0.96 0.01 85 / 12%), 0 3px 8px oklch(0.03 0 0 / 30%);
   --shadow-inset: inset 0 2px 12px oklch(0.03 0 0 / 48%), inset 0 1px 0 oklch(0.96 0.01 85 / 10%);
   --gradient-gold: linear-gradient(135deg, oklch(0.6 0.085 72), oklch(0.88 0.09 86) 48%, oklch(0.67 0.085 76));
-  --gradient-bevel: linear-gradient(145deg, oklch(0.38 0.014 75), oklch(0.22 0.009 75));
+  --gradient-bevel: linear-gradient(145deg, oklch(0.43 0.003 250), oklch(0.24 0.002 250));
+  --gradient-panel: linear-gradient(150deg, oklch(0.4 0.003 250 / 97%), oklch(0.27 0.002 250 / 97%) 55%, oklch(0.32 0.003 250 / 98%));
+  --shade-bl1: oklch(0.97 0.007 95);
+  --shade-bl2: oklch(0.94 0.012 95);
+  --shade-bl3: oklch(0.91 0.019 95);
+  --shade-bl4: oklch(0.88 0.026 95);
+  --shade-a1: oklch(0.87 0.04 85);
+  --shade-b1: oklch(0.9 0.028 100);
+  --shade-highlight: oklch(1 0 0 / 80%);
+  --shade-shadow: oklch(0.25 0.005 250 / 50%);
   --gradient-steel: linear-gradient(115deg, oklch(0.48 0.008 240), oklch(0.92 0.006 240) 35%, oklch(0.64 0.008 240) 52%, oklch(0.96 0.004 240) 72%, oklch(0.5 0.008 240));
   --chart-1: oklch(0.79 0.085 82);
   --chart-2: oklch(0.6 0.02 250);
@@ -209,6 +218,43 @@
   grid-template-rows: 1fr;
 }
 
+.home-panel {
+  position: sticky;
+  top: var(--panel-stick-top, 84px);
+  margin-inline: 18px;
+  background-image: var(--gradient-panel);
+  border-top: 2px solid var(--primary);
+  box-shadow: var(--shadow-panel), inset 0 5px 0 color-mix(in oklab, var(--gold-soft) 15%, transparent);
+  scroll-margin-top: 100px;
+}
+
+.home-layers { isolation: isolate; }
+.backdrop-digital { opacity: 0; transition: opacity 800ms ease; }
+.home-stage[data-scene="digital"] .backdrop-digital { opacity: 1; }
+.home-layers > footer { margin-top: -1px; }
+.shade-workbench { background-image: var(--gradient-bevel); }
+.shade-sample { --sample: var(--shade-bl2); }
+.shade-sample[data-shade="BL1"] { --sample: var(--shade-bl1); }
+.shade-sample[data-shade="BL2"] { --sample: var(--shade-bl2); }
+.shade-sample[data-shade="BL3"] { --sample: var(--shade-bl3); }
+.shade-sample[data-shade="BL4"] { --sample: var(--shade-bl4); }
+.shade-sample[data-shade="A1"] { --sample: var(--shade-a1); }
+.shade-sample[data-shade="B1"] { --sample: var(--shade-b1); }
+.shade-sample[aria-pressed="true"] { outline: 1px solid var(--primary); background: var(--accent); }
+.shade-tooth {
+  display: block;
+  width: 100%;
+  max-width: 52px;
+  aspect-ratio: 0.7;
+  border-radius: 42% 42% 28% 28% / 28% 28% 14% 14%;
+  background: linear-gradient(95deg, color-mix(in oklab, var(--sample) 75%, var(--shade-shadow)), var(--sample) 30%, var(--sample) 75%, color-mix(in oklab, var(--sample) 80%, var(--shade-shadow)));
+  box-shadow: inset 2px 2px 4px var(--shade-highlight), inset -3px -2px 6px var(--shade-shadow), 0 12px 16px var(--shade-shadow);
+}
+
+@media (max-width: 639px) {
+  .home-panel { margin-inline: 5px; }
+}
+
 .social-dock-item {
   opacity: 0;
   transform: translateY(16px) scale(0.6);
@@ -239,7 +285,10 @@
 
   .equipment-detail,
   .social-dock-item,
+  .backdrop-digital,
   .bevel-button {
     transition: none;
   }
+
+  .home-panel { position: relative; top: auto; }
 }

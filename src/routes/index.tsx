@@ -1,11 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { ArrowDown, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import { ClinicContact } from "@/components/ClinicContact";
 import { InstagramIcon, SocialDock, SocialRow, WhatsAppIcon } from "@/components/SocialLinks";
 import { EquipmentGallery } from "@/components/EquipmentGallery";
+import { HomeLayers } from "@/components/HomeLayers";
+import { VeneerTechnique } from "@/components/VeneerTechnique";
+import logo from "@/assets/dr-esteves-logo.png.asset.json";
+import digitalBench from "@/assets/clinic-digital-workbench.jpg.asset.json";
 import { clinicContact } from "@/lib/clinic-contact";
 import portrait from "@/assets/dr-esteves-portrait-v3.jpg.asset.json";
 import consultorio from "@/assets/consultorio-panoramico.jpg";
@@ -26,7 +30,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Há 20 anos criando sorrisos com facetas de porcelana, tecnologia 3D e atendimento exclusivo em Mogi das Cruzes. Conheça o Dr. Bruno Esteves.",
+          "Dr. Bruno Esteves: 20 anos de odontologia e estética de precisão. Facetas de resina e cerâmica, planejamento do sorriso e atendimento em Mogi das Cruzes e São Paulo.",
       },
       { property: "og:title", content: "Dr. Bruno Esteves — Sorrisos Lendários" },
       {
@@ -66,7 +70,7 @@ const guests = [
   { img: g14, name: "Pacientes & amigos", handle: "" },
 ];
 
-const panel = "bevel-panel relative -mt-10 rounded-t-[2rem] md:rounded-t-[3rem]";
+const panel = "home-panel bevel-panel relative -mt-10 rounded-t-[2rem] md:rounded-t-[3rem]";
 
 function SectionTitle({ eyebrow, title }: { eyebrow: string; title: ReactNode }): ReactNode {
   return (
@@ -80,27 +84,31 @@ function SectionTitle({ eyebrow, title }: { eyebrow: string; title: ReactNode })
 
 function Index(): ReactNode {
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
+    <div className="home-stage relative min-h-screen font-sans text-foreground">
+      <div aria-hidden="true" className="fixed inset-0 -z-10">
+        <img src={consultorio} alt="" className="h-full w-full object-cover" />
+        <img src={digitalBench.url} alt="" className="backdrop-digital absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-background/35" />
+      </div>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-primary/25 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 md:px-6">
-          <a href="#inicio" aria-label="Dr. Esteves — voltar ao início" className="group flex items-center gap-3">
-            <span className="steel-frame flex h-11 w-11 items-center justify-center rounded-xl transition-transform duration-300 group-hover:-translate-y-0.5">
-              <span className="text-steel font-display text-2xl font-semibold tracking-tighter">BE</span>
-            </span>
-            <span className="hidden sm:block">
-              <span className="text-steel block font-display text-xl leading-none tracking-[0.12em]">DR. ESTEVES</span>
-              <span className="mt-1 block text-[0.48rem] tracking-[0.28em] text-muted-foreground uppercase">Odontologia estética</span>
+        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between md:px-6">
+          <a href="#inicio" aria-label="Dr. Esteves — voltar ao início" className="group flex min-w-0 items-center gap-2 md:gap-3">
+            <img src={logo.url} alt="Logo Dr. Esteves em ouro e aço escovado" className="h-12 w-12 shrink-0 object-contain md:h-14 md:w-14" />
+            <span className="min-w-0">
+              <span className="text-gold block whitespace-nowrap font-display text-lg leading-none sm:text-2xl">DR. ESTEVES</span>
+              <span className="mt-1 block max-w-44 text-[0.52rem] leading-relaxed tracking-[0.12em] text-muted-foreground uppercase">Odontologia e Estética de Precisão</span>
             </span>
           </a>
-          <nav className="hidden gap-7 text-[0.65rem] tracking-[0.22em] text-muted-foreground uppercase lg:flex">
+          <nav className="hidden shrink-0 gap-4 whitespace-nowrap text-[0.6rem] tracking-[0.15em] text-muted-foreground uppercase xl:flex">
             <Link to="/avaliacao" className="transition-colors hover:text-primary">Avaliação</Link>
             <a href="#facetas" className="transition-colors hover:text-primary">Facetas</a>
+            <a href="#tecnica" className="transition-colors hover:text-primary">Técnica</a>
             <a href="#tecnologia" className="transition-colors hover:text-primary">Consultório</a>
             <a href="#antes-depois" className="transition-colors hover:text-primary">Antes & Depois</a>
             <a href="#celebridades" className="transition-colors hover:text-primary">Celebridades</a>
             <a href="#contato" className="transition-colors hover:text-primary">Como chegar</a>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/acesso"
               className="bevel-button hidden rounded-lg px-4 py-2.5 text-[0.65rem] tracking-[0.2em] text-foreground uppercase md:inline-flex"
@@ -111,15 +119,15 @@ function Index(): ReactNode {
               href={clinicContact.whatsapp}
               target="_blank"
               rel="noreferrer"
-              className="bevel-button bevel-gold inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[0.65rem] font-semibold tracking-[0.2em] uppercase"
+              className="bevel-button bevel-gold inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-[0.65rem] font-semibold tracking-[0.1em] uppercase"
             >
-              <WhatsAppIcon /> Contato
+              <WhatsAppIcon /> <span className="hidden sm:inline">Contato</span>
             </a>
           </div>
         </div>
       </header>
 
-      <section id="inicio" className="relative flex h-svh min-h-[680px] items-center overflow-hidden">
+      <section id="inicio" className="relative flex min-h-[620px] h-[calc(100svh-32px)] items-center overflow-hidden">
         <img
           src={portrait.url}
           alt="Dr. Bruno Esteves em seu consultório"
@@ -128,7 +136,7 @@ function Index(): ReactNode {
         />
         <div className="absolute inset-0 bg-linear-to-r from-background via-background/80 to-background/25" />
         <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-background/35" />
-        <div className="relative mx-auto w-full max-w-7xl px-6 pt-20 pb-16">
+        <div className="relative mx-auto w-full max-w-7xl px-6 pt-28 pb-16">
           <Reveal>
             <div className="mb-8 flex items-center gap-4">
               <span className="h-px w-12 bg-gold" />
@@ -137,19 +145,18 @@ function Index(): ReactNode {
             <p className="mb-6 text-xs tracking-[0.3em] text-muted-foreground uppercase">
               Pioneiro em lentes de contato dental · 20 anos · Brasil
             </p>
-            <h1 className="max-w-3xl font-display text-6xl leading-[0.92] md:text-8xl lg:text-9xl">
-              A arte de criar sorrisos <em className="text-gold">lendários.</em>
+            <h1 className="max-w-3xl font-display text-5xl leading-[1.02] md:text-7xl lg:text-8xl">
+              Dr. Bruno Esteves<br /><em className="text-gold">Sorrisos com identidade.</em>
             </h1>
             <p className="mt-7 max-w-xl text-base leading-relaxed font-light text-muted-foreground md:text-lg">
-              Um dos pioneiros das lentes de contato dental no Brasil. Duas décadas de vasta experiência
-              em facetas de porcelana, planejadas uma a uma para revelar o sorriso que já é seu.
+              Duas décadas de experiência para transformar o desejo de sorrir com confiança em um planejamento feito para você. Facetas que valorizam sua expressão, com equilíbrio entre beleza, naturalidade e precisão.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
                 to="/avaliacao"
                 className="bevel-button bevel-gold inline-flex items-center gap-3 rounded-xl px-7 py-4 text-xs font-semibold tracking-[0.22em] uppercase"
               >
-                Solicitar avaliação estética
+                Solicitar avaliação estética <ArrowUpRight size={17} />
               </Link>
               <Link
                 to="/acesso"
@@ -165,10 +172,10 @@ function Index(): ReactNode {
         </div>
       </section>
 
-      <section aria-label="Consultório panorâmico" className="sticky top-0 flex h-svh min-h-[680px] items-end overflow-hidden">
+      <section aria-label="Consultório panorâmico" className="relative flex h-[85svh] min-h-[500px] items-end overflow-hidden">
         <img
           src={consultorio}
-          alt="Cadeira odontológica moderna em consultório com janela panorâmica e vista de Mogi das Cruzes"
+          alt="Visualização ilustrativa de consultório panorâmico com cadeira odontológica moderna"
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"
         />
@@ -184,7 +191,7 @@ function Index(): ReactNode {
         </div>
       </section>
 
-      <div className="relative z-10">
+      <HomeLayers>
         <section id="facetas" className={`${panel} bg-background`}>
           <div className="mx-auto max-w-7xl px-6 py-24 md:py-32">
             <div className="grid items-center gap-14 md:grid-cols-2 md:gap-16">
@@ -201,21 +208,20 @@ function Index(): ReactNode {
               <Reveal delay={150}>
                 <p className="mb-4 text-xs tracking-[0.4em] text-primary uppercase">20 anos de experiência</p>
                 <h2 className="font-display text-5xl leading-tight md:text-6xl">
-                  Porcelana feldspática, <em className="text-gold">sem desgaste</em> desnecessário
+                  Seu sorriso, <em className="text-gold">sem perder sua essência.</em>
                 </h2>
                 <p className="mt-6 leading-relaxed font-light text-muted-foreground">
                   Cada faceta é desenhada para o seu rosto: proporção, textura, translucidez e cor.
-                  Lâminas ultrafinas que preservam o esmalte natural e devolvem luz ao sorriso, com
-                  durabilidade de décadas.
+                  Resina ou cerâmica: a escolha nasce de uma avaliação cuidadosa, respeitando seus dentes, sua mordida e o que você deseja mudar.
                 </p>
                 <div className="bevel-inset mt-10 grid grid-cols-3 gap-4 rounded-2xl border border-primary/35 bg-card/60 p-6">
                   {[
                     ["20", "anos de experiência"],
-                    ["72h", "planejamento digital"],
-                    ["0,3mm", "lâminas ultrafinas"],
+                    ["3D", "planejamento do sorriso"],
+                    ["Você", "no centro de cada escolha"],
                   ].map(([number, label]) => (
                     <div key={label}>
-                      <p className="font-display text-4xl text-gold md:text-5xl">{number}</p>
+                      <p className="font-display text-3xl text-gold md:text-4xl">{number}</p>
                       <p className="mt-2 text-[0.6rem] leading-relaxed tracking-wider text-muted-foreground uppercase">{label}</p>
                     </div>
                   ))}
@@ -224,6 +230,8 @@ function Index(): ReactNode {
             </div>
           </div>
         </section>
+
+        <section id="tecnica" className={`${panel} bg-card`}><VeneerTechnique /></section>
 
         <section id="tecnologia" className={`${panel} overflow-hidden bg-card py-24 md:py-32`}>
           <img
@@ -240,11 +248,13 @@ function Index(): ReactNode {
                 title={<>Equipamentos de <em className="text-gold">última geração</em></>}
               />
               <p className="mx-auto -mt-6 mb-14 max-w-2xl text-center leading-relaxed font-light text-muted-foreground">
-                Na sala 1412, no alto de Mogi das Cruzes, cada equipamento tem lugar na bancada do Dr. Bruno:
-                do escaneamento 3D à fresagem, todo o caminho da sua lente é planejado ali, com a precisão que
-                vinte anos de prática exigem.
+                A base do Dr. Bruno fica na sala 1412, em Mogi das Cruzes, com atendimento também em São Paulo. Escaneamento, planejamento e recursos de precisão apoiam um cuidado que começa muito antes de colocar a faceta.
               </p>
             </Reveal>
+            <figure className="mb-10 overflow-hidden rounded-lg border border-primary/40">
+              <img src={digitalBench.url} alt="Visualização ilustrativa de bancada odontológica com scanner e modelo dental digital" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+              <figcaption className="bg-background/60 px-5 py-3 text-xs text-muted-foreground">Visualização ilustrativa do ambiente clínico · não é fotografia do consultório.</figcaption>
+            </figure>
             <EquipmentGallery />
           </div>
         </section>
@@ -331,19 +341,13 @@ function Index(): ReactNode {
             <h2 className="mx-auto max-w-4xl px-6 font-display text-5xl md:text-7xl">
               Seu novo sorriso <em className="text-gold">começa aqui</em>
             </h2>
-            <p className="mt-6 text-muted-foreground">Atendimento em Mogi das Cruzes · SP</p>
+            <p className="mx-auto mt-6 max-w-2xl px-6 leading-relaxed text-muted-foreground">Imagine sorrir sem esconder o que sente. Conte o que gostaria de mudar: o primeiro passo é conhecer as possibilidades para você.</p>
+            <p className="mt-4 px-6 text-sm text-muted-foreground">Base em Mogi das Cruzes · Atendimento também em São Paulo</p>
             <div className="mt-10 flex flex-wrap justify-center gap-4 px-6">
               <Button asChild size="lg" className="bevel-button bevel-gold h-auto rounded-xl px-7 py-4">
                 <Link to="/avaliacao">Solicitar avaliação estética</Link>
               </Button>
-              <a
-                href={clinicContact.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="bevel-button inline-flex items-center gap-3 rounded-xl px-7 py-4 text-xs tracking-[0.22em] uppercase"
-              >
-                <WhatsAppIcon /> Falar pelo WhatsApp
-              </a>
+
             </div>
             <div className="mt-12 px-6"><SocialRow /></div>
           </Reveal>
@@ -354,7 +358,7 @@ function Index(): ReactNode {
         <footer className="relative border-t border-border bg-background py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
           © Dr. Bruno Esteves · www.drbrunoesteves.com.br
         </footer>
-      </div>
+      </HomeLayers>
     </div>
   );
 }

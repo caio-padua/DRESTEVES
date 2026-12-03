@@ -2,20 +2,17 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import scanner from "@/assets/bench-scanner.jpg.asset.json";
-import planning from "@/assets/bench-planning.jpg.asset.json";
-import printer from "@/assets/bench-printer.jpg.asset.json";
-import microscope from "@/assets/bench-microscope.jpg.asset.json";
-import piezo from "@/assets/bench-piezo.jpg.asset.json";
-import laser from "@/assets/bench-laser.jpg.asset.json";
+import digital from "@/assets/clinic-digital-workbench.jpg.asset.json";
+import fabrication from "@/assets/clinic-fabrication-workbench.jpg.asset.json";
+import treatment from "@/assets/clinic-treatment-workbench.jpg.asset.json";
 
 const equipment = [
-  { name: "Escaneamento intraoral 3D", text: "Scanner óptico que registra dentes e gengivas em três dimensões, sem moldeiras, para apoiar o planejamento das facetas.", image: scanner.url },
-  { name: "Planejamento digital do sorriso", text: "Software que combina fotografias e modelos digitais para estudar proporções, alinhamento e a proposta estética do sorriso.", image: planning.url },
-  { name: "Impressão 3D & fresagem CAD/CAM", text: "Impressoras 3D produzem modelos e protótipos. Sistemas CAD/CAM auxiliam o desenho e a fresagem de restaurações, conforme o material indicado.", image: printer.url },
-  { name: "Microscopia operatória", text: "Microscópio com iluminação e ampliação para observar detalhes dos dentes e apoiar procedimentos delicados e conservadores.", image: microscope.url },
-  { name: "Extração atraumática piezoelétrica", text: "Aparelho ultrassônico com pontas específicas para procedimentos cirúrgicos de precisão, conforme avaliação e indicação clínica.", image: piezo.url },
-  { name: "Laser de alta potência", text: "Equipamento com ponteira de fibra para procedimentos em tecidos gengivais, de acordo com a avaliação e o protocolo clínico.", image: laser.url },
+  { name: "Escaneamento intraoral 3D", text: "Scanner óptico que registra dentes e gengivas em três dimensões, sem moldeiras, para apoiar o planejamento das facetas.", image: digital.url, position: "object-left" },
+  { name: "Planejamento digital do sorriso", text: "Software que combina fotografias e modelos digitais para estudar proporções, alinhamento e a proposta estética do sorriso.", image: digital.url, position: "object-right" },
+  { name: "Impressão 3D & fresagem CAD/CAM", text: "Impressoras 3D produzem modelos e protótipos. Sistemas CAD/CAM auxiliam o desenho e a fresagem de restaurações, conforme o material indicado.", image: fabrication.url, position: "object-left" },
+  { name: "Microscopia operatória", text: "Microscópio com iluminação e ampliação para observar detalhes dos dentes e apoiar procedimentos delicados e conservadores.", image: fabrication.url, position: "object-right" },
+  { name: "Extração atraumática piezoelétrica", text: "Aparelho ultrassônico com pontas específicas para procedimentos cirúrgicos de precisão, conforme avaliação e indicação clínica.", image: treatment.url, position: "object-left" },
+  { name: "Laser de alta potência", text: "Equipamento com ponteira de fibra para procedimentos em tecidos gengivais, de acordo com a avaliação e o protocolo clínico.", image: treatment.url, position: "object-right" },
 ];
 
 export function EquipmentGallery(): ReactNode {
@@ -50,7 +47,7 @@ export function EquipmentGallery(): ReactNode {
               </Button>
               <div id={`equipment-${index}`} className="equipment-detail" data-expanded={expanded}>
                 <div className="overflow-hidden">
-                  <img src={item.image} alt={item.name} loading="lazy" className="aspect-square w-full object-cover grayscale-[20%]" />
+                  <img src={item.image} alt={item.name} loading="lazy" className={`aspect-square w-full object-cover ${item.position}`} />
                   <p className="px-6 py-6 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
                 </div>
               </div>
@@ -58,7 +55,7 @@ export function EquipmentGallery(): ReactNode {
           );
         })}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Equipamentos instalados na bancada e no mobiliário do consultório. Imagens ilustrativas. A indicação dos equipamentos depende da avaliação clínica.</p>
+      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Bancadas e equipamentos em visualizações ilustrativas, sem representar fotografias reais da clínica. A disponibilidade e o uso de cada recurso são confirmados na avaliação.</p>
     </div>
   );
 }

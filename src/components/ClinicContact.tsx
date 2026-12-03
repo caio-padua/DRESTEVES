@@ -14,7 +14,6 @@ export function ClinicContact(): ReactNode {
   }, []);
 
   const browserKey = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"];
-  const trackingId = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_TRACKING_ID"];
 
   return (
     <div className="mx-auto mt-20 grid max-w-7xl items-center gap-12 px-6 text-left lg:grid-cols-[0.85fr_1.15fr]">
@@ -52,7 +51,7 @@ export function ClinicContact(): ReactNode {
             loading="lazy"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
-            src={`https://www.google.com/maps/embed/v1/place?key=${browserKey}&q=${encodeURIComponent(clinicDirections.mapQuery)}&language=pt-BR&region=BR&channel=${trackingId ?? ""}`}
+            src={`https://www.google.com/maps/embed/v1/place?key=${browserKey}&q=${encodeURIComponent(clinicDirections.mapQuery)}&language=pt-BR&region=BR`}
           />
         ) : (
           <a

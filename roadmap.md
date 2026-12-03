@@ -19,3 +19,9 @@
 - [x] Suavizar a papada do Dr. Bruno no retrato, preservando sua identidade
 - [x] Simplificar a avaliação com referência ao PaxMed, seletores de localização e fotos/vídeo por ângulo
 - [x] Validar seletores e anexos no computador e celular
+- [x] Reorganizar avaliação e contatos sem repetir o WhatsApp
+- [x] Criar área técnica de materiais, cores BL e adesão
+- [x] Criar logo em ouro/aço escovado e bancada ilustrativa sem textos artificiais
+- [x] Refinar fundo fixo e sobreposição dos painéis; conferir mapa e navegação
+- [x] Confirmar materiais efetivamente oferecidos — todos confirmados pelo usuário
+- [x] Incluir todos os materiais confirmados: resina, porcelana feldspática, dissilicato de lítio e zircônia
