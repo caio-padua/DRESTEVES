@@ -2,12 +2,12 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { Plus, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import scanner from "@/assets/intraoral-scanner.jpg.asset.json";
-import planning from "@/assets/smile-planning.jpg.asset.json";
-import printer from "@/assets/dental-printer.jpg.asset.json";
-import microscope from "@/assets/dental-microscope.jpg.asset.json";
-import piezo from "@/assets/piezo-surgery.jpg.asset.json";
-import laser from "@/assets/dental-laser.jpg.asset.json";
+import scanner from "@/assets/bench-scanner.jpg.asset.json";
+import planning from "@/assets/bench-planning.jpg.asset.json";
+import printer from "@/assets/bench-printer.jpg.asset.json";
+import microscope from "@/assets/bench-microscope.jpg.asset.json";
+import piezo from "@/assets/bench-piezo.jpg.asset.json";
+import laser from "@/assets/bench-laser.jpg.asset.json";
 
 const equipment = [
   { name: "Escaneamento intraoral 3D", text: "Scanner óptico que registra dentes e gengivas em três dimensões, sem moldeiras, para apoiar o planejamento das facetas.", image: scanner.url },
@@ -58,7 +58,7 @@ export function EquipmentGallery(): ReactNode {
           );
         })}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Imagens ilustrativas das tecnologias. A indicação dos equipamentos depende da avaliação clínica.</p>
+      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Equipamentos instalados na bancada e no mobiliário do consultório. Imagens ilustrativas. A indicação dos equipamentos depende da avaliação clínica.</p>
     </div>
   );
 }
