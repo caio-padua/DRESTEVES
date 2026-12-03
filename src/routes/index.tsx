@@ -7,7 +7,7 @@ import { ClinicContact } from "@/components/ClinicContact";
 import { InstagramIcon, SocialDock, SocialRow, WhatsAppIcon } from "@/components/SocialLinks";
 import { EquipmentGallery } from "@/components/EquipmentGallery";
 import { clinicContact } from "@/lib/clinic-contact";
-import portrait from "@/assets/dr-esteves-portrait-v2.jpg.asset.json";
+import portrait from "@/assets/dr-esteves-portrait-v3.jpg.asset.json";
 import consultorio from "@/assets/consultorio-panoramico.jpg";
 import printer from "@/assets/printer-3d.jpg.asset.json";
 import lab from "@/assets/veneers-lab.jpg.asset.json";
@@ -93,6 +93,7 @@ function Index(): ReactNode {
             </span>
           </a>
           <nav className="hidden gap-7 text-[0.65rem] tracking-[0.22em] text-muted-foreground uppercase lg:flex">
+            <Link to="/avaliacao" className="transition-colors hover:text-primary">Avaliação</Link>
             <a href="#facetas" className="transition-colors hover:text-primary">Facetas</a>
             <a href="#tecnologia" className="transition-colors hover:text-primary">Consultório</a>
             <a href="#antes-depois" className="transition-colors hover:text-primary">Antes & Depois</a>
@@ -144,14 +145,12 @@ function Index(): ReactNode {
               em facetas de porcelana, planejadas uma a uma para revelar o sorriso que já é seu.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <a
-                href={clinicContact.whatsapp}
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to="/avaliacao"
                 className="bevel-button bevel-gold inline-flex items-center gap-3 rounded-xl px-7 py-4 text-xs font-semibold tracking-[0.22em] uppercase"
               >
-                <WhatsAppIcon /> Agendar avaliação
-              </a>
+                Solicitar avaliação estética
+              </Link>
               <Link
                 to="/acesso"
                 className="bevel-button inline-flex items-center rounded-xl px-7 py-4 text-xs tracking-[0.22em] text-foreground uppercase"
@@ -335,16 +334,16 @@ function Index(): ReactNode {
             <p className="mt-6 text-muted-foreground">Atendimento em Mogi das Cruzes · SP</p>
             <div className="mt-10 flex flex-wrap justify-center gap-4 px-6">
               <Button asChild size="lg" className="bevel-button bevel-gold h-auto rounded-xl px-7 py-4">
-                <a href={clinicContact.whatsapp} target="_blank" rel="noreferrer">
-                  <WhatsAppIcon /> Falar pelo WhatsApp
-                </a>
+                <Link to="/avaliacao">Solicitar avaliação estética</Link>
               </Button>
-              <Link
-                to="/acesso"
-                className="bevel-button inline-flex items-center rounded-xl px-7 py-4 text-xs tracking-[0.22em] uppercase"
+              <a
+                href={clinicContact.whatsapp}
+                target="_blank"
+                rel="noreferrer"
+                className="bevel-button inline-flex items-center gap-3 rounded-xl px-7 py-4 text-xs tracking-[0.22em] uppercase"
               >
-                Área restrita
-              </Link>
+                <WhatsAppIcon /> Falar pelo WhatsApp
+              </a>
             </div>
             <div className="mt-12 px-6"><SocialRow /></div>
           </Reveal>

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactNode, SubmitEvent } from "react";
-import portrait from "@/assets/dr-esteves-portrait.jpg.asset.json";
+import portrait from "@/assets/dr-esteves-portrait-v3.jpg.asset.json";
 
 export const Route = createFileRoute("/acesso")({
   head: () => ({
@@ -84,6 +84,12 @@ function Acesso(): ReactNode {
             </button>
             {message !== "" && <p className="text-sm text-primary">{message}</p>}
           </form>
+          <div className="mt-8 border-t border-border pt-6 text-center">
+            <p className="text-xs text-muted-foreground">Ainda não tem acesso ao portal?</p>
+            <Link to="/avaliacao" className="mt-2 inline-block text-xs tracking-[0.16em] text-primary uppercase hover:underline">
+              Solicitar avaliação estética
+            </Link>
+          </div>
         </div>
       </div>
     </div>

@@ -11,6 +11,9 @@
 - [x] Destacar 20 anos de experiência do Dr. Bruno
 - [x] Conferir endereço, rotas e integração do Google Maps
 - [x] Validar o site no desktop e no celular
-- [ ] Live Google Maps check on the published site
+- [x] Etapa do Google encerrada a pedido do usuário
 - [ ] More photos of the doctor at work — waiting on the user's images
 - [x] Ocultar totalmente a barra de rolagem, sem afetar a navegação
+- [x] Criar a tela de pedido de avaliação estética e seus acessos
+- [ ] Ligar o envio da avaliação ao PaxMed — aguardando o endpoint do usuário
+- [x] Suavizar a papada do Dr. Bruno no retrato, preservando sua identidade
