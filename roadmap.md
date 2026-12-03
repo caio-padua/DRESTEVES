@@ -17,3 +17,5 @@
 - [x] Criar a tela de pedido de avaliação estética e seus acessos
 - [ ] Ligar o envio da avaliação ao PaxMed — aguardando o endpoint do usuário
 - [x] Suavizar a papada do Dr. Bruno no retrato, preservando sua identidade
+- [x] Simplificar a avaliação com referência ao PaxMed, seletores de localização e fotos/vídeo por ângulo
+- [x] Validar seletores e anexos no computador e celular

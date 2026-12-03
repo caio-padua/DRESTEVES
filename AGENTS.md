@@ -60,3 +60,6 @@ them unused.
 - Embed Google Maps only on credential-free app origins; local and credential-bearing previews retain a directions link to protect preview credentials.
 - Social channels (WhatsApp, Telegram, Instagram) live in src/components/SocialLinks.tsx with simple-icons glyphs and URLs from src/lib/clinic-contact.ts. Why: one source for every contact button.
 - Home sections are stacked panels sliding over a sticky hero (rounded top, -mt-10, shadow-panel). Why: PaxMed-style layered scroll the user asked for.
+- Evaluation uses three retained form stages and individually named multipart media fields; document the contract in docs/paxmed-evaluation.md. Why: the external backend can bind each angle without inferring it from filenames.
+- Evaluation location selectors use bundled IBGE state/municipality IDs, clearing the city on state change. Why: complete dependent choices without sending patient data to a third-party API.
+- Evaluation media previews remain in browser memory, with revocable object URLs and no uploads until PaxMed is connected. Why: sensitive patient media must not reach an unconfigured destination.

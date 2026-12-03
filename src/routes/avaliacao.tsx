@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Camera, ShieldCheck } from "lucide-react";
+import { useRef, useState } from "react";
 import type { ReactNode, SubmitEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { EvaluationLocation, evaluationFieldClass } from "@/components/EvaluationLocation";
+import { EvaluationMedia } from "@/components/EvaluationMedia";
+import { evaluationData, evaluationMedia } from "@/lib/evaluation";
 import { WhatsAppIcon } from "@/components/SocialLinks";
 import { clinicContact } from "@/lib/clinic-contact";
-import veneersLab from "@/assets/veneers-lab.jpg.asset.json";
 
 export const Route = createFileRoute("/avaliacao")({
   head: () => ({
@@ -18,7 +21,8 @@ export const Route = createFileRoute("/avaliacao")({
       { property: "og:title", content: "Solicite sua avaliação estética — Dr. Bruno Esteves" },
       {
         property: "og:description",
-        content: "O primeiro passo para um sorriso planejado de forma individual, com 20 anos de experiência em estética dental.",
+        content:
+          "O primeiro passo para um sorriso planejado de forma individual, com 20 anos de experiência em estética dental.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -27,212 +31,381 @@ export const Route = createFileRoute("/avaliacao")({
   component: EvaluationRequest,
 });
 
-const fieldClass =
-  "mt-2 w-full rounded-xl border border-input bg-background/55 px-4 py-3.5 text-base text-foreground outline-none transition placeholder:text-muted-foreground/65 focus:border-primary focus:ring-2 focus:ring-primary/20";
-
-const steps = [
-  { number: "01", title: "Conte o que deseja", text: "Compartilhe seu objetivo e como prefere ser contatado." },
-  { number: "02", title: "Converse com a equipe", text: "A clínica organiza os próximos passos do seu atendimento." },
-  { number: "03", title: "Receba seu plano", text: "O Dr. Bruno avalia seu sorriso e define um plano individual." },
-];
+const stages = ["Seus dados", "Fotos e vídeo", "Revisar pedido"];
 
 function EvaluationRequest(): ReactNode {
-  const [showIntegrationStatus, setShowIntegrationStatus] = useState(false);
+  const [step, setStep] = useState(0);
+  const [data, setData] = useState(() => ({
+    ...evaluationData(new FormData()),
+    goal_label: "",
+    contact_period_label: "",
+  }));
+  const [files, setFiles] = useState<Record<string, File | null>>({});
+  const [prepared, setPrepared] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const attachmentCount = Object.values(files).filter((file) => file !== null).length;
+
+  function move(next: number): void {
+    const form = formRef.current;
+    if (form === null) {
+      return;
+    }
+    if (next > step) {
+      const fields = form.querySelectorAll<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >(
+        `[data-step="${step}"] input, [data-step="${step}"] select, [data-step="${step}"] textarea`,
+      );
+      for (const field of fields) {
+        if (!field.reportValidity()) {
+          return;
+        }
+      }
+    }
+    setData({
+      ...evaluationData(new FormData(form)),
+      goal_label:
+        form.querySelector<HTMLSelectElement>('[name="goal"]')?.selectedOptions[0]?.text ?? "",
+      contact_period_label:
+        form.querySelector<HTMLSelectElement>('[name="contactPeriod"]')?.selectedOptions[0]?.text ??
+        "",
+    });
+    setPrepared(false);
+    setStep(next);
+    headingRef.current?.focus();
+    headingRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>): void {
     event.preventDefault();
-    setShowIntegrationStatus(true);
+    if (step < 2) {
+      move(step + 1);
+      return;
+    }
+    const consent = event.currentTarget.querySelector<HTMLInputElement>('[name="mediaConsent"]');
+    if (consent !== null && !consent.reportValidity()) {
+      return;
+    }
+    // Integration boundary: each named input maps directly to its PaxMed multipart field.
+    // No network upload or persistence until the user provides the external endpoint.
+    setPrepared(true);
+  }
+
+  function updateFile(key: string, file: File | null): void {
+    setFiles((current) => ({ ...current, [key]: file }));
+    setPrepared(false);
   }
 
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="border-b border-primary/25 bg-background/90">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-8">
-          <Link to="/" aria-label="Dr. Esteves — voltar ao início" className="flex items-center gap-3">
-            <span className="steel-frame flex h-11 w-11 items-center justify-center rounded-xl">
-              <span className="text-steel font-display text-2xl font-semibold tracking-tighter">BE</span>
+    <div className="min-h-screen bg-background text-foreground">
+      <header className="border-b border-primary/25 bg-card/60">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4">
+          <Link to="/" aria-label="Dr. Esteves — início" className="flex items-center gap-3">
+            <span className="steel-frame flex size-11 shrink-0 items-center justify-center rounded-lg font-display text-2xl text-primary">
+              BE
             </span>
-            <span className="hidden sm:block">
-              <span className="text-steel block font-display text-xl leading-none tracking-[0.12em]">DR. ESTEVES</span>
-              <span className="mt-1 block text-[0.48rem] tracking-[0.28em] text-muted-foreground uppercase">Odontologia estética</span>
-            </span>
+            <span className="text-steel font-display text-xl sm:text-2xl">Dr. Esteves</span>
           </Link>
-          <Link
-            to="/"
-            className="bevel-button inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[0.62rem] tracking-[0.18em] whitespace-nowrap uppercase"
-          >
-            <ArrowLeft size={15} /> Voltar ao site
-          </Link>
+          <Button asChild variant="outline" className="bevel-button min-h-11 text-xs">
+            <Link to="/">
+              <ArrowLeft size={15} />
+              Voltar ao site
+            </Link>
+          </Button>
         </div>
       </header>
-
-      <main className="mx-auto grid max-w-[90rem] lg:min-h-[calc(100svh-77px)] lg:grid-cols-[0.85fr_1.15fr]">
-        <section className="relative flex flex-col justify-between overflow-hidden border-b border-border px-6 py-12 md:px-10 lg:border-r lg:border-b-0 lg:py-16">
-          <div className="relative z-10">
-            <p className="mb-5 text-[0.65rem] tracking-[0.4em] text-primary uppercase">Seu sorriso é único</p>
-            <h1 className="max-w-xl font-display text-5xl leading-[0.98] md:text-6xl xl:text-7xl">
-              Vamos planejar o seu <em className="text-gold">melhor sorriso.</em>
-            </h1>
-            <p className="mt-6 max-w-lg leading-relaxed font-light text-muted-foreground">
-              Conte o que gostaria de transformar. Cada avaliação considera seu rosto, suas expectativas
-              e a naturalidade que o seu sorriso merece.
-            </p>
-
-            <div className="mt-10 space-y-5">
-              {steps.map((step) => (
-                <div key={step.number} className="flex gap-4">
-                  <span className="bevel-inset flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/35 font-display text-lg text-gold">
-                    {step.number}
-                  </span>
-                  <div>
-                    <h2 className="font-display text-2xl">{step.title}</h2>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-                  </div>
-                </div>
+      <main className="mx-auto max-w-5xl px-5 py-8 md:px-8 md:py-12">
+        <div className="mb-8 text-center">
+          <p className="text-xs text-primary">DR. BRUNO ESTEVES · ODONTOLOGIA ESTÉTICA</p>
+          <h1 className="mt-3 font-display text-4xl md:text-5xl">Sua avaliação estética</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Seu sorriso, seus objetivos e um cuidado individual.
+          </p>
+        </div>
+        <nav
+          aria-label="Etapas da avaliação"
+          className="mb-8 grid grid-cols-3 border-b border-border"
+        >
+          {stages.map((title, index) => (
+            <Button
+              key={title}
+              type="button"
+              variant="ghost"
+              aria-current={step === index ? "step" : undefined}
+              disabled={index > step}
+              onClick={() => {
+                move(index);
+              }}
+              className={`h-auto min-h-16 flex-col gap-2 rounded-none border-b-2 px-1 py-3 text-xs sm:flex-row sm:text-sm ${step === index ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
+            >
+              <span
+                className={`flex size-6 shrink-0 items-center justify-center rounded-full border ${step > index ? "border-primary bg-primary text-primary-foreground" : "border-current"}`}
+              >
+                {step > index ? <Check size={14} /> : index + 1}
+              </span>
+              <span className="whitespace-normal text-center">{title}</span>
+            </Button>
+          ))}
+        </nav>
+        <form ref={formRef} onSubmit={onSubmit} noValidate>
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="mb-6 scroll-mt-6 font-display text-3xl outline-none"
+          >
+            {stages[step]}
+          </h2>
+          <section data-step="0" hidden={step !== 0} aria-label="Seus dados">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <label className="block sm:col-span-2">
+                <span className="text-sm text-muted-foreground">Nome completo</span>
+                <input
+                  name="name"
+                  autoComplete="name"
+                  required
+                  placeholder="Como você se chama?"
+                  className={evaluationFieldClass}
+                />
+              </label>
+              <label className="block">
+                <span className="text-sm text-muted-foreground">WhatsApp</span>
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  required
+                  placeholder="(11) 99999-9999"
+                  className={evaluationFieldClass}
+                />
+              </label>
+              <label className="block">
+                <span className="text-sm text-muted-foreground">E-mail</span>
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  placeholder="voce@email.com"
+                  className={evaluationFieldClass}
+                />
+              </label>
+              <EvaluationLocation />
+              <label className="block">
+                <span className="text-sm text-muted-foreground">Melhor período para contato</span>
+                <select
+                  name="contactPeriod"
+                  required
+                  defaultValue=""
+                  className={evaluationFieldClass}
+                >
+                  <option value="" disabled>
+                    Selecione
+                  </option>
+                  <option value="morning">Manhã</option>
+                  <option value="afternoon">Tarde</option>
+                  <option value="evening">Noite</option>
+                </select>
+              </label>
+              <label className="block">
+                <span className="text-sm text-muted-foreground">Principal objetivo</span>
+                <select name="goal" required defaultValue="" className={evaluationFieldClass}>
+                  <option value="" disabled>
+                    Selecione
+                  </option>
+                  <option value="porcelain-veneers">Facetas de porcelana</option>
+                  <option value="dental-contact-lenses">Lentes de contato dental</option>
+                  <option value="smile-aesthetics">Estética do sorriso</option>
+                  <option value="guidance">Preciso de orientação</option>
+                </select>
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="text-sm text-muted-foreground">
+                  O que gostaria de melhorar? <span className="text-xs">(opcional)</span>
+                </span>
+                <textarea
+                  name="message"
+                  rows={3}
+                  placeholder="Cor, formato, espaços entre os dentes…"
+                  className={`${evaluationFieldClass} resize-y`}
+                />
+              </label>
+            </div>
+          </section>
+          <section data-step="1" hidden={step !== 1} aria-label="Fotos e vídeo">
+            <div className="mb-6 border-y border-primary/25 py-5">
+              <h3 className="flex items-center gap-2 text-sm font-medium text-primary">
+                <Camera size={18} />
+                Antes de fotografar
+              </h3>
+              <ul className="mt-3 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+                <li>• Luz natural de frente e fundo neutro.</li>
+                <li>• Limpe a lente e desligue os filtros.</li>
+                <li>• Sem óculos escuros; cabelo longe do rosto.</li>
+                <li>• Use a câmera traseira ou peça ajuda.</li>
+              </ul>
+              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                Fotos: JPG, PNG ou WebP, até 15 MB cada. Vídeo: MP4, MOV ou WebM, até 100 MB. Os
+                anexos são opcionais e ajudam na análise inicial, que não substitui a consulta
+                presencial.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {evaluationMedia.map((slot) => (
+                <EvaluationMedia key={slot.key} slot={slot} onChange={updateFile} />
               ))}
             </div>
-          </div>
-
-          <div className="relative z-10 mt-10 overflow-hidden rounded-2xl border border-primary/35">
-            <img
-              src={veneersLab.url}
-              alt="Facetas de porcelana sendo cuidadosamente preparadas"
-              className="h-40 w-full object-cover object-center md:h-48"
-            />
-            <div className="absolute inset-0 bg-linear-to-t from-background/75 via-transparent to-transparent" />
-            <p className="absolute right-5 bottom-4 left-5 text-[0.6rem] tracking-[0.25em] text-foreground uppercase">
-              Precisão artesanal · Planejamento digital
+            <p className="mt-4 text-sm text-primary" role="status">
+              {attachmentCount} de {evaluationMedia.length} anexos selecionados
             </p>
-          </div>
-        </section>
-
-        <section className="bg-card/45 px-5 py-12 md:px-10 lg:py-16">
-          <div className="mx-auto max-w-2xl">
-            <div className="mb-8">
-              <p className="mb-3 text-[0.62rem] tracking-[0.35em] text-primary uppercase">Pedido de avaliação</p>
-              <h2 className="font-display text-4xl md:text-5xl">Como podemos ajudar?</h2>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                Preencha os dados abaixo. Não envie exames ou informações médicas nesta etapa.
-              </p>
+          </section>
+          <section data-step="2" hidden={step !== 2} aria-label="Revisar pedido">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-sm font-medium text-primary">Dados de contato</h3>
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => {
+                  move(0);
+                }}
+              >
+                Editar dados
+              </Button>
             </div>
-
-            <form onSubmit={onSubmit} className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <label className="block sm:col-span-2">
-                  <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">Nome completo</span>
-                  <input name="name" autoComplete="name" required placeholder="Como você se chama?" className={fieldClass} />
-                </label>
-                <label className="block">
-                  <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">WhatsApp</span>
-                  <input
-                    name="phone"
-                    type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
-                    required
-                    placeholder="(11) 99999-9999"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">E-mail</span>
-                  <input
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    required
-                    placeholder="voce@email.com"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">Cidade e estado</span>
-                  <input
-                    name="location"
-                    autoComplete="address-level2"
-                    required
-                    placeholder="Mogi das Cruzes · SP"
-                    className={fieldClass}
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">Melhor período para contato</span>
-                  <select name="contactPeriod" required defaultValue="" className={fieldClass}>
-                    <option value="" disabled>Selecione</option>
-                    <option value="morning">Manhã</option>
-                    <option value="afternoon">Tarde</option>
-                    <option value="evening">Noite</option>
-                  </select>
-                </label>
-                <label className="block sm:col-span-2">
-                  <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">Principal objetivo</span>
-                  <select name="goal" required defaultValue="" className={fieldClass}>
-                    <option value="" disabled>O que você gostaria de avaliar?</option>
-                    <option value="porcelain-veneers">Facetas de porcelana</option>
-                    <option value="dental-contact-lenses">Lentes de contato dental</option>
-                    <option value="smile-aesthetics">Estética do sorriso</option>
-                    <option value="guidance">Ainda não sei — preciso de orientação</option>
-                  </select>
-                </label>
-                <label className="block sm:col-span-2">
-                  <span className="text-[0.65rem] tracking-[0.2em] text-muted-foreground uppercase">O que gostaria de transformar?</span>
-                  <textarea
-                    name="message"
-                    rows={4}
-                    placeholder="Conte, com suas palavras, o que mais incomoda ou o que deseja melhorar no seu sorriso."
-                    className={`${fieldClass} resize-none`}
-                  />
-                </label>
+            <dl className="grid gap-5 py-6 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-muted-foreground">Nome</dt>
+                <dd className="mt-1 break-words">{data["name"]}</dd>
               </div>
-
-              <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted-foreground">
-                <input type="checkbox" name="contactConsent" required className="mt-1 h-4 w-4 shrink-0 accent-primary" />
-                <span>Autorizo a equipe do Dr. Bruno Esteves a entrar em contato sobre esta solicitação.</span>
-              </label>
-
-              <button
-                type="submit"
-                aria-describedby="integration-note"
-                className="bevel-button bevel-gold flex w-full items-center justify-center gap-3 rounded-xl px-7 py-4 text-xs font-semibold tracking-[0.22em] uppercase"
-              >
-                Solicitar avaliação estética <ArrowRight size={17} />
-              </button>
-
-              <p id="integration-note" className="text-center text-xs leading-relaxed text-muted-foreground">
-                O envio pelo formulário será ativado na integração com o PaxMed.
-              </p>
-
-              {showIntegrationStatus ? (
-                <div role="status" className="bevel-inset rounded-xl border border-primary/35 bg-background/60 p-4 text-sm leading-relaxed">
-                  <strong className="font-medium text-primary">Nenhum dado foi enviado ainda.</strong>
-                  <p className="mt-1 text-muted-foreground">
-                    A tela está pronta; a entrega dos pedidos começa quando o endpoint do PaxMed for conectado.
-                  </p>
+              <div>
+                <dt className="text-muted-foreground">Cidade / estado</dt>
+                <dd className="mt-1">
+                  {data["city_name"]} / {data["state"]}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">WhatsApp</dt>
+                <dd className="mt-1">{data["phone"]}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">E-mail</dt>
+                <dd className="mt-1 break-all">{data["email"]}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Objetivo</dt>
+                <dd className="mt-1">{data["goal_label"]}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Período de contato</dt>
+                <dd className="mt-1">{data["contact_period_label"]}</dd>
+              </div>
+              {data["message"] === "" ? null : (
+                <div className="sm:col-span-2">
+                  <dt className="text-muted-foreground">O que deseja melhorar</dt>
+                  <dd className="mt-1 whitespace-pre-wrap break-words">{data["message"]}</dd>
                 </div>
-              ) : null}
-            </form>
-
-            <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row">
-              <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck size={16} className="text-primary" /> Seus dados ficam sob seu controle nesta etapa.
-              </span>
-              <a
-                href={clinicContact.whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 text-xs tracking-[0.12em] text-primary uppercase hover:underline"
+              )}
+            </dl>
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-sm font-medium text-primary">
+                Fotos e vídeo · {attachmentCount}
+              </h3>
+              <Button
+                type="button"
+                variant="link"
+                onClick={() => {
+                  move(1);
+                }}
               >
-                <WhatsAppIcon /> Prefere o WhatsApp?
-              </a>
+                Editar anexos
+              </Button>
             </div>
-
-            <div className="mt-6 flex items-start gap-3 rounded-xl bg-background/35 p-4 text-xs leading-relaxed text-muted-foreground">
-              <Check size={16} className="mt-0.5 shrink-0 text-primary" />
-              Atendimento com base em Mogi das Cruzes e também em consultório em São Paulo.
-            </div>
+            <ul className="grid gap-3 py-5 text-sm sm:grid-cols-2">
+              {evaluationMedia.map((slot) => (
+                <li key={slot.key} className="flex min-w-0 items-center gap-2">
+                  {files[slot.key] !== undefined && files[slot.key] !== null ? (
+                    <Check size={15} className="shrink-0 text-primary" />
+                  ) : (
+                    <span className="size-3 shrink-0 rounded-full border border-muted-foreground/50" />
+                  )}
+                  <span className="min-w-0">
+                    <span className="block">{slot.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {files[slot.key]?.name ?? "Não anexado"}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <label className="mt-3 flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+              <input
+                type="checkbox"
+                name="mediaConsent"
+                required
+                className="mt-1 size-4 shrink-0 accent-primary"
+              />
+              <span>
+                Autorizo o contato da equipe e a análise dos dados, fotos e vídeo pelo Dr. Bruno
+                Esteves para esta avaliação, sem autorização para divulgação.
+              </span>
+            </label>
+            {prepared ? (
+              <div role="status" className="mt-6 rounded-lg border border-primary/40 bg-card p-5">
+                <h3 className="font-medium text-primary">
+                  Pedido preparado, mas ainda não enviado.
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  O envio será ativado após a conexão com o PaxMed. Seus dados e anexos permanecem
+                  apenas nesta página e serão descartados ao sair ou recarregar.
+                </p>
+              </div>
+            ) : null}
+          </section>
+          <div className="mt-8 flex items-center justify-between gap-3 border-t border-border pt-6">
+            {step > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="bevel-button min-h-12"
+                onClick={() => {
+                  move(step - 1);
+                }}
+              >
+                <ArrowLeft size={16} />
+                Voltar
+              </Button>
+            ) : (
+              <span className="text-xs text-muted-foreground">Etapa 1 de 3</span>
+            )}
+            <Button
+              type="submit"
+              className="bevel-button bevel-gold h-auto min-h-12 max-w-[70%] px-5 py-3 text-sm whitespace-normal"
+            >
+              {step === 0
+                ? "Continuar para fotos"
+                : step === 1
+                  ? "Revisar pedido"
+                  : "Preparar pedido"}
+              <ArrowRight size={16} />
+            </Button>
           </div>
-        </section>
+        </form>
+        <footer className="mt-7 flex flex-col justify-between gap-4 border-t border-border pt-5 text-xs text-muted-foreground sm:flex-row">
+          <span className="flex items-start gap-2">
+            <ShieldCheck size={16} className="shrink-0 text-primary" />
+            Nenhum dado ou arquivo será enviado nesta etapa.
+          </span>
+          <a
+            href={clinicContact.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2 text-primary"
+          >
+            <WhatsAppIcon />
+            Falar com a equipe
+          </a>
+        </footer>
       </main>
     </div>
   );
