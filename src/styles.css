@@ -114,6 +114,11 @@
   html {
     scroll-behavior: smooth;
     background: var(--background);
+    scrollbar-width: none;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
   }
 
   body {

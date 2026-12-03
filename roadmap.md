@@ -13,3 +13,4 @@
 - [x] Validar o site no desktop e no celular
 - [ ] Live Google Maps check on the published site
 - [ ] More photos of the doctor at work — waiting on the user's images
+- [x] Ocultar totalmente a barra de rolagem, sem afetar a navegação
