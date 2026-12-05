@@ -24,4 +24,5 @@
 - [x] Criar logo em ouro/aço escovado e bancada ilustrativa sem textos artificiais
 - [x] Refinar fundo fixo e sobreposição dos painéis; conferir mapa e navegação
 - [x] Confirmar materiais efetivamente oferecidos — todos confirmados pelo usuário
+- [x] Colocar exemplos fotográficos por ângulo nos campos de fotos e vídeo da avaliação
 - [x] Incluir todos os materiais confirmados: resina, porcelana feldspática, dissilicato de lítio e zircônia

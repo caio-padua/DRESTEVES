@@ -64,3 +64,4 @@ them unused.
 - Evaluation uses three retained form stages and individually named multipart media fields; document the contract in docs/paxmed-evaluation.md. Why: the external backend can bind each angle without inferring it from filenames.
 - Evaluation location selectors use bundled IBGE state/municipality IDs, clearing the city on state change. Why: complete dependent choices without sending patient data to a third-party API.
 - Evaluation media previews remain in browser memory, with revocable object URLs and no uploads until PaxMed is connected. Why: sensitive patient media must not reach an unconfigured destination.
+- Evaluation media fields show labeled synthetic angle examples until a patient selects a file; examples never populate file inputs. Why: guide framing without confusing illustrative media with patient attachments.
