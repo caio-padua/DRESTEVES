@@ -11,6 +11,16 @@ export interface MediaSlot {
   angle: "front" | "smile" | "close" | "right" | "left" | "upper" | "lower" | "video";
 }
 
+// Photos accept up to three files per angle; the video stays a single file.
+export function mediaLimit(kind: MediaSlot["kind"]): number {
+  return kind === "photo" ? 3 : 1;
+}
+
+// Stable multipart field name for the nth file (0-based) of a slot.
+export function mediaFieldName(slot: Pick<MediaSlot, "key" | "kind">, index: number): string {
+  return mediaLimit(slot.kind) === 1 ? slot.key : `${slot.key}_${index + 1}`;
+}
+
 export const evaluationMedia: Array<MediaSlot> = [
   {
     key: "photo_face_front",

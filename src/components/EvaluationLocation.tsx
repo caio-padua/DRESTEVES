@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { brazilLocations, citiesForState } from "@/lib/evaluation";
 
 export const evaluationFieldClass =
-  "bevel-inset mt-2 min-h-12 w-full rounded-lg border border-input bg-background/70 px-4 py-3 text-base text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50";
+  "bevel-inset mt-2 h-11 w-full rounded-control border border-input bg-background/70 px-4 text-base sm:text-sm text-foreground outline-none transition placeholder:text-muted-foreground/60 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50";
 
 export function EvaluationLocation(): ReactNode {
   const [state, setState] = useState("");

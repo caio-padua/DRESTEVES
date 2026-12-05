@@ -41,11 +41,11 @@ function EvaluationRequest(): ReactNode {
     goal_label: "",
     contact_period_label: "",
   }));
-  const [files, setFiles] = useState<Record<string, File | null>>({});
+  const [files, setFiles] = useState<Record<string, Array<File>>>({});
   const [prepared, setPrepared] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const attachmentCount = Object.values(files).filter((file) => file !== null).length;
+  const attachmentCount = Object.values(files).reduce((total, list) => total + list.length, 0);
 
   function move(next: number): void {
     const form = formRef.current;
@@ -93,8 +93,8 @@ function EvaluationRequest(): ReactNode {
     setPrepared(true);
   }
 
-  function updateFile(key: string, file: File | null): void {
-    setFiles((current) => ({ ...current, [key]: file }));
+  function updateFile(key: string, list: Array<File>): void {
+    setFiles((current) => ({ ...current, [key]: list }));
     setPrepared(false);
   }
 
@@ -258,7 +258,7 @@ function EvaluationRequest(): ReactNode {
               ))}
             </div>
             <p className="mt-4 text-sm text-primary" role="status">
-              {attachmentCount} de {evaluationMedia.length} anexos selecionados
+              {attachmentCount} {attachmentCount === 1 ? "arquivo selecionado" : "arquivos selecionados"}
             </p>
           </section>
           <section data-step="2" hidden={step !== 2} aria-label="Revisar pedido">
@@ -325,7 +325,7 @@ function EvaluationRequest(): ReactNode {
             <ul className="grid gap-3 py-5 text-sm sm:grid-cols-2">
               {evaluationMedia.map((slot) => (
                 <li key={slot.key} className="flex min-w-0 items-center gap-2">
-                  {files[slot.key] !== undefined && files[slot.key] !== null ? (
+                  {(files[slot.key]?.length ?? 0) > 0 ? (
                     <Check size={15} className="shrink-0 text-primary" />
                   ) : (
                     <span className="size-3 shrink-0 rounded-full border border-muted-foreground/50" />
@@ -333,7 +333,9 @@ function EvaluationRequest(): ReactNode {
                   <span className="min-w-0">
                     <span className="block">{slot.title}</span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      {files[slot.key]?.name ?? "Não anexado"}
+                      {(files[slot.key]?.length ?? 0) > 0
+                        ? (files[slot.key] ?? []).map((file) => file.name).join(", ")
+                        : "Não anexado"}
                     </span>
                   </span>
                 </li>

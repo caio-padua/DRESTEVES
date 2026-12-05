@@ -6,7 +6,7 @@ Somente frontend. Não há upload remoto, persistência, autenticação própria
 
 ## Contrato de envio
 
-Ao conectar o endpoint, enviar `new FormData(form)` como `multipart/form-data`. Não definir manualmente Content-Type: o navegador gera o boundary. Campos de foto/vídeo têm um arquivo cada e nomes estáveis, independentes do nome original. Não converter para base64, não inferir ângulos pelo nome do arquivo e não usar um único campo genérico de anexos.
+Ao conectar o endpoint, enviar `new FormData(form)` como `multipart/form-data`. Não definir manualmente Content-Type: o navegador gera o boundary. Cada ângulo de foto aceita até 3 arquivos, enviados como `<campo>_1`, `<campo>_2` e `<campo>_3` (ex.: `photo_smile_close_1`); o vídeo `video_smile` tem um arquivo. Os nomes são estáveis, independentes do nome original. Não converter para base64, não inferir ângulos pelo nome do arquivo e não usar um único campo genérico de anexos.
 
 | Campo               | Tipo / valor                                                            |
 | ------------------- | ----------------------------------------------------------------------- |

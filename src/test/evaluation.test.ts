@@ -49,3 +49,14 @@ describe("Evaluation data binding", () => {
     expect(data.city_name).toBe("Mogi das Cruzes");
   });
 });
+
+describe("media field names", () => {
+  it("gives each of the three photos per angle its own field and keeps the video single", async () => {
+    const { mediaFieldName, mediaLimit } = await import("@/lib/evaluation");
+    expect(mediaLimit("photo")).toBe(3);
+    expect(mediaLimit("video")).toBe(1);
+    expect(mediaFieldName({ key: "photo_smile_close", kind: "photo" }, 0)).toBe("photo_smile_close_1");
+    expect(mediaFieldName({ key: "photo_profile_right", kind: "photo" }, 2)).toBe("photo_profile_right_3");
+    expect(mediaFieldName({ key: "video_smile", kind: "video" }, 0)).toBe("video_smile");
+  });
+});
