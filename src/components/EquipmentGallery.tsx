@@ -21,13 +21,14 @@ export function EquipmentGallery(): ReactNode {
 
   return (
     <div>
-      <div className="bevel-inset grid gap-px overflow-hidden rounded-2xl border border-primary/40 bg-primary/25 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {equipment.map((item, index) => {
           const expanded = selected === index || hovered === index;
           return (
             <div
               key={item.name}
-              className="bg-background"
+              className="equipment-tile bevel-button bg-background"
+              data-expanded={expanded}
               onMouseEnter={() => { setHovered(index); }}
               onMouseLeave={() => { setHovered(null); }}
             >
@@ -38,10 +39,10 @@ export function EquipmentGallery(): ReactNode {
                 onFocus={() => { setHovered(index); }}
                 onBlur={() => { setHovered(null); }}
                 onClick={() => { setSelected(selected === index ? null : index); }}
-                className="flex h-auto min-h-28 w-full justify-between rounded-none px-6 py-6 whitespace-normal text-left hover:bg-secondary"
+                className="flex h-auto min-h-28 w-full justify-between rounded-none px-6 py-6 whitespace-normal text-left text-foreground hover:bg-secondary focus-visible:ring-inset"
               >
                 <span className="font-display text-2xl">{item.name}</span>
-                <span className="bevel-button ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-primary">
+                <span className="bevel-inset ml-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-primary/40 text-primary">
                   {expanded ? <Minus size={17} /> : <Plus size={17} />}
                 </span>
               </Button>

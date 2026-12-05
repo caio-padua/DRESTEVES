@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Refinar botões retangulares com relevo 3D, levitação e prévias de equipamentos por mouse, foco e toque
 - [x] Atualizar a capa para Dr. Bruno Esteves · Brasil e 20 anos de excelência
 - [x] Criar marca em aço escovado no canto superior direito
 - [x] Iluminar os painéis com contornos dourados e relevo mais marcante
