@@ -57,7 +57,7 @@ them unused.
 - Scroll reveal animations use src/components/Reveal.tsx (IntersectionObserver). Why: one consistent sliding effect.
 - Keep clinic contact and direction URLs in one shared module; contact buttons and map must use the same destination.
 - Equipment previews use accessible buttons with hover, focus and persistent tap selection; all visitors can inspect the same imagery.
-- Raised controls and equipment tiles share semantic floating-bevel tokens in the global stylesheet; preserve reduced-motion overrides. Why: consistent depth without changing interaction behavior.
+- Raised controls and equipment tiles share semantic floating-bevel tokens in the global stylesheet; every raised control also shares one height and typography constant in src/lib/control.ts, and preserve reduced-motion overrides. Why: consistent discreet depth without changing interaction behavior.
 - Embed Google Maps only on credential-free app origins; local and credential-bearing previews retain a directions link to protect preview credentials.
 - Social channels (WhatsApp, Telegram, Instagram) live in src/components/SocialLinks.tsx with simple-icons glyphs and URLs from src/lib/clinic-contact.ts. Why: one source for every contact button.
 - Home sections use HomeLayers with height-aware sticky offsets over a fixed photographic backdrop; retain normal scroll for tall panels. Why: panels overlap without hiding their lower content.

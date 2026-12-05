@@ -4,6 +4,7 @@ import { Camera, Check, Film, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { mediaError } from "@/lib/evaluation";
 import type { MediaSlot } from "@/lib/evaluation";
+import { controlClass } from "@/lib/control";
 import frontExample from "@/assets/evaluation-example-front.webp.asset.json";
 import smileExample from "@/assets/evaluation-example-smile.webp.asset.json";
 import closeExample from "@/assets/evaluation-example-close.webp.asset.json";
@@ -165,7 +166,7 @@ export function EvaluationMedia({
           <Button
             type="button"
             variant="outline"
-            className="bevel-button min-h-11 flex-1 text-xs"
+            className={`bevel-button flex-1 ${controlClass}`}
             onClick={() => inputRef.current?.click()}
           >
             <Upload size={15} />
@@ -180,7 +181,7 @@ export function EvaluationMedia({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-11 w-11"
+              className="h-10 w-10"
               title={`Remover ${slot.title}`}
               aria-label={`Remover ${slot.title}`}
               onClick={remove}

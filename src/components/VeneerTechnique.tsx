@@ -5,6 +5,7 @@ import { ArrowUpRight, Layers, FlaskConical, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { controlClass } from "@/lib/control";
 
 const materials = veneerMaterials;
 
@@ -82,7 +83,7 @@ export function VeneerTechnique(): ReactNode {
       </Tabs>
       <div className="mt-10 grid gap-6 border-t border-primary/25 pt-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Seu sorriso não precisa parecer com o de outra pessoa. Precisa fazer sentido para você. A avaliação reúne seus desejos e o que é clinicamente adequado.</p>
-        <Button asChild className="bevel-button bevel-gold h-auto whitespace-normal px-6 py-4"><Link to="/avaliacao">Planejar meu sorriso <ArrowUpRight size={18} /></Link></Button>
+        <Button asChild className={`bevel-button bevel-gold ${controlClass}`}><Link to="/avaliacao">Planejar meu sorriso <ArrowUpRight size={16} /></Link></Button>
       </div>
       <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
         <a href="https://www.mouthhealthy.org/all-topics-a-z/veneers" target="_blank" rel="noreferrer" className="underline underline-offset-4">Referência: ADA · facetas</a>

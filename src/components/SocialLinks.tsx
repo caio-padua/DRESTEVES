@@ -32,10 +32,10 @@ export function SocialRow(): ReactNode {
           href={channel.href}
           target="_blank"
           rel="noreferrer"
-          className="bevel-button group flex items-center gap-3 rounded-full border-primary/45 bg-card py-2 pr-6 pl-2 text-xs tracking-[0.18em] uppercase"
+          className="bevel-button group flex h-10 items-center gap-2 rounded-full border-primary/45 bg-card pr-4 pl-1 text-[0.68rem] font-medium tracking-[0.16em] whitespace-nowrap uppercase"
         >
-          <span className="bevel-inset flex h-11 w-11 items-center justify-center rounded-full bg-gold text-primary-foreground transition group-hover:scale-105">
-            <BrandIcon icon={channel.icon} />
+          <span className="bevel-inset flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold text-primary-foreground transition group-hover:scale-105">
+            <BrandIcon icon={channel.icon} size={16} />
           </span>
           {channel.name}
         </a>
@@ -59,9 +59,9 @@ export function SocialDock(): ReactNode {
           title={channel.name}
           tabIndex={open ? 0 : -1}
           style={{ transitionDelay: open ? `${(socialChannels.length - index) * 50}ms` : "0ms" }}
-          className="social-dock-item bevel-button bevel-gold flex h-12 w-12 items-center justify-center rounded-full ring-2 ring-background"
+          className="social-dock-item bevel-button bevel-gold flex h-10 w-10 items-center justify-center rounded-full ring-2 ring-background"
         >
-          <BrandIcon icon={channel.icon} />
+          <BrandIcon icon={channel.icon} size={18} />
         </a>
       ))}
       <button
@@ -69,9 +69,9 @@ export function SocialDock(): ReactNode {
         onClick={() => { setOpen((value) => !value); }}
         aria-expanded={open}
         aria-label={open ? "Fechar contatos" : "Abrir contatos: WhatsApp, Telegram e Instagram"}
-        className="bevel-button bevel-gold flex h-16 w-16 items-center justify-center rounded-full ring-4 ring-background"
+        className="bevel-button bevel-gold flex h-12 w-12 items-center justify-center rounded-full ring-4 ring-background"
       >
-        {open ? <X size={26} /> : <MessageCircle size={28} />}
+        {open ? <X size={20} /> : <MessageCircle size={22} />}
       </button>
     </div>
   );

@@ -11,6 +11,7 @@ import { VeneerTechnique } from "@/components/VeneerTechnique";
 import logo from "@/assets/dr-esteves-logo.png.asset.json";
 import digitalBench from "@/assets/clinic-digital-workbench.jpg.asset.json";
 import { clinicContact } from "@/lib/clinic-contact";
+import { controlClass } from "@/lib/control";
 import portrait from "@/assets/dr-esteves-portrait-v3.jpg.asset.json";
 import consultorio from "@/assets/consultorio-panoramico.jpg";
 import printer from "@/assets/printer-3d.jpg.asset.json";
@@ -111,7 +112,7 @@ function Index(): ReactNode {
           <div className="flex shrink-0 items-center gap-2">
             <Link
               to="/acesso"
-              className="bevel-button hidden rounded-lg px-4 py-2.5 text-[0.65rem] tracking-[0.2em] text-foreground uppercase md:inline-flex"
+              className={`bevel-button hidden text-foreground md:inline-flex ${controlClass}`}
             >
               Área restrita
             </Link>
@@ -119,7 +120,7 @@ function Index(): ReactNode {
               href={clinicContact.whatsapp}
               target="_blank"
               rel="noreferrer"
-              className="bevel-button bevel-gold inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-[0.65rem] font-semibold tracking-[0.1em] uppercase"
+              className={`bevel-button bevel-gold inline-flex ${controlClass}`}
             >
               <WhatsAppIcon /> <span className="hidden sm:inline">Contato</span>
             </a>
@@ -154,13 +155,13 @@ function Index(): ReactNode {
             <div className="mt-10 flex flex-wrap gap-4">
               <Link
                 to="/avaliacao"
-                className="bevel-button bevel-gold inline-flex items-center gap-3 rounded-xl px-7 py-4 text-xs font-semibold tracking-[0.22em] uppercase"
+                className={`bevel-button bevel-gold inline-flex ${controlClass}`}
               >
                 Solicitar avaliação estética <ArrowUpRight size={17} />
               </Link>
               <Link
                 to="/acesso"
-                className="bevel-button inline-flex items-center rounded-xl px-7 py-4 text-xs tracking-[0.22em] text-foreground uppercase"
+                className={`bevel-button inline-flex text-foreground ${controlClass}`}
               >
                 Portal do paciente
               </Link>
@@ -344,7 +345,7 @@ function Index(): ReactNode {
             <p className="mx-auto mt-6 max-w-2xl px-6 leading-relaxed text-muted-foreground">Imagine sorrir sem esconder o que sente. Conte o que gostaria de mudar: o primeiro passo é conhecer as possibilidades para você.</p>
             <p className="mt-4 px-6 text-sm text-muted-foreground">Base em Mogi das Cruzes · Atendimento também em São Paulo</p>
             <div className="mt-10 flex flex-wrap justify-center gap-4 px-6">
-              <Button asChild size="lg" className="bevel-button bevel-gold h-auto rounded-xl px-7 py-4">
+              <Button asChild className={`bevel-button bevel-gold ${controlClass}`}>
                 <Link to="/avaliacao">Solicitar avaliação estética</Link>
               </Button>
 

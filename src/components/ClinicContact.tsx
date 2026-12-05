@@ -4,6 +4,7 @@ import { Building2, MapPin, Navigation } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/SocialLinks";
 import { clinicContact, clinicDirections } from "@/lib/clinic-contact";
+import { controlClass } from "@/lib/control";
 
 export function ClinicContact(): ReactNode {
   const [mapAvailable, setMapAvailable] = useState(false);
@@ -35,10 +36,10 @@ export function ClinicContact(): ReactNode {
           <a href={clinicContact.whatsapp} target="_blank" rel="noreferrer"><WhatsAppIcon />{clinicContact.phone}</a>
         </Button>
         <div className="mt-8 flex flex-wrap gap-4">
-          <Button asChild variant="outline" size="lg" className="bevel-button rounded-xl bg-transparent">
+          <Button asChild variant="ghost" className={`bevel-button text-foreground ${controlClass}`}>
             <a href={clinicDirections.google} target="_blank" rel="noreferrer"><MapPin />Google Maps</a>
           </Button>
-          <Button asChild variant="outline" size="lg" className="bevel-button rounded-xl bg-transparent">
+          <Button asChild variant="ghost" className={`bevel-button text-foreground ${controlClass}`}>
             <a href={clinicDirections.waze} target="_blank" rel="noreferrer"><Navigation />Waze</a>
           </Button>
         </div>

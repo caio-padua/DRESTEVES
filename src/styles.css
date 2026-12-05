@@ -16,6 +16,7 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --radius-control: 6px;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -83,12 +84,12 @@
   --shadow-bevel: inset 0 1px 0 oklch(0.98 0.02 85 / 30%), inset 0 -2px 0 oklch(0.04 0 0 / 70%), 0 12px 26px oklch(0.03 0 0 / 48%), 0 0 18px oklch(0.79 0.085 82 / 8%);
   --shadow-bevel-hover: inset 0 1px 0 oklch(0.98 0.02 85 / 38%), inset 0 -1px 0 oklch(0.04 0 0 / 65%), 0 18px 36px oklch(0.03 0 0 / 55%), 0 0 24px oklch(0.79 0.085 82 / 16%);
   --shadow-bevel-active: inset 0 4px 10px oklch(0.03 0 0 / 65%), inset 0 -1px 0 oklch(0.96 0.01 85 / 12%), 0 3px 8px oklch(0.03 0 0 / 30%);
-  --bevel-highlight: oklch(0.95 0.025 85 / 65%);
-  --bevel-edge: oklch(0.1 0.002 250 / 90%);
-  --shadow-floating: inset 2px 2px 0 var(--bevel-highlight), inset -2px -3px 0 var(--bevel-edge), 0 4px 0 var(--bevel-edge), 0 14px 18px -8px oklch(0.03 0 0 / 85%), 0 24px 38px -12px oklch(0.03 0 0 / 65%);
-  --shadow-floating-hover: inset 2px 2px 0 var(--bevel-highlight), inset -2px -3px 0 var(--bevel-edge), 0 5px 0 var(--bevel-edge), 0 22px 24px -10px oklch(0.03 0 0 / 90%), 0 35px 48px -14px oklch(0.03 0 0 / 70%), 0 0 0 1px var(--primary);
+  --bevel-highlight: oklch(0.95 0.025 85 / 26%);
+  --bevel-edge: oklch(0.1 0.002 250 / 55%);
+  --shadow-floating: inset 0 1px 0 var(--bevel-highlight), inset 0 -1px 0 var(--bevel-edge), 0 8px 16px -10px oklch(0.03 0 0 / 72%), 0 14px 24px -16px oklch(0.03 0 0 / 48%);
+  --shadow-floating-hover: inset 0 1px 0 var(--bevel-highlight), inset 0 -1px 0 var(--bevel-edge), 0 14px 22px -12px oklch(0.03 0 0 / 78%), 0 22px 34px -18px oklch(0.03 0 0 / 52%), 0 0 0 1px var(--primary);
   --shadow-inset: inset 0 2px 12px oklch(0.03 0 0 / 48%), inset 0 1px 0 oklch(0.96 0.01 85 / 10%);
-  --gradient-gold: linear-gradient(135deg, oklch(0.6 0.085 72), oklch(0.88 0.09 86) 48%, oklch(0.67 0.085 76));
+  --gradient-gold: linear-gradient(150deg, oklch(0.68 0.085 76), oklch(0.83 0.07 85) 55%, oklch(0.74 0.08 80));
   --gradient-bevel: linear-gradient(145deg, oklch(0.43 0.003 250), oklch(0.24 0.002 250));
   --gradient-panel: linear-gradient(150deg, oklch(0.4 0.003 250 / 97%), oklch(0.27 0.002 250 / 97%) 55%, oklch(0.32 0.003 250 / 98%));
   --shade-bl1: oklch(0.97 0.007 95);
@@ -177,28 +178,28 @@
   border: 1px solid var(--panel-border);
   background-image: var(--gradient-bevel);
   box-shadow: var(--shadow-floating);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 
   &:not(.rounded-full) {
-    border-radius: 3px;
+    border-radius: var(--radius-control);
   }
 
   &:hover,
   &:focus-visible {
-    transform: translateY(-7px);
+    transform: translateY(-4px);
     border-color: var(--primary);
     box-shadow: var(--shadow-floating-hover);
   }
 
   &:active {
-    transform: translateY(1px);
+    transform: translateY(0);
     box-shadow: var(--shadow-bevel-active);
   }
 }
 
 @utility bevel-gold {
-  border-color: oklch(0.88 0.08 85 / 55%);
+  border-color: oklch(0.88 0.08 85 / 38%);
   background-image: var(--gradient-gold);
   color: var(--primary-foreground);
 }
@@ -234,7 +235,7 @@
 }
 
 .equipment-tile[data-expanded="true"] {
-  transform: translateY(-7px);
+  transform: translateY(-4px);
   box-shadow: var(--shadow-floating-hover);
   border-color: var(--primary);
 }

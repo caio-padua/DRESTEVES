@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactNode, SubmitEvent } from "react";
+import { controlClass } from "@/lib/control";
 import portrait from "@/assets/dr-esteves-portrait-v3.jpg.asset.json";
 
 export const Route = createFileRoute("/acesso")({
@@ -41,7 +42,7 @@ function Acesso(): ReactNode {
             Dr. <span className="text-gold">Esteves</span>
           </Link>
           <h1 className="mt-10 font-display text-4xl">Área restrita</h1>
-          <div className="mt-8 grid grid-cols-2 border border-border">
+          <div className="mt-8 grid grid-cols-2 overflow-hidden rounded-control border border-border">
             {(["paciente", "clinica"] as const).map((p) => (
               <button
                 key={p}
@@ -50,7 +51,7 @@ function Acesso(): ReactNode {
                   setProfile(p);
                   setMessage("");
                 }}
-                className={`py-3 text-xs tracking-[0.25em] uppercase transition-colors ${
+                className={`h-10 text-[0.68rem] font-medium tracking-[0.16em] uppercase transition-colors ${
                   profile === p ? "bg-gold text-primary-foreground" : "text-muted-foreground"
                 }`}
               >
@@ -65,7 +66,7 @@ function Acesso(): ReactNode {
               </span>
               <input
                 required
-                className="mt-2 w-full border border-input bg-transparent px-4 py-3 outline-hidden focus:border-primary"
+                className="mt-2 h-10 w-full border border-input bg-transparent px-3 text-sm outline-hidden focus:border-primary"
               />
             </label>
             <label className="block">
@@ -73,12 +74,12 @@ function Acesso(): ReactNode {
               <input
                 required
                 type="password"
-                className="mt-2 w-full border border-input bg-transparent px-4 py-3 outline-hidden focus:border-primary"
+                className="mt-2 h-10 w-full border border-input bg-transparent px-3 text-sm outline-hidden focus:border-primary"
               />
             </label>
             <button
               type="submit"
-              className="w-full bg-gold py-4 text-xs font-medium tracking-[0.3em] text-primary-foreground uppercase"
+              className={`bevel-button bevel-gold inline-flex w-full ${controlClass}`}
             >
               Entrar
             </button>

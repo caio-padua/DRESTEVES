@@ -8,6 +8,7 @@ import { EvaluationMedia } from "@/components/EvaluationMedia";
 import { evaluationData, evaluationMedia } from "@/lib/evaluation";
 import { WhatsAppIcon } from "@/components/SocialLinks";
 import { clinicContact } from "@/lib/clinic-contact";
+import { controlClass } from "@/lib/control";
 
 export const Route = createFileRoute("/avaliacao")({
   head: () => ({
@@ -107,7 +108,7 @@ function EvaluationRequest(): ReactNode {
             </span>
             <span className="text-steel font-display text-xl sm:text-2xl">Dr. Esteves</span>
           </Link>
-          <Button asChild variant="outline" className="bevel-button min-h-11 text-xs">
+          <Button asChild variant="outline" className={`bevel-button ${controlClass}`}>
             <Link to="/">
               <ArrowLeft size={15} />
               Voltar ao site
@@ -367,7 +368,7 @@ function EvaluationRequest(): ReactNode {
               <Button
                 type="button"
                 variant="outline"
-                className="bevel-button min-h-12"
+                className={`bevel-button ${controlClass}`}
                 onClick={() => {
                   move(step - 1);
                 }}
@@ -380,7 +381,7 @@ function EvaluationRequest(): ReactNode {
             )}
             <Button
               type="submit"
-              className="bevel-button bevel-gold h-auto min-h-12 max-w-[70%] px-5 py-3 text-sm whitespace-normal"
+              className={`bevel-button bevel-gold max-w-full ${controlClass}`}
             >
               {step === 0
                 ? "Continuar para fotos"
