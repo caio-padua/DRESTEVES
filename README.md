@@ -1,24 +1,108 @@
-# Dr. Bruno Esteves Estética Dental
+# Dr. Esteves — Odontologia e Estética de Precisão
 
-Consegue criar um site na odontologia, mas todo o motor vai ser ligado ao PaxMed. Então eu vou criar todo o backend. Agora, tem que ter o login, a senha dos clientes e da clínica. Da clínica e do cliente que vai ter acesso aos . Você precisa me fazer algo que seja aquele painel no fundo, coloque temas da odontologia, de sofisticação, pegue aparelhos, mas ele mexe com a odontologia estética. Então ele- A área dele é facetas de porcelana. Então eu coloquei algumas fotos, quero que você abra, mas não coloque as legendas, tire tudo, pegue só o contorno e coloque no fundo de consultórios elegantes, enfim, uma área de depoimentos, que ele atende muitas celebridades, pra colocar no campo diz, e dos antes e depois de facetas e de dentes, e ele abraçado com muitas celebridades, ele tem uma área também. E que deslize de acordo com, igual o modelo do Pax Med, tá? Mas algo rebuscado. Coloque odontologia, coisas da odontologia, aparelhos, pesquise aparelhos sofisticados da estética odontológica, como extratores que fazem extração, aparelhos 3D de facetas 3D. E o site será www.drbrunoEsteves.com.br, com S no final, .com.br. Tá?
+Site institucional do consultório de odontologia estética do Dr. Bruno Esteves, com foco em
+facetas de porcelana e lentes de contato dental. O domínio de produção é
+[www.dresteves.com.br](https://www.dresteves.com.br).
 
-This project was built with [Lovable](https://lovable.dev).
+Todo o motor do produto (autenticação, cadastros, histórico clínico e agendamentos) pertence ao
+**PaxMed**, o backend construído pelo responsável do consultório. Este repositório contém apenas a
+camada de apresentação: páginas, formulários, ilustrações e o contrato de envio da avaliação
+estética. Não há banco de dados, sessão ou login próprio neste projeto.
 
-## Build with Lovable
+## Rotas
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/7c2260fa-b65a-4493-910b-93c25c681b56).
+| Rota         | Conteúdo                                                            |
+| ------------ | ------------------------------------------------------------------- |
+| `/`          | Apresentação completa do consultório, em painéis sobrepostos         |
+| `/avaliacao` | Solicitação de avaliação estética em três etapas, com fotos e vídeo  |
+| `/acesso`    | Entrada separada para paciente e para clínica (ligada ao PaxMed)     |
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Seções da página inicial
 
-## Development
+1. **Início** — chamada principal, marca metálica e atalhos para contato e avaliação.
+2. **Consultório panorâmico** — ambiente ilustrado com cadeira odontológica moderna e vista da cidade.
+3. **Facetas** — apresentação do trabalho em facetas e lentes de contato dental.
+4. **Técnica** — materiais, escalas de cor e adesão, em abas (Materiais / Cores / Adesão).
+5. **Tecnologia** — galeria de equipamentos que abre imagem e descrição ao passar o mouse, focar pelo teclado ou tocar.
+6. **Antes e depois** — casos de facetas e harmonização do sorriso.
+7. **Pacientes e amigos** — galeria de personalidades atendidas, com nome e arroba do Instagram.
+8. **Depoimentos** — avaliações de pacientes.
+9. **Contato e como chegar** — endereço, telefone, WhatsApp, Telegram, Instagram, Google Maps e rotas para Google Maps e Waze.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Contato do consultório
+
+- **Endereço:** Rua Prefeito Carlos Lopes, 703 — Sala 1412, Helbor Dual Patteo Mogilar
+- **Bairro:** Vila Mogilar, Mogi das Cruzes — SP · CEP 08773-490
+- **Telefone / WhatsApp:** (11) 96461-9998
+- **Instagram:** @dr.esteves
+- **Telegram:** contato pelo mesmo número
+
+Endereço, telefone e destinos de rota ficam em um único módulo, `src/lib/clinic-contact.ts`, usado
+por todos os botões de contato, pelo mapa e pelos links de navegação. Os canais sociais ficam em
+`src/components/SocialLinks.tsx`.
+
+## Materiais e cores apresentados
+
+O catálogo de materiais fica em `src/lib/veneer-materials.ts` e é apresentado como referência
+aproximada de tela — a escolha final de shade e material é clínica:
+
+- Resina composta
+- Porcelana feldspática
+- Dissilicato de lítio
+- Zircônia
+
+As escalas de cor exibidas incluem BL1 a BL4 (branco clínico, mais claro ao mais saturado) e
+referências da escala A/B, como A1 e B1.
+
+## Avaliação estética
+
+`src/routes/avaliacao.tsx` conduz o pedido em três etapas: **Seus dados**, **Fotos e vídeo** e
+**Revisar pedido**.
+
+- Estado e cidade são seletores encadeados com dados oficiais do IBGE
+  (`src/data/brazil-locations.json`); trocar o estado limpa a cidade.
+- Cada ângulo tem um campo de arquivo próprio e nome estável, para que o backend associe o anexo
+  sem deduzir pelo nome do arquivo: `photo_face_front`, `photo_smile_front`, `photo_smile_close`,
+  `photo_profile_right`, `photo_profile_left`, `photo_teeth_upper`, `photo_teeth_lower` e
+  `video_smile`.
+- Cada campo mostra um exemplo ilustrativo de enquadramento até o paciente escolher o próprio
+  arquivo; os exemplos nunca preenchem o campo.
+- As prévias vivem apenas na memória do navegador, com URLs revogáveis. Nenhum arquivo é enviado
+  enquanto o endpoint do PaxMed não estiver conectado.
+
+O contrato multipart completo, os limites de tamanho e as regras de revalidação e privacidade que o
+backend precisa aplicar estão em [`docs/paxmed-evaluation.md`](docs/paxmed-evaluation.md).
+
+## Stack
+
+- TanStack Start v1 (React 19, Vite 8) com rotas em `src/routes`
+- Tailwind CSS v4 configurado em `src/styles.css`, com tokens de cor, relevo e sombra
+- Componentes de interface em `src/components/ui` (Radix UI + shadcn)
+- Formulários com react-hook-form e zod; carrosséis com embla-carousel-react
+- Ícones de marca social via simple-icons
+
+## Desenvolvimento
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+| Comando          | Ação                                                        |
+| ---------------- | ----------------------------------------------------------- |
+| `npm run dev`     | Servidor local de desenvolvimento                           |
+| `npm run build`   | Build de produção                                           |
+| `npm run lint`    | ESLint e Oxlint com o conjunto de regras estrito do projeto |
+| `npm run test`    | Testes com Vitest                                           |
+| `npm run format`  | Prettier em todo o projeto                                  |
+
+Os testes em `src/test` cobrem roteamento, dados de contato, localização da avaliação, catálogo de
+materiais e as regras da avaliação.
+
+## Observações
+
+- O mapa do Google Maps usa uma chave publicável apenas em origens sem credenciais; em ambiente
+  local e em prévias com credenciais, o bloco mostra um link de rota em vez do mapa embutido.
+- As ilustrações de bancada e equipamentos são geradas para o projeto e não contêm livros, textos,
+  marcas ou pessoas, para manter o aspecto de ambiente real.
+- A sincronização com o Lovable mantém o `main` deste repositório alinhado ao editor.
