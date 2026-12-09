@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Aproximar dentes dos botões de cor e alinhar sua borda esquerda à dos botões de alteração
 - [x] Criar avaliação clínica demonstrativa para escolher simulação, revisar plano e preparar envio ao paciente via PaxMed
 - [ ] Entregar o plano ao paciente pelo PaxMed — aguardando endpoint autenticado e contrato de confirmação de envio
 - [x] Compactar alterações em 15%, alinhar seletores à direita, usar “Misto” e criar abas deslizantes Cores/Materiais/Adesão

@@ -301,9 +301,9 @@
 .technique-tabs-list[data-active="adesao"]::before { transform: translateX(200%); }
 .technique-tabs-list > [role="tab"] { position: relative; z-index: 1; background: transparent; box-shadow: none; }
 .technique-tabs-list > [role="tab"][data-state="active"] { background: transparent; color: var(--foreground); box-shadow: none; }
-.shade-option { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .25rem; min-width: 0; height: 3rem; }
-.shade-option .shade-sample { width: 78%; justify-self: end; height: 2rem; padding-inline: .25rem; font-size: .66rem; }
-.shade-tooth-float { display: block; width: 2rem; height: 2.8rem; }
+.shade-option { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .25rem; min-width: 0; height: 3rem; }
+.shade-option .shade-sample { grid-column: 2; width: 78%; justify-self: end; height: 2rem; padding-inline: .25rem; font-size: .66rem; }
+.shade-tooth-float { position: absolute; top: 50%; left: 15%; display: block; width: 2rem; height: 2.8rem; transform: translateY(-50%); }
 .shade-tooth-float > span { display: block; width: 100%; height: 100%; animation: shadeToothBreath 7000ms ease-in-out infinite; }
 .shade-tooth-float img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.1); filter: drop-shadow(0 5px 4px var(--shade-shadow)); }
 .shade-tooth-float:hover img,
