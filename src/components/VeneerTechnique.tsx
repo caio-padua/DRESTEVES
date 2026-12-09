@@ -25,6 +25,7 @@ const shades = [
 ];
 
 export function VeneerTechnique(): ReactNode {
+  const [section, setSection] = useState("cores");
   const [shadeIndex, setShadeIndex] = useState(1);
   const [conditionIndex, setConditionIndex] = useState(0);
   const [variant, setVariant] = useState<"feminino" | "masculino">("feminino");
@@ -39,10 +40,10 @@ export function VeneerTechnique(): ReactNode {
         </div>
         <p className="max-w-xl leading-relaxed text-muted-foreground">Não é apenas deixar os dentes mais brancos. É encontrar a combinação de material, forma e luz que valoriza a sua expressão.</p>
       </div>
-      <Tabs defaultValue="materiais">
-        <TabsList className="mb-10 grid h-auto w-full grid-cols-3 rounded-lg bg-background/60 p-1 md:w-fit">
-          <TabsTrigger value="materiais" className="gap-2 px-3 py-3"><Layers size={16} />Materiais</TabsTrigger>
+      <Tabs value={section} onValueChange={setSection}>
+        <TabsList data-active={section} className="technique-tabs-list mb-10 grid h-auto w-full grid-cols-3 rounded-lg bg-background/60 p-1 md:w-fit">
           <TabsTrigger value="cores" className="gap-2 px-3 py-3"><Sparkles size={16} />Cores</TabsTrigger>
+          <TabsTrigger value="materiais" className="gap-2 px-3 py-3"><Layers size={16} />Materiais</TabsTrigger>
           <TabsTrigger value="adesao" className="gap-2 px-3 py-3"><FlaskConical size={16} />Adesão</TabsTrigger>
         </TabsList>
         <TabsContent value="materiais">
@@ -102,7 +103,7 @@ export function VeneerTechnique(): ReactNode {
             ))}
           </div>
           <p className="mb-1 text-xs font-semibold text-muted-foreground uppercase">Alteração no antes</p>
-          <div role="group" aria-label="Alterações do sorriso antes das lentes" className="smile-selector-grid mb-2">
+          <div role="group" aria-label="Alterações do sorriso antes das lentes" className="smile-selector-grid condition-selector-grid mb-2">
             {smileConditions.map((item, index) => <Button key={item.code} variant="ghost" aria-pressed={conditionIndex === index} onClick={() => { setConditionIndex(index); }} className={`bevel-button ${controlClass} min-w-0 px-1 tracking-normal ${conditionIndex === index ? "bevel-gold" : ""}`}>{item.shortLabel}</Button>)}
           </div>
           </>} example={

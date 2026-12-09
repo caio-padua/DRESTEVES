@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Compactar alterações em 15%, alinhar seletores à direita, usar “Misto” e criar abas deslizantes Cores/Materiais/Adesão
 - [ ] Ligar cobrança PIX e desbloqueio do upload ao Replit — aguardando endpoint e confirmação da conta recebedora; nenhuma cobrança simulada
 - [x] Calcular preço da simulação como dez vezes a média de três chamadas reais e documentar câmbio e limitações
 - [x] Colocar coroas renderizadas flutuantes à esquerda das cores e dividir ajustes/upload em dois painéis compactos com download

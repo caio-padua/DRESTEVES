@@ -280,6 +280,27 @@
 .shade-glass::after { content: ""; position: absolute; inset: 1px 1px 50%; border-radius: 5px 5px 2px 2px; background: linear-gradient(160deg, color-mix(in oklab, var(--shade-highlight) 22%, transparent), transparent); pointer-events: none; }
 .smile-selector-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .375rem; max-width: 38rem; }
 .smile-selector-grid > button { height: 2rem; font-size: .66rem; }
+.smile-adjustments .condition-selector-grid > button { width: 85%; justify-self: end; }
+.technique-tabs-list { position: relative; isolation: isolate; }
+.technique-tabs-list::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: .25rem;
+  bottom: .25rem;
+  left: .25rem;
+  width: calc((100% - .5rem) / 3);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-control);
+  background-image: var(--gradient-bevel);
+  box-shadow: var(--shadow-floating);
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+.technique-tabs-list[data-active="cores"]::before { transform: translateX(0); }
+.technique-tabs-list[data-active="materiais"]::before { transform: translateX(100%); }
+.technique-tabs-list[data-active="adesao"]::before { transform: translateX(200%); }
+.technique-tabs-list > [role="tab"] { position: relative; z-index: 1; background: transparent; box-shadow: none; }
+.technique-tabs-list > [role="tab"][data-state="active"] { background: transparent; color: var(--foreground); box-shadow: none; }
 .shade-option { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .25rem; min-width: 0; height: 3rem; }
 .shade-option .shade-sample { width: 78%; justify-self: end; height: 2rem; padding-inline: .25rem; font-size: .66rem; }
 .shade-tooth-float { display: block; width: 2rem; height: 2.8rem; }
@@ -445,7 +466,8 @@
   .equipment-detail,
   .social-dock-item,
   .backdrop-digital,
-  .bevel-button {
+  .bevel-button,
+  .technique-tabs-list::before {
     transition: none;
   }
 
