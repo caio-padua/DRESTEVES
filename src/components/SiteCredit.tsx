@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { siteCredit } from "@/lib/site-credit";
 import { PaxmedRasterGlow } from "@/components/PaxmedRasterGlow";
+import { PaxmedSymbolGlow } from "@/components/PaxmedSymbolGlow";
 
 // Discreet but legible footer credit. The owner-supplied symbol and the rendered
 // champagne-gold logos remain links with complete accessible names.
@@ -25,11 +26,7 @@ export function SiteCredit({ children }: { children?: ReactNode }): ReactNode {
               : "justify-self-end lg:col-start-3 lg:row-start-1"
           }`}
         >
-          <PaxmedRasterGlow
-            src={link.symbol}
-            alt=""
-            className="pax-credit-symbol"
-          />
+          <PaxmedSymbolGlow src={link.symbol} size={44} />
           <span className="pax-credit-copy min-w-0">
             <span className="block text-[0.58rem] leading-none text-muted-foreground uppercase">
               Designed by
@@ -40,7 +37,12 @@ export function SiteCredit({ children }: { children?: ReactNode }): ReactNode {
               className="pax-credit-logo"
             />
             <span className="pax-credit-subtitle">
-              {link.subtitle}
+              {link.subtitleLines.map((line, lineIndex) => (
+                <span key={line} className="block">
+                  {lineIndex > 0 ? " " : ""}
+                  {line}
+                </span>
+              ))}
             </span>
           </span>
         </a>
