@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Refinar acesso: moldura dourada completa e cenário limpo ao pôr do sol inspirado no Mogilar
+- [x] Verificar acesso, troca de perfil e selos de segurança no celular e computador
 - [x] Refinar botões retangulares com relevo 3D, levitação e prévias de equipamentos por mouse, foco e toque
 - [x] Atualizar a capa para Dr. Bruno Esteves · Brasil e 20 anos de excelência
 - [x] Criar marca em aço escovado no canto superior direito

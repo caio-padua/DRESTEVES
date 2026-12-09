@@ -3,10 +3,13 @@ import { useState } from "react";
 import type { ReactNode, SubmitEvent } from "react";
 import { ArrowLeft, Building2, Eye, EyeOff, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
 import { controlClass } from "@/lib/control";
+import { Button } from "@/components/ui/button";
+import { clinicContact } from "@/lib/clinic-contact";
 import { accessProfiles, securityBadges } from "@/lib/access-security";
 import type { AccessProfile } from "@/lib/access-security";
 import logo from "@/assets/dr-esteves-logo.png.asset.json";
-import backdrop from "@/assets/clinic-treatment-workbench.jpg.asset.json";
+import backdrop from "@/assets/access-mogilar-sunset-wide.jpg.asset.json";
+import mobileBackdrop from "@/assets/access-mogilar-sunset-mobile.jpg.asset.json";
 
 export const Route = createFileRoute("/acesso")({
   head: () => ({
@@ -40,31 +43,40 @@ function Acesso(): ReactNode {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden text-foreground">
-      <img src={backdrop.url} alt="" className="fixed inset-0 h-full w-full object-cover" />
-      <div className="fixed inset-0 bg-background/70" aria-hidden />
-      <div className="fixed inset-0 bg-linear-to-b from-background/40 via-transparent to-background" aria-hidden />
+    <main className="access-page relative min-h-screen overflow-hidden text-foreground">
+      <picture className="access-scenery">
+        <source media="(max-width: 639px)" srcSet={mobileBackdrop.url} />
+        <img src={backdrop.url} alt="Cenário ilustrativo de consultório com cadeira odontológica e vista de Mogi das Cruzes ao pôr do sol" className="h-full w-full object-cover" />
+      </picture>
+      <div className="access-scenery-shade" aria-hidden />
 
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+      <header className="relative z-10 mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-5 sm:px-8 sm:py-7">
         <Link to="/" className="flex min-w-0 items-center gap-3">
           <img src={logo.url} alt="" className="h-11 w-11 shrink-0" />
           <span className="min-w-0">
-            <span className="block truncate font-display text-xl tracking-[0.2em] text-steel uppercase">Dr. Esteves</span>
-            <span className="block truncate text-[0.6rem] tracking-[0.3em] text-muted-foreground uppercase">Odontologia e Estética de Precisão</span>
+            <span className="block truncate font-display text-2xl text-gold uppercase sm:text-3xl">Dr. Esteves</span>
+            <span className="block text-[0.55rem] leading-relaxed text-foreground/85 uppercase sm:text-[0.65rem]">Odontologia e Estética de Precisão</span>
           </span>
         </Link>
-        <Link to="/" className="hidden items-center gap-2 text-[0.68rem] tracking-[0.3em] text-muted-foreground uppercase hover:text-primary sm:flex">
-          <ArrowLeft className="h-3.5 w-3.5" /> Voltar ao site
+        <Link to="/" aria-label="Voltar ao site" className="flex h-10 shrink-0 items-center gap-2 text-xs text-foreground hover:text-primary">
+          <ArrowLeft className="h-4 w-4" /><span className="hidden sm:inline">Voltar ao site</span>
         </Link>
       </header>
 
-      <section className="relative z-10 mx-auto max-w-xl px-4 pb-16">
+      <div className="access-introduction relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
+        <p className="text-[0.6rem] font-medium tracking-[0.16em] text-primary uppercase">Dr. Bruno Esteves · 20 anos de excelência</p>
+        <p className="mt-2 max-w-sm font-display text-3xl leading-tight sm:text-4xl">O cuidado com seu sorriso<br />começa aqui.</p>
+        <p className="access-location mt-3 text-xs text-foreground/85">{clinicContact.building} · Mogi das Cruzes<span className="mt-1 block text-[0.6rem] text-muted-foreground">Ambiente ilustrativo inspirado no Mogilar</span></p>
+      </div>
+
+      <section className="access-content relative z-10 max-w-xl px-4 pb-12 sm:px-0">
         <div role="tablist" aria-label="Perfil de acesso" className="bevel-panel mx-auto grid grid-cols-2 gap-2 rounded-control bg-card/80 p-2 backdrop-blur-md">
           {(["paciente", "clinica"] as const).map((p) => {
             const Icon = p === "paciente" ? UserRound : Building2;
             const selected = profile === p;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={p}
                 type="button"
                 role="tab"
@@ -76,20 +88,20 @@ function Acesso(): ReactNode {
                 className={`bevel-button inline-flex ${controlClass} ${selected ? "bevel-gold" : "text-muted-foreground"}`}
               >
                 <Icon className="h-3.5 w-3.5" /> {accessProfiles[p].label}
-              </button>
+              </Button>
             );
           })}
         </div>
 
-        <div className="home-panel relative! top-auto! mx-0! mt-6 rounded-control px-6 py-10 backdrop-blur-md sm:px-10">
+        <div className="access-login-panel mt-4 rounded-control px-5 py-7 sm:px-8 sm:py-8">
           <div className="text-center">
             <p className="text-[0.62rem] tracking-[0.4em] text-primary uppercase">Área restrita</p>
-            <h1 className="mt-4 font-display text-4xl sm:text-5xl">{copy.title}</h1>
+            <h1 className="mt-3 font-display text-4xl">{copy.title}</h1>
             <div className="mx-auto mt-4 h-px w-24 bg-gold" />
             <p className="mx-auto mt-4 max-w-sm text-sm text-muted-foreground">{copy.subtitle}</p>
           </div>
 
-          <form onSubmit={onSubmit} className="mt-8 space-y-5">
+          <form onSubmit={onSubmit} className="mt-6 space-y-5">
             <label className="block">
               <span className="text-[0.65rem] tracking-[0.3em] text-muted-foreground uppercase">{copy.user}</span>
               <input key={profile} required placeholder={copy.placeholder} className={fieldClass} />
@@ -97,25 +109,27 @@ function Acesso(): ReactNode {
             <label className="block">
               <span className="flex items-center justify-between text-[0.65rem] tracking-[0.3em] text-muted-foreground uppercase">
                 Senha
-                <button type="button" className="tracking-[0.2em] text-primary uppercase hover:underline" onClick={() => { setMessage("A recuperação de senha será liberada com o portal PaxMed."); }}>
+                <Button variant="link" type="button" className="h-auto p-0 text-[0.6rem] text-primary uppercase hover:underline" onClick={() => { setMessage("A recuperação de senha será liberada com o portal PaxMed."); }}>
                   Esqueci minha senha
-                </button>
+                </Button>
               </span>
               <span className="relative block">
                 <input required type={showPassword ? "text" : "password"} placeholder="••••••••" className={`${fieldClass} pr-12`} />
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   type="button"
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => { setShowPassword((v) => !v); }}
                   className="absolute top-1/2 right-3 mt-1 -translate-y-1/2 text-muted-foreground hover:text-primary"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+                </Button>
               </span>
             </label>
-            <button type="submit" className={`bevel-button bevel-gold inline-flex w-full ${controlClass}`}>
+            <Button type="submit" className={`bevel-button bevel-gold inline-flex w-full ${controlClass}`}>
               <LockKeyhole className="h-3.5 w-3.5" /> Entrar como {copy.label.toLowerCase()}
-            </button>
+            </Button>
             {message !== "" && <p role="status" className="text-center text-sm text-primary">{message}</p>}
           </form>
 
@@ -131,22 +145,22 @@ function Acesso(): ReactNode {
           <p className="flex items-center justify-center gap-2 text-[0.62rem] tracking-[0.35em] text-primary uppercase">
             <ShieldCheck className="h-3.5 w-3.5" /> Credenciais de segurança
           </p>
-          <p className="mt-2 text-center text-xs text-muted-foreground">Toque em cada selo para entender o que ele protege.</p>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {securityBadges.map((b) => {
               const isOpen = openBadge === b.id;
               return (
-                <button
+                <Button
+                  variant="ghost"
                   key={b.id}
                   type="button"
                   aria-expanded={isOpen}
                   aria-controls="security-detail"
                   onClick={() => { setOpenBadge(isOpen ? null : b.id); }}
-                  className={`bevel-button flex flex-col items-center gap-1 px-2 py-3 text-center ${isOpen ? "border-primary" : ""}`}
+                  className={`bevel-button flex h-auto min-h-20 flex-col items-center gap-1 whitespace-normal px-2 py-3 text-center ${isOpen ? "border-primary" : ""}`}
                 >
                   <span className="font-display text-lg text-gold">{b.code}</span>
                   <span className="text-[0.58rem] leading-tight tracking-[0.15em] text-muted-foreground uppercase">{b.title}</span>
-                </button>
+                </Button>
               );
             })}
           </div>

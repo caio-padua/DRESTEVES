@@ -66,3 +66,4 @@ them unused.
 - Evaluation location selectors use bundled IBGE state/municipality IDs, clearing the city on state change. Why: complete dependent choices without sending patient data to a third-party API.
 - Evaluation media previews remain in browser memory, with revocable object URLs and no uploads until PaxMed is connected. Why: sensitive patient media must not reach an unconfigured destination.
 - Evaluation media fields show labeled synthetic angle examples until a patient selects a file; examples never populate file inputs. Why: guide framing without confusing illustrative media with patient attachments.
+- Access uses separate portrait and landscape scene assets with a complete gold-framed login panel; keep the mobile scene above the form. Why: preserve the chair and sunset without compromising form readability on phones.
