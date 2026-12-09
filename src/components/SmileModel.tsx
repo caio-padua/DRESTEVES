@@ -4,14 +4,14 @@ import { ClientOnly } from "@tanstack/react-router";
 import { shadeImage } from "@/lib/shade-images";
 
 const ToothScene = lazy(() => import("@/components/ToothScene"));
-type Props = { variant: "feminino" | "masculino"; shade: string; condition: string };
+type Props = { variant: "feminino" | "masculino"; shade: string; condition?: string };
 
 export function SmileModel({ variant, shade, condition }: Props): ReactNode {
-  const src = shadeImage(variant === "feminino" ? "smile-f" : "smile-m", shade);
+  const kind = variant === "feminino" ? "smile-f" : "smile-m";
+  const src = shadeImage(kind, condition === undefined ? `natural-${shade}` : `natural-before-${condition}`);
   return (
-    <div className="grid gap-4">
-      <div><p className="mb-2 text-xs font-semibold text-muted-foreground">Antes · sem lentes</p><div className="smile-frame overflow-hidden rounded-lg"><img src={shadeImage(variant === "feminino" ? "smile-f" : "smile-m", `before-${condition}`)} alt={`Sorriso ${variant} antes, com alterações dentais (simulação ilustrativa)`} className="aspect-[16/9] w-full object-cover" /></div></div>
-      <div><p className="mb-2 text-xs font-semibold text-primary">Depois · simulação com lentes {shade}</p><div className="smile-frame overflow-hidden rounded-lg"><img src={src} alt={`Sorriso ${variant} com facetas na cor ${shade} (imagem ilustrativa)`} className="aspect-[16/9] w-full object-cover" /></div></div>
+    <div className="smile-frame overflow-hidden rounded-lg">
+      <img src={src} alt={condition === undefined ? `Sorriso ${variant} · resultado ilustrativo na cor ${shade}` : `Sorriso ${variant} · antes ilustrativo: ${condition}`} className="aspect-[8/5] w-full object-cover" />
     </div>
   );
 }

@@ -457,6 +457,10 @@
 }
 
 .smile-frame { border: 2px solid var(--primary); box-shadow: 0 0 0 4px var(--background), 0 0 0 5px color-mix(in oklab, var(--primary) 60%, transparent), var(--shadow-floating); }
-.tooth-stage { width: 10rem; height: 17rem; }
+.tooth-stage { width: 12rem; max-width: 100%; height: 19rem; }
 .tooth-volume { width: 100%; height: 100%; position: relative; }
 .tooth-color-probe { position: absolute; width: 1px; height: 1px; opacity: 0; background: var(--sample); }
+.smile-before-content { overflow: hidden; }
+.smile-before-content[data-state="open"] { animation: smile-unfold 260ms ease-out; }
+@keyframes smile-unfold { from { height: 0; opacity: 0; } to { height: var(--radix-collapsible-content-height); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .smile-before-content[data-state="open"] { animation: none; } }
