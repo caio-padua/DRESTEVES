@@ -74,21 +74,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Page-specific search metadata and canonicals belong to leaf routes only.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Dr. Bruno Esteves — Facetas de Porcelana" },
-      { name: "description", content: "Odontologia estética de alto padrão e facetas de porcelana com o Dr. Bruno Esteves." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Dr. Bruno Esteves — Facetas de Porcelana" },
-      { property: "og:description", content: "Odontologia estética de alto padrão e facetas de porcelana com o Dr. Bruno Esteves." },
+      { property: "og:site_name", content: "Dr. Bruno Esteves" },
+      { property: "og:locale", content: "pt_BR" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -116,6 +111,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <noscript><style>{".reveal { opacity: 1; transform: none; } .home-panel { position: relative; top: auto; }"}</style></noscript>
         {children}
         <Scripts />
       </body>

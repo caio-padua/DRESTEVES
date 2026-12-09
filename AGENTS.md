@@ -68,3 +68,5 @@ them unused.
 - Evaluation media previews remain in browser memory, with revocable object URLs and no uploads until PaxMed is connected. Why: sensitive patient media must not reach an unconfigured destination.
 - Evaluation media fields show labeled synthetic angle examples until a patient selects a file; examples never populate file inputs. Why: guide framing without confusing illustrative media with patient attachments.
 - Access uses separate portrait and landscape scene assets with a complete gold-framed login panel; keep the mobile scene above the form. Why: preserve the chair and sunset without compromising form readability on phones.
+- SEO metadata is owned by leaf routes; sitemap URLs derive from required staticData decisions and the router, and schema uses shared confirmed contact data. Why: prevent duplicate canonicals, private-page discovery and invented business claims.
+- Preserve SSR for public content and supply a no-JavaScript reveal fallback rather than claiming prerendering. Why: search crawlers must receive readable content without changing interactive presentation.

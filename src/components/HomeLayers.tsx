@@ -14,7 +14,7 @@ export function HomeLayers({ children }: { children: ReactNode }): ReactNode {
           scene = panel.id === "tecnica" || panel.id === "tecnologia" ? "digital" : "consultorio";
         }
       }
-      const parent = element?.parentElement;
+      const parent = element?.closest<HTMLElement>(".home-stage");
       if (parent !== null && parent !== undefined) {
         parent.dataset["scene"] = scene;
       }

@@ -13,6 +13,7 @@ import digitalBench from "@/assets/clinic-digital-workbench.jpg.asset.json";
 import { clinicContact, clinicSocial } from "@/lib/clinic-contact";
 import { instagramResults } from "@/lib/instagram-results";
 import { controlClass } from "@/lib/control";
+import { canonicalURL, dentistStructuredData } from "@/lib/seo";
 import portrait from "@/assets/dr-esteves-portrait-v3.jpg.asset.json";
 import consultorio from "@/assets/consultorio-panoramico.jpg";
 import printer from "@/assets/printer-3d.jpg.asset.json";
@@ -26,22 +27,26 @@ import g12 from "@/assets/guest-12.jpg.asset.json";
 import g14 from "@/assets/guest-14.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Dr. Bruno Esteves — 20 Anos de Odontologia Estética" },
+      { title: "Dr. Bruno Esteves | Dentista em Mogi das Cruzes" },
       {
         name: "description",
         content:
-          "Dr. Bruno Esteves: 20 anos de odontologia e estética de precisão. Facetas de resina e cerâmica, planejamento do sorriso e atendimento em Mogi das Cruzes e São Paulo.",
+          "Conheça o Dr. Bruno Esteves, dentista em Mogi das Cruzes: odontologia estética, facetas de porcelana e lentes de contato dental com avaliação individual.",
       },
-      { property: "og:title", content: "Dr. Bruno Esteves — Sorrisos Lendários" },
+      { property: "og:title", content: "Dr. Bruno Esteves | Dentista em Mogi das Cruzes" },
       {
         property: "og:description",
-        content: "20 anos de experiência em facetas de porcelana e odontologia estética de alto padrão.",
+        content: "Odontologia estética em Mogi das Cruzes, facetas de porcelana e lentes de contato dental com avaliação individual do Dr. Bruno Esteves.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalURL("/") },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonicalURL("/") }],
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(dentistStructuredData) }],
   }),
   component: Index,
 });
@@ -101,7 +106,7 @@ function Index(): ReactNode {
               <span className="mt-1 block max-w-44 text-[0.52rem] leading-relaxed tracking-[0.12em] text-muted-foreground uppercase">Odontologia e Estética de Precisão</span>
             </span>
           </a>
-          <nav className="hidden shrink-0 gap-4 whitespace-nowrap text-[0.6rem] tracking-[0.15em] text-muted-foreground uppercase xl:flex">
+          <nav aria-label="Navegação principal" className="hidden shrink-0 gap-4 whitespace-nowrap text-[0.6rem] tracking-[0.15em] text-muted-foreground uppercase xl:flex">
             <Link to="/avaliacao" className="transition-colors hover:text-primary">Avaliação</Link>
             <a href="#facetas" className="transition-colors hover:text-primary">Facetas</a>
             <a href="#tecnica" className="transition-colors hover:text-primary">Técnica</a>
@@ -129,6 +134,7 @@ function Index(): ReactNode {
         </div>
       </header>
 
+      <main>
       <section id="inicio" className="relative flex min-h-[620px] h-[calc(100svh-32px)] items-center overflow-hidden">
         <img
           src={portrait.url}
@@ -368,10 +374,11 @@ function Index(): ReactNode {
         </section>
         <SocialDock />
 
-        <footer className="relative border-t border-border bg-background py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
+      </HomeLayers>
+      </main>
+        <footer className="relative z-10 border-t border-border bg-background py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
           © Dr. Bruno Esteves · www.drbrunoesteves.com.br
         </footer>
-      </HomeLayers>
     </div>
   );
 }

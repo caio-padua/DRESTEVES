@@ -10,8 +10,10 @@ import type { AccessProfile } from "@/lib/access-security";
 import logo from "@/assets/dr-esteves-logo.png.asset.json";
 import backdrop from "@/assets/access-mogilar-sunset-wide.jpg.asset.json";
 import mobileBackdrop from "@/assets/access-mogilar-sunset-mobile.jpg.asset.json";
+import { canonicalURL } from "@/lib/seo";
 
 export const Route = createFileRoute("/acesso")({
+  staticData: { sitemap: "exclude-subtree" },
   head: () => ({
     meta: [
       { title: "Área restrita — Dr. Bruno Esteves" },
@@ -19,8 +21,11 @@ export const Route = createFileRoute("/acesso")({
       { property: "og:title", content: "Área restrita — Dr. Bruno Esteves" },
       { property: "og:description", content: "Portal do paciente e da clínica." },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalURL("/acesso") },
+      { name: "robots", content: "noindex, follow" },
       { name: "twitter:card", content: "summary" },
     ],
+    links: [{ rel: "canonical", href: canonicalURL("/acesso") }],
   }),
   component: Acesso,
 });

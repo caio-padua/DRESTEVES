@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Implementar e verificar SEO: metadados exclusivos, canonical solicitado, semântica, schema confirmado, sitemap e robots sem publicar; relatório em docs/seo-audit.md
 - [x] Substituir giro plano por dente volumétrico opaco e lento; comparar sorrisos ilustrativos antes/depois com variações e verificar no celular/computador
 - [x] Refinar acesso: moldura dourada completa e cenário limpo ao pôr do sol inspirado no Mogilar
 - [x] Verificar acesso, troca de perfil e selos de segurança no celular e computador

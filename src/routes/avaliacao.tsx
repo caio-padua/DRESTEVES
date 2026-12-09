@@ -9,25 +9,29 @@ import { evaluationData, evaluationMedia } from "@/lib/evaluation";
 import { WhatsAppIcon } from "@/components/SocialLinks";
 import { clinicContact } from "@/lib/clinic-contact";
 import { controlClass } from "@/lib/control";
+import { canonicalURL } from "@/lib/seo";
 
 export const Route = createFileRoute("/avaliacao")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Avaliação Estética — Dr. Bruno Esteves" },
+      { title: "Avaliação do sorriso em Mogi das Cruzes | Dr. Bruno Esteves" },
       {
         name: "description",
         content:
-          "Conte o que deseja transformar no seu sorriso e solicite uma avaliação estética com o Dr. Bruno Esteves, especialista em facetas de porcelana.",
+          "Prepare seu pedido de avaliação estética com o Dr. Bruno Esteves em Mogi das Cruzes. Informe seus objetivos e selecione fotos do sorriso para análise individual.",
       },
-      { property: "og:title", content: "Solicite sua avaliação estética — Dr. Bruno Esteves" },
+      { property: "og:title", content: "Avaliação do sorriso em Mogi das Cruzes | Dr. Bruno Esteves" },
       {
         property: "og:description",
         content:
-          "O primeiro passo para um sorriso planejado de forma individual, com 20 anos de experiência em estética dental.",
+          "Prepare seus objetivos e fotos para uma avaliação individual de estética dental com o Dr. Bruno Esteves em Mogi das Cruzes.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: canonicalURL("/avaliacao") },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "canonical", href: canonicalURL("/avaliacao") }],
   }),
   component: EvaluationRequest,
 });
