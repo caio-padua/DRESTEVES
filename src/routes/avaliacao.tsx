@@ -360,10 +360,10 @@ function EvaluationRequest(): ReactNode {
             {prepared ? (
               <div role="status" className="mt-6 rounded-lg border border-primary/40 bg-card p-5">
                 <h3 className="font-medium text-primary">
-                  Pedido preparado, mas ainda não enviado.
+                  Pedido preparado nesta página · sem envio à clínica.
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  O envio será ativado após a conexão com o PaxMed. Seus dados e anexos permanecem
+                  Envio pelo PaxMed indisponível. Seus dados e anexos permanecem
                   apenas nesta página e serão descartados ao sair ou recarregar.
                 </p>
               </div>

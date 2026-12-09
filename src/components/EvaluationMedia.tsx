@@ -54,7 +54,7 @@ function AngleGuide({ angle }: { angle: MediaSlot["angle"] }): ReactNode {
   return (
     <img
       src={angleExamples[angle].url}
-      alt="Exemplo ilustrativo do enquadramento solicitado"
+      alt="Referência digital do enquadramento solicitado"
       className="h-full w-full object-contain"
       loading="lazy"
     />

@@ -58,8 +58,8 @@ export function SmileSimulator({ shade, controls, example }: { shade: string; co
             <h3 id="simulador-titulo" className="font-serif text-lg">Seu sorriso · {shade}</h3>
             <p className="shrink-0 font-display text-xl text-gold" aria-label={`Valor previsto ${simulationPriceLabel} por simulação`}>{simulationPriceLabel}</p>
           </div>
-          <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">10× o custo médio medido da IA. Pagamento único via PIX; cobrança em integração, ainda não ativa.</p>
-          <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">Foto de frente, sorrindo e com boa luz. Prévia ilustrativa; a foto não fica guardada.</p>
+          <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">Valor de referência por simulação. Cobrança PIX indisponível; nenhum pagamento é realizado nesta tela.</p>
+          <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">Foto de frente, sorrindo e com boa luz. Simulação digital; a foto não fica guardada.</p>
           <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Escolher foto do sorriso" onChange={choose} />
           <div className="mt-2 flex flex-wrap gap-2">
             <Button type="button" variant="outline" disabled={busy} className={`bevel-button ${controlClass}`} onClick={() => picker.current?.click()}>
@@ -89,7 +89,7 @@ export function SmileSimulator({ shade, controls, example }: { shade: string; co
               {result === null ? (
                 <div className="flex aspect-[8/5] w-full items-center justify-center bg-background/60 p-3 text-center text-xs text-muted-foreground">{busy ? "Criando sua prévia…" : "Toque em Simular"}</div>
               ) : (
-                <img src={result} alt={`Simulação ilustrativa do seu sorriso com lentes ${shade}`} className="aspect-[8/5] w-full object-cover" />
+                <img src={result} alt={`Simulação digital do seu sorriso com lentes ${shade}`} className="aspect-[8/5] w-full object-cover" />
               )}
             </div>
           </figure>

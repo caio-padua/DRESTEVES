@@ -7,7 +7,7 @@ export const Route = createFileRoute("/clinica/avaliacao")({
   head: () => ({
     meta: [
       { title: "Avaliação clínica e plano de tratamento | Dr. Bruno Esteves" },
-      { name: "description", content: "Demonstração da área clínica para escolher uma simulação e preparar o plano de tratamento do paciente." },
+      { name: "description", content: "Área clínica para escolher uma simulação e preparar o plano de tratamento do paciente." },
       { property: "og:title", content: "Avaliação clínica | Dr. Bruno Esteves" },
       { property: "og:description", content: "Comparação de simulações e preparação do plano de tratamento." },
       { property: "og:type", content: "website" },

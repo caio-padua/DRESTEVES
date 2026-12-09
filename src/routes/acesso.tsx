@@ -44,14 +44,14 @@ function Acesso(): ReactNode {
   function onSubmit(e: SubmitEvent<HTMLFormElement>): void {
     e.preventDefault();
     // A integração com o PaxMed será conectada aqui quando o backend estiver pronto.
-    setMessage("Acesso em breve: o portal está sendo integrado ao PaxMed.");
+    setMessage("Acesso indisponível. Entre em contato com a clínica pelo WhatsApp.");
   }
 
   return (
     <main className="access-page relative min-h-screen overflow-hidden text-foreground">
       <picture className="access-scenery">
         <source media="(max-width: 639px)" srcSet={mobileBackdrop.url} />
-        <img src={backdrop.url} alt="Cenário ilustrativo de consultório com cadeira odontológica e vista de Mogi das Cruzes ao pôr do sol" className="h-full w-full object-cover" />
+        <img src={backdrop.url} alt="Composição digital de consultório com cadeira odontológica e vista de Mogi das Cruzes ao pôr do sol" className="h-full w-full object-cover" />
       </picture>
       <div className="access-scenery-shade" aria-hidden />
 
@@ -71,7 +71,7 @@ function Acesso(): ReactNode {
       <div className="access-introduction relative z-10 mx-auto max-w-7xl px-5 sm:px-8">
         <p className="text-[0.6rem] font-medium tracking-[0.16em] text-primary uppercase">Dr. Bruno Esteves · 20 anos de excelência</p>
         <p className="mt-2 max-w-sm font-display text-3xl leading-tight sm:text-4xl">O cuidado com seu sorriso<br />começa aqui.</p>
-        <p className="access-location mt-3 text-xs text-foreground/85">{clinicContact.building} · Mogi das Cruzes<span className="mt-1 block text-[0.6rem] text-muted-foreground">Ambiente ilustrativo inspirado no Mogilar</span></p>
+        <p className="access-location mt-3 text-xs text-foreground/85">{clinicContact.building} · Mogi das Cruzes<span className="mt-1 block text-[0.6rem] text-muted-foreground">Composição digital inspirada no Mogilar</span></p>
       </div>
 
       <section className="access-content relative z-10 max-w-xl px-4 pb-12 sm:px-0">
@@ -114,7 +114,7 @@ function Acesso(): ReactNode {
             <label className="block">
               <span className="flex items-center justify-between text-[0.65rem] tracking-[0.3em] text-muted-foreground uppercase">
                 Senha
-                <Button variant="link" type="button" className="h-auto p-0 text-[0.6rem] text-primary uppercase hover:underline" onClick={() => { setMessage("A recuperação de senha será liberada com o portal PaxMed."); }}>
+                <Button variant="link" type="button" className="h-auto p-0 text-[0.6rem] text-primary uppercase hover:underline" onClick={() => { setMessage("Recuperação de senha indisponível. Entre em contato com a clínica."); }}>
                   Esqueci minha senha
                 </Button>
               </span>
@@ -145,8 +145,8 @@ function Acesso(): ReactNode {
             </p>
           ) : (
             <p className="mt-6 text-center text-xs text-muted-foreground">
-              Conheça a nova tela de análise:{" "}
-              <Link to="/clinica/avaliacao" className="tracking-[0.12em] text-primary uppercase hover:underline">Ver demonstração clínica</Link>
+              Comparação de simulações:{" "}
+              <Link to="/clinica/avaliacao" className="tracking-[0.12em] text-primary uppercase hover:underline">Avaliação clínica</Link>
             </p>
           )}
         </div>

@@ -56,7 +56,7 @@ export function EquipmentGallery(): ReactNode {
           );
         })}
       </div>
-      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Bancadas e equipamentos em visualizações ilustrativas, sem representar fotografias reais da clínica. A disponibilidade e o uso de cada recurso são confirmados na avaliação.</p>
+      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Bancadas e equipamentos em composições digitais de referência, não fotografias da clínica. A disponibilidade e o uso de cada recurso são confirmados na avaliação.</p>
     </div>
   );
 }

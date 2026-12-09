@@ -11,7 +11,7 @@ export function SmileModel({ variant, shade, condition }: Props): ReactNode {
   const src = shadeImage(kind, condition === undefined ? `natural-${shade}` : `natural-before-${condition}`);
   return (
     <div className="smile-frame overflow-hidden rounded-lg">
-      <img src={src} alt={condition === undefined ? `Sorriso ${variant} · resultado ilustrativo na cor ${shade}` : `Sorriso ${variant} · antes ilustrativo: ${condition}`} className="aspect-[8/5] w-full object-cover" />
+      <img src={src} alt={condition === undefined ? `Sorriso ${variant} · simulação digital na cor ${shade}` : `Sorriso ${variant} · modelo digital antes: ${condition}`} className="aspect-[8/5] w-full object-cover" />
     </div>
   );
 }

@@ -41,11 +41,11 @@ function SimulationChoice({ shade, description, index, selected, onSelect }: Sim
       <span className="grid grid-cols-2 gap-2">
         <span className="min-w-0">
           <span className="mb-1 block text-[0.58rem] tracking-[0.12em] text-muted-foreground uppercase">Antes</span>
-          <img src={beforeImage} alt="Sorriso ilustrativo antes do tratamento" className="aspect-[8/5] w-full rounded-md border border-border object-cover" />
+          <img src={beforeImage} alt="Modelo digital de sorriso antes do tratamento" className="aspect-[8/5] w-full rounded-md border border-border object-cover" />
         </span>
         <span className="min-w-0">
           <span className="mb-1 block text-[0.58rem] tracking-[0.12em] text-primary uppercase">Simulação</span>
-          <img src={afterImage} alt={`Sorriso ilustrativo simulado na cor ${shade}`} className="aspect-[8/5] w-full rounded-md border border-primary/35 object-cover" />
+          <img src={afterImage} alt={`Modelo digital de sorriso simulado na cor ${shade}`} className="aspect-[8/5] w-full rounded-md border border-primary/35 object-cover" />
         </span>
       </span>
       <span className="mt-3 block text-xs leading-relaxed text-muted-foreground">{description}</span>
@@ -101,15 +101,15 @@ export function ClinicalEvaluation(): ReactNode {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:py-12 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-6 border-b border-primary/25 pb-7 md:flex-row md:items-end">
           <div>
-            <p className="text-xs tracking-[0.2em] text-primary uppercase">Área clínica · demonstração</p>
+            <p className="text-xs tracking-[0.2em] text-primary uppercase">Área clínica</p>
             <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">Avaliação e plano do sorriso</h1>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Compare as possibilidades, escolha a simulação mais adequada e prepare uma orientação clara para o paciente.</p>
           </div>
           <div className="bevel-panel flex items-center gap-3 rounded-lg bg-card/60 p-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-primary/40 bg-background text-primary"><UserRound size={20} /></span>
             <span>
-              <span className="block text-sm font-medium">Paciente demonstração</span>
-              <span className="mt-1 block text-xs text-muted-foreground">Dados e imagens exclusivamente ilustrativos</span>
+              <span className="block text-sm font-medium">Caso de referência</span>
+              <span className="mt-1 block text-xs text-muted-foreground">Modelos digitais de sorriso · sem cadastro de paciente</span>
             </span>
           </div>
         </div>
@@ -139,16 +139,16 @@ export function ClinicalEvaluation(): ReactNode {
             <div className="glass-table mt-5" aria-live="polite">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-2 text-sm font-medium"><Sparkles size={16} className="text-primary" />Comparativo selecionado · {selectedShade}</h3>
-                <span className="text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">Prévia ilustrativa</span>
+                <span className="text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">Simulação digital</span>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-5">
                 <figure className="min-w-0">
                   <figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-[0.62rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Antes · Manchado</figcaption>
-                  <div className="smile-frame overflow-hidden rounded-lg"><img src={beforeImage} alt="Antes ilustrativo com dentes manchados" className="aspect-[8/5] w-full object-cover" /></div>
+                  <div className="smile-frame overflow-hidden rounded-lg"><img src={beforeImage} alt="Modelo digital antes, com dentes manchados" className="aspect-[8/5] w-full object-cover" /></div>
                 </figure>
                 <figure className="min-w-0">
                   <figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-[0.62rem] font-semibold tracking-[0.12em] text-primary uppercase">Simulação · {selectedShade}</figcaption>
-                  <div className="smile-frame overflow-hidden rounded-lg"><img src={selectedImage} alt={`Depois ilustrativo na cor ${selectedShade}`} className="aspect-[8/5] w-full object-cover" /></div>
+                  <div className="smile-frame overflow-hidden rounded-lg"><img src={selectedImage} alt={`Simulação digital na cor ${selectedShade}`} className="aspect-[8/5] w-full object-cover" /></div>
                 </figure>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Simulações não garantem o resultado clínico. A indicação final considera saúde bucal, mordida, estrutura dental e expectativa do paciente.</p>
@@ -195,7 +195,7 @@ export function ClinicalEvaluation(): ReactNode {
             {preparedPlan === null ? null : (
               <div role="status" className="mt-5 rounded-lg border border-primary/40 bg-background/60 p-4">
                 <p className="flex items-center gap-2 text-sm font-medium text-primary"><CheckCircle2 size={16} />Plano {preparedPlan.shade} preparado</p>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Ainda não enviado. A entrega ao paciente será ativada com a integração do PaxMed; nenhum dado saiu desta página.</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Rascunho local, sem entrega ao paciente. Envio pelo PaxMed indisponível; nenhum dado saiu desta página.</p>
               </div>
             )}
           </aside>
@@ -203,7 +203,7 @@ export function ClinicalEvaluation(): ReactNode {
 
         <footer className="mt-8 flex items-start gap-2 border-t border-primary/20 pt-5 text-xs leading-relaxed text-muted-foreground">
           <ShieldCheck size={16} className="shrink-0 text-primary" />
-          Ambiente demonstrativo sem dados reais. Autenticação, armazenamento e entrega serão conectados ao PaxMed.
+          Caso de referência com modelos digitais. Acesso a dados de pacientes e entrega de planos pelo PaxMed indisponíveis.
         </footer>
       </main>
 
@@ -227,7 +227,7 @@ export function ClinicalEvaluation(): ReactNode {
             <h3 className="text-sm font-medium text-primary">Mensagem para o paciente</h3>
             <p className="mt-2 rounded-lg border border-border bg-background/50 p-4 text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">{patientMessage}</p>
           </div>
-          <p className="rounded-lg border border-primary/25 p-3 text-xs leading-relaxed text-muted-foreground">O botão abaixo somente prepara o plano nesta demonstração. Nenhum envio será registrado sem o PaxMed.</p>
+          <p className="rounded-lg border border-primary/25 p-3 text-xs leading-relaxed text-muted-foreground">O botão abaixo prepara um rascunho local. A entrega pelo PaxMed está indisponível; nenhum envio será realizado.</p>
           <DialogFooter className="gap-2 sm:space-x-0">
             <Button type="button" variant="outline" onClick={() => { setReviewOpen(false); }} className={`bevel-button ${controlClass}`}>Voltar e editar</Button>
             <Button type="button" onClick={preparePlan} className={`bevel-button bevel-gold ${controlClass}`}><Send size={15} />Preparar envio</Button>

@@ -130,7 +130,7 @@ export function VeneerTechnique(): ReactNode {
               <li>Cor do dente por baixo, espessura, translucidez e cimento alteram o resultado.</li>
             </ul>
           </div>
-          <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Antes e depois ilustrativos gerados digitalmente, não fotografias de pacientes nem promessa de resultado. As lentes podem modificar cor e forma em casos indicados, mas não corrigem toda alteração ou substituem ortodontia. A cor e o tratamento ideais são escolhidos na avaliação personalizada do Dr. Esteves — cada caso é um caso.</p>
+          <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Comparativos de modelos digitais, não casos de pacientes nem garantia de resultado. As lentes podem modificar cor e forma em casos indicados, mas não corrigem toda alteração ou substituem ortodontia. A cor e o tratamento ideais são escolhidos na avaliação personalizada do Dr. Esteves — cada caso é um caso.</p>
           <GumSimulator />
         </TabsContent>
         <TabsContent value="adesao">

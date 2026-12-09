@@ -184,7 +184,7 @@ function Index(): ReactNode {
       <section aria-label="Consultório panorâmico" className="relative flex h-[85svh] min-h-[500px] items-end overflow-hidden">
         <img
           src={consultorio}
-          alt="Visualização ilustrativa de consultório panorâmico com cadeira odontológica moderna"
+          alt="Composição digital de consultório panorâmico com cadeira odontológica moderna"
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"
         />
@@ -261,8 +261,8 @@ function Index(): ReactNode {
               </p>
             </Reveal>
             <figure className="mb-10 overflow-hidden rounded-lg border border-primary/40">
-              <img src={digitalBench.url} alt="Visualização ilustrativa de bancada odontológica com scanner e modelo dental digital" loading="lazy" className="aspect-[16/9] w-full object-cover" />
-              <figcaption className="bg-background/60 px-5 py-3 text-xs text-muted-foreground">Visualização ilustrativa do ambiente clínico · não é fotografia do consultório.</figcaption>
+              <img src={digitalBench.url} alt="Composição digital de bancada odontológica com scanner e modelo dental digital" loading="lazy" className="aspect-[16/9] w-full object-cover" />
+              <figcaption className="bg-background/60 px-5 py-3 text-xs text-muted-foreground">Composição digital do ambiente clínico · referência visual, não fotografia do consultório.</figcaption>
             </figure>
             <EquipmentGallery />
           </div>
