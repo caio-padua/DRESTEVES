@@ -13,7 +13,7 @@ export const simulationInput = z.object({
 });
 
 export function simulationPrompt(shade: string): string {
-  return `Dental aesthetic preview. Keep this exact person, face, lips, skin, beard, lighting, framing and background unchanged. Only modify the visible teeth: show natural-looking porcelain veneers in Vita shade ${shade}, aligned, even edges, closed small gaps, realistic translucency and texture, proportional to the face. Photorealistic, not over-white unless the shade is BL1/BL2. Do not add text.`;
+  return `Photorealistic dental aesthetic preview edited directly on this real patient photo. Keep the exact same person, face, lips, gums, mouth opening, skin, beard, lighting, camera angle, framing and background. Do not replace the mouth, do not paste or render isolated teeth or crowns. Only refine the patient's own visible teeth in place, following their real tooth positions, gum line and smile curve: natural porcelain veneers in Vita shade ${shade}, aligned, even incisal edges, small gaps closed, realistic enamel translucency, texture and reflections matching the photo lighting, proportional to the face. Not over-white unless the shade is BL1 or BL2. No text.`;
 }
 
 export const simulationForm = z
