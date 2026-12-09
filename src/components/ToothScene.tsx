@@ -19,7 +19,7 @@ function toothGeometry(): BufferGeometry {
   for (let row = 0; row <= rows; row += 1) {
     const t = row / rows;
     const section = toothSection(t);
-    const width = (section.right - section.left) * 1.25;
+    const width = (section.right - section.left) * 0.94;
     const cap = Math.min(1, Math.sin(Math.PI * t) * 25);
     for (let side = 0; side <= sides; side += 1) {
       const angle = side / sides * Math.PI * 2;
@@ -27,7 +27,7 @@ function toothGeometry(): BufferGeometry {
       const sin = Math.sin(angle);
       const x = width * cos * cap;
       const depth = Math.min(section.depth, width * 0.8);
-      const z = depth * sin + (sin < 0 && t < 0.45 ? 0.07 * Math.sin(t / 0.45 * Math.PI) : 0);
+      const z = depth * sin + (sin < 0 && t < 0.45 ? 0.045 * Math.sin(t / 0.45 * Math.PI) : 0);
       vertices.push(x, 1.75 - t * 3.5, z);
       uv.push((section.left + section.right) / 2 + (section.right - section.left) * cos * 0.48, 1 - (16 + t * 694) / 736);
       if (row < rows && side < sides) {

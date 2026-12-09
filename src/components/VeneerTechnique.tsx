@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { veneerMaterials } from "@/lib/veneer-materials";
 import type { ReactNode } from "react";
-import { ArrowUpRight, ChevronDown, Layers, FlaskConical, Sparkles, Star, Shield } from "lucide-react";
+import { ArrowUpRight, Layers, FlaskConical, Sparkles, Star, Shield } from "lucide-react";
 import { SmileModel, ToothModel } from "@/components/SmileModel";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { controlClass } from "@/lib/control";
 import { smileConditions } from "@/lib/smile-comparison";
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 const materials = veneerMaterials;
 
@@ -25,7 +25,7 @@ const shades = [
 export function VeneerTechnique(): ReactNode {
   const [shadeIndex, setShadeIndex] = useState(1);
   const [conditionIndex, setConditionIndex] = useState(0);
-  const [beforeOpen, setBeforeOpen] = useState(false);
+  const [variant, setVariant] = useState<"feminino" | "masculino">("feminino");
   const condition = smileConditions[conditionIndex];
   const selected = shades[shadeIndex];
   return (
@@ -83,34 +83,27 @@ export function VeneerTechnique(): ReactNode {
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">“Lente de contato dental” descreve um laminado fino, não um material diferente. O Dr. Bruno trabalha com todas essas opções; a avaliação define qual material é adequado para o seu caso.</p>
         </TabsContent>
         <TabsContent value="cores">
-          <div role="group" aria-label="Referências de cor dental" className="mb-6 grid grid-cols-3 gap-2 md:grid-cols-6">
+          <ToggleGroup type="single" value={variant} onValueChange={(value) => { if (value === "feminino" || value === "masculino") { setVariant(value); } }} aria-label="Modelo de sorriso" className="mb-6 w-fit rounded-md border border-primary/25 bg-background/50 p-1">
+            <ToggleGroupItem value="feminino" className={`bevel-button ${controlClass} ${variant === "feminino" ? "bevel-gold" : ""}`}>Feminino</ToggleGroupItem>
+            <ToggleGroupItem value="masculino" className={`bevel-button ${controlClass} ${variant === "masculino" ? "bevel-gold" : ""}`}>Masculino</ToggleGroupItem>
+          </ToggleGroup>
+          <p className="mb-3 text-xs font-semibold text-muted-foreground uppercase">Cor do resultado</p>
+          <div role="group" aria-label="Referências de cor dental" className="smile-selector-grid mb-5">
             {shades.map((shade, index) => (
-              <Button key={shade.code} variant="ghost" aria-pressed={shadeIndex === index} aria-label={`Cor ${shade.code}`} onClick={() => { setShadeIndex(index); }} className="shade-sample flex h-auto items-center gap-3 rounded-lg px-3 py-3" data-shade={shade.code}>
-                <span className="shade-chip" aria-hidden="true" />
-                <span className="text-sm font-semibold">{shade.code}</span>
+              <Button key={shade.code} variant="ghost" aria-pressed={shadeIndex === index} aria-label={`Cor ${shade.code}`} onClick={() => { setShadeIndex(index); }} className={`shade-sample shade-glass bevel-button ${controlClass} min-w-0 px-2 tracking-normal`} data-shade={shade.code}>
+                <span className="shade-chip" aria-hidden="true" /><span>{shade.code}</span>
               </Button>
             ))}
           </div>
-          <div className="grid gap-8 py-5 lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-start" data-shade={selected?.code}>
-            <div className="min-w-0">
-              <p className="mb-5 text-xs font-semibold text-primary uppercase">Resultado ilustrativo · {selected?.code}</p>
-              <div className="grid gap-7 sm:grid-cols-2">
-                <figure className="min-w-0"><figcaption className="mb-3 text-xs font-semibold text-muted-foreground">Sorriso feminino</figcaption><SmileModel variant="feminino" shade={selected?.code ?? "BL2"} /></figure>
-                <figure className="min-w-0"><figcaption className="mb-3 text-xs font-semibold text-muted-foreground">Sorriso masculino</figcaption><SmileModel variant="masculino" shade={selected?.code ?? "BL2"} /></figure>
-              </div>
-              <Collapsible open={beforeOpen} onOpenChange={setBeforeOpen} className="mt-7 border-y border-primary/25 py-4">
-                <CollapsibleTrigger asChild><Button variant="ghost" className={`bevel-button ${controlClass} w-full justify-between`}><span>Antes · sem lentes</span><ChevronDown size={16} className={beforeOpen ? "rotate-180" : ""} /></Button></CollapsibleTrigger>
-                <CollapsibleContent className="smile-before-content">
-                  <div role="group" aria-label="Alterações do sorriso antes das lentes" className="mb-4 mt-5 grid grid-cols-3 gap-2">
-                    {smileConditions.map((item, index) => <Button key={item.code} variant="ghost" aria-pressed={conditionIndex === index} onClick={() => { setConditionIndex(index); }} className={`bevel-button ${controlClass} px-2 tracking-normal ${conditionIndex === index ? "bevel-gold" : ""}`}>{item.shortLabel}</Button>)}
-                  </div>
-                  <p className="mb-5 text-sm leading-relaxed text-muted-foreground">{condition?.detail}</p>
-                  <div className="grid gap-7 pb-2 sm:grid-cols-2" aria-live="polite">
-                    <figure><figcaption className="mb-3 text-xs text-muted-foreground">Feminino · {condition?.label}</figcaption><SmileModel variant="feminino" shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
-                    <figure><figcaption className="mb-3 text-xs text-muted-foreground">Masculino · {condition?.label}</figcaption><SmileModel variant="masculino" shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
-                  </div>
-                </CollapsibleContent>
-              </Collapsible>
+          <p className="mb-3 text-xs font-semibold text-muted-foreground uppercase">Alteração no antes</p>
+          <div role="group" aria-label="Alterações do sorriso antes das lentes" className="smile-selector-grid mb-5">
+            {smileConditions.map((item, index) => <Button key={item.code} variant="ghost" aria-pressed={conditionIndex === index} onClick={() => { setConditionIndex(index); }} className={`bevel-button ${controlClass} min-w-0 px-1 tracking-normal ${conditionIndex === index ? "bevel-gold" : ""}`}>{item.shortLabel}</Button>)}
+          </div>
+          <p className="mb-6 text-sm leading-relaxed text-muted-foreground" aria-live="polite">{condition?.detail}</p>
+          <div className="grid gap-8 py-5 lg:grid-cols-[minmax(0,1fr)_10rem] lg:items-center" data-shade={selected?.code}>
+            <div className="grid min-w-0 grid-cols-2 gap-4 sm:gap-7" aria-live="polite">
+              <figure className="min-w-0"><figcaption className="mb-3 text-xs font-semibold text-muted-foreground">Antes · {condition?.shortLabel}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
+              <figure className="min-w-0"><figcaption className="mb-3 text-xs font-semibold text-primary">Depois · {selected?.code}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} /></figure>
             </div>
             <figure className="flex flex-col items-center"><ToothModel shade={selected?.code ?? "BL2"} /><figcaption className="mt-2 text-center text-xs text-muted-foreground">Dente {selected?.code} · frente, lateral e verso</figcaption></figure>
           </div>

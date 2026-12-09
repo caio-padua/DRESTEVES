@@ -12,5 +12,5 @@ export function toothSection(t: number): ToothSection {
   const left = (sample?.[0] ?? 0.49) * (1 - blend) + (next?.[0] ?? 0.49) * blend;
   const right = (sample?.[1] ?? 0.51) * (1 - blend) + (next?.[1] ?? 0.51) * blend;
   const cap = Math.min(1, Math.sin(Math.PI * t) * 18);
-  return { left, right, depth: (t < 0.45 ? 0.27 : 0.22) * cap };
+  return { left, right, depth: (t < 0.45 ? 0.19 : 0.14) * cap };
 }

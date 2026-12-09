@@ -283,7 +283,11 @@
 .shade-sample[data-shade="A1"] { --sample: var(--shade-a1); }
 .shade-sample[data-shade="B1"] { --sample: var(--shade-b1); }
 .shade-sample[aria-pressed="true"] { outline: 1px solid var(--primary); background: var(--accent); }
-.shade-chip { width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: var(--sample); box-shadow: inset 1px 1px 2px var(--shade-highlight), 0 2px 4px var(--shade-shadow); }
+.shade-chip { width: 1.8rem; height: 1rem; flex-shrink: 0; border-radius: 3px; background: linear-gradient(165deg, var(--shade-highlight), transparent 48%), var(--sample); box-shadow: inset 1px 1px 2px var(--shade-highlight), inset -1px -1px 2px var(--shade-shadow), 0 2px 4px var(--shade-shadow); }
+.shade-glass { position: relative; overflow: hidden; border-radius: 6px; }
+.shade-glass::after { content: ""; position: absolute; inset: 1px 1px 50%; border-radius: 5px 5px 2px 2px; background: linear-gradient(160deg, color-mix(in oklab, var(--shade-highlight) 22%, transparent), transparent); pointer-events: none; }
+.smile-selector-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; }
+@media (max-width: 639px) { .smile-selector-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .shade-tooth {
   display: block;
   width: 100%;
@@ -457,7 +461,7 @@
 }
 
 .smile-frame { border: 2px solid var(--primary); box-shadow: 0 0 0 4px var(--background), 0 0 0 5px color-mix(in oklab, var(--primary) 60%, transparent), var(--shadow-floating); }
-.tooth-stage { width: 12rem; max-width: 100%; height: 19rem; }
+.tooth-stage { width: 10rem; max-width: 100%; height: 19rem; }
 .tooth-volume { width: 100%; height: 100%; position: relative; }
 .tooth-color-probe { position: absolute; width: 1px; height: 1px; opacity: 0; background: var(--sample); }
 .smile-before-content { overflow: hidden; }
