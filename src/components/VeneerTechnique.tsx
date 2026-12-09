@@ -101,9 +101,9 @@ export function VeneerTechnique(): ReactNode {
           </div>
           <p className="mb-6 text-sm leading-relaxed text-muted-foreground" aria-live="polite">{condition?.detail}</p>
           <div className="grid gap-8 py-5 lg:grid-cols-[minmax(0,1fr)_10rem] lg:items-center" data-shade={selected?.code}>
-            <div className="grid min-w-0 grid-cols-2 gap-4 sm:gap-7" aria-live="polite">
-              <figure className="min-w-0"><figcaption className="mb-3 text-xs font-semibold text-muted-foreground">Antes · {condition?.shortLabel}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
-              <figure className="min-w-0"><figcaption className="mb-3 text-xs font-semibold text-primary">Depois · {selected?.code}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} /></figure>
+            <div className="glass-table grid min-w-0 grid-cols-2 gap-3 sm:gap-5" aria-live="polite">
+              <figure className="min-w-0"><figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Antes · {condition?.shortLabel}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
+              <figure className="min-w-0"><figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-xs font-semibold tracking-[0.14em] text-primary uppercase">Depois · {selected?.code}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} /></figure>
             </div>
             <figure className="flex flex-col items-center"><ToothModel shade={selected?.code ?? "BL2"} /><figcaption className="mt-2 text-center text-xs text-muted-foreground">Dente {selected?.code} · frente, lateral e verso</figcaption></figure>
           </div>
