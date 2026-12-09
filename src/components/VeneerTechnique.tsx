@@ -3,6 +3,7 @@ import { veneerMaterials } from "@/lib/veneer-materials";
 import type { ReactNode } from "react";
 import { ArrowUpRight, Layers, FlaskConical, Sparkles, Star, Shield } from "lucide-react";
 import { SmileModel, ToothModel } from "@/components/SmileModel";
+import { SmileSimulator } from "@/components/SmileSimulator";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -121,6 +122,7 @@ export function VeneerTechnique(): ReactNode {
             </ul>
           </div>
           <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Antes e depois ilustrativos gerados digitalmente, não fotografias de pacientes nem promessa de resultado. As lentes podem modificar cor e forma em casos indicados, mas não corrigem toda alteração ou substituem ortodontia. A cor e o tratamento ideais são escolhidos na avaliação personalizada do Dr. Esteves — cada caso é um caso.</p>
+          <SmileSimulator shade={selected?.code ?? "BL2"} />
         </TabsContent>
         <TabsContent value="adesao">
           <div className="grid gap-8 md:grid-cols-3">
