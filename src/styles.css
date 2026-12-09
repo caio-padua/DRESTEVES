@@ -336,7 +336,7 @@
    Preserve the original masks, easing and 12s spark / sun / rest sequence. */
 .pax-credit { --pax-cycle-delay: 0ms; --pax-word-delay: calc(var(--pax-cycle-delay) + 900ms); transform-origin: center; animation: paxCreditSizeBreath 6200ms ease-in-out infinite; }
 .pax-credit[data-brand="PAXMKT"] { --pax-cycle-delay: 6000ms; }
-.pax-credit-copy { width: 188px; }
+.pax-credit-copy { width: 157.5px; }
 .pax-raster-glow { position: relative; display: block; line-height: 0; flex-shrink: 0; }
 .pax-raster-glow > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pax-symbol-glow { position: relative; display: block; flex-shrink: 0; }
@@ -369,7 +369,7 @@
   100% { transform: translateX(480px);  opacity: 0; }
 }
 .pax-credit-logo { width: 157.5px; height: 28px; margin-top: 6px; }
-.pax-credit-subtitle { display: block; min-height: 26px; margin-top: 6px; font-size: 0.62rem; line-height: 13px; background: var(--pax-brushed-gold); background-clip: text; color: transparent; }
+.pax-credit-subtitle { display: block; min-height: 26px; margin-top: 6px; font-size: 0.62rem; line-height: 13px; text-align: center; background: var(--pax-brushed-gold); background-clip: text; color: transparent; }
 .pax-raster-breath, .pax-raster-spark, .pax-raster-sweep {
   position: absolute; inset: 0; pointer-events: none; overflow: hidden;
   mix-blend-mode: screen;
