@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Compactar seletores e upload lado a lado, fixar ajustes no notebook e usar coroas dentais sob vidro; verificar notebook e celular
 - [x] Comparar antes/depois por gênero, seis alterações alinhadas às seis cores em vidro retangular e dente mais esguio; verificar telas
 - [x] Reorganizar sorrisos finais, antes recolhível e seletor de alterações; recuperar aparência do dente anterior em volume e verificar celular/computador
 - [x] Copiar o brilho original do PAXMED, alternar as marcas e uniformizar símbolos, letras e alinhamento do rodapé; verificar no celular e computador

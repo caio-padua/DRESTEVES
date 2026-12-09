@@ -84,30 +84,33 @@ export function VeneerTechnique(): ReactNode {
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">“Lente de contato dental” descreve um laminado fino, não um material diferente. O Dr. Bruno trabalha com todas essas opções; a avaliação define qual material é adequado para o seu caso.</p>
         </TabsContent>
         <TabsContent value="cores">
-          <ToggleGroup type="single" value={variant} onValueChange={(value) => { if (value === "feminino" || value === "masculino") { setVariant(value); } }} aria-label="Modelo de sorriso" className="mb-6 w-fit rounded-md border border-primary/25 bg-background/50 p-1">
+          <SmileSimulator shade={selected?.code ?? "BL2"} controls={<>
+          <ToggleGroup type="single" value={variant} onValueChange={(value) => { if (value === "feminino" || value === "masculino") { setVariant(value); } }} aria-label="Modelo de sorriso" className="mb-2 w-fit rounded-md border border-primary/25 bg-background/50 p-1">
             <ToggleGroupItem value="feminino" className={`bevel-button ${controlClass} ${variant === "feminino" ? "bevel-gold" : ""}`}>Feminino</ToggleGroupItem>
             <ToggleGroupItem value="masculino" className={`bevel-button ${controlClass} ${variant === "masculino" ? "bevel-gold" : ""}`}>Masculino</ToggleGroupItem>
           </ToggleGroup>
-          <p className="mb-3 text-xs font-semibold text-muted-foreground uppercase">Cor do resultado</p>
-          <div role="group" aria-label="Referências de cor dental" className="smile-selector-grid mb-5">
+          <p className="mb-1 text-xs font-semibold text-muted-foreground uppercase">Cor do resultado</p>
+          <div role="group" aria-label="Referências de cor dental" className="smile-selector-grid mb-2">
             {shades.map((shade, index) => (
               <Button key={shade.code} variant="ghost" aria-pressed={shadeIndex === index} aria-label={`Cor ${shade.code}`} onClick={() => { setShadeIndex(index); }} className={`shade-sample shade-glass bevel-button ${controlClass} min-w-0 px-2 tracking-normal`} data-shade={shade.code}>
                 <span className="shade-chip" aria-hidden="true" /><span>{shade.code}</span>
               </Button>
             ))}
           </div>
-          <p className="mb-3 text-xs font-semibold text-muted-foreground uppercase">Alteração no antes</p>
-          <div role="group" aria-label="Alterações do sorriso antes das lentes" className="smile-selector-grid mb-5">
+          <p className="mb-1 text-xs font-semibold text-muted-foreground uppercase">Alteração no antes</p>
+          <div role="group" aria-label="Alterações do sorriso antes das lentes" className="smile-selector-grid mb-2">
             {smileConditions.map((item, index) => <Button key={item.code} variant="ghost" aria-pressed={conditionIndex === index} onClick={() => { setConditionIndex(index); }} className={`bevel-button ${controlClass} min-w-0 px-1 tracking-normal ${conditionIndex === index ? "bevel-gold" : ""}`}>{item.shortLabel}</Button>)}
           </div>
-          <p className="mb-6 text-sm leading-relaxed text-muted-foreground" aria-live="polite">{condition?.detail}</p>
-          <div className="grid gap-8 py-5 lg:grid-cols-[minmax(0,1fr)_10rem] lg:items-center" data-shade={selected?.code}>
+          </>} example={
+          <div className="smile-comparison grid gap-4 pt-3 lg:grid-cols-[minmax(0,1fr)_10rem] lg:items-center" data-shade={selected?.code}>
             <div className="glass-table grid min-w-0 grid-cols-2 gap-3 sm:gap-5" aria-live="polite">
               <figure className="min-w-0"><figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Antes · {condition?.shortLabel}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
               <figure className="min-w-0"><figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-xs font-semibold tracking-[0.14em] text-primary uppercase">Depois · {selected?.code}</figcaption><SmileModel variant={variant} shade={selected?.code ?? "BL2"} /></figure>
             </div>
             <figure className="flex flex-col items-center"><ToothModel shade={selected?.code ?? "BL2"} /><figcaption className="mt-2 text-center text-xs text-muted-foreground">Dente {selected?.code} · frente, lateral e verso</figcaption></figure>
           </div>
+          } />
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground" aria-live="polite">{condition?.detail}</p>
           <div className="mt-8 grid gap-8 md:grid-cols-2" aria-live="polite">
             <div>
               <p className="text-xs tracking-[0.2em] text-primary uppercase">Escala de cor · {selected?.code}</p>
@@ -122,7 +125,6 @@ export function VeneerTechnique(): ReactNode {
             </ul>
           </div>
           <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Antes e depois ilustrativos gerados digitalmente, não fotografias de pacientes nem promessa de resultado. As lentes podem modificar cor e forma em casos indicados, mas não corrigem toda alteração ou substituem ortodontia. A cor e o tratamento ideais são escolhidos na avaliação personalizada do Dr. Esteves — cada caso é um caso.</p>
-          <SmileSimulator shade={selected?.code ?? "BL2"} />
         </TabsContent>
         <TabsContent value="adesao">
           <div className="grid gap-8 md:grid-cols-3">

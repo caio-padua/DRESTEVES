@@ -7,7 +7,7 @@ import { controlClass } from "@/lib/control";
 import { simulateSmile } from "@/lib/smile-simulation.functions";
 import { simulationMaxBytes, simulationTypes } from "@/lib/smile-simulation";
 
-export function SmileSimulator({ shade }: { shade: string }): ReactNode {
+export function SmileSimulator({ shade, controls, example }: { shade: string; controls: ReactNode; example: ReactNode }): ReactNode {
   const simulate = useServerFn(simulateSmile);
   const picker = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
@@ -49,41 +49,45 @@ export function SmileSimulator({ shade }: { shade: string }): ReactNode {
   }
 
   return (
-    <section className="mt-10 border-t border-primary/25 pt-8" aria-labelledby="simulador-titulo">
-      <p className="text-xs tracking-[0.2em] text-primary uppercase">Simulação personalizada</p>
-      <h3 id="simulador-titulo" className="mt-2 font-serif text-2xl">Veja o seu sorriso com lentes {shade}</h3>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-        Envie uma foto de frente, sorrindo, com boa luz. A foto é usada só para gerar a prévia e não fica guardada. A imagem é uma simulação ilustrativa: o resultado real depende da avaliação personalizada do Dr. Esteves.
-      </p>
+    <section className="smile-workspace" aria-labelledby="simulador-titulo">
+      <div className="smile-adjustments">
+        <div className="min-w-0">{controls}</div>
+        <div className="smile-upload min-w-0">
+          <h3 id="simulador-titulo" className="font-serif text-xl">Seu sorriso · {shade}</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Foto de frente, sorrindo e com boa luz. Prévia ilustrativa por IA; a foto não fica guardada.</p>
       <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Escolher foto do sorriso" onChange={choose} />
-      <div className="mt-5 flex flex-wrap gap-3">
-        <Button type="button" variant="outline" className={`bevel-button ${controlClass}`} onClick={() => picker.current?.click()}>
-          <Upload size={15} />{photo === null ? "Enviar minha foto" : "Trocar foto"}
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button type="button" variant="outline" disabled={busy} className={`bevel-button ${controlClass}`} onClick={() => picker.current?.click()}>
+          <Upload size={15} />{photo === null ? "Enviar foto" : "Trocar foto"}
         </Button>
         <Button type="button" disabled={photo === null || busy} className={`bevel-button bevel-gold ${controlClass}`} onClick={() => { void run(); }}>
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-          {busy ? "Gerando, até 1 minuto…" : `Simular com ${shade}`}
+          {busy ? "Gerando…" : `Simular com ${shade}`}
         </Button>
       </div>
+      {photo === null ? null : <p className="mt-2 truncate text-xs text-muted-foreground" title={photo.file.name}>{photo.file.name}</p>}
       <p role={error === null ? undefined : "alert"} className="mt-2 text-xs text-destructive">{error}</p>
-      {photo === null ? null : (
-        <div className="glass-table mt-4 grid max-w-3xl grid-cols-2 gap-3 sm:gap-5" aria-live="polite">
+        </div>
+      </div>
+      {photo === null ? example : (
+        <div className="glass-table patient-comparison mt-3 grid grid-cols-2 gap-3 sm:gap-5" aria-live="polite">
           <figure className="min-w-0">
             <figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">Seu antes</figcaption>
-            <div className="smile-frame overflow-hidden rounded-lg"><img src={photo.url} alt="Sua foto enviada" className="aspect-square w-full object-cover" /></div>
+            <div className="smile-frame overflow-hidden rounded-lg"><img src={photo.url} alt="Sua foto enviada" className="aspect-[8/5] w-full object-cover" /></div>
           </figure>
           <figure className="min-w-0">
             <figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-xs font-semibold tracking-[0.14em] text-primary uppercase">Simulação · {shade}</figcaption>
             <div className="smile-frame overflow-hidden rounded-lg">
               {result === null ? (
-                <div className="flex aspect-square w-full items-center justify-center bg-background/60 p-3 text-center text-xs text-muted-foreground">{busy ? "Criando sua prévia…" : "Toque em Simular"}</div>
+                <div className="flex aspect-[8/5] w-full items-center justify-center bg-background/60 p-3 text-center text-xs text-muted-foreground">{busy ? "Criando sua prévia…" : "Toque em Simular"}</div>
               ) : (
-                <img src={result} alt={`Simulação ilustrativa do seu sorriso com lentes ${shade}`} className="aspect-square w-full object-cover" />
+                <img src={result} alt={`Simulação ilustrativa do seu sorriso com lentes ${shade}`} className="aspect-[8/5] w-full object-cover" />
               )}
             </div>
           </figure>
         </div>
       )}
+      <p className="mt-2 text-xs text-muted-foreground">O resultado real depende da avaliação personalizada do Dr. Esteves.</p>
     </section>
   );
 }

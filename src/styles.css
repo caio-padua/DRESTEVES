@@ -283,7 +283,7 @@
 .shade-sample[data-shade="A1"] { --sample: var(--shade-a1); }
 .shade-sample[data-shade="B1"] { --sample: var(--shade-b1); }
 .shade-sample[aria-pressed="true"] { outline: 1px solid var(--primary); background: var(--accent); }
-.shade-chip { width: 1.8rem; height: 1rem; flex-shrink: 0; border-radius: 3px; background: linear-gradient(165deg, var(--shade-highlight), transparent 48%), var(--sample); box-shadow: inset 1px 1px 2px var(--shade-highlight), inset -1px -1px 2px var(--shade-shadow), 0 2px 4px var(--shade-shadow); }
+.shade-chip { width: 1.05rem; height: 1.35rem; flex-shrink: 0; border-radius: 45% 45% 25% 25% / 35% 35% 14% 14%; background: linear-gradient(165deg, var(--shade-highlight), transparent 48%), var(--sample); box-shadow: inset 1px 1px 2px var(--shade-highlight), inset -1px -1px 2px var(--shade-shadow), 0 2px 4px var(--shade-shadow); }
 .shade-glass { position: relative; overflow: hidden; border-radius: 6px; }
 .shade-glass::after { content: ""; position: absolute; inset: 1px 1px 50%; border-radius: 5px 5px 2px 2px; background: linear-gradient(160deg, color-mix(in oklab, var(--shade-highlight) 22%, transparent), transparent); pointer-events: none; }
 .smile-selector-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .375rem; max-width: 38rem; }
@@ -473,3 +473,24 @@
 @keyframes smile-unfold { from { height: 0; opacity: 0; } to { height: var(--radix-collapsible-content-height); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .smile-before-content[data-state="open"] { animation: none; } }
 .brand-glow { --pax-cycle-delay: 0ms; --pax-word-delay: 0ms; }
+
+/* Keep the photo action beside the shade controls, with readable sticky adjustments. */
+.smile-adjustments { display: grid; gap: 1rem; padding: .75rem; border-block: 1px solid var(--border); background: var(--card); }
+.smile-adjustments .smile-selector-grid { max-width: none; }
+.smile-adjustments .shade-sample { background-image: var(--gradient-bevel); box-shadow: var(--shadow-floating); }
+.smile-adjustments .shade-sample[aria-pressed="true"] { background-image: var(--gradient-gold); color: var(--primary-foreground); }
+.smile-upload { border-top: 1px solid var(--border); padding-top: .75rem; }
+.smile-comparison .tooth-stage { height: 14rem; }
+.patient-comparison img { max-height: 19rem; object-fit: contain; background: var(--background); }
+@media (min-width: 768px) {
+  .smile-adjustments { position: sticky; top: 84px; z-index: 20; grid-template-columns: minmax(0, 1fr) 15rem; box-shadow: var(--shadow-floating); }
+  .smile-upload { border-top: 0; border-left: 1px solid var(--border); padding-top: 0; padding-left: 1rem; }
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .smile-adjustments [aria-label="Alterações do sorriso antes das lentes"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .smile-adjustments .shade-sample { gap: .25rem; padding-inline: .25rem; }
+}
+@media (max-width: 767px) {
+  .smile-adjustments { gap: .5rem; padding: .5rem; }
+  .smile-upload { padding-top: .5rem; }
+}
