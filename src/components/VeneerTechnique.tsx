@@ -7,6 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { controlClass } from "@/lib/control";
+import { smileConditions } from "@/lib/smile-comparison";
 
 const materials = veneerMaterials;
 
@@ -21,6 +22,8 @@ const shades = [
 
 export function VeneerTechnique(): ReactNode {
   const [shadeIndex, setShadeIndex] = useState(1);
+  const [conditionIndex, setConditionIndex] = useState(0);
+  const condition = smileConditions[conditionIndex];
   const selected = shades[shadeIndex];
   return (
     <div className="mx-auto max-w-7xl px-6 py-24 md:py-28">
@@ -85,9 +88,13 @@ export function VeneerTechnique(): ReactNode {
               </Button>
             ))}
           </div>
-          <div className="shade-workbench shade-sample bevel-inset grid gap-6 rounded-lg border border-primary/35 p-5 md:grid-cols-[1fr_1fr_8rem] md:items-center md:p-8" data-shade={selected?.code}>
-            <figure><SmileModel variant="feminino" shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Sorriso feminino</figcaption></figure>
-            <figure><SmileModel variant="masculino" shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Sorriso masculino</figcaption></figure>
+          <div role="group" aria-label="Alterações do sorriso antes das lentes" className="mb-6 flex flex-wrap gap-3">
+            {smileConditions.map((item, index) => <Button key={item.code} variant="ghost" aria-pressed={conditionIndex === index} onClick={() => { setConditionIndex(index); }} className={`bevel-button ${controlClass} ${conditionIndex === index ? "bevel-gold" : ""}`}>{item.label}</Button>)}
+          </div>
+          <p className="mb-6 text-sm leading-relaxed text-muted-foreground">{condition?.detail}</p>
+          <div className="shade-workbench shade-sample grid gap-8 py-5 lg:grid-cols-[1fr_1fr_10rem] lg:items-center" data-shade={selected?.code}>
+            <figure><figcaption className="mb-3 text-center text-xs font-semibold text-primary uppercase">Sorriso feminino</figcaption><SmileModel variant="feminino" shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
+            <figure><figcaption className="mb-3 text-center text-xs font-semibold text-primary uppercase">Sorriso masculino</figcaption><SmileModel variant="masculino" shade={selected?.code ?? "BL2"} condition={condition?.code ?? "stained"} /></figure>
             <figure className="flex flex-col items-center"><ToothModel shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Dente {selected?.code} · frente e verso</figcaption></figure>
           </div>
           <div className="mt-8 grid gap-8 md:grid-cols-2" aria-live="polite">
@@ -103,7 +110,7 @@ export function VeneerTechnique(): ReactNode {
               <li>Cor do dente por baixo, espessura, translucidez e cimento alteram o resultado.</li>
             </ul>
           </div>
-          <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Representação digital aproximada. A cor ideal é escolhida presencialmente, com escala física, na avaliação personalizada do Dr. Esteves — cada caso é um caso.</p>
+          <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Antes e depois ilustrativos gerados digitalmente, não fotografias de pacientes nem promessa de resultado. As lentes podem modificar cor e forma em casos indicados, mas não corrigem toda alteração ou substituem ortodontia. A cor e o tratamento ideais são escolhidos na avaliação personalizada do Dr. Esteves — cada caso é um caso.</p>
         </TabsContent>
         <TabsContent value="adesao">
           <div className="grid gap-8 md:grid-cols-3">
