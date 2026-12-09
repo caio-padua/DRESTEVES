@@ -85,10 +85,10 @@ export function VeneerTechnique(): ReactNode {
               </Button>
             ))}
           </div>
-          <div className="shade-workbench shade-sample bevel-inset grid gap-6 rounded-lg border border-primary/35 p-5 md:grid-cols-[1fr_1fr_8rem] md:p-8" data-shade={selected?.code}>
+          <div className="shade-workbench shade-sample bevel-inset grid gap-6 rounded-lg border border-primary/35 p-5 md:grid-cols-[1fr_1fr_8rem] md:items-center md:p-8" data-shade={selected?.code}>
             <figure><SmileModel variant="feminino" shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Sorriso feminino</figcaption></figure>
             <figure><SmileModel variant="masculino" shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Sorriso masculino</figcaption></figure>
-            <figure className="flex flex-col items-center"><div className="h-40"><ToothModel shade={selected?.code ?? ""} /></div><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Dente {selected?.code}</figcaption></figure>
+            <figure className="flex flex-col items-center"><ToothModel shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Dente {selected?.code} · frente e verso</figcaption></figure>
           </div>
           <div className="mt-8 grid gap-8 md:grid-cols-2" aria-live="polite">
             <div>
