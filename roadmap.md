@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Criar avaliação clínica demonstrativa para escolher simulação, revisar plano e preparar envio ao paciente via PaxMed
+- [ ] Entregar o plano ao paciente pelo PaxMed — aguardando endpoint autenticado e contrato de confirmação de envio
 - [x] Compactar alterações em 15%, alinhar seletores à direita, usar “Misto” e criar abas deslizantes Cores/Materiais/Adesão
 - [ ] Ligar cobrança PIX e desbloqueio do upload ao Replit — aguardando endpoint e confirmação da conta recebedora; nenhuma cobrança simulada
 - [x] Calcular preço da simulação como dez vezes a média de três chamadas reais e documentar câmbio e limitações

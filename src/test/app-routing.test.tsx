@@ -22,4 +22,10 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/avaliacao");
   });
+
+  it("matches the private clinical evaluation demonstration", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/clinica/avaliacao");
+    expect(matches.at(-1)?.routeId).toBe("/clinica/avaliacao");
+  });
 });

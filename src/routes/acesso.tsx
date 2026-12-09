@@ -138,10 +138,15 @@ function Acesso(): ReactNode {
             {message !== "" && <p role="status" className="text-center text-sm text-primary">{message}</p>}
           </form>
 
-          {profile === "paciente" && (
+          {profile === "paciente" ? (
             <p className="mt-6 text-center text-xs text-muted-foreground">
               Ainda não é paciente?{" "}
               <Link to="/avaliacao" className="tracking-[0.12em] text-primary uppercase hover:underline">Solicitar avaliação estética</Link>
+            </p>
+          ) : (
+            <p className="mt-6 text-center text-xs text-muted-foreground">
+              Conheça a nova tela de análise:{" "}
+              <Link to="/clinica/avaliacao" className="tracking-[0.12em] text-primary uppercase hover:underline">Ver demonstração clínica</Link>
             </p>
           )}
         </div>
