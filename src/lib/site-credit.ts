@@ -4,11 +4,13 @@
  */
 export const siteCredit = {
   paxmed: {
-    label: "Desenvolvido com PAXMED",
+    label: "Designed by PAXMED",
+    subtitle: "Clinical Intelligent System",
     url: "https://paxmed.com.br",
   },
   paxmkt: {
-    label: "Marketing e tecnologia PAXMKT",
+    label: "Designed by PAXMKT",
+    subtitle: "Marketing Intelligence & Growth Strategy",
     url: "https://paxmkt.com.br",
   },
 };

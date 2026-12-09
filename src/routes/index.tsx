@@ -35,12 +35,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Conheça o Dr. Bruno Esteves, dentista em Mogi das Cruzes: odontologia estética, facetas de porcelana e lentes de contato dental com avaliação individual.",
+          "Dr. Bruno Esteves, dentista com base em Mogi das Cruzes e atendimento também em São Paulo: odontologia estética, facetas de porcelana, lentes de contato dental e avaliação individual.",
       },
       { property: "og:title", content: "Dr. Bruno Esteves | Dentista em Mogi das Cruzes" },
       {
         property: "og:description",
-        content: "Odontologia estética em Mogi das Cruzes, facetas de porcelana e lentes de contato dental com avaliação individual do Dr. Bruno Esteves.",
+        content: "Odontologia estética com Dr. Bruno Esteves em Mogi das Cruzes e São Paulo: facetas de porcelana, lentes de contato dental e avaliação individual.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalURL("/") },
@@ -352,6 +352,68 @@ function Index(): ReactNode {
                 </Reveal>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section id="duvidas" className={`${panel} bg-secondary`}>
+          <div className="mx-auto max-w-4xl px-6 py-24 md:py-32">
+            <Reveal>
+              <SectionTitle
+                eyebrow="Informação para decidir"
+                title={<>Dúvidas antes da <em className="text-gold">avaliação estética</em></>}
+              />
+            </Reveal>
+            <Reveal>
+              <div className="space-y-4">
+                <details className="bevel-inset rounded-xl border border-primary/30 bg-background/70 px-5 py-4 md:px-6">
+                  <summary className="cursor-pointer font-display text-xl leading-snug focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:text-2xl">
+                    Como escolher o melhor dentista para facetas e lentes em Mogi das Cruzes ou São Paulo?
+                  </summary>
+                  <p className="mt-4 leading-relaxed font-light text-muted-foreground">
+                    A melhor escolha é individual. Verifique a formação do profissional, peça para conhecer casos acompanhados por ele e entenda o planejamento, os materiais, as limitações e os cuidados. Uma avaliação presencial e expectativas realistas valem mais que promessas de resultado ou uma comparação apenas por preço.
+                  </p>
+                </details>
+                <details className="bevel-inset rounded-xl border border-primary/30 bg-background/70 px-5 py-4 md:px-6">
+                  <summary className="cursor-pointer font-display text-xl leading-snug focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:text-2xl">
+                    Facetas de porcelana, lentes de contato dental e lentes de porcelana são iguais?
+                  </summary>
+                  <p className="mt-4 leading-relaxed font-light text-muted-foreground">
+                    Esses termos podem descrever diferentes possibilidades de facetas. Espessura, material, indicação e necessidade de preparo variam; o nome sozinho não define o tratamento. O Dr. Bruno Esteves considera seus dentes, sua mordida e o que você deseja antes de indicar uma opção.
+                  </p>
+                </details>
+                <details className="bevel-inset rounded-xl border border-primary/30 bg-background/70 px-5 py-4 md:px-6">
+                  <summary className="cursor-pointer font-display text-xl leading-snug focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:text-2xl">
+                    Como são escolhidos o material e a cor?
+                  </summary>
+                  <p className="mt-4 leading-relaxed font-light text-muted-foreground">
+                    Resina, porcelana feldspática, dissilicato de lítio e zircônia têm características diferentes. A escolha considera a indicação clínica e o resultado desejado. Tons como BL1 a BL4, A1 e B1 são referências para a conversa com o dentista, não uma promessa de cor final.
+                  </p>
+                </details>
+                <details className="bevel-inset rounded-xl border border-primary/30 bg-background/70 px-5 py-4 md:px-6">
+                  <summary className="cursor-pointer font-display text-xl leading-snug focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:text-2xl">
+                    Onde o Dr. Bruno Esteves atende?
+                  </summary>
+                  <p className="mt-4 leading-relaxed font-light text-muted-foreground">
+                    A base fica na Rua Prefeito Carlos Lopes, 703, sala 1412, Vila Mogilar, em Mogi das Cruzes. O atendimento também acontece em São Paulo; confirme o local e a disponibilidade pelo WhatsApp antes de agendar.
+                  </p>
+                </details>
+                <details className="bevel-inset rounded-xl border border-primary/30 bg-background/70 px-5 py-4 md:px-6">
+                  <summary className="cursor-pointer font-display text-xl leading-snug focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:text-2xl">
+                    Como funciona o pedido de avaliação estética?
+                  </summary>
+                  <p className="mt-4 leading-relaxed font-light text-muted-foreground">
+                    Você informa seus dados e envia fotos e um vídeo pelos campos indicados para uma análise inicial. Essa etapa não substitui a consulta presencial, o exame clínico ou o diagnóstico.
+                  </p>
+                </details>
+              </div>
+              <p className="mt-8 text-center text-sm text-muted-foreground">
+                Quer conversar sobre o seu caso?{' '}
+                <Link to="/avaliacao" className="text-primary underline underline-offset-4">
+                  Solicite uma avaliação estética
+                </Link>
+                .
+              </p>
+            </Reveal>
           </div>
         </section>
 

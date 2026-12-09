@@ -7,8 +7,12 @@ describe("Footer credit", () => {
   it("offers one clickable link per confirmed destination", () => {
     render(<SiteCredit />);
 
-    const paxmed = screen.getByRole("link", { name: "Desenvolvido com PAXMED" });
-    const paxmkt = screen.getByRole("link", { name: "Marketing e tecnologia PAXMKT" });
+    const paxmed = screen.getByRole("link", {
+      name: "Designed by PAXMED Clinical Intelligent System",
+    });
+    const paxmkt = screen.getByRole("link", {
+      name: "Designed by PAXMKT Marketing Intelligence & Growth Strategy",
+    });
 
     expect(paxmed).toHaveAttribute("href", "https://paxmed.com.br");
     expect(paxmkt).toHaveAttribute("href", "https://paxmkt.com.br");

@@ -40,11 +40,17 @@ Os termos foram utilizados naturalmente nos títulos e descrições, sem lista d
 
 ## Crédito do rodapé — PAXMED e PAXMKT
 
-Alteração posterior na mesma revisão: o rodapé da página inicial ganhou uma linha discreta com dois links próprios, "Desenvolvido com PAXMED" (https://paxmed.com.br) e "Marketing e tecnologia PAXMKT" (https://paxmkt.com.br), cada um abrindo em nova aba com `rel="noopener noreferrer"`. Os destinos ficam em `src/lib/site-credit.ts` e são renderizados por `src/components/SiteCredit.tsx`.
+O rodapé da página inicial apresenta duas assinaturas discretas e legíveis, cada uma em duas linhas: "Designed by PAXMED" / "Clinical Intelligent System", com link para https://paxmed.com.br, e "Designed by PAXMKT" / "Marketing Intelligence & Growth Strategy", com link para https://paxmkt.com.br. Ambos abrem em nova aba com `rel="noopener noreferrer"`. Os textos e destinos ficam em `src/lib/site-credit.ts` e são renderizados por `src/components/SiteCredit.tsx`.
 
-O rodapé também passou a trazer, em uma frase natural, os termos já confirmados do projeto: "Dentista em Mogi das Cruzes · Odontologia estética, facetas de porcelana e lentes de contato dental". Nenhum termo foi repetido em lista, e nada foi acrescentado ao schema, ao sitemap ou ao robots.
+O rodapé mantém a frase natural "Dentista em Mogi das Cruzes · Odontologia estética, facetas de porcelana e lentes de contato dental". Nenhum termo foi repetido em lista, e nada foi acrescentado ao schema, ao sitemap ou ao robots. Não há declaração de que PAXTRAFFIC, PAXLEAD, PAXCRM ou PAXBRAND estejam integrados ou operantes no site.
 
-Verificação: 25 testes aprovados em 8 arquivos, linter sem erros nem avisos, e no computador e no celular os dois links aparecem sublinhados, com os endereços corretos, sem corte, sobreposição ou overflow horizontal e sem erro de console. `https://paxmed.com.br` respondeu `200`. `https://paxmkt.com.br` ainda não tem registro DNS, então o link fica correto no site, mas o destino ainda não abre.
+## Conteúdo útil e busca orgânica
+
+A página inicial ganhou a seção visível `#duvidas`, com cinco perguntas em elementos `details`/`summary`: escolha individual de um dentista para facetas e lentes em Mogi das Cruzes ou São Paulo, diferenças entre os termos facetas de porcelana/lentes de contato dental/lentes de porcelana, escolha de material e cor, locais de atendimento e pedido de avaliação estética. O conteúdo não declara superioridade, especialidade formal, resultado garantido ou endereço em São Paulo. A avaliação inicial não é apresentada como substituta da consulta presencial.
+
+As descrições da página inicial agora mencionam naturalmente a base em Mogi das Cruzes e o atendimento também em São Paulo, já documentado no projeto. Canonical, schema `Dentist`, sitemap, robots e `noindex` do acesso foram preservados.
+
+Verificação desta etapa: **25 testes aprovados em 8 arquivos**, linter sem erros nem avisos e compilação automática com `build OK`. No computador e no celular, as perguntas abrem, os dois links têm os endereços corretos e não há rolagem lateral ou erro de execução. O HTML inicial, sem JavaScript, contém as perguntas e as duas assinaturas; sitemap e robots continuam corretos. `https://paxmed.com.br` respondeu `200`. `https://paxmkt.com.br` novamente não resolveu DNS (`curl: (6) Could not resolve host`), então o link foi preservado, mas o destino ainda não abre.
 
 ## Produção e limitações
 
