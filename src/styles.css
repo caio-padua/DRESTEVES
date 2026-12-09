@@ -275,29 +275,22 @@
 .home-stage[data-scene="digital"] .backdrop-digital { opacity: 1; }
 .home-layers > footer { margin-top: -1px; }
 .shade-workbench { background-image: var(--gradient-bevel); }
-.shade-sample { --sample: var(--shade-bl2); }
-.shade-sample[data-shade="BL1"] { --sample: var(--shade-bl1); }
-.shade-sample[data-shade="BL2"] { --sample: var(--shade-bl2); }
-.shade-sample[data-shade="BL3"] { --sample: var(--shade-bl3); }
-.shade-sample[data-shade="BL4"] { --sample: var(--shade-bl4); }
-.shade-sample[data-shade="A1"] { --sample: var(--shade-a1); }
-.shade-sample[data-shade="B1"] { --sample: var(--shade-b1); }
 .shade-sample[aria-pressed="true"] { outline: 1px solid var(--primary); background: var(--accent); }
-.shade-chip { width: 1.05rem; height: 1.35rem; flex-shrink: 0; border-radius: 45% 45% 25% 25% / 35% 35% 14% 14%; background: linear-gradient(165deg, var(--shade-highlight), transparent 48%), var(--sample); box-shadow: inset 1px 1px 2px var(--shade-highlight), inset -1px -1px 2px var(--shade-shadow), 0 2px 4px var(--shade-shadow); }
 .shade-glass { position: relative; overflow: hidden; border-radius: 6px; }
 .shade-glass::after { content: ""; position: absolute; inset: 1px 1px 50%; border-radius: 5px 5px 2px 2px; background: linear-gradient(160deg, color-mix(in oklab, var(--shade-highlight) 22%, transparent), transparent); pointer-events: none; }
 .smile-selector-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .375rem; max-width: 38rem; }
 .smile-selector-grid > button { height: 2rem; font-size: .66rem; }
+.shade-option { position: relative; display: flex; align-items: center; justify-content: flex-end; min-width: 0; height: 3rem; }
+.shade-option .shade-sample { width: calc(100% - 1.2rem); height: 2rem; padding-inline: .25rem; font-size: .66rem; }
+.shade-tooth-float { position: absolute; z-index: 2; top: 50%; left: -.15rem; width: 2.2rem; height: 2.8rem; transform: translateY(-50%); pointer-events: none; }
+.shade-tooth-float > span { display: block; width: 100%; height: 100%; animation: shadeToothBreath 7000ms ease-in-out infinite; }
+.shade-tooth-float img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 4px var(--shade-shadow)); }
+.shade-option:hover .shade-tooth-float img,
+.shade-option:focus-within .shade-tooth-float img { animation: shadeToothAwake 850ms ease-in-out 1; }
+.shade-option:has(.shade-sample[aria-pressed="true"]) .shade-tooth-float img { filter: drop-shadow(0 0 5px color-mix(in oklab, var(--primary) 50%, transparent)) drop-shadow(0 5px 4px var(--shade-shadow)); }
+@keyframes shadeToothBreath { 0%, 100% { transform: translateY(1px) scale(1); } 50% { transform: translateY(-3px) scale(1.025); } }
+@keyframes shadeToothAwake { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-3deg) scale(1.04); } 40% { transform: rotate(3deg) scale(1.055); } 60% { transform: rotate(-2deg) scale(1.04); } 80% { transform: rotate(1deg) scale(1.02); } }
 @media (max-width: 639px) { .smile-selector-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.shade-tooth {
-  display: block;
-  width: 100%;
-  max-width: 52px;
-  aspect-ratio: 0.7;
-  border-radius: 42% 42% 28% 28% / 28% 28% 14% 14%;
-  background: linear-gradient(95deg, color-mix(in oklab, var(--sample) 75%, var(--shade-shadow)), var(--sample) 30%, var(--sample) 75%, color-mix(in oklab, var(--sample) 80%, var(--shade-shadow)));
-  box-shadow: inset 2px 2px 4px var(--shade-highlight), inset -3px -2px 6px var(--shade-shadow), 0 12px 16px var(--shade-shadow);
-}
 
 .access-scenery,
 .access-scenery-shade { position: fixed; inset: 0; pointer-events: none; }
@@ -474,23 +467,32 @@
 @media (prefers-reduced-motion: reduce) { .smile-before-content[data-state="open"] { animation: none; } }
 .brand-glow { --pax-cycle-delay: 0ms; --pax-word-delay: 0ms; }
 
-/* Keep the photo action beside the shade controls, with readable sticky adjustments. */
-.smile-adjustments { display: grid; gap: 1rem; padding: .75rem; border-block: 1px solid var(--border); background: var(--card); }
-.smile-adjustments .smile-selector-grid { max-width: none; }
+/* Compact sticky configuration and photo panels, equal in height on notebooks. */
+.smile-adjustments { display: grid; gap: .75rem; align-items: stretch; }
+.smile-config,
+.smile-upload { min-width: 0; padding: .65rem; border: 1px solid color-mix(in oklab, var(--primary) 35%, var(--border)); border-radius: 8px; background: var(--gradient-panel); box-shadow: var(--shadow-floating); }
+.smile-config .toggle-group { margin-bottom: .25rem; }
+.smile-config p { margin-bottom: .15rem; font-size: .64rem; }
+.smile-adjustments .smile-selector-grid { max-width: none; margin-bottom: .25rem; }
 .smile-adjustments .shade-sample { background-image: var(--gradient-bevel); box-shadow: var(--shadow-floating); }
 .smile-adjustments .shade-sample[aria-pressed="true"] { background-image: var(--gradient-gold); color: var(--primary-foreground); }
-.smile-upload { border-top: 1px solid var(--border); padding-top: .75rem; }
 .smile-comparison .tooth-stage { height: 14rem; }
 .patient-comparison img { max-height: 19rem; object-fit: contain; background: var(--background); }
 @media (min-width: 768px) {
-  .smile-adjustments { position: sticky; top: 84px; z-index: 20; grid-template-columns: minmax(0, 1fr) 15rem; box-shadow: var(--shadow-floating); }
-  .smile-upload { border-top: 0; border-left: 1px solid var(--border); padding-top: 0; padding-left: 1rem; }
+  .smile-adjustments { position: sticky; top: 76px; z-index: 20; grid-template-columns: minmax(0, 1.8fr) minmax(17rem, .8fr); }
 }
 @media (min-width: 768px) and (max-width: 1099px) {
+  .smile-adjustments { grid-template-columns: minmax(0, 1.5fr) minmax(15rem, .8fr); }
   .smile-adjustments [aria-label="Alterações do sorriso antes das lentes"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .smile-adjustments .shade-sample { gap: .25rem; padding-inline: .25rem; }
+  .shade-tooth-float { width: 1.75rem; height: 2.35rem; }
+  .shade-option { height: 2.6rem; }
+  .shade-option .shade-sample { width: calc(100% - .9rem); font-size: .6rem; }
 }
 @media (max-width: 767px) {
-  .smile-adjustments { gap: .5rem; padding: .5rem; }
-  .smile-upload { padding-top: .5rem; }
+  .smile-adjustments { gap: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shade-tooth-float > span,
+  .shade-option:hover .shade-tooth-float img,
+  .shade-option:focus-within .shade-tooth-float img { animation: none; }
 }

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Sparkles, Upload } from "lucide-react";
+import { Download, Loader2, Sparkles, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { controlClass } from "@/lib/control";
 import { simulateSmile } from "@/lib/smile-simulation.functions";
 import { simulationMaxBytes, simulationTypes } from "@/lib/smile-simulation";
+import { simulationPriceLabel } from "@/lib/smile-pricing";
 
 export function SmileSimulator({ shade, controls, example }: { shade: string; controls: ReactNode; example: ReactNode }): ReactNode {
   const simulate = useServerFn(simulateSmile);
@@ -51,22 +52,29 @@ export function SmileSimulator({ shade, controls, example }: { shade: string; co
   return (
     <section className="smile-workspace" aria-labelledby="simulador-titulo">
       <div className="smile-adjustments">
-        <div className="min-w-0">{controls}</div>
+        <div className="smile-config min-w-0">{controls}</div>
         <div className="smile-upload min-w-0">
-          <h3 id="simulador-titulo" className="font-serif text-xl">Seu sorriso · {shade}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Foto de frente, sorrindo e com boa luz. Prévia ilustrativa por IA; a foto não fica guardada.</p>
-      <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Escolher foto do sorriso" onChange={choose} />
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button type="button" variant="outline" disabled={busy} className={`bevel-button ${controlClass}`} onClick={() => picker.current?.click()}>
-          <Upload size={15} />{photo === null ? "Enviar foto" : "Trocar foto"}
-        </Button>
-        <Button type="button" disabled={photo === null || busy} className={`bevel-button bevel-gold ${controlClass}`} onClick={() => { void run(); }}>
-          {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
-          {busy ? "Gerando…" : `Simular com ${shade}`}
-        </Button>
-      </div>
-      {photo === null ? null : <p className="mt-2 truncate text-xs text-muted-foreground" title={photo.file.name}>{photo.file.name}</p>}
-      <p role={error === null ? undefined : "alert"} className="mt-2 text-xs text-destructive">{error}</p>
+          <div className="flex items-start justify-between gap-3">
+            <h3 id="simulador-titulo" className="font-serif text-lg">Seu sorriso · {shade}</h3>
+            <p className="shrink-0 font-display text-xl text-gold" aria-label={`Valor previsto ${simulationPriceLabel} por simulação`}>{simulationPriceLabel}</p>
+          </div>
+          <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">10× o custo médio medido da IA. Pagamento único via PIX; cobrança em integração, ainda não ativa.</p>
+          <p className="mt-1 text-[0.68rem] leading-relaxed text-muted-foreground">Foto de frente, sorrindo e com boa luz. Prévia ilustrativa; a foto não fica guardada.</p>
+          <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Escolher foto do sorriso" onChange={choose} />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button type="button" variant="outline" disabled={busy} className={`bevel-button ${controlClass}`} onClick={() => picker.current?.click()}>
+              <Upload size={15} />{photo === null ? "Enviar foto" : "Trocar foto"}
+            </Button>
+            <Button type="button" disabled={photo === null || busy} className={`bevel-button bevel-gold ${controlClass}`} onClick={() => { void run(); }}>
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
+              {busy ? "Gerando…" : `Simular ${shade}`}
+            </Button>
+          </div>
+          <div className="mt-1 flex min-h-5 items-center justify-between gap-2 text-[0.68rem]">
+            <p className="min-w-0 truncate text-muted-foreground" title={photo?.file.name}>{photo?.file.name ?? "Nenhuma foto selecionada"}</p>
+            {result === null ? null : <a href={result} download={`simulacao-${shade.toLowerCase()}.webp`} className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><Download size={13} />Baixar imagem</a>}
+          </div>
+          <p role={error === null ? undefined : "alert"} className="text-xs text-destructive">{error}</p>
         </div>
       </div>
       {photo === null ? example : (

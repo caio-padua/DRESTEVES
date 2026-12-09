@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { controlClass } from "@/lib/control";
 import { smileConditions } from "@/lib/smile-comparison";
+import { shadeImage } from "@/lib/shade-images";
 
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
@@ -90,11 +91,14 @@ export function VeneerTechnique(): ReactNode {
             <ToggleGroupItem value="masculino" className={`bevel-button ${controlClass} ${variant === "masculino" ? "bevel-gold" : ""}`}>Masculino</ToggleGroupItem>
           </ToggleGroup>
           <p className="mb-1 text-xs font-semibold text-muted-foreground uppercase">Cor do resultado</p>
-          <div role="group" aria-label="Referências de cor dental" className="smile-selector-grid mb-2">
+          <div role="group" aria-label="Referências de cor dental" className="smile-selector-grid shade-selector-grid mb-1">
             {shades.map((shade, index) => (
-              <Button key={shade.code} variant="ghost" aria-pressed={shadeIndex === index} aria-label={`Cor ${shade.code}`} onClick={() => { setShadeIndex(index); }} className={`shade-sample shade-glass bevel-button ${controlClass} min-w-0 px-2 tracking-normal`} data-shade={shade.code}>
-                <span className="shade-chip" aria-hidden="true" /><span>{shade.code}</span>
-              </Button>
+              <div key={shade.code} className="shade-option" data-shade={shade.code}>
+                <span className="shade-tooth-float" aria-hidden="true"><span><img src={shadeImage("shade-crown", shade.code)} alt="" /></span></span>
+                <Button variant="ghost" aria-pressed={shadeIndex === index} aria-label={`Cor ${shade.code}`} onClick={() => { setShadeIndex(index); }} className={`shade-sample shade-glass bevel-button ${controlClass} min-w-0 px-1 tracking-normal`} data-shade={shade.code}>
+                  <span>{shade.code}</span>
+                </Button>
+              </div>
             ))}
           </div>
           <p className="mb-1 text-xs font-semibold text-muted-foreground uppercase">Alteração no antes</p>

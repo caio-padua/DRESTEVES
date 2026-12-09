@@ -1,4 +1,7 @@
 # Roadmap
+- [ ] Ligar cobrança PIX e desbloqueio do upload ao Replit — aguardando endpoint e confirmação da conta recebedora; nenhuma cobrança simulada
+- [x] Calcular preço da simulação como dez vezes a média de três chamadas reais e documentar câmbio e limitações
+- [x] Colocar coroas renderizadas flutuantes à esquerda das cores e dividir ajustes/upload em dois painéis compactos com download
 - [x] Compactar seletores e upload lado a lado, fixar ajustes no notebook e usar coroas dentais sob vidro; verificar notebook e celular
 - [x] Comparar antes/depois por gênero, seis alterações alinhadas às seis cores em vidro retangular e dente mais esguio; verificar telas
 - [x] Reorganizar sorrisos finais, antes recolhível e seletor de alterações; recuperar aparência do dente anterior em volume e verificar celular/computador
