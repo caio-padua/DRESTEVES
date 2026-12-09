@@ -439,15 +439,15 @@ function Index(): ReactNode {
 
       </HomeLayers>
       </main>
-        <footer className="relative z-10 border-t border-border bg-background py-10 text-center">
-          <p className="text-xs tracking-[0.25em] text-muted-foreground uppercase">
-            © Dr. Bruno Esteves · www.drbrunoesteves.com.br
-          </p>
-          <p className="mx-auto mt-3 max-w-xl px-6 text-[0.72rem] leading-relaxed tracking-[0.06em] text-muted-foreground">
-            Dentista em Mogi das Cruzes · Odontologia estética, facetas de porcelana e lentes de
-            contato dental
-          </p>
-          <SiteCredit />
+        <footer className="relative z-10 border-t border-border bg-background px-6 py-10">
+          <SiteCredit>
+            <p className="text-xs tracking-[0.25em] text-muted-foreground uppercase">
+              © Dr. Bruno Esteves · www.drbrunoesteves.com.br
+            </p>
+            <p className="mx-auto mt-3 max-w-xl text-[0.72rem] leading-relaxed tracking-[0.06em] text-muted-foreground">
+              Cirurgião-dentista · CRO 13176 · CRO CL 025264
+            </p>
+          </SiteCredit>
         </footer>
     </div>
   );

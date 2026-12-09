@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Refinar assinaturas PAXMED/PAXMKT com símbolo, logos em ouro-champanhe e identificação de cirurgião-dentista com registros públicos pesquisados
+- [ ] Confirmar CRO 13176 e CRO CL 025264 no CRO-SP — consulta oficial exige verificação humana “Não sou um robô”
 - [x] Implementar e verificar SEO: metadados exclusivos, canonical solicitado, semântica, schema confirmado, sitemap e robots sem publicar; relatório em docs/seo-audit.md
 - [x] Substituir giro plano por dente volumétrico opaco e lento; comparar sorrisos ilustrativos antes/depois com variações e verificar no celular/computador
 - [x] Refinar acesso: moldura dourada completa e cenário limpo ao pôr do sol inspirado no Mogilar
