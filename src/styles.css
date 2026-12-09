@@ -280,16 +280,12 @@
 .shade-glass::after { content: ""; position: absolute; inset: 1px 1px 50%; border-radius: 5px 5px 2px 2px; background: linear-gradient(160deg, color-mix(in oklab, var(--shade-highlight) 22%, transparent), transparent); pointer-events: none; }
 .smile-selector-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .375rem; max-width: 38rem; }
 .smile-selector-grid > button { height: 2rem; font-size: .66rem; }
-.shade-option { position: relative; display: flex; align-items: center; justify-content: flex-end; min-width: 0; height: 3rem; }
-.shade-option .shade-sample { width: calc(100% - 1.2rem); height: 2rem; padding-inline: .25rem; font-size: .66rem; }
-.shade-tooth-float { position: absolute; z-index: 2; top: 50%; left: -.15rem; width: 2.2rem; height: 2.8rem; transform: translateY(-50%); pointer-events: none; }
-.shade-tooth-float > span { display: block; width: 100%; height: 100%; animation: shadeToothBreath 7000ms ease-in-out infinite; }
+.shade-option { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .25rem; min-width: 0; height: 3rem; }
+.shade-option .shade-sample { width: 100%; height: 2rem; padding-inline: .25rem; font-size: .66rem; }
+.shade-tooth-float { display: block; width: 2rem; height: 2.8rem; pointer-events: none; }
+.shade-tooth-float > span { display: block; width: 100%; height: 100%; }
 .shade-tooth-float img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 4px var(--shade-shadow)); }
-.shade-option:hover .shade-tooth-float img,
-.shade-option:focus-within .shade-tooth-float img { animation: shadeToothAwake 850ms ease-in-out 1; }
 .shade-option:has(.shade-sample[aria-pressed="true"]) .shade-tooth-float img { filter: drop-shadow(0 0 5px color-mix(in oklab, var(--primary) 50%, transparent)) drop-shadow(0 5px 4px var(--shade-shadow)); }
-@keyframes shadeToothBreath { 0%, 100% { transform: translateY(1px) scale(1); } 50% { transform: translateY(-3px) scale(1.025); } }
-@keyframes shadeToothAwake { 0%, 100% { transform: rotate(0) scale(1); } 20% { transform: rotate(-3deg) scale(1.04); } 40% { transform: rotate(3deg) scale(1.055); } 60% { transform: rotate(-2deg) scale(1.04); } 80% { transform: rotate(1deg) scale(1.02); } }
 @media (max-width: 639px) { .smile-selector-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .access-scenery,
@@ -484,15 +480,11 @@
 @media (min-width: 768px) and (max-width: 1099px) {
   .smile-adjustments { grid-template-columns: minmax(0, 1.5fr) minmax(15rem, .8fr); }
   .smile-adjustments [aria-label="Alterações do sorriso antes das lentes"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .smile-adjustments .shade-selector-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shade-tooth-float { width: 1.75rem; height: 2.35rem; }
-  .shade-option { height: 2.6rem; }
-  .shade-option .shade-sample { width: calc(100% - .9rem); font-size: .6rem; }
+  .shade-option { grid-template-columns: 1.75rem minmax(0, 1fr); height: 2.6rem; }
+  .shade-option .shade-sample { font-size: .6rem; }
 }
 @media (max-width: 767px) {
   .smile-adjustments { gap: .6rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shade-tooth-float > span,
-  .shade-option:hover .shade-tooth-float img,
-  .shade-option:focus-within .shade-tooth-float img { animation: none; }
 }
