@@ -472,3 +472,4 @@
 .smile-before-content[data-state="open"] { animation: smile-unfold 260ms ease-out; }
 @keyframes smile-unfold { from { height: 0; opacity: 0; } to { height: var(--radix-collapsible-content-height); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .smile-before-content[data-state="open"] { animation: none; } }
+.brand-glow { --pax-cycle-delay: 0ms; --pax-word-delay: 0ms; }

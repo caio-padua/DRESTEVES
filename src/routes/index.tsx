@@ -1,3 +1,5 @@
+import brandLogo from "@/assets/dr-esteves-logo-gold.webp.asset.json";
+import { PaxmedRasterGlow } from "@/components/PaxmedRasterGlow";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
@@ -9,7 +11,6 @@ import { EquipmentGallery } from "@/components/EquipmentGallery";
 import { HomeLayers } from "@/components/HomeLayers";
 import { SiteCredit } from "@/components/SiteCredit";
 import { VeneerTechnique } from "@/components/VeneerTechnique";
-import logo from "@/assets/dr-esteves-logo.png.asset.json";
 import digitalBench from "@/assets/clinic-digital-workbench.jpg.asset.json";
 import { clinicContact, clinicSocial } from "@/lib/clinic-contact";
 import { instagramResults } from "@/lib/instagram-results";
@@ -101,10 +102,9 @@ function Index(): ReactNode {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-primary/25 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between md:px-6">
           <a href="#inicio" aria-label="Dr. Esteves — voltar ao início" className="group flex min-w-0 items-center gap-2 md:gap-3">
-            <img src={logo.url} alt="Logo Dr. Esteves em ouro e aço escovado" className="h-12 w-12 shrink-0 object-contain md:h-14 md:w-14" />
-            <span className="min-w-0">
-              <span className="text-gold block whitespace-nowrap font-display text-lg leading-none sm:text-2xl">DR. ESTEVES</span>
-              <span className="mt-1 block max-w-44 text-[0.52rem] leading-relaxed tracking-[0.12em] text-muted-foreground uppercase">Odontologia e Estética de Precisão</span>
+            <span className="brand-glow flex min-w-0 flex-col items-start">
+              <PaxmedRasterGlow src={brandLogo.url} alt="Dr. Bruno Esteves" className="h-9 w-[135px] sm:h-11 sm:w-[165px]" />
+              <span className="mt-1.5 block whitespace-nowrap text-[0.5rem] tracking-[0.2em] text-gold-soft/80 uppercase sm:text-[0.56rem]">Odontologia Estética de Precisão</span>
             </span>
           </a>
           <nav aria-label="Navegação principal" className="hidden shrink-0 gap-4 whitespace-nowrap text-[0.6rem] tracking-[0.15em] text-muted-foreground uppercase xl:flex">
