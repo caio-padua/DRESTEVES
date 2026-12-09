@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Copiar o brilho original do PAXMED, alternar as marcas e uniformizar símbolos, letras e alinhamento do rodapé; verificar no celular e computador
+- [ ] Conferir também o código no GitHub do PAXMED — aguardando link do repositório (não localizado na conta acessível); efeito original já copiado do projeto Lovable
 - [x] Refinar assinaturas PAXMED/PAXMKT com símbolo, logos em ouro-champanhe e identificação de cirurgião-dentista com registros públicos pesquisados
 - [ ] Confirmar CRO 13176 e CRO CL 025264 no CRO-SP — consulta oficial exige verificação humana “Não sou um robô”
 - [x] Implementar e verificar SEO: metadados exclusivos, canonical solicitado, semântica, schema confirmado, sitemap e robots sem publicar; relatório em docs/seo-audit.md

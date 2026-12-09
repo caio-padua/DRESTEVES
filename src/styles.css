@@ -78,6 +78,10 @@
   --input: oklch(0.88 0.025 82 / 28%);
   --ring: oklch(0.79 0.085 82);
   --gold-soft: oklch(0.89 0.065 85);
+  --pax-light-breath: radial-gradient(78% 135% at 50% 42%, rgb(255 240 200 / 62%) 0%, rgb(255 236 190 / 22%) 38%, transparent 70%);
+  --pax-light-sweep: linear-gradient(100deg, transparent 0%, rgb(255 231 150 / 32%) 38%, rgb(255 247 214 / 92%) 50%, rgb(255 231 150 / 32%) 62%, transparent 100%);
+  --pax-light-spark: linear-gradient(100deg, transparent 0%, rgb(255 253 235 / 95%) 50%, transparent 100%);
+  --pax-brushed-gold: linear-gradient(100deg, var(--primary), var(--gold-soft) 45%, var(--primary) 70%, var(--gold-soft));
   --bevel-border: oklch(0.79 0.085 82 / 34%);
   --panel-border: oklch(0.79 0.085 82 / 42%);
   --shadow-panel: 0 -30px 75px -24px oklch(0.03 0 0 / 75%), 0 -12px 45px -28px oklch(0.79 0.085 82 / 42%), inset 0 1px 0 oklch(0.94 0.04 85 / 12%);
@@ -328,7 +332,79 @@
   box-shadow: var(--shadow-panel);
 }
 
+/* Original PAXMED raster light engine, snapshot 645ee2d1.
+   Preserve the original masks, easing and 12s spark / sun / rest sequence. */
+.pax-credit { --pax-cycle-delay: 0ms; transform-origin: center; animation: paxCreditSizeBreath 6200ms ease-in-out infinite; }
+.pax-credit[data-brand="PAXMKT"] { --pax-cycle-delay: 6000ms; }
+.pax-credit-copy { width: 188px; }
+.pax-raster-glow { position: relative; display: block; line-height: 0; flex-shrink: 0; }
+.pax-raster-glow > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pax-credit-symbol { width: 44px; height: 44px; }
+.pax-credit-logo { width: 157.5px; height: 28px; margin-top: 6px; }
+.pax-credit-subtitle { display: block; min-height: 26px; margin-top: 6px; font-size: 0.62rem; line-height: 13px; background: var(--pax-brushed-gold); background-clip: text; color: transparent; }
+.pax-raster-breath, .pax-raster-spark, .pax-raster-sweep {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  mix-blend-mode: screen;
+  -webkit-mask-image: var(--pax-raster-mask); mask-image: var(--pax-raster-mask);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: contain; mask-size: contain;
+  -webkit-mask-position: center; mask-position: center;
+  transition: filter 250ms ease;
+}
+.pax-raster-breath::before {
+  content: ""; position: absolute; inset: 0;
+  background: var(--pax-light-breath); opacity: 0;
+  animation: paxRasterBreath 6200ms ease-in-out var(--pax-cycle-delay) infinite;
+}
+@keyframes paxRasterBreath {
+  0%, 100% { opacity: 0.02; }
+  50% { opacity: 0.17; }
+}
+.pax-raster-sweep::before {
+  content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 56%;
+  background: var(--pax-light-sweep);
+  transform: translateX(-180%) skewX(-14deg); opacity: 0;
+  animation: paxRasterSweep 12000ms cubic-bezier(.45,0,.55,1) var(--pax-cycle-delay) infinite backwards;
+}
+@keyframes paxRasterSweep {
+  0% { transform: translateX(-180%) skewX(-14deg); opacity: 0; }
+  26% { transform: translateX(-180%) skewX(-14deg); opacity: 0; }
+  30% { opacity: 1; }
+  45% { transform: translateX(320%) skewX(-14deg); opacity: 1; }
+  48% { transform: translateX(320%) skewX(-14deg); opacity: 0; }
+  100% { transform: translateX(320%) skewX(-14deg); opacity: 0; }
+}
+.pax-raster-spark::before {
+  content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 13%;
+  background: var(--pax-light-spark);
+  transform: translateX(-220%) skewX(-14deg); opacity: 0;
+  animation: paxRasterSpark 12000ms linear var(--pax-cycle-delay) infinite backwards;
+}
+@keyframes paxRasterSpark {
+  0% { transform: translateX(-220%) skewX(-14deg); opacity: 0; }
+  2% { transform: translateX(-220%) skewX(-14deg); opacity: 0; }
+  5% { opacity: 1; }
+  21% { transform: translateX(360%) skewX(-14deg); opacity: 1; }
+  24% { transform: translateX(360%) skewX(-14deg); opacity: 0; }
+  100% { transform: translateX(360%) skewX(-14deg); opacity: 0; }
+}
+@keyframes paxCreditSizeBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.012); }
+}
+.pax-credit:hover .pax-raster-glow,
+.pax-credit:focus-visible .pax-raster-glow { filter: brightness(1.18); }
+.pax-credit:hover .pax-raster-sweep,
+.pax-credit:hover .pax-raster-spark,
+.pax-credit:focus-visible .pax-raster-sweep,
+.pax-credit:focus-visible .pax-raster-spark { filter: brightness(1.6); }
+
 @media (prefers-reduced-motion: reduce) {
+  .pax-credit { animation: none; }
+  .pax-raster-sweep::before,
+  .pax-raster-spark::before,
+  .pax-raster-breath::before { animation: none; opacity: 0; }
+  .pax-raster-breath, .pax-raster-spark, .pax-raster-sweep { transition: none; }
   html {
     scroll-behavior: auto;
   }

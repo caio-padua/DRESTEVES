@@ -71,3 +71,4 @@ them unused.
 - SEO metadata is owned by leaf routes; sitemap URLs derive from required staticData decisions and the router, and schema uses shared confirmed contact data. Why: prevent duplicate canonicals, private-page discovery and invented business claims.
 - Preserve SSR for public content and supply a no-JavaScript reveal fallback rather than claiming prerendering. Why: search crawlers must receive readable content without changing interactive presentation.
 - Footer credit links to PAXMED and PAXMKT come from src/lib/site-credit.ts and render through src/components/SiteCredit.tsx. Why: one source for both destinations and their accessible labels.
+- Footer raster lighting reuses PAXMED's original mask-based spark/sweep/breath engine in PaxmedRasterGlow and global CSS, with a half-cycle offset for the second brand. Why: preserve the source effect without overlapping brand sweeps or changing accessible link names.
