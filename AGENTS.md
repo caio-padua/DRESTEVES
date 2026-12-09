@@ -75,3 +75,4 @@ them unused.
 - The smile simulator sends one patient photo to the Lovable AI Gateway image edit via a server function in src/lib/smile-simulation.functions.ts, returns the image inline and stores nothing. Why: owner approved AI preview without a backend; evaluation uploads still wait for PaxMed.
 
 - SmileSimulator owns the shared controls and photo preview; sticky notebook adjustments keep upload beside shades. Why: avoid a separate upload section.
+- The gum simulator (src/components/GumSimulator.tsx) runs two image edits plus an approximate mm estimate in one server function and always shows a non-surgical warning. Why: owner chose approximate millimetres with a strong caveat.
