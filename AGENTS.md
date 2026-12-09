@@ -70,3 +70,4 @@ them unused.
 - Access uses separate portrait and landscape scene assets with a complete gold-framed login panel; keep the mobile scene above the form. Why: preserve the chair and sunset without compromising form readability on phones.
 - SEO metadata is owned by leaf routes; sitemap URLs derive from required staticData decisions and the router, and schema uses shared confirmed contact data. Why: prevent duplicate canonicals, private-page discovery and invented business claims.
 - Preserve SSR for public content and supply a no-JavaScript reveal fallback rather than claiming prerendering. Why: search crawlers must receive readable content without changing interactive presentation.
+- Footer credit links to PAXMED and PAXMKT come from src/lib/site-credit.ts and render through src/components/SiteCredit.tsx. Why: one source for both destinations and their accessible labels.

@@ -38,6 +38,14 @@ Os termos foram utilizados naturalmente nos títulos e descrições, sem lista d
 - Navegador sem JavaScript em tamanho de celular: título principal e textos visíveis.
 - Navegador com JavaScript: troca Paciente/Clínica e controle de senha funcionando; avaliação percorrida pelas três etapas com dados de teste, mantendo a mensagem de pedido preparado e não enviado; comportamento do fundo dos painéis verificado no computador. Sem novos erros de execução observados.
 
+## Crédito do rodapé — PAXMED e PAXMKT
+
+Alteração posterior na mesma revisão: o rodapé da página inicial ganhou uma linha discreta com dois links próprios, "Desenvolvido com PAXMED" (https://paxmed.com.br) e "Marketing e tecnologia PAXMKT" (https://paxmkt.com.br), cada um abrindo em nova aba com `rel="noopener noreferrer"`. Os destinos ficam em `src/lib/site-credit.ts` e são renderizados por `src/components/SiteCredit.tsx`.
+
+O rodapé também passou a trazer, em uma frase natural, os termos já confirmados do projeto: "Dentista em Mogi das Cruzes · Odontologia estética, facetas de porcelana e lentes de contato dental". Nenhum termo foi repetido em lista, e nada foi acrescentado ao schema, ao sitemap ou ao robots.
+
+Verificação: 25 testes aprovados em 8 arquivos, linter sem erros nem avisos, e no computador e no celular os dois links aparecem sublinhados, com os endereços corretos, sem corte, sobreposição ou overflow horizontal e sem erro de console. `https://paxmed.com.br` respondeu `200`. `https://paxmkt.com.br` ainda não tem registro DNS, então o link fica correto no site, mas o destino ainda não abre.
+
 ## Produção e limitações
 
 - A produção `https://dresteves.lovable.app` ainda serve a versão anterior: `/sitemap.xml` retornou `404` e `/acesso` ainda não tinha canonical. **As correções só chegam ao endereço publicado após uma publicação aprovada pelo usuário.**

@@ -35,3 +35,4 @@
 - [x] Incluir todos os materiais confirmados: resina, porcelana feldspática, dissilicato de lítio e zircônia
 - [x] Deixar os botões discretos: mesma altura e tipografia, cantos levemente arredondados e relevo suave
 - [x] Detalhar o repositório no GitHub: README completo, descrição e tópicos
+- [x] Adicionar crédito discreto PAXMED/PAXMKT no rodapé, com links próprios e texto natural de busca

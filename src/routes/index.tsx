@@ -7,6 +7,7 @@ import { ClinicContact } from "@/components/ClinicContact";
 import { InstagramIcon, SocialDock, SocialRow, WhatsAppIcon } from "@/components/SocialLinks";
 import { EquipmentGallery } from "@/components/EquipmentGallery";
 import { HomeLayers } from "@/components/HomeLayers";
+import { SiteCredit } from "@/components/SiteCredit";
 import { VeneerTechnique } from "@/components/VeneerTechnique";
 import logo from "@/assets/dr-esteves-logo.png.asset.json";
 import digitalBench from "@/assets/clinic-digital-workbench.jpg.asset.json";
@@ -376,8 +377,15 @@ function Index(): ReactNode {
 
       </HomeLayers>
       </main>
-        <footer className="relative z-10 border-t border-border bg-background py-10 text-center text-xs tracking-[0.25em] text-muted-foreground uppercase">
-          © Dr. Bruno Esteves · www.drbrunoesteves.com.br
+        <footer className="relative z-10 border-t border-border bg-background py-10 text-center">
+          <p className="text-xs tracking-[0.25em] text-muted-foreground uppercase">
+            © Dr. Bruno Esteves · www.drbrunoesteves.com.br
+          </p>
+          <p className="mx-auto mt-3 max-w-xl px-6 text-[0.72rem] leading-relaxed tracking-[0.06em] text-muted-foreground">
+            Dentista em Mogi das Cruzes · Odontologia estética, facetas de porcelana e lentes de
+            contato dental
+          </p>
+          <SiteCredit />
         </footer>
     </div>
   );
