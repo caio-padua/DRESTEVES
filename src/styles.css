@@ -282,10 +282,14 @@
 .smile-selector-grid > button { height: 2rem; font-size: .66rem; }
 .shade-option { display: grid; grid-template-columns: 2rem minmax(0, 1fr); align-items: center; gap: .25rem; min-width: 0; height: 3rem; }
 .shade-option .shade-sample { width: 100%; height: 2rem; padding-inline: .25rem; font-size: .66rem; }
-.shade-tooth-float { display: block; width: 2rem; height: 2.8rem; pointer-events: none; }
-.shade-tooth-float > span { display: block; width: 100%; height: 100%; }
-.shade-tooth-float img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 4px var(--shade-shadow)); }
+.shade-tooth-float { display: block; width: 2rem; height: 2.8rem; }
+.shade-tooth-float > span { display: block; width: 100%; height: 100%; animation: shadeToothBreath 7000ms ease-in-out infinite; }
+.shade-tooth-float img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.1); filter: drop-shadow(0 5px 4px var(--shade-shadow)); }
+.shade-tooth-float:hover img,
+.shade-option:focus-within .shade-tooth-float img { animation: shadeToothLift 1800ms ease-in-out infinite; }
 .shade-option:has(.shade-sample[aria-pressed="true"]) .shade-tooth-float img { filter: drop-shadow(0 0 5px color-mix(in oklab, var(--primary) 50%, transparent)) drop-shadow(0 5px 4px var(--shade-shadow)); }
+@keyframes shadeToothBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes shadeToothLift { 0%, 100% { transform: translateY(0) scale(1.1); } 50% { transform: translateY(-3px) scale(1.1); } }
 @media (max-width: 639px) { .smile-selector-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .access-scenery,
@@ -487,4 +491,9 @@
 }
 @media (max-width: 767px) {
   .smile-adjustments { gap: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shade-tooth-float > span,
+  .shade-tooth-float:hover img,
+  .shade-option:focus-within .shade-tooth-float img { animation: none; }
 }
