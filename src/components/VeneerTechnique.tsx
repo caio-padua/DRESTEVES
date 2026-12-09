@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { veneerMaterials } from "@/lib/veneer-materials";
 import type { ReactNode } from "react";
-import { ArrowUpRight, Layers, FlaskConical, Sparkles } from "lucide-react";
+import { ArrowUpRight, Layers, FlaskConical, Sparkles, Star, Shield } from "lucide-react";
+import { SmileModel, ToothModel } from "@/components/SmileModel";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -46,28 +47,63 @@ export function VeneerTechnique(): ReactNode {
               </article>
             ))}
           </div>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-muted-foreground">“Lente de contato dental” descreve um laminado fino, não um material diferente. O Dr. Bruno trabalha com todas essas opções; a avaliação define qual material é adequado para o seu caso.</p>
+          <div className="mt-10 rounded-lg border border-primary/35 bg-background/50 p-5 md:p-8">
+            <p className="flex items-center gap-2 text-xs tracking-[0.2em] text-primary uppercase"><Shield size={14} />Comparativo de resistência</p>
+            <h3 className="mt-3 font-display text-3xl">Qual material é mais resistente?</h3>
+            <ul className="mt-6 grid gap-5">
+              {materials.map((material) => (
+                <li key={material.name} className="grid gap-2 md:grid-cols-[13rem_minmax(0,1fr)_7rem] md:items-center md:gap-5">
+                  <p className="font-display text-xl">{material.name}</p>
+                  <div>
+                    <div className="h-3 overflow-hidden rounded-full bg-muted" role="meter" aria-label={`Resistência de ${material.name}`} aria-valuemin={0} aria-valuemax={10} aria-valuenow={material.resistance}>
+                      <div className="h-full rounded-full bg-gold" style={{ width: `${material.resistance * 10}%` }} />
+                    </div>
+                    <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">Estética natural:{" "}
+                      {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={12} className={n <= Math.round(material.aesthetics / 2) ? "fill-primary text-primary" : "text-muted-foreground/40"} />)}
+                    </p>
+                  </div>
+                  <p className="text-sm"><strong className="text-gold">{material.resistance}/10</strong> <span className="text-xs text-muted-foreground">{material.strengthMpa}</span></p>
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-6 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+              <li>Mais resistente: zircônia, seguida do dissilicato de lítio.</li>
+              <li>Mais delicada e mais natural na luz: porcelana feldspática.</li>
+              <li>Resina composta: resistência intermediária e a vantagem de poder ser reparada.</li>
+              <li>Notas comparativas baseadas em faixas de resistência à flexão descritas na literatura; marcas e protocolos variam.</li>
+            </ul>
+            <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Cada caso é um caso. O material ideal para você é definido na avaliação personalizada do Dr. Esteves, considerando mordida, cor do dente, espessura e expectativa estética — nem sempre o mais resistente é o mais indicado.</p>
+          </div>
+          <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">“Lente de contato dental” descreve um laminado fino, não um material diferente. O Dr. Bruno trabalha com todas essas opções; a avaliação define qual material é adequado para o seu caso.</p>
         </TabsContent>
         <TabsContent value="cores">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
-            <div className="shade-workbench bevel-inset rounded-lg border border-primary/35 px-4 py-10 md:px-8">
-              <div role="group" aria-label="Referências de cor dental" className="grid grid-cols-6 gap-2 md:gap-4">
-                {shades.map((shade, index) => (
-                  <Button key={shade.code} variant="ghost" aria-pressed={shadeIndex === index} aria-label={`Cor ${shade.code}`} onClick={() => { setShadeIndex(index); }} className="shade-sample flex h-auto flex-col gap-6 rounded-lg px-1 py-4" data-shade={shade.code}>
-                    <span className="shade-tooth" aria-hidden="true" />
-                    <span className="text-xs font-semibold">{shade.code}</span>
-                  </Button>
-                ))}
-              </div>
-              <p className="mt-7 text-center text-xs leading-relaxed text-muted-foreground">Representação digital aproximada. Tela e iluminação alteram as cores; a escolha é presencial, com escala física.</p>
-            </div>
-            <div aria-live="polite">
-              <p className="text-xs tracking-[0.2em] text-primary uppercase">Escala de cor · {selected?.code}</p>
-              <h3 className="mt-4 font-display text-3xl md:text-4xl">{selected?.label}</h3>
-              <p className="mt-5 leading-relaxed text-muted-foreground">{selected?.detail}</p>
-              <p className="mt-5 text-sm leading-relaxed text-muted-foreground">BL1 e BL2 são referências de cor, não tipos de faceta. O resultado também depende da cor do dente por baixo, da espessura, da translucidez e do cimento.</p>
-            </div>
+          <div role="group" aria-label="Referências de cor dental" className="mb-6 grid grid-cols-3 gap-2 md:grid-cols-6">
+            {shades.map((shade, index) => (
+              <Button key={shade.code} variant="ghost" aria-pressed={shadeIndex === index} aria-label={`Cor ${shade.code}`} onClick={() => { setShadeIndex(index); }} className="shade-sample flex h-auto items-center gap-3 rounded-lg px-3 py-3" data-shade={shade.code}>
+                <span className="shade-chip" aria-hidden="true" />
+                <span className="text-sm font-semibold">{shade.code}</span>
+              </Button>
+            ))}
           </div>
+          <div className="shade-workbench shade-sample bevel-inset grid gap-6 rounded-lg border border-primary/35 p-5 md:grid-cols-[1fr_1fr_8rem] md:p-8" data-shade={selected?.code}>
+            <figure><SmileModel variant="feminino" shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Sorriso feminino</figcaption></figure>
+            <figure><SmileModel variant="masculino" shade={selected?.code ?? ""} /><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Sorriso masculino</figcaption></figure>
+            <figure className="flex flex-col items-center"><div className="h-40"><ToothModel shade={selected?.code ?? ""} /></div><figcaption className="mt-2 text-center text-xs tracking-[0.18em] text-muted-foreground uppercase">Dente {selected?.code}</figcaption></figure>
+          </div>
+          <div className="mt-8 grid gap-8 md:grid-cols-2" aria-live="polite">
+            <div>
+              <p className="text-xs tracking-[0.2em] text-primary uppercase">Escala de cor · {selected?.code}</p>
+              <h3 className="mt-3 font-display text-3xl md:text-4xl">{selected?.label}</h3>
+              <p className="mt-4 leading-relaxed text-muted-foreground">{selected?.detail}</p>
+            </div>
+            <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+              <li><strong className="text-foreground">BL1 → BL4:</strong> escala Bleach, do branco mais intenso ao mais suave.</li>
+              <li><strong className="text-foreground">A1 e B1:</strong> tons naturais claros; A puxa levemente para o amarelado, B para o neutro.</li>
+              <li>BL1 e BL2 são cores, não tipos de faceta.</li>
+              <li>Cor do dente por baixo, espessura, translucidez e cimento alteram o resultado.</li>
+            </ul>
+          </div>
+          <p className="mt-6 border-t border-primary/25 pt-4 text-sm leading-relaxed">Representação digital aproximada. A cor ideal é escolhida presencialmente, com escala física, na avaliação personalizada do Dr. Esteves — cada caso é um caso.</p>
         </TabsContent>
         <TabsContent value="adesao">
           <div className="grid gap-8 md:grid-cols-3">

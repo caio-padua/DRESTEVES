@@ -10,7 +10,8 @@ import { HomeLayers } from "@/components/HomeLayers";
 import { VeneerTechnique } from "@/components/VeneerTechnique";
 import logo from "@/assets/dr-esteves-logo.png.asset.json";
 import digitalBench from "@/assets/clinic-digital-workbench.jpg.asset.json";
-import { clinicContact } from "@/lib/clinic-contact";
+import { clinicContact, clinicSocial } from "@/lib/clinic-contact";
+import { instagramResults } from "@/lib/instagram-results";
 import { controlClass } from "@/lib/control";
 import portrait from "@/assets/dr-esteves-portrait-v3.jpg.asset.json";
 import consultorio from "@/assets/consultorio-panoramico.jpg";
@@ -276,6 +277,17 @@ function Index(): ReactNode {
                 <span className="bevel-inset absolute top-4 left-4 rounded-lg border border-border bg-background/85 px-4 py-2 text-xs tracking-[0.3em] uppercase md:top-6 md:left-6">Antes</span>
                 <span className="bevel-button bevel-gold absolute top-4 right-4 rounded-lg px-4 py-2 text-xs tracking-[0.3em] uppercase md:top-6 md:right-6">Depois</span>
               </div>
+            </Reveal>
+            <Reveal>
+              <h3 className="mt-16 mb-6 font-display text-3xl md:text-4xl">Resultados reais do <em className="text-gold">Instagram</em></h3>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+                {instagramResults.map((result, index) => (
+                  <a key={result.post} href={result.post} target="_blank" rel="noreferrer" className="group block overflow-hidden rounded-lg border border-primary/35" aria-label={`Ver resultado ${index + 1} no Instagram do Dr. Esteves`}>
+                    <img src={result.src} alt={`Resultado real de facetas do Dr. Esteves ${index + 1}`} loading="lazy" className="aspect-square w-full object-cover transition duration-700 group-hover:scale-105" />
+                  </a>
+                ))}
+              </div>
+              <a href={clinicSocial.instagram} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm text-primary hover:underline"><InstagramIcon size={14} />Ver todos os casos em {clinicSocial.instagramHandle}</a>
             </Reveal>
           </div>
         </section>

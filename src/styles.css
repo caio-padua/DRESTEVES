@@ -92,12 +92,18 @@
   --gradient-gold: linear-gradient(150deg, oklch(0.68 0.085 76), oklch(0.83 0.07 85) 55%, oklch(0.74 0.08 80));
   --gradient-bevel: linear-gradient(145deg, oklch(0.43 0.003 250), oklch(0.24 0.002 250));
   --gradient-panel: linear-gradient(150deg, oklch(0.4 0.003 250 / 97%), oklch(0.27 0.002 250 / 97%) 55%, oklch(0.32 0.003 250 / 98%));
-  --shade-bl1: oklch(0.97 0.007 95);
-  --shade-bl2: oklch(0.94 0.012 95);
-  --shade-bl3: oklch(0.91 0.019 95);
-  --shade-bl4: oklch(0.88 0.026 95);
-  --shade-a1: oklch(0.87 0.04 85);
-  --shade-b1: oklch(0.9 0.028 100);
+  --shade-bl1: oklch(0.985 0.003 95);
+  --shade-bl2: oklch(0.95 0.01 95);
+  --shade-bl3: oklch(0.91 0.02 92);
+  --shade-bl4: oklch(0.87 0.03 90);
+  --shade-a1: oklch(0.86 0.055 80);
+  --shade-b1: oklch(0.89 0.04 100);
+  --smile-lip-f: oklch(0.58 0.13 15);
+  --smile-lip-m: oklch(0.55 0.07 30);
+  --smile-gum: oklch(0.62 0.13 15);
+  --smile-mouth: oklch(0.22 0.04 20);
+  --smile-line: oklch(0.7 0.02 80);
+  --smile-incisal: oklch(0.8 0.03 240);
   --shade-highlight: oklch(1 0 0 / 80%);
   --shade-shadow: oklch(0.25 0.005 250 / 50%);
   --access-panel: oklch(0.27 0.003 250 / 94%);
@@ -273,6 +279,7 @@
 .shade-sample[data-shade="A1"] { --sample: var(--shade-a1); }
 .shade-sample[data-shade="B1"] { --sample: var(--shade-b1); }
 .shade-sample[aria-pressed="true"] { outline: 1px solid var(--primary); background: var(--accent); }
+.shade-chip { width: 1.5rem; height: 1.5rem; border-radius: 9999px; background: var(--sample); box-shadow: inset 1px 1px 2px var(--shade-highlight), 0 2px 4px var(--shade-shadow); }
 .shade-tooth {
   display: block;
   width: 100%;

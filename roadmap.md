@@ -15,6 +15,8 @@
 - [x] Conferir endereço, rotas e integração do Google Maps
 - [x] Validar o site no desktop e no celular
 - [x] Etapa do Google encerrada a pedido do usuário
+- [x] Modelos de sorriso BL, comparativo de resistência e resultados reais do Instagram
+- [ ] Depoimentos reais e lista completa de famosos do Instagram — aguardando nomes/textos do usuário (o Instagram público não expõe legendas)
 - [ ] More photos of the doctor at work — waiting on the user's images
 - [x] Ocultar totalmente a barra de rolagem, sem afetar a navegação
 - [x] Criar a tela de pedido de avaliação estética e seus acessos
