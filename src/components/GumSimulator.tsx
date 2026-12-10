@@ -4,11 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import { ChevronsLeftRight, Download, Loader2, Sparkles, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { controlClass } from "@/lib/control";
-import { simulateGum } from "@/lib/gum-simulation.functions";
-import type { GumEstimate } from "@/lib/gum-simulation";
-import { simulationMaxBytes, simulationTypes } from "@/lib/smile-simulation";
+import { simulateGum, simulateGumVeneers } from "@/lib/gum-simulation.functions";
+import { simulationMaxBytes, simulationShades, simulationTypes } from "@/lib/smile-simulation";
+import { gumSimulationPriceLabel, simulationPriceLabel } from "@/lib/smile-pricing";
 
-type Panel = "marked" | "corrected";
+type Panel = "marked" | "corrected" | "veneers";
+type Shade = (typeof simulationShades)[number];
 
 function GumPanel({ title, src, file, open, onToggle }: { title: string; src: string; file: string; open: boolean; onToggle: () => void }): ReactNode {
   return (
@@ -27,7 +28,10 @@ export function GumSimulator(): ReactNode {
   const simulate = useServerFn(simulateGum);
   const picker = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
-  const [result, setResult] = useState<{ marked: string; corrected: string; estimate: GumEstimate | null } | null>(null);
+  const simulateVeneers = useServerFn(simulateGumVeneers);
+  const [result, setResult] = useState<{ marked: string; corrected: string } | null>(null);
+  const [veneers, setVeneers] = useState<string | null>(null);
+  const [shade, setShade] = useState<Shade>("BL2");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [focus, setFocus] = useState<Panel | null>(null);
@@ -56,7 +60,8 @@ export function GumSimulator(): ReactNode {
     try {
       const response = await simulate({ data: form });
       if (response.error === null) {
-        setResult({ marked: response.marked, corrected: response.corrected, estimate: response.estimate });
+        setResult({ marked: response.marked, corrected: response.corrected });
+        setVeneers(null);
       } else {
         setError(response.error);
       }
@@ -67,12 +72,31 @@ export function GumSimulator(): ReactNode {
     }
   }
 
+  async function runVeneers(): Promise<void> {
+    if (result === null) { return; }
+    setBusy(true);
+    setError(null);
+    try {
+      const blob = await (await fetch(result.corrected)).blob();
+      const form = new FormData();
+      form.append("shade", shade);
+      form.append("photo", new File([blob], "gengiva.webp", { type: "image/webp" }));
+      const response = await simulateVeneers({ data: form });
+      if (response.error === null) { setVeneers(response.image); } else { setError(response.error); }
+    } catch {
+      setError("Não foi possível gerar as lentes. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const toggle = (panel: Panel): void => { setFocus(focus === panel ? null : panel); };
 
   return (
     <section className="glass-table mt-6 p-4" aria-labelledby="gengiva-titulo">
       <h3 id="gengiva-titulo" className="font-serif text-lg">Simulação de gengivoplastia</h3>
-      <p className="mt-1 text-[0.72rem] leading-relaxed text-muted-foreground">Envie uma foto do sorriso, de frente e com boa luz. A IA marca em vermelho a linha de recorte sugerida (tracejado: possível enxerto gengival) e mostra a gengiva corrigida. A foto não fica guardada.</p>
+      <p className="mt-1 text-[0.72rem] leading-relaxed text-muted-foreground">Envie uma foto do sorriso, de frente e com boa luz. A IA marca em vermelho a linha de recorte sugerida, mostra a gengiva corrigida e, em seguida, pode aplicar as lentes sobre o novo contorno. A foto não fica guardada.</p>
+      <p className="mt-2 text-xs"><span className="font-semibold text-primary">{gumSimulationPriceLabel}</span> por simulação de gengiva · <span className="font-semibold text-primary">{simulationPriceLabel}</span> pelas lentes sobre o resultado. Cobrança PIX indisponível; nenhum pagamento é realizado nesta tela.</p>
       <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Escolher foto para gengivoplastia" onChange={choose} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" disabled={busy} className={`bevel-button ${controlClass}`} onClick={() => picker.current?.click()}><Upload size={15} />{photo === null ? "Enviar foto" : "Trocar foto"}</Button>
@@ -88,16 +112,17 @@ export function GumSimulator(): ReactNode {
             <GumPanel title="Recorte sugerido" src={result.marked} file="gengiva-recorte.webp" open={focus !== "corrected"} onToggle={() => { toggle("marked"); }} />
             <GumPanel title="Resultado corrigido" src={result.corrected} file="gengiva-resultado.webp" open={focus !== "marked"} onToggle={() => { toggle("corrected"); }} />
           </div>
-          {result.estimate === null ? null : (
-            <div className="mt-4">
-              <p className="text-sm">{result.estimate.summary}</p>
-              <table className="mt-2 w-full text-left text-xs">
-                <thead><tr className="border-b border-primary/25"><th className="py-1">Dente</th><th>Recorte (mm aprox.)</th><th>Enxerto (mm aprox.)</th></tr></thead>
-                <tbody>{result.estimate.teeth.map((t) => <tr key={t.tooth} className="border-b border-primary/10"><td className="py-1">{t.tooth}</td><td>{t.removeMm.toFixed(1)}</td><td>{t.graftMm.toFixed(1)}</td></tr>)}</tbody>
-              </table>
-            </div>
-          )}
-          <p className="mt-3 rounded border border-destructive/40 bg-destructive/5 p-2 text-xs font-semibold text-destructive">Medidas estimadas pela IA a partir da foto, sem escala real. Não servem para planejar cirurgia: a indicação e as medidas exigem sondagem, avaliação óssea e o exame do Dr. Esteves.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <label htmlFor="gengiva-cor" className="text-xs font-semibold">Cor das lentes</label>
+            <select id="gengiva-cor" value={shade} disabled={busy} onChange={(event) => { const next = simulationShades.find((s) => s === event.target.value); if (next !== undefined) { setShade(next); } }} className="h-10 rounded-md border border-primary/30 bg-background px-2 text-sm">
+              {simulationShades.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+            <Button type="button" disabled={busy} className={`bevel-button bevel-gold ${controlClass}`} onClick={() => { void runVeneers(); }}>
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}Simular lentes sobre o resultado
+            </Button>
+          </div>
+          {veneers === null ? null : <div className="mt-3 flex"><GumPanel title="Gengiva + lentes" src={veneers} file="gengiva-lentes.webp" open onToggle={() => { toggle("veneers"); }} /></div>}
+          <p className="mt-3 rounded border border-destructive/40 bg-destructive/5 p-2 text-xs font-semibold text-destructive">Simulação digital, não é planejamento cirúrgico: a indicação, as medidas e a técnica são definidas no exame do Dr. Esteves.</p>
         </>
       )}
     </section>

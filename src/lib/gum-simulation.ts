@@ -9,40 +9,16 @@ export const gumForm = z
   .pipe(gumInput);
 
 export const gumMarkPrompt =
-  "Use this exact real patient photo unchanged. Draw a thin, clean, bright red line on the gums marking where a gingivoplasty / gingivectomy cut line would be suggested to correct excess gum display and uneven gingival margins, following natural gingival zeniths. Where gum recession exposes roots, outline that area with a dashed red line instead (gingival graft area). Do not alter teeth, lips, face or lighting. No text, no numbers.";
+  "Use this exact real patient photo unchanged. Draw a thin, clean, bright red line on the gums marking an assertive gingivoplasty / gingivectomy cut line placed generously higher than the current margin (it may pass slightly over the root area) to correct excess gum display and uneven gingival margins, following natural gingival zeniths. Where gum recession exposes roots, outline that area with a dashed red line instead (gingival graft area). Do not alter teeth, lips, face or lighting. No text, no numbers.";
 
 export const gumCorrectedPrompt =
-  "Photorealistic dental preview edited directly on this real patient photo. Keep the exact same person, lips, teeth color and shape, skin, lighting, angle and background. Only change the gums: simulate the healed result of a conservative gingivoplasty, with harmonious, symmetrical gingival margins, natural zeniths and healthy pink scalloped tissue; where roots are exposed, show them covered as after a connective tissue graft. Do not whiten or replace teeth. No text.";
+  "Photorealistic dental preview edited directly on this real patient photo. Keep the exact same person, lips, teeth color and shape, skin, lighting, angle and background. Only change the gums: simulate the healed result of a assertive gingivoplasty / gingivectomy, raising the gingival margins generously so the teeth look clearly longer, even exposing a little of the cervical root area, ready for porcelain veneers to cover it next, with harmonious, symmetrical gingival margins, natural zeniths and healthy pink scalloped tissue. Do not whiten or replace teeth. No text.";
 
-export const gumEstimatePrompt =
-  'You are assisting a dentist. From this smile photo, estimate in millimetres (assume a central incisor is about 10.5 mm long for scale) the gum tissue to remove per visible upper tooth for gingivoplasty, and any recession that may need a gingival graft. Reply ONLY JSON: {"teeth":[{"tooth":"FDI number like 11","removeMm":number,"graftMm":number}],"summary":"short Portuguese sentence"}. Use 0 when nothing is needed. Max 8 teeth.';
-
-const estimateSchema = z.object({
-  teeth: z
-    .array(
-      z.object({
-        tooth: z.string().max(4),
-        removeMm: z.number().min(0).max(10),
-        graftMm: z.number().min(0).max(10),
-      }),
-    )
-    .max(8),
-  summary: z.string().max(400),
-});
-
-export type GumEstimate = z.infer<typeof estimateSchema>;
-
-// Extracts the JSON estimate from model text; returns null when it is not valid.
-export function parseGumEstimate(text: string): GumEstimate | null {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start === -1 || end <= start) {
-    return null;
-  }
-  try {
-    const parsed = estimateSchema.safeParse(JSON.parse(text.slice(start, end + 1)));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+export function gumVeneerPrompt(shade: string): string {
+  return `Photorealistic dental preview edited directly on this photo, which already shows the gums after gingivoplasty. Keep the exact same person, lips, new gum line, skin, lighting, angle and background. Place natural porcelain veneers in Vita shade ${shade} on the visible teeth, extending up to the new gum line and covering any exposed cervical root area, aligned, even incisal edges, realistic translucency. No text.`;
 }
+
+export const gumVeneerForm = z
+  .instanceof(FormData)
+  .transform((form) => ({ shade: form.get("shade"), photo: form.get("photo") }))
+  .pipe(simulationInput);

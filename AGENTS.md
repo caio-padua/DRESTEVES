@@ -74,5 +74,5 @@ them unused.
 - Footer lighting reuses PAXMED's original engines: the raster spark/sweep/breath for wordmarks (PaxmedRasterGlow) and the traced-outline symbol glint (PaxmedSymbolGlow, path in src/lib/paxter-symbol-path.ts), with keyframes in global CSS, a 900ms symbol-to-word cascade and a half-cycle offset for the second brand. Why: preserve the source effect without overlapping brand sweeps or changing accessible link names.
 - The smile simulator sends one patient photo to the Lovable AI Gateway image edit via a server function in src/lib/smile-simulation.functions.ts, returns the image inline and stores nothing. Why: owner approved AI preview without a backend; evaluation uploads still wait for PaxMed.
 
-- SmileSimulator owns shared controls and photo preview, upload beside shades. Why: no separate upload section.
-- GumSimulator: two image edits + approximate mm in one server fn, always with a non-surgical warning. Why: owner's choice.
+- SmileSimulator owns controls and preview, upload beside shades.
+- GumSimulator: 2 edits, no mm, optional chained veneer edit, priced per edit. Why: owner.

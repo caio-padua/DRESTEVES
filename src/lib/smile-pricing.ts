@@ -11,3 +11,10 @@ export const simulationPriceLabel = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 }).format(simulationPriceCents / 100);
+// Gum simulation runs two image edits, so it costs twice the single-edit price.
+export const gumSimulationEditCount = 2;
+export const gumSimulationPriceCents = simulationPriceCents * gumSimulationEditCount;
+export const gumSimulationPriceLabel = new Intl.NumberFormat("pt-BR", {
+  style: "currency",
+  currency: "BRL",
+}).format(gumSimulationPriceCents / 100);
