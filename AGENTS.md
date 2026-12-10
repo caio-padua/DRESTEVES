@@ -75,5 +75,5 @@ them unused.
 - The smile simulator sends one patient photo to the Lovable AI Gateway image edit via a server function in src/lib/smile-simulation.functions.ts, returns the image inline and stores nothing. Why: owner approved AI preview without a backend; evaluation uploads still wait for PaxMed.
 
 - SmileSimulator owns controls and preview, upload beside shades.
-- GumSimulator: 2 edits, no mm, optional chained veneer edit, priced per edit. Why: owner.
+- GumSimulator: 2 edits, no mm, chained veneers, per-edit price.
 - Probe plans: dentist-entered, in-memory, 3 mm to bone. Why: reliable mm.
