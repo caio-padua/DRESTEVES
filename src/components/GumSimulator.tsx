@@ -8,7 +8,7 @@ import { simulateGum, simulateGumVeneers } from "@/lib/gum-simulation.functions"
 import { simulationMaxBytes, simulationShades, simulationTypes } from "@/lib/smile-simulation";
 import { gumSimulationPriceLabel, simulationPriceLabel } from "@/lib/smile-pricing";
 
-type Panel = "marked" | "corrected" | "veneers";
+type Panel = "original" | "marked" | "corrected" | "veneers";
 type Shade = (typeof simulationShades)[number];
 
 function GumPanel({ title, src, file, open, onToggle }: { title: string; src: string; file: string; open: boolean; onToggle: () => void }): ReactNode {
@@ -95,8 +95,17 @@ export function GumSimulator(): ReactNode {
   return (
     <section className="glass-table mt-6 p-4" aria-labelledby="gengiva-titulo">
       <h3 id="gengiva-titulo" className="font-serif text-lg">Simulação de gengivoplastia</h3>
-      <p className="mt-1 text-[0.72rem] leading-relaxed text-muted-foreground">Envie uma foto do sorriso, de frente e com boa luz. A IA marca em vermelho a linha de recorte sugerida, mostra a gengiva corrigida e, em seguida, pode aplicar as lentes sobre o novo contorno. A foto não fica guardada.</p>
-      <p className="mt-2 text-xs"><span className="font-semibold text-primary">{gumSimulationPriceLabel}</span> por simulação de gengiva · <span className="font-semibold text-primary">{simulationPriceLabel}</span> pelas lentes sobre o resultado. Cobrança PIX indisponível; nenhum pagamento é realizado nesta tela.</p>
+      <ul className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-3">
+        <li>• Foto de frente, boa luz</li>
+        <li>• Linha vermelha do recorte</li>
+        <li>• Gengiva corrigida + lentes</li>
+      </ul>
+      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+        <dt className="font-semibold text-primary">{gumSimulationPriceLabel}</dt><dd>Gengiva</dd>
+        <dt className="font-semibold text-primary">{simulationPriceLabel}</dt><dd>Lentes</dd>
+        <dt className="font-semibold text-primary">PIX</dt><dd>Indisponível · sem cobrança</dd>
+        <dt className="font-semibold text-primary">Foto</dt><dd>Não fica guardada</dd>
+      </dl>
       <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Escolher foto para gengivoplastia" onChange={choose} />
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Button type="button" variant="outline" disabled={busy} className={`bevel-button ${controlClass}`} onClick={() => picker.current?.click()}><Upload size={15} />{photo === null ? "Enviar foto" : "Trocar foto"}</Button>
@@ -108,10 +117,13 @@ export function GumSimulator(): ReactNode {
       <p role={error === null ? undefined : "alert"} className="mt-1 text-xs text-destructive">{error}</p>
       {result === null ? (busy ? <p className="mt-3 text-xs text-muted-foreground" aria-live="polite">Criando as duas imagens… pode levar até um minuto.</p> : null) : (
         <>
-          <div className="mt-3 flex gap-3" aria-live="polite">
-            <GumPanel title="Recorte sugerido" src={result.marked} file="gengiva-recorte.webp" open={focus !== "corrected"} onToggle={() => { toggle("marked"); }} />
-            <GumPanel title="Resultado corrigido" src={result.corrected} file="gengiva-resultado.webp" open={focus !== "marked"} onToggle={() => { toggle("corrected"); }} />
+          <h4 className="mt-4 text-xs font-semibold tracking-[0.14em] uppercase">1 · Gengiva</h4>
+          <div className="mt-2 flex gap-3" aria-live="polite">
+            {photo === null ? null : <GumPanel title="Original" src={photo.url} file="original.webp" open={focus === null || focus === "original"} onToggle={() => { toggle("original"); }} />}
+            <GumPanel title="Recorte sugerido" src={result.marked} file="gengiva-recorte.webp" open={focus === null || focus === "marked"} onToggle={() => { toggle("marked"); }} />
+            <GumPanel title="Resultado corrigido" src={result.corrected} file="gengiva-resultado.webp" open={focus === null || focus === "corrected"} onToggle={() => { toggle("corrected"); }} />
           </div>
+          <h4 className="mt-4 text-xs font-semibold tracking-[0.14em] uppercase">2 · Lentes</h4>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <label htmlFor="gengiva-cor" className="text-xs font-semibold">Cor das lentes</label>
             <select id="gengiva-cor" value={shade} disabled={busy} onChange={(event) => { const next = simulationShades.find((s) => s === event.target.value); if (next !== undefined) { setShade(next); } }} className="h-10 rounded-md border border-primary/30 bg-background px-2 text-sm">
@@ -121,8 +133,16 @@ export function GumSimulator(): ReactNode {
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}Simular lentes sobre o resultado
             </Button>
           </div>
-          {veneers === null ? null : <div className="mt-3 flex"><GumPanel title="Gengiva + lentes" src={veneers} file="gengiva-lentes.webp" open onToggle={() => { toggle("veneers"); }} /></div>}
-          <p className="mt-3 rounded border border-destructive/40 bg-destructive/5 p-2 text-xs font-semibold text-destructive">Simulação digital, não é planejamento cirúrgico: a indicação, as medidas e a técnica são definidas no exame do Dr. Esteves.</p>
+          {veneers === null || photo === null ? null : (
+            <>
+              <h4 className="mt-4 text-xs font-semibold tracking-[0.14em] uppercase">3 · Antes e depois</h4>
+              <div className="mt-2 grid grid-cols-2 gap-3">
+                <GumPanel title="Original" src={photo.url} file="original.webp" open onToggle={() => { toggle("original"); }} />
+                <GumPanel title="Gengiva + lentes" src={veneers} file="gengiva-lentes.webp" open onToggle={() => { toggle("veneers"); }} />
+              </div>
+            </>
+          )}
+          <p className="mt-3 rounded border border-destructive/40 bg-destructive/5 p-2 text-xs font-semibold text-destructive">Simulação digital · medidas e técnica no exame do Dr. Esteves</p>
         </>
       )}
     </section>
