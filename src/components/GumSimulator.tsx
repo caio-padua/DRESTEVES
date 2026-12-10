@@ -97,7 +97,7 @@ export function GumSimulator(): ReactNode {
       <h3 id="gengiva-titulo" className="font-serif text-lg">Simulação de gengivoplastia</h3>
       <ul className="mt-2 grid gap-1 text-xs text-muted-foreground sm:grid-cols-3">
         <li>• Foto de frente, boa luz</li>
-        <li>• Linha vermelha do recorte</li>
+        <li>• Recorte superior e inferior</li>
         <li>• Gengiva corrigida + lentes</li>
       </ul>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
