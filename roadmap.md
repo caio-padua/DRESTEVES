@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Entregar especificação completa das telas e integrações para o PaxMed no Replit, incluindo login, avaliação, consulta, medidas, simulações, planos e prontuário; conferir o repositório público
 - [x] Aproximar dentes dos botões de cor e alinhar sua borda esquerda à dos botões de alteração
 - [x] Criar avaliação clínica demonstrativa para escolher simulação, revisar plano e preparar envio ao paciente via PaxMed
 - [ ] Entregar o plano ao paciente pelo PaxMed — aguardando endpoint autenticado e contrato de confirmação de envio
