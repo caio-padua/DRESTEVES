@@ -14,6 +14,7 @@ import { Route as AcessoRouteImport } from './routes/acesso'
 import { Route as AvaliacaoRouteImport } from './routes/avaliacao'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ClinicaAvaliacaoRouteImport } from './routes/clinica.avaliacao'
+import { Route as ClinicaMedidasRouteImport } from './routes/clinica.medidas'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const ClinicaAvaliacaoRoute = ClinicaAvaliacaoRouteImport.update({
   path: '/clinica/avaliacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaMedidasRoute = ClinicaMedidasRouteImport.update({
+  id: '/clinica/medidas',
+  path: '/clinica/medidas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/avaliacao': typeof AvaliacaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
+  '/clinica/medidas': typeof ClinicaMedidasRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/avaliacao': typeof AvaliacaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
+  '/clinica/medidas': typeof ClinicaMedidasRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,25 @@ export interface FileRoutesById {
   '/avaliacao': typeof AvaliacaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
+  '/clinica/medidas': typeof ClinicaMedidasRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/acesso' | '/avaliacao' | '/sitemap.xml' | '/clinica/avaliacao'
+    | '/'
+    | '/acesso'
+    | '/avaliacao'
+    | '/sitemap.xml'
+    | '/clinica/avaliacao'
+    | '/clinica/medidas'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/acesso' | '/avaliacao' | '/sitemap.xml' | '/clinica/avaliacao'
+  to:
+    | '/'
+    | '/acesso'
+    | '/avaliacao'
+    | '/sitemap.xml'
+    | '/clinica/avaliacao'
+    | '/clinica/medidas'
   id:
     | '__root__'
     | '/'
@@ -76,6 +96,7 @@ export interface FileRouteTypes {
     | '/avaliacao'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
+    | '/clinica/medidas'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -84,6 +105,7 @@ export interface RootRouteChildren {
   AvaliacaoRoute: typeof AvaliacaoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ClinicaAvaliacaoRoute: typeof ClinicaAvaliacaoRoute
+  ClinicaMedidasRoute: typeof ClinicaMedidasRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -123,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaAvaliacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/medidas': {
+      id: '/clinica/medidas'
+      path: '/clinica/medidas'
+      fullPath: '/clinica/medidas'
+      preLoaderRoute: typeof ClinicaMedidasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -132,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   AvaliacaoRoute: AvaliacaoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ClinicaAvaliacaoRoute: ClinicaAvaliacaoRoute,
+  ClinicaMedidasRoute: ClinicaMedidasRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

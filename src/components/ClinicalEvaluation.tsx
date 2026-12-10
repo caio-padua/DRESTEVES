@@ -92,6 +92,9 @@ export function ClinicalEvaluation(): ReactNode {
               <span className="hidden text-[0.56rem] tracking-[0.12em] text-muted-foreground uppercase sm:block">Odontologia Estética de Precisão</span>
             </span>
           </Link>
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} ml-auto mr-2 shrink-0 px-3 sm:px-5`}>
+            <Link to="/clinica/medidas">Medidas</Link>
+          </Button>
           <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/acesso"><ArrowLeft size={15} /><span className="hidden sm:inline">Área restrita</span><span className="sm:hidden">Voltar</span></Link>
           </Button>

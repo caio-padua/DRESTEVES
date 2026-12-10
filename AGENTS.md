@@ -76,3 +76,4 @@ them unused.
 
 - SmileSimulator owns controls and preview, upload beside shades.
 - GumSimulator: 2 edits, no mm, optional chained veneer edit, priced per edit. Why: owner.
+- Probe measurements (src/lib/periodontal-measures.ts) are dentist-entered, kept in page memory, and keep a 3 mm biological width to the bone crest. Why: only real probing makes cut and veneer sizes reliable.
