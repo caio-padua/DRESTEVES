@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mirroredTeeth, paymentPlans, quote, volumeDiscount } from "@/lib/veneer-pricing";
+import { cardPlans, defaultCardConfig, mirroredTeeth, paymentPlans, quote, volumeDiscount } from "@/lib/veneer-pricing";
 
 describe("lentes espelhadas", () => {
   it("2 superiores são os incisivos centrais", () => {
@@ -29,14 +29,35 @@ describe("desconto por volume", () => {
 describe("forma de pagamento do modelo", () => {
   it("reproduz o DAO: 5% com entrada de 30% e saldo em 6x", () => {
     const p = paymentPlans(1_581_500)[0];
-    expect(p?.total).toBe(1_502_425);
-    expect(p?.entry).toBe(450_728);
-    expect(p?.installment).toBe(175_283);
-    expect(p?.last).toBe(175_282);
+    expect(p?.entry).toBe(450_800);
+    expect(p?.installment).toBe(175_300);
+    expect(p?.total).toBe(1_502_600);
+    expect(p?.perWeek).toBe(40_500);
+    expect(p?.perDay).toBe(5900);
   });
   it("à vista tem 20% e sem parcelas", () => {
     const p = paymentPlans(1_581_500)[3];
     expect(p?.total).toBe(1_265_200);
     expect(p?.installment).toBe(0);
+  });
+});
+
+describe("cartão de crédito", () => {
+  it("clínica assume a taxa até 3x, sem juros e arredondado para cima", () => {
+    const p = cardPlans(1_000_000)[2];
+    expect(p?.feeFree).toBe(true);
+    expect(p?.installment).toBe(333_400);
+    expect(p?.total).toBe(1_000_200);
+  });
+  it("repassa a taxa ao paciente depois do limite assumido", () => {
+    const p = cardPlans(1_000_000)[11];
+    expect(p?.feeFree).toBe(false);
+    expect(p?.installment).toBe(95_200);
+    expect(p?.total).toBe(1_142_400);
+  });
+  it("sem repasse, 12x fica sem juros para o paciente", () => {
+    const p = cardPlans(1_000_000, { ...defaultCardConfig, passFee: false })[11];
+    expect(p?.feeFree).toBe(true);
+    expect(p?.installment).toBe(83_400);
   });
 });

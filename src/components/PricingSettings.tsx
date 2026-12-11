@@ -73,7 +73,35 @@ export function PricingSettings(): ReactNode {
                 </li>
               ))}
             </ul>
-            <ul className="mt-3 grid gap-1 text-xs text-muted-foreground"><li>Entrada 100% = à vista</li><li>Saldo dividido em 6x</li></ul>
+            <ul className="mt-3 grid gap-1 text-xs text-muted-foreground"><li>Entrada 100% = à vista</li><li>Saldo em 6x iguais, arredondado para cima</li></ul>
+          </section>
+
+          <section aria-labelledby="cfg-card" className={`${panel} lg:col-span-3`}>
+            <h2 id="cfg-card" className={title}>Maquininha de cartão</h2>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              <div role="radiogroup" aria-label="Taxa do cartão" className="grid gap-1 text-sm">
+                <span className="text-xs text-muted-foreground">Taxa do cartão</span>
+                <div className="grid grid-cols-2 gap-1">
+                  {([[true, "Repassar ao paciente"], [false, "Não repassar"]] as const).map(([v, t]) => (
+                    <button key={t} type="button" role="radio" aria-checked={draft.card.passFee === v} onClick={() => { edit({ ...draft, card: { ...draft.card, passFee: v } }); }} className={`h-10 rounded-md border px-2 text-xs ${draft.card.passFee === v ? "border-primary bg-primary/15 text-primary" : "border-border text-muted-foreground"}`}>{t}</button>
+                  ))}
+                </div>
+              </div>
+              <label className="grid gap-1 text-sm"><span className="text-xs text-muted-foreground">Clínica assume a taxa até (parcelas)</span>
+                <input type="number" min="0" max="12" value={draft.card.absorbUpTo} disabled={!draft.card.passFee} onChange={(e) => { edit({ ...draft, card: { ...draft.card, absorbUpTo: Number(e.target.value) } }); }} className={field} /></label>
+              <label className="grid gap-1 text-sm"><span className="text-xs text-muted-foreground">Máximo de parcelas</span>
+                <input type="number" min="1" max="12" value={draft.card.maxInstallments} onChange={(e) => { edit({ ...draft, card: { ...draft.card, maxInstallments: Number(e.target.value) } }); }} className={field} /></label>
+            </div>
+            <p className="mt-5 text-xs text-muted-foreground">Taxa por parcela, com antecipação (%)</p>
+            <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+              {draft.card.rates.map((r, i) => (
+                <li key={i} className="grid gap-1">
+                  <label htmlFor={`cfg-rate-${String(i)}`} className="text-center text-xs">{i + 1}x</label>
+                  <input id={`cfg-rate-${String(i)}`} type="number" min="0" max="50" step="0.01" value={Math.round(r * 10_000) / 100} onChange={(e) => { edit({ ...draft, card: { ...draft.card, rates: draft.card.rates.map((x, j) => (j === i ? Number(e.target.value) / 100 : x)) } }); }} className={`${field} px-1 text-center`} />
+                </li>
+              ))}
+            </ul>
+            <ul className="mt-3 grid gap-1 text-xs text-muted-foreground"><li>Valores iniciais: média de mercado 2025</li><li>Parcelas arredondadas para cima, em reais</li></ul>
           </section>
         </div>
 

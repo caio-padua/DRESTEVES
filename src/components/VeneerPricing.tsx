@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Settings } from "lucide-react";
 import { usePricingConfig } from "@/lib/pricing-config";
-import { brl, paymentPlans, quote } from "@/lib/veneer-pricing";
+import { brl, cardPlans, installmentCount, paymentPlans, quote } from "@/lib/veneer-pricing";
 import { veneerMaterials } from "@/lib/veneer-materials";
 
 type Props = {
@@ -10,15 +10,27 @@ type Props = {
   material: string;
 };
 
+const payGrid = "grid gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,1.2fr)_4.5rem_repeat(6,minmax(0,1fr))] sm:items-center";
+const cardGrid = "grid gap-x-3 gap-y-1 sm:grid-cols-[4.5rem_repeat(5,minmax(0,1fr))] sm:items-center";
+
+function Cell({ label, value, strong = false }: { label: string; value: string; strong?: boolean }): ReactNode {
+  return (
+    <span role="cell" className={`flex justify-between gap-2 sm:block sm:text-right ${strong ? "text-primary" : ""}`}>
+      <span className="text-xs text-muted-foreground sm:hidden">{label}</span>{value}
+    </span>
+  );
+}
+
 const cell = "border-b border-primary/15 px-2 py-2 text-left";
 
 export function VeneerPricing({ teeth, material }: Props): ReactNode {
-  const { prices, tiers, modes } = usePricingConfig();
+  const { prices, tiers, modes, card } = usePricingConfig();
   const volumeTiers = tiers.toSorted((a, b) => a.minTeeth - b.minTeeth);
   const unit = prices[material] ?? 0;
   const q = quote(teeth, unit, volumeTiers);
   const plans = paymentPlans(q.total, modes);
   const avista = plans.toSorted((a, b) => a.total - b.total)[0];
+  const cards = cardPlans(q.total, card);
 
   return (
     <section aria-labelledby="pricing-title" className="bevel-panel mt-6 rounded-lg bg-card/70 p-5 sm:p-6">
@@ -69,34 +81,46 @@ export function VeneerPricing({ teeth, material }: Props): ReactNode {
         </dl>
       </div>
 
-      <h3 className="mt-7 text-xs tracking-[0.14em] text-primary uppercase">Forma de pagamento</h3>
-      <ul className="mt-3 grid gap-2 sm:hidden">
+      <div className="mt-8 grid gap-1 rounded-lg border border-primary/50 bg-primary/10 p-4 text-center sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:text-left">
+        <p className="text-xs tracking-[0.14em] text-primary uppercase">Maior economia · {avista?.label ?? "À vista"}</p>
+        <p className="font-display text-3xl text-gold sm:row-span-2">{brl(q.list - (avista?.total ?? q.list))}</p>
+        <p className="text-sm text-muted-foreground">De {brl(q.list)} por {brl(avista?.total ?? q.list)}</p>
+      </div>
+
+      <h3 className="mt-7 text-xs tracking-[0.14em] text-primary uppercase">Forma de pagamento · entrada + {installmentCount}x</h3>
+      <div role="table" aria-label="Formas de pagamento" className="mt-3 grid gap-2">
+        <div role="row" className={`${payGrid} hidden px-3 text-xs text-muted-foreground sm:grid`}>
+          <span role="columnheader">Modalidade</span><span role="columnheader" className="text-right">Desconto</span><span role="columnheader" className="text-right">Entrada</span><span role="columnheader" className="text-right">Por mês</span><span role="columnheader" className="text-right">Por semana</span><span role="columnheader" className="text-right">Por dia</span><span role="columnheader" className="text-right">Total</span><span role="columnheader" className="text-right">Economia</span>
+        </div>
         {plans.map((p) => (
-          <li key={p.label} className="grid gap-1 rounded-md border border-border p-3 text-sm">
-            <div className="flex justify-between font-medium"><span>{p.label}</span><span className="text-primary">{Math.round(p.discount * 100)}%</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Entrada</span><span>{brl(p.entry)}</span></div>
-            {p.installment === 0 ? null : <div className="flex justify-between gap-2"><span className="text-muted-foreground">Saldo</span><span className="text-right">5x {brl(p.installment)} + 1x {brl(p.last)}</span></div>}
-            <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span>{brl(p.total)}</span></div>
-            <div className="flex justify-between text-primary"><span>Economia</span><span>{brl(q.list - p.total)}</span></div>
-          </li>
+          <div role="row" key={p.label} className={`${payGrid} grid-cols-1 rounded-md border p-3 text-sm tabular-nums ${p === avista ? "border-primary bg-primary/10" : "border-primary/20"}`}>
+            <span role="cell" className="font-medium">{p.label}</span>
+            <Cell label="Desconto" value={`${String(Math.round(p.discount * 100))}%`} strong />
+            <Cell label="Entrada" value={brl(p.entry)} />
+            <Cell label="Por mês" value={p.installment === 0 ? "—" : `${String(installmentCount)}x ${brl(p.installment)}`} />
+            <Cell label="Por semana" value={p.perWeek === 0 ? "—" : brl(p.perWeek)} />
+            <Cell label="Por dia" value={p.perDay === 0 ? "—" : brl(p.perDay)} />
+            <Cell label="Total" value={brl(p.total)} />
+            <Cell label="Economia" value={brl(q.list - p.total)} strong />
+          </div>
         ))}
-      </ul>
-      <div className="mt-3 hidden overflow-x-auto sm:block">
-        <table className="w-full min-w-[36rem] text-sm">
-          <thead><tr className="text-muted-foreground"><th className={cell}>Modalidade</th><th className={cell}>Desconto</th><th className={cell}>Entrada</th><th className={cell}>Saldo em 6x</th><th className={cell}>Total</th><th className={cell}>Economia</th></tr></thead>
-          <tbody>
-            {plans.map((p) => (
-              <tr key={p.label}>
-                <td className={cell}>{p.label}</td>
-                <td className={cell}>{Math.round(p.discount * 100)}%</td>
-                <td className={cell}>{brl(p.entry)}</td>
-                <td className={cell}>{p.installment === 0 ? "—" : `5x ${brl(p.installment)} + 1x ${brl(p.last)}`}</td>
-                <td className={cell}>{brl(p.total)}</td>
-                <td className={`${cell} text-primary`}>{brl(q.list - p.total)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      </div>
+
+      <h3 className="mt-8 text-xs tracking-[0.14em] text-primary uppercase">Cartão de crédito · {card.passFee ? `sem juros até ${String(card.absorbUpTo)}x` : "sem juros em todas as parcelas"}</h3>
+      <div role="table" aria-label="Cartão de crédito" className="mt-3 grid gap-1.5">
+        <div role="row" className={`${cardGrid} hidden px-3 text-xs text-muted-foreground sm:grid`}>
+          <span role="columnheader">Parcelas</span><span role="columnheader" className="text-right">Por mês</span><span role="columnheader" className="text-right">Por semana</span><span role="columnheader" className="text-right">Por dia</span><span role="columnheader" className="text-right">Total</span><span role="columnheader" className="text-right">Condição</span>
+        </div>
+        {cards.map((c) => (
+          <div role="row" key={c.installments} className={`${cardGrid} grid-cols-1 rounded-md border border-primary/15 px-3 py-2 text-sm tabular-nums`}>
+            <span role="cell" className="font-medium">{c.installments}x</span>
+            <Cell label="Por mês" value={brl(c.installment)} strong />
+            <Cell label="Por semana" value={brl(c.perWeek)} />
+            <Cell label="Por dia" value={brl(c.perDay)} />
+            <Cell label="Total" value={brl(c.total)} />
+            <span role="cell" className={`text-right text-xs ${c.feeFree ? "text-primary" : "text-muted-foreground"}`}>{c.feeFree ? "Sem juros" : "Com taxa do cartão"}</span>
+          </div>
+        ))}
       </div>
       <ul className="mt-3 grid gap-1 text-xs text-muted-foreground">
         <li>Valores e descontos vêm da Configuração</li>

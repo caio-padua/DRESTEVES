@@ -60,22 +60,65 @@ export function quote(teeth: number, unitPrice: number, tiers: ReadonlyArray<Vol
   return { teeth, list, discount, total, saving: list - total };
 }
 
-export type PaymentPlan = { label: string; discount: number; total: number; entry: number; installment: number; last: number; saving: number };
+export type PaymentPlan = { label: string; discount: number; total: number; entry: number; installment: number; perWeek: number; perDay: number; saving: number };
 
 /**
- * Payment discount over the volume price; balance in 6x, the last absorbing rounding.
+ * Rounds cents up to the next whole real.
+ * @param cents Amount in cents.
+ * @returns Rounded-up cents.
+ */
+export function ceilReal(cents: number): number {
+  return Math.ceil(Math.round(cents) / 100) * 100;
+}
+
+/**
+ * Payment discount over the volume price; balance in 6 equal installments rounded up to whole reais.
  * @param base Volume price in cents.
  * @param modes Payment modes to apply.
  * @returns One plan per payment mode.
  */
 export function paymentPlans(base: number, modes: ReadonlyArray<PaymentMode> = paymentModes): Array<PaymentPlan> {
   return modes.map((m) => {
-    const total = Math.round(base * (1 - m.discount));
-    const entry = Math.round(total * m.entry);
-    const balance = total - entry;
-    const installment = balance === 0 ? 0 : Math.round(balance / installmentCount);
-    const last = balance - installment * (installmentCount - 1);
-    return { label: m.label, discount: m.discount, total, entry, installment, last: balance === 0 ? 0 : last, saving: base - total };
+    const discounted = Math.round(base * (1 - m.discount));
+    const entry = m.entry >= 1 ? discounted : ceilReal(discounted * m.entry);
+    const balance = Math.max(discounted - entry, 0);
+    const installment = balance === 0 ? 0 : ceilReal(balance / installmentCount);
+    const total = entry + installment * installmentCount;
+    const perWeek = installment === 0 ? 0 : ceilReal((installment * 12) / 52);
+    const perDay = installment === 0 ? 0 : ceilReal(installment / 30);
+    return { label: m.label, discount: m.discount, total, entry, installment, perWeek, perDay, saving: base - total };
+  });
+}
+
+/** Card machine rules: fee per installment count (index 0 = 1x), who pays it and how many installments the clinic absorbs. */
+export type CardConfig = { passFee: boolean; absorbUpTo: number; maxInstallments: number; rates: Array<number> };
+
+/** Market reference rates with anticipation (Brazil, 2025), editable. */
+export const defaultCardConfig: CardConfig = {
+  passFee: true,
+  absorbUpTo: 3,
+  maxInstallments: 12,
+  rates: [0.032, 0.046, 0.054, 0.062, 0.07, 0.078, 0.085, 0.092, 0.099, 0.106, 0.113, 0.124],
+};
+
+export type CardPlan = { installments: number; rate: number; installment: number; total: number; fee: number; clinicNet: number; feeFree: boolean; perWeek: number; perDay: number };
+
+/**
+ * Card installment options. When the fee is passed on beyond the absorbed count, the price is grossed up so the clinic nets the base.
+ * @param base Volume price in cents.
+ * @param card Card machine rules.
+ * @returns One option per installment count.
+ */
+export function cardPlans(base: number, card: CardConfig = defaultCardConfig): Array<CardPlan> {
+  const max = Math.min(Math.max(card.maxInstallments, 1), card.rates.length);
+  return Array.from({ length: max }, (_, i) => {
+    const n = i + 1;
+    const rate = card.rates[i] ?? 0;
+    const feeFree = !card.passFee || n <= card.absorbUpTo;
+    const gross = feeFree ? base : base / (1 - rate);
+    const installment = ceilReal(gross / n);
+    const total = installment * n;
+    return { installments: n, rate, installment, total, fee: total - base, clinicNet: Math.round(total * (1 - rate)), feeFree, perWeek: ceilReal((installment * 12) / 52), perDay: ceilReal(installment / 30) };
   });
 }
 
