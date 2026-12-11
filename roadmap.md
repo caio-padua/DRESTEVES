@@ -1,7 +1,7 @@
 # Roadmap
-- [ ] Auditar no GitHub os cockpits e botões reais do Protocolo-Manager, sem inferências
-- [ ] Mapear a substituição por especialidade, mantendo design/layout e ligando os botões às telas odontológicas
-- [ ] Entregar ZIP em Files com MD completo, PDF, organogramas e comparativo DRESTEVES × Protocolo-Manager
+- [x] Auditar no GitHub os cockpits e botões reais do Protocolo-Manager, sem inferências
+- [x] Mapear a substituição por especialidade, mantendo design/layout e ligando os botões às telas odontológicas
+- [x] Entregar ZIP em Files com MD completo, PDF, organogramas e comparativo DRESTEVES × Protocolo-Manager
 - [x] Atualizar o guia do Replit com as telas atuais e o pipeline de IA 3D que recebe STL e entrega malhas volumétricas
 - [x] Delimitar gengiva por curvatura sem IA, posicionar raízes por anatomia FDI e oferecer pintura com IA sob demanda e armazenamento privado
 - [x] Organizar opções internas em Estruturas e abrir dente anatômico de referência ao lado do escaneamento
