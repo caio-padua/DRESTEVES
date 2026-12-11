@@ -78,3 +78,4 @@ them unused.
 - GumSimulator: 2 edits, no mm, chained veneers, per-edit price.
 - Probe plans: dentist-entered, in-memory, 3 mm to bone. Why: reliable mm.
 - Odontogram: rules in src/lib/odontogram.ts; see src/components/odontogram/AGENTS.md.
+- Veneer pricing rules (mirrored teeth, volume tiers, payment modes) live in src/lib/veneer-pricing.ts with tests; prices in cents. Why: one testable source until PaxMed provides the financial table.

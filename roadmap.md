@@ -3,6 +3,8 @@
 - [x] Aproximar dentes dos botões de cor e alinhar sua borda esquerda à dos botões de alteração
 - [x] Criar avaliação clínica demonstrativa para escolher simulação, revisar plano e preparar envio ao paciente via PaxMed
 - [x] Criar Odontograma 3D com arcadas, dente girando, ficha e orçamento por prioridade
+- [x] Seletor espelhado e precificação com desconto por volume e forma de pagamento na avaliação
+- [ ] Ligar a tabela de preços do doutor ao PaxMed — aguardando endpoint financeiro
 - [ ] Salvar marcações do odontograma no prontuário — aguardando endpoint do PaxMed
 - [ ] Entregar o plano ao paciente pelo PaxMed — aguardando endpoint autenticado e contrato de confirmação de envio
 - [x] Compactar alterações em 15%, alinhar seletores à direita, usar “Misto” e criar abas deslizantes Cores/Materiais/Adesão

@@ -10,6 +10,19 @@ import { controlClass } from "@/lib/control";
 import { shadeImage } from "@/lib/shade-images";
 import { createTreatmentPlanDraft, simulationOptions } from "@/lib/treatment-plan";
 import { veneerMaterials } from "@/lib/veneer-materials";
+import { defaultToothPrices, mirrorCounts, mirroredTeeth } from "@/lib/veneer-pricing";
+import type { Arch, MirrorCount } from "@/lib/veneer-pricing";
+import { VeneerPricing } from "@/components/VeneerPricing";
+
+const coverage: Record<MirrorCount, number> = { 2: 0.22, 4: 0.4, 6: 0.58, 8: 0.72, 10: 0.86, 14: 1 };
+const arches: ReadonlyArray<{ id: Arch; label: string }> = [{ id: "superior", label: "Superior" }, { id: "inferior", label: "Inferior" }, { id: "ambas", label: "Ambas" }];
+
+function clipFor(arch: Arch, count: MirrorCount): string {
+  const side = `${String(((1 - coverage[count]) / 2) * 100)}%`;
+  const top = arch === "inferior" ? "50%" : "0";
+  const bottom = arch === "superior" ? "50%" : "0";
+  return `inset(${top} ${side} ${bottom} ${side})`;
+}
 
 const beforeImage = shadeImage("smile-f", "natural-before-stained");
 const initialMessage = "Olá! Analisei as simulações e preparei uma proposta inicial para conversarmos. A escolha do material e da cor depende da avaliação presencial e das características do seu sorriso.";
@@ -60,7 +73,11 @@ function SimulationChoice({ shade, description, index, selected, onSelect }: Sim
 export function ClinicalEvaluation(): ReactNode {
   const [selectedShade, setSelectedShade] = useState("BL2");
   const [material, setMaterial] = useState("Dissilicato de lítio");
-  const [toothCount, setToothCount] = useState("8");
+  const [arch, setArch] = useState<Arch>("superior");
+  const [mirror, setMirror] = useState<MirrorCount>(8);
+  const [prices, setPrices] = useState<Record<string, number>>({ ...defaultToothPrices });
+  const selectedTeeth = mirroredTeeth(arch, mirror);
+  const toothCount = String(selectedTeeth.length);
   const [clinicalNotes, setClinicalNotes] = useState("");
   const [patientMessage, setPatientMessage] = useState(initialMessage);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -157,7 +174,7 @@ export function ClinicalEvaluation(): ReactNode {
                 </figure>
                 <figure className="min-w-0">
                   <figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-[0.62rem] font-semibold tracking-[0.12em] text-primary uppercase">Simulação · {selectedShade}</figcaption>
-                  <div className="smile-frame overflow-hidden rounded-lg"><img src={selectedImage} alt={`Simulação digital na cor ${selectedShade}`} className="aspect-[8/5] w-full object-cover" /></div>
+                  <div className="smile-frame relative overflow-hidden rounded-lg"><img src={beforeImage} alt="" className="aspect-[8/5] w-full object-cover" /><img src={selectedImage} alt={`Simulação digital na cor ${selectedShade} em ${toothCount} dentes`} className="absolute inset-0 aspect-[8/5] w-full object-cover" style={{ clipPath: clipFor(arch, mirror) }} /></div>
                 </figure>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Simulações não garantem o resultado clínico. A indicação final considera saúde bucal, mordida, estrutura dental e expectativa do paciente.</p>
@@ -184,11 +201,19 @@ export function ClinicalEvaluation(): ReactNode {
                   <span className="text-sm text-muted-foreground">Cor escolhida</span>
                   <input readOnly value={selectedShade} aria-label="Cor escolhida" className={`${evaluationFieldClass} text-gold`} />
                 </label>
-                <label className="block">
+                <div className="block">
                   <span className="text-sm text-muted-foreground">Nº de dentes</span>
-                  <input required type="number" min="1" step="1" inputMode="numeric" value={toothCount} onChange={(event) => { setToothCount(event.target.value); invalidatePreparedPlan(); }} className={evaluationFieldClass} />
-                </label>
+                  <output aria-label="Número de dentes" className={`${evaluationFieldClass} flex items-center`}>{toothCount} · {selectedTeeth.join(" ")}</output>
+                </div>
               </div>
+              <fieldset>
+                <legend className="text-sm text-muted-foreground">Arcada</legend>
+                <div className="mt-1 grid grid-cols-3 gap-1">{arches.map((a) => <button key={a.id} type="button" aria-pressed={arch === a.id} onClick={() => { setArch(a.id); invalidatePreparedPlan(); }} className={`h-9 rounded-md border text-sm ${arch === a.id ? "border-primary bg-primary/15 text-primary" : "border-border"}`}>{a.label}</button>)}</div>
+              </fieldset>
+              <fieldset>
+                <legend className="text-sm text-muted-foreground">Espelhado do centro · por arcada</legend>
+                <div className="mt-1 grid grid-cols-6 gap-1">{mirrorCounts.map((c) => <button key={c} type="button" aria-pressed={mirror === c} onClick={() => { setMirror(c); invalidatePreparedPlan(); }} className={`h-9 rounded-md border text-sm ${mirror === c ? "border-primary bg-primary/15 text-primary" : "border-border"}`}>{c === 14 ? "Todos" : c}</button>)}</div>
+              </fieldset>
               <label className="block">
                 <span className="text-sm text-muted-foreground">Observações clínicas <span className="text-xs">(opcional)</span></span>
                 <textarea rows={3} value={clinicalNotes} onChange={(event) => { setClinicalNotes(event.target.value); invalidatePreparedPlan(); }} placeholder="Estrutura dental, mordida, etapas ou cuidados a avaliar…" className={`${evaluationFieldClass} h-auto min-h-24 resize-y py-3`} />
@@ -209,6 +234,8 @@ export function ClinicalEvaluation(): ReactNode {
             )}
           </aside>
         </div>
+
+        <VeneerPricing teeth={selectedTeeth.length} material={material} prices={prices} onPrice={(m, c) => { setPrices({ ...prices, [m]: c }); }} />
 
         <footer className="mt-8 flex items-start gap-2 border-t border-primary/20 pt-5 text-xs leading-relaxed text-muted-foreground">
           <ShieldCheck size={16} className="shrink-0 text-primary" />
