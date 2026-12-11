@@ -6,7 +6,7 @@
 
 - ScannedArch loads paired original STL files from the authorized exam workspace; both share a bounding-box transform and original alignment. Never alter the STL file itself; per-tooth splitting, roots and implants are presentation layers. Why: scans must remain faithful.
 - Real-scan teeth: identifyTeeth in src/lib/arch-teeth.ts runs three deterministic stages (proposal by occlusal notches + DP on typical widths, validation by width scale, audit score/issues) and handles missing, broken and third-molar cases; tested with synthetic arches. Why: every scan type must number teeth without manual work.
-- No code-only Reconstruída toggle: the arch always shows the original scan, recreated by the paid ArchPaint AI button (payer Paciente/Clínica). Why: owner rejected code-only reconstruction.
+- No code-only Reconstruída toggle: the arch always shows the original scan, auto-painted by ArchPaint AI ~0.9s after each new pose settles (cached per pose+shade, tried once; button repaints) (payer Paciente/Clínica). Why: owner rejected code-only reconstruction.
 - Basic anatomy and patient scans share keyboard/right-drag movement, free orbit and view presets; adapt camera distance to viewport aspect. Why: the complete arch must remain visible on phones.
 - ScanStructures owns nested patient-scan controls; FDI choices without a detected real crown open the atlas reference. Why: scan planning must not misrepresent internal anatomy or segmentation.
 - ToothMarking (/clinica/marcacao) paints per-triangle labels (gingiva, FDI) on the original STL via src/lib/scan-marking.ts; marks stay in the tab and export as JSON indices, never altering the file. Why: clinician-reviewed regions precede any per-tooth AI or coloring.
