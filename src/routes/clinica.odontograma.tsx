@@ -15,6 +15,7 @@ const searchSchema = z.object({
   dentes: z.string().regex(/^#[0-9a-f]{6}$/iu).optional(),
   raizes: flag.optional(),
   polpa: flag.optional(),
+  dente: z.coerce.number().int().optional(),
 });
 
 function toSimulation(search: z.infer<typeof searchSchema>): Simulation {
@@ -52,5 +53,7 @@ export const Route = createFileRoute("/clinica/odontograma")({
 });
 
 function OdontogramaPage(): ReactNode {
-  return <Odontogram initialSimulation={toSimulation(Route.useSearch())} />;
+  const search = Route.useSearch();
+  const tooth = search.dente !== undefined && search.dente >= 11 && search.dente <= 48 ? search.dente : undefined;
+  return <Odontogram initialSimulation={toSimulation(search)} initialTooth={tooth} />;
 }
