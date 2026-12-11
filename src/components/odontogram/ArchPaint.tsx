@@ -11,10 +11,11 @@ import type { ClinicalView } from "@/lib/clinical-views";
 type Views = Array<string | null>;
 type Swatch = { color: string; label: string };
 type Pose = { yaw: number; pitch: number; jaw: string };
-type Props = { token: string; pose: Pose; missing: ReadonlyArray<number>; onPose: (pose: Pose) => void };
+type Props = { token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void };
 type Simulate = (input: { data: FormData }) => Promise<SimulationResult>;
 
-const FALLBACK: Swatch = { color: "#e0a3a3", label: "Rosa" };
+const FALLBACK: Swatch = { color: "#e8a9b2", label: "Rosa claro" };
+const TOOTH_FALLBACK: Swatch = { color: "#f7f4ec", label: "BL1" };
 
 function captureCanvas(): Promise<Blob | null> {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="arch-stage"] canvas');
@@ -49,10 +50,10 @@ async function paintView(job: Job): Promise<string> {
  * @returns Overlay with its controls.
  */
 export function ArchPaint(props: Props): ReactNode {
-  const { token, pose, missing, onPose } = props;
+  const { token, pose, missing, onPose, onToothColor } = props;
   const simulate = useServerFn(simulateScanGingiva);
-  const [gum, setGum] = useState<Swatch>(gumSwatches[2] ?? FALLBACK);
-  const [tooth, setTooth] = useState<Swatch>(toothSwatches[0] ?? FALLBACK);
+  const [gum, setGum] = useState<Swatch>(gumSwatches[1] ?? FALLBACK);
+  const tooth = toothSwatches.find((s) => s.color === props.toothColor) ?? toothSwatches[0] ?? TOOTH_FALLBACK;
   const [views, setViews] = useState<Views | null>(null);
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState<number | null>(null);
@@ -70,6 +71,7 @@ export function ArchPaint(props: Props): ReactNode {
   async function step(i: number, acc: Views): Promise<Views> {
     const view = CLINICAL_VIEWS[i];
     if (view === undefined) { return acc; }
+    if (acc[i] !== null && acc[i] !== undefined) { return step(i + 1, acc); }
     setProgress(i + 1);
     setCurrent(i);
     const image = await paintView({ simulate, token, view, gum, tooth, missing: missingText, onPose });
@@ -83,17 +85,23 @@ export function ArchPaint(props: Props): ReactNode {
     const before = pose;
     setError(null);
     setShow3d(false);
+    const start = views ?? CLINICAL_VIEWS.map(() => null);
     try {
-      await step(0, CLINICAL_VIEWS.map(() => null));
+      await step(0, start);
       setCurrent(0);
-    } catch (error_: unknown) {
-      setError(error_ instanceof Error && error_.message !== "" ? error_.message : "Não foi possível pintar agora.");
+    } catch {
+      setError("Uma foto não foi pintada. Toque em Continuar para terminar as que faltam.");
+      const saved = await loadArchViews(storeKey);
+      setViews(saved);
+      const last = saved === null ? 0 : Math.max(0, saved.findIndex((v) => v !== null));
+      setCurrent(last);
     } finally {
       setProgress(null);
       onPose(before);
     }
   }
-  const ready = views !== null && views.some((v) => v !== null);
+  const done = views === null ? 0 : views.filter((v) => v !== null).length;
+  const ready = done > 0;
   const image = show3d || progress !== null ? null : views?.[current] ?? null;
   const total = CLINICAL_VIEWS.length;
   return <div className="pointer-events-none z-10">
@@ -102,7 +110,7 @@ export function ArchPaint(props: Props): ReactNode {
       <div className="flex gap-1" role="radiogroup" aria-label="Quem paga">
         {(["Paciente", "Clínica"] as const).map((p) => <button key={p} type="button" role="radio" aria-checked={payer === p} className={payer === p ? "pax-well" : "pax-key"} onClick={() => { setPayer(p); }}>{p}</button>)}
       </div>
-      <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" disabled={progress !== null} onClick={() => { void generate(); }}>{progress === null ? (ready ? "Pintar de novo" : `Pintar ${String(total)} fotos`) : `Pintando ${String(progress)}/${String(total)}…`}</button>
+      <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" disabled={progress !== null || done === total} onClick={() => { void generate(); }}>{progress === null ? (done === total ? "Fotos prontas" : ready ? `Continuar · faltam ${String(total - done)}` : `Pintar ${String(total)} fotos`) : `Pintando ${String(progress)}/${String(total)}…`}</button>
       {ready ? <button type="button" className="pax-key" aria-pressed={show3d} onClick={() => { setShow3d(!show3d); }}>{show3d ? "Ver fotos" : "Ver 3D"}</button> : null}
     </div>
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-20 grid gap-1" onPointerDown={(e) => { e.stopPropagation(); }}>
@@ -114,7 +122,7 @@ export function ArchPaint(props: Props): ReactNode {
           {gumSwatches.map((s) => <button key={s.color} type="button" role="radio" aria-checked={gum.label === s.label} disabled={progress !== null} className="pax-swatch" style={{ background: s.color }} onClick={() => { setGum(s); }}>{s.label}</button>)}
         </div>
         <div className="flex gap-1" role="radiogroup" aria-label="Cor dos dentes">
-          {toothSwatches.map((s) => <button key={s.color} type="button" role="radio" aria-checked={tooth.label === s.label} disabled={progress !== null} className="pax-swatch" style={{ background: s.color }} onClick={() => { setTooth(s); }}>{s.label}</button>)}
+          {toothSwatches.map((s) => <button key={s.color} type="button" role="radio" aria-checked={tooth.label === s.label} disabled={progress !== null} className="pax-swatch" style={{ background: s.color }} onClick={() => { onToothColor(s.color); }}>{s.label}</button>)}
         </div>
       </div>
       {!ready && progress === null ? <p className="text-center text-xs">Esta combinação ainda não foi pintada</p> : null}

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { teeth } from "@/lib/odontogram";
-import { toothSwatches } from "@/lib/scan-simulation";
 import type { Simulation } from "@/lib/scan-simulation";
 import type { ArchAudit, StageReport } from "@/lib/arch-teeth";
 
@@ -42,11 +41,8 @@ export function ScanStructures(props: Props): ReactNode {
   const sim = props.simulation;
   return <div className="grid gap-2">
     <details open>
-      <summary className="pax-key w-full justify-start">Cores</summary>
-      <p className="pax-label mt-3">Dentes</p>
-      <div className="grid grid-cols-4 gap-1">
-        {toothSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.toothColor === s.color} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, toothColor: s.color }); }}>{s.label}</button>)}
-      </div>
+      <summary className="pax-key w-full justify-start">Conferência da arcada</summary>
+      {sim.enabled ? null : <p className="pax-hint py-2">Cores ficam no quadro da arcada</p>}
       {sim.enabled ? <div className="mt-3 grid gap-2" aria-label="Conferência da reconstrução">
         {props.reports.map((r) => <div key={r.label} className="pax-well block p-2">
           <p className="pax-label flex items-center gap-1">{r.audit.approved ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}{r.label} · {r.audit.approved ? "aprovada" : "revisar"} · nota {r.audit.score}</p>

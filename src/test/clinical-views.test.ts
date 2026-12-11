@@ -17,3 +17,14 @@ describe("clinical views", () => {
     expect(paintKey("x", "Rosa", "BL1", [])).not.toBe(paintKey("x", "Rosa", "A2", []));
   });
 });
+
+describe("paint request limits", () => {
+  it("accepts the description of every one of the 7 views, so painting never stops after the front", async () => {
+    const { SCAN_LABEL_MAX } = await import("@/lib/scan-simulation-form");
+    for (const v of CLINICAL_VIEWS) { expect(v.prompt.length).toBeLessThanOrEqual(SCAN_LABEL_MAX); }
+  });
+  it("offers only the two gums the owner chose", async () => {
+    const { gumSwatches } = await import("@/lib/scan-simulation");
+    expect(gumSwatches.map((g) => g.label)).toEqual(["Rosa intenso", "Rosa claro"]);
+  });
+});

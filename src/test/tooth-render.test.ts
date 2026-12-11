@@ -16,3 +16,22 @@ describe("tooth render views", () => {
     expect(rootWording(11)).toContain("single");
   });
 });
+
+describe("isolated tooth views chosen by the owner", () => {
+  it("has 10 views: 8 around every 45°, crown top and root tip", async () => {
+    const { TOOTH_VIEWS, nearestToothView } = await import("@/lib/tooth-render");
+    expect(TOOTH_VIEWS).toHaveLength(10);
+    expect(TOOTH_VIEWS.slice(0, 8).map((v) => v.yaw)).toEqual([0, 45, 90, 135, 180, 225, 270, 315]);
+    expect(TOOTH_VIEWS[8]?.label).toBe("Topo da coroa");
+    expect(TOOTH_VIEWS[9]?.label).toBe("Ponta da raiz");
+    expect(nearestToothView(10, 70)).toBe(8);
+    expect(nearestToothView(10, -70)).toBe(9);
+    expect(nearestToothView(90, 0)).toBe(2);
+  });
+  it("renders the tooth in pearl white and shows the red canal only when asked", async () => {
+    const { toothRenderPrompt } = await import("@/lib/tooth-render");
+    expect(toothRenderPrompt(16, false)).toContain("pearl-white");
+    expect(toothRenderPrompt(16, false)).not.toContain("red root canals");
+    expect(toothRenderPrompt(16, true)).toContain("red root canals");
+  });
+});

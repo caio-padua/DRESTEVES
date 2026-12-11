@@ -3,6 +3,33 @@ import { z } from "zod";
 /** Yaw angles (degrees) of the realistic render set: one subdivision every 90°, i.e. every 45°. */
 export const RENDER_YAWS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
 
+/** One render of the isolated tooth: 8 around it, then crown top and root tip. */
+export type ToothView = { yaw: number; pitch: number; label: string };
+
+const TILT = 80;
+
+/** The 10 views the owner chose: every 45° around, plus crown top and root tip. */
+export const TOOTH_VIEWS: ReadonlyArray<ToothView> = [
+  ...RENDER_YAWS.map((yaw) => ({ yaw, pitch: 0, label: `${String(yaw)}°` })),
+  { yaw: 0, pitch: TILT, label: "Topo da coroa" },
+  { yaw: 0, pitch: -TILT, label: "Ponta da raiz" },
+];
+
+/** Pearl white of the isolated tooth panel. */
+export const PEARL = "#f6f3ee";
+
+/**
+ * Picks the rendered view closest to the current rotation, including top and root tip.
+ * @param yaw - Current yaw in degrees.
+ * @param pitch - Current tilt in degrees; past 55° the top or tip view wins.
+ * @returns Index into TOOTH_VIEWS.
+ */
+export function nearestToothView(yaw: number, pitch: number): number {
+  if (pitch >= 55) { return 8; }
+  if (pitch <= -55) { return 9; }
+  return nearestView(yaw);
+}
+
 /**
  * Picks the rendered view closest to the current rotation.
  * @param yaw - Current yaw in degrees, any range.
@@ -39,16 +66,20 @@ export const toothViewInput = z.object({
   token: z.string().min(16).max(400),
   tooth: z.number().int().min(11).max(48),
   yaw: z.number().int().min(0).max(359),
-  shade: z.string().max(8),
+  pitch: z.number().int().min(-90).max(90),
+  canal: z.boolean(),
   image: z.string().startsWith("data:image/png;base64,").max(MAX_VIEW_CHARS),
 });
 
 /**
  * Prompt that turns one 3D capture into a realistic render without changing its shape or pose.
  * @param tooth - FDI number.
- * @param shade - Tooth shade label.
+ * @param canal - Show the root canal in red through translucent tooth.
  * @returns Prompt text.
  */
-export function toothRenderPrompt(tooth: number, shade: string): string {
-  return `Photorealistic dental laboratory render of this exact single human tooth, FDI ${tooth}, crown on top. Keep the exact same silhouette, crown shape, cusps, size, orientation and camera angle as the input; only change materials and lighting. Crown: natural enamel in Vita shade ${shade}, subtle translucency at the edges, fine surface texture, soft specular highlights. Root: ${rootWording(tooth)}, matte cementum, warm ivory, perfectly fused to the crown at the neck with no step or gap. A solid, filled, light pink gingiva collar around the neck, semi-translucent so the root is visible inside it. Plain soft dark studio background, gentle shadow. No text, no labels, no instruments.`;
+export function toothRenderPrompt(tooth: number, canal: boolean): string {
+  const inside = canal
+    ? "The whole tooth is softly translucent like polished glass porcelain, revealing a rounded red pulp chamber and red root canals running down each root to the apex."
+    : "Closed, solid and opaque.";
+  return `Photorealistic render of this exact single human tooth, FDI ${String(tooth)}, as a polished pearl-white porcelain sculpture. Keep the exact same silhouette, crown shape, cusps, size, orientation and camera angle as the input; only change materials and lighting. Crown and root share one continuous pearl-white glossy porcelain with soft nacre sheen. Root: ${rootWording(tooth)}, rounded and smooth, perfectly fused to the crown at the neck with no step, seam or gap, tapering naturally. ${inside} No gingiva. Plain soft dark studio background, gentle shadow. No text, no labels, no instruments.`;
 }

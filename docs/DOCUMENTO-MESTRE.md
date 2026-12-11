@@ -115,6 +115,9 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Central privada de exames com envio e download.
 - Simulações de sorriso, gengiva e lentes parciais.
 - Mapeamento do cockpit (seção 3).
+- Pintura das 7 fotos da arcada até o fim, retomando só as que faltam.
+- Um único seletor de cor (BL1, BL2, A1, A2) e duas gengivas (Rosa intenso, Rosa claro), no quadro da arcada.
+- Dente isolado perolizado com raiz, botão Canal e 10 vistas.
 
 ### Falta (depende do PaxMed/Replit)
 - Login real e escolha da especialidade por clínica.
@@ -125,9 +128,6 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Pipeline de IA 3D (ver `paxmed-replit-ia-3d.md`).
 
 ### Falta (ainda em construção aqui)
-- Corrigir a pintura das 7 fotos para ir até o fim (hoje para após a frente).
-- Dente isolado perolizado com raiz encaixada e as 10 vistas.
-- Unificar o seletor de cor e retirar os controles duplicados.
 - Pontes e lentes direto na arcada real; comparação antes e depois sincronizada.
 
 ## 8. Histórico
@@ -135,3 +135,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | Data | Mudança |
 |---|---|
 | 2026-12-11 | Criado o documento mestre: cockpit por especialidade, ferramentas comuns mantidas (prescrição, exames, atestado, laudo), nomes odontológicos do topo (Periograma, Análise do sorriso, Escaneamento intraoral, Fotografias). |
+| 2026-12-11 | Telas concluídas: 7 fotos completas, seletor único, duas gengivas, dente perolizado com Canal e 10 vistas. |

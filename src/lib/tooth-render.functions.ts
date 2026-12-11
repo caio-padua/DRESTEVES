@@ -15,7 +15,7 @@ export const renderToothView = createServerFn({ method: "POST" })
       const result = await editImage({
         model: "openai/gpt-image-2.5-sunburst",
         image: new Blob([bytes], { type: "image/png" }),
-        prompt: toothRenderPrompt(data.tooth, data.shade),
+        prompt: toothRenderPrompt(data.tooth, data.canal),
         size: "1024x1024",
         quality: "high",
         output_format: "webp",

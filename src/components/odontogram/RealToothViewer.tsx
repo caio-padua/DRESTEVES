@@ -8,15 +8,15 @@ import { SolidTooth } from "./real-tooth";
 import { AtlasRoot } from "./AtlasRoot";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights } from "./scene-parts";
-import { nearestView, RENDER_YAWS } from "@/lib/tooth-render";
+import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
 
-type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; color: string; token?: string | null; shade?: string };
+type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; token?: string | null };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
 
-function Spin({ scan, tooth, yaw, pitch, reducedMotion, color, frozen, capture }: Props & { frozen: boolean; capture: { current: Capture | null } }): ReactNode {
+function Spin({ scan, tooth, yaw, pitch, reducedMotion, canal, frozen, capture }: Props & { canal: boolean; frozen: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
@@ -26,7 +26,7 @@ function Spin({ scan, tooth, yaw, pitch, reducedMotion, color, frozen, capture }
         const g = group.current;
         if (g === null) { return []; }
         const saved = [g.rotation.x, g.rotation.y];
-        const shots = RENDER_YAWS.map((deg) => { g.rotation.set(0, MathUtils.degToRad(deg), 0); gl.render(scene, camera); return gl.domElement.toDataURL("image/png"); });
+        const shots = TOOTH_VIEWS.map((v) => { g.rotation.set(MathUtils.degToRad(v.pitch), MathUtils.degToRad(v.yaw), 0); gl.render(scene, camera); return gl.domElement.toDataURL("image/png"); });
         g.rotation.set(saved[0] ?? 0, saved[1] ?? 0, 0);
         return shots;
       },
@@ -51,7 +51,7 @@ function Spin({ scan, tooth, yaw, pitch, reducedMotion, color, frozen, capture }
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group position={[-axis[0], -axis[1], (shownRoot - crownHeight) / 2]}>
-          <SolidTooth body={body} color={color} root={false} pulp={false} placed={false} />
+          <SolidTooth body={body} color={PEARL} root={false} pulp={canal} placed={false} />
           <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={axis} /></Suspense>
         </group>
       </group>
@@ -66,10 +66,12 @@ export default function RealToothViewer(props: Props): ReactNode {
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [show3d, setShow3d] = useState(false);
-  const key = `${props.tooth}:${props.color}`;
+  const [canal, setCanal] = useState(false);
+  const total = TOOTH_VIEWS.length;
+  const key = `${String(props.tooth)}:${String(canal)}`;
   const set = views.get(key);
   const ready = set !== undefined && set.some((v) => v !== null);
-  const current = set === undefined ? null : (set[nearestView(props.yaw)] ?? null);
+  const current = set === undefined ? null : (set[nearestToothView(props.yaw, props.pitch)] ?? null);
   const token = props.token ?? null;
   const generate = async (): Promise<void> => {
     if (token === null || capture.current === null) { return; }
@@ -79,7 +81,8 @@ export default function RealToothViewer(props: Props): ReactNode {
     let done = 0;
     const results = await Promise.all(shots.map(async (image, i) => {
       try {
-        const r = await render({ data: { token, tooth: props.tooth, yaw: RENDER_YAWS[i] ?? 0, shade: props.shade ?? "A1", image } });
+        const view = TOOTH_VIEWS[i];
+        const r = await render({ data: { token, tooth: props.tooth, yaw: view?.yaw ?? 0, pitch: view?.pitch ?? 0, canal, image } });
         return r.image;
       } catch {
         return null;
@@ -89,15 +92,16 @@ export default function RealToothViewer(props: Props): ReactNode {
       }
     }));
     setViews((prev) => new Map(prev).set(key, results));
-    if (results.some((r) => r === null)) { setError(`${results.filter((r) => r === null).length} de 8 vistas falharam.`); }
+    if (results.some((r) => r === null)) { setError(`${String(results.filter((r) => r === null).length)} de ${String(total)} vistas falharam. Renderize de novo.`); }
     setBusy(null);
     setShow3d(false);
   };
   return <div className="relative h-full w-full">
-    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><StudioLights /><Spin {...props} frozen={ready} capture={capture} /><Finish /></Canvas>
+    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><StudioLights /><Spin {...props} canal={canal} frozen={ready && !show3d} capture={capture} /><Finish /></Canvas>
     {ready && !show3d && current !== null ? <img src={current} alt={`Dente ${props.tooth} renderizado`} className="pointer-events-none absolute inset-0 h-full w-full object-contain" /> : null}
     {token === null ? null : <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-2">
-      {busy === null ? <button type="button" className="pax-key" onClick={() => { void generate(); }}>{ready ? "Renderizar de novo" : "Renderização realista · 8 vistas"}</button> : <span className="pax-key" role="status">Renderizando {busy}/8…</span>}
+      <button type="button" className={canal ? "pax-well" : "pax-key"} aria-pressed={canal} disabled={busy !== null} onClick={() => { setCanal(!canal); }}>Canal</button>
+      {busy === null ? <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" onClick={() => { void generate(); }}>{ready ? "Renderizar de novo" : `Renderizar ${String(total)} vistas`}</button> : <span className="pax-key" role="status">Renderizando {busy}/{total}…</span>}
       {ready ? <button type="button" className="pax-key" aria-pressed={show3d} onClick={() => { setShow3d(!show3d); }}>{show3d ? "Ver renderizado" : "Ver 3D"}</button> : null}
     </div>}
     {error === null ? null : <p role="alert" className="absolute inset-x-2 top-2 text-center text-xs">{error}</p>}

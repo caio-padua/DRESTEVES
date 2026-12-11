@@ -3,7 +3,9 @@ import { accessSchema } from "@/lib/exam-catalog";
 import { simulationMaxBytes, simulationTypes } from "@/lib/smile-simulation";
 
 const color = z.string().regex(/^#[0-9a-f]{6}$/iu);
-const label = z.string().min(1).max(40);
+/** Longest colour or view description the paint request accepts. */
+export const SCAN_LABEL_MAX = 80;
+const label = z.string().min(1).max(SCAN_LABEL_MAX);
 
 export const scanSimulationForm = z
   .instanceof(FormData)
@@ -12,7 +14,7 @@ export const scanSimulationForm = z
     photo: form.get("photo"),
     gumColor: form.get("gumColor"),
     toothColor: form.get("toothColor"),
-    gumName: form.get("gumName") ?? "Rosa",
+    gumName: form.get("gumName") ?? "Rosa claro",
     toothName: form.get("toothName") ?? "BL1",
     view: form.get("view") ?? "frontal",
     missing: form.get("missing") ?? "",
