@@ -72,3 +72,4 @@
 - [x] Detalhar o repositório no GitHub: README completo, descrição e tópicos
 - [x] Adicionar crédito discreto PAXMED/PAXMKT no rodapé, com links próprios e texto natural de busca
 - [x] Aprimorar assinatura PAXMED/PAXMKT em duas linhas e acrescentar perguntas úteis de SEO sem publicar
+- [ ] Manter docs/DOCUMENTO-MESTRE.md atualizado a cada pedido

@@ -1,0 +1,135 @@
+# Documento mestre · Odontologia no PaxMed (Dr. Bruno Esteves)
+
+Este é o ponto de partida do Replit. Leia este arquivo primeiro, depois os arquivos que ele cita.
+Ele é atualizado a cada pedido do Caio. Antes de cada rodada, **puxe a versão mais nova do GitHub** e leia a seção "Histórico".
+
+---
+
+## 1. Regra principal
+
+- O PaxMed é multi-tenant B2B: cada clínica tem uma especialidade.
+- **Mantenha o design e o layout do cockpit do Protocolo-Manager.** Só as ações mudam com a especialidade.
+- Login, paciente, prontuário, financeiro e Telegram continuam sendo os do PaxMed.
+- Ao clicar num botão odontológico, abre a tela correspondente deste repositório, importada como skill do PaxMed.
+- Não invente botões. As trocas abaixo vêm do código real do Protocolo-Manager (`caio-padua/Protocolo-Manager`).
+
+## 2. Ver as telas funcionando (parte visual)
+
+Site publicado: **https://www.drbrunoesteves.com.br**
+
+| Tela | Endereço |
+|---|---|
+| Site público | https://www.drbrunoesteves.com.br/ |
+| Avaliação do paciente | https://www.drbrunoesteves.com.br/avaliacao |
+| Login (vai para o PaxMed) | https://www.drbrunoesteves.com.br/acesso |
+| Consulta (CPF + fotos) | https://www.drbrunoesteves.com.br/clinica/consulta |
+| Avaliação clínica / simulações | https://www.drbrunoesteves.com.br/clinica/avaliacao |
+| Periograma (medidas com sonda) | https://www.drbrunoesteves.com.br/clinica/medidas |
+| Central de exames e escaneamentos | https://www.drbrunoesteves.com.br/clinica/exames |
+| Marcação dos dentes no escaneamento | https://www.drbrunoesteves.com.br/clinica/marcacao |
+| Odontograma 3D | https://www.drbrunoesteves.com.br/clinica/odontograma |
+| Configuração de preços | https://www.drbrunoesteves.com.br/clinica/configuracao |
+
+- A arcada real do paciente só abre com um link de acesso privado. Peça o link ao Caio, nunca o publique.
+- Para ver os exemplos sem dados reais, use as telas sem link de acesso.
+
+## 3. Cockpit: o que muda e o que fica
+
+### Fica igual (barra horizontal)
+- Prescrição
+- Pedido de exames
+- Atestado
+- Laudo
+- Paciente, prontuário, financeiro e as demais ações comuns a todas as especialidades
+
+### Topo do paciente (avaliações)
+| Médico (hoje) | Odontologia | Abre |
+|---|---|---|
+| Bioimpedância | **Periograma** | `/clinica/medidas` |
+| Antropometria | **Análise do sorriso** | `/clinica/medidas` (parte da coroa) |
+| Dinamometria | **Escaneamento intraoral** | `/clinica/exames` + `/clinica/odontograma` |
+| Calorimetria | **Fotografias** (intra e extraorais) | `/clinica/consulta` |
+| Ultrassom | (vago, pode receber HOF) | a definir |
+
+### Barra de ferramentas (só as médicas são trocadas)
+| Médico | Odontologia | Abre |
+|---|---|---|
+| Injetáveis | Odontograma 3D | `/clinica/odontograma` |
+| Implantes (hormonais) | Implantes dentários | `/clinica/odontograma` (modo implante) |
+| Protocolos | Plano de lentes | `/clinica/avaliacao` |
+| Dieta e Treino | Medidas periodontais | `/clinica/medidas` |
+| — (novo) | Marcação dos dentes | `/clinica/marcacao` |
+| — (novo) | Simulação de sorriso e gengiva | `/clinica/avaliacao` |
+
+Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, Análise facial, Radiologia, Periodonto, Lentes, HOF, Implantes e cirurgia, Plano de tratamento. Veja a seção 6.
+
+## 4. Onde está cada coisa no código
+
+| Assunto | Arquivos |
+|---|---|
+| Rotas (telas) | `src/routes/*.tsx` (nomes iguais aos endereços da seção 2) |
+| Odontograma 3D | `src/components/odontogram/Odontogram.tsx`, `ArchScene.tsx`, `ToothViewer.tsx`, regras em `src/lib/odontogram.ts`, guia em `src/components/odontogram/AGENTS.md` |
+| Arcada real (escaneamento) | `ScannedArch.tsx`, `RealToothViewer.tsx`, `ScanStructures.tsx`, `src/lib/arch-teeth.ts`, `src/lib/tooth-reconstruction.ts` |
+| Raiz do atlas encaixada na coroa | `src/components/odontogram/AtlasRoot.tsx`, `anatomy-assets.ts` |
+| Pintura por IA (7 fotos) | `ArchPaint.tsx`, `src/lib/clinical-views.ts`, `src/lib/scan-simulation*.ts`, `src/lib/arch-view-store.ts` |
+| Dente isolado (vistas) | `src/lib/tooth-render.ts`, `src/lib/tooth-render.functions.ts` |
+| Implantes | `src/lib/implants.ts`, `Implant3D.tsx` |
+| Marcação manual | `ToothMarking.tsx`, `src/lib/scan-marking.ts` |
+| Periograma | `src/components/PeriodontalMeasures.tsx`, `src/lib/periodontal-measures.ts` |
+| Consulta e CPF | `src/components/ClinicalConsultation.tsx`, `src/lib/cpf.ts` |
+| Exames | `src/components/ExamCenter.tsx`, `src/lib/exam-catalog.ts`, `src/lib/exams.functions.ts`, `docs/exam-center.md` |
+| Simulações (sorriso, gengiva, lentes) | `SmileSimulator.tsx`, `GumSimulator.tsx`, `PartialVeneerPreview.tsx`, `src/lib/*-simulation*.ts` |
+| Preços | `src/lib/veneer-pricing.ts`, `src/lib/pricing-config.ts`, `src/lib/smile-pricing.ts`, `PricingSettings.tsx` |
+| Avaliação do paciente | `src/routes/avaliacao.tsx`, `src/lib/evaluation.ts`, `docs/paxmed-evaluation.md` |
+
+## 5. Documentos de apoio (mesma pasta `docs/`)
+
+- `paxmed-replit-handoff.md` · arquitetura de telas, login e prontuário
+- `paxmed-replit-ia-3d.md` · pipeline de IA 3D (segmentação, reconstrução, validação, auditoria)
+- `paxmed-evaluation.md` · contrato do formulário de avaliação e envio de fotos
+- `exam-center.md` · central privada de exames
+- `paxmed-treatment-plan.md` · plano de tratamento, preços e pagamentos
+- `paxmed-smile-payment.md` · cobrança das simulações (recebedor PaxMed Odonto)
+
+## 6. Decisões do Caio (valem para tudo)
+
+- Textos em tópicos curtos e alinhados, sem parágrafos longos.
+- Cores dos dentes: BL1, BL2, A1, A2. Gengivas: Rosa intenso e Rosa claro. Um único seletor de cor.
+- Dente isolado à direita: branco perolizado, raiz polida, canal vermelho translúcido, gira com o mouse.
+- Arcada: 7 fotos pintadas pela IA (frente, direita e esquerda em 45° e 90°, oclusal superior e inferior).
+- Dente isolado: 10 vistas (8 ao redor a cada 45°, topo da coroa, ponta da raiz).
+- Implante: um só grupo. Com o modo ligado, dois cliques põem e dois cliques tiram. Sem "Tudo implante" nem "Recolocar todos".
+- Moldura no painel ativo.
+- Achados e anotações por dente e por data, com comparação entre avaliações.
+- Recursos pagos não usam a palavra "IA" na tela: "Recursos simples" e "Recursos adicionais". Pagador: Paciente (PIX) ou Clínica (PIX ou crédito). Recebedor: PaxMed Odonto.
+- Preços só em `/clinica/configuracao`, arredondados para cima. Nada de promoção falsa (CDC).
+- A simulação não precisa de aviso de "simulação". Defeitos reais do escaneamento são sinalizados para o dentista, não apagados.
+
+## 7. O que está pronto e o que falta
+
+### Pronto (neste repositório)
+- Todas as telas da seção 2, funcionando no computador e no celular.
+- Odontograma 3D com arcadas, seleção, implantes e achados por data (na página).
+- Central privada de exames com envio e download.
+- Simulações de sorriso, gengiva e lentes parciais.
+- Mapeamento do cockpit (seção 3).
+
+### Falta (depende do PaxMed/Replit)
+- Login real e escolha da especialidade por clínica.
+- Salvar marcações, achados e avaliações no prontuário (hoje somem ao recarregar).
+- Cobrança PIX real e liberação do recurso pago.
+- Tabela de preços ligada ao financeiro do PaxMed.
+- Envio do plano ao paciente.
+- Pipeline de IA 3D (ver `paxmed-replit-ia-3d.md`).
+
+### Falta (ainda em construção aqui)
+- Corrigir a pintura das 7 fotos para ir até o fim (hoje para após a frente).
+- Dente isolado perolizado com raiz encaixada e as 10 vistas.
+- Unificar o seletor de cor e retirar os controles duplicados.
+- Pontes e lentes direto na arcada real; comparação antes e depois sincronizada.
+
+## 8. Histórico
+
+| Data | Mudança |
+|---|---|
+| 2026-12-11 | Criado o documento mestre: cockpit por especialidade, ferramentas comuns mantidas (prescrição, exames, atestado, laudo), nomes odontológicos do topo (Periograma, Análise do sorriso, Escaneamento intraoral, Fotografias). |

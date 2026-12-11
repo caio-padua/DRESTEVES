@@ -86,3 +86,4 @@ them unused.
 
 - Temporary exams use private Storage and RLS-locked tables through server-verified expiring capability hashes; tokens arrive in URL fragments, remain tab-scoped and are never shipped in source. Why: patient scans must not become public assets.
 - Exam categories and file rules live in exam-catalog.ts with tests; ambiguous modalities require clinician confirmation. Why: extension is not diagnosis.
+- docs/DOCUMENTO-MESTRE.md is the Replit entry point; update its status and history on every user request. Why: Replit pulls instructions from the repository instead of PDFs.
