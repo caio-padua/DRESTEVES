@@ -18,8 +18,8 @@ export type Simulation = {
 export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gumColor: "#c9767f", toothColor: "#f2ead8", roots: false, pulp: false };
 
 export const gumSwatches: ReadonlyArray<{ color: string; label: string }> = [
-  { color: "#c9767f", label: "Coral" },
-  { color: "#e0a3a3", label: "Rosa" },
+  { color: "#d9828f", label: "Rosa intenso" },
+  { color: "#f0b9c3", label: "Rosa claro" },
 ];
 
 export const toothSwatches: ReadonlyArray<{ color: string; label: string }> = [

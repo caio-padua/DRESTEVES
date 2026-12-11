@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const viewsSchema = z.array(z.string()).length(8);
+const viewsSchema = z.array(z.string().nullable()).length(8);
 const DB = "paxmed-arch-views";
 const STORE = "views";
 
@@ -19,7 +19,7 @@ function open(): Promise<IDBDatabase> {
  * @param views - Image data URLs in view order.
  * @returns Resolves when stored.
  */
-export async function saveArchViews(key: string, views: ReadonlyArray<string>): Promise<void> {
+export async function saveArchViews(key: string, views: ReadonlyArray<string | null>): Promise<void> {
   const db = await open();
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction(STORE, "readwrite");
@@ -34,7 +34,7 @@ export async function saveArchViews(key: string, views: ReadonlyArray<string>): 
  * @param key - Exam, jaw and shade key.
  * @returns The views or null.
  */
-export async function loadArchViews(key: string): Promise<Array<string> | null> {
+export async function loadArchViews(key: string): Promise<Array<string | null> | null> {
   try {
     const db = await open();
     return await new Promise((resolve) => {

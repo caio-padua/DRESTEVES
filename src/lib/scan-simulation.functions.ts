@@ -37,9 +37,7 @@ export const simulateScanGingiva = createServerFn({ method: "POST" })
         notes: "Imagem estática de apresentação · cobrança aguarda PaxMed",
       });
       if (record.error !== null) { return { image: null, error: "A imagem foi salva, mas não pôde ser registrada." }; }
-      const signed = await supabaseAdmin.storage.from("clinical-exams").createSignedUrl(path, 300);
-      if (signed.error !== null) { return { image: null, error: "A imagem foi salva na central de exames." }; }
-      return { image: signed.data.signedUrl, error: null };
+      return { image: `data:image/webp;base64,${b64}`, error: null };
     } catch (error) {
       if (error instanceof GatewayError) { return { image: null, error: "Recurso indisponível no momento. Tente novamente." }; }
       throw error;
