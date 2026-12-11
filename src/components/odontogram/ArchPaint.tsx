@@ -20,6 +20,7 @@ export function ArchPaint(props: Props): ReactNode {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [show3d, setShow3d] = useState(false);
+  const [payer, setPayer] = useState<"Paciente" | "Clínica">("Paciente");
   const key = `${pose}|${toothColor}`;
   const image = shots.get(key) ?? null;
   async function paint(): Promise<void> {
@@ -46,7 +47,10 @@ export function ArchPaint(props: Props): ReactNode {
   return <div className="pointer-events-none z-10">
     {image !== null && !show3d ? <img src={image} alt="Arcada pintada realista" className="pointer-events-none absolute inset-0 z-10 h-full w-full object-contain" /> : null}
     <div className="pointer-events-auto absolute right-2 top-2 z-20 flex flex-wrap justify-end gap-2" onPointerDown={(e) => { e.stopPropagation(); }}>
-      <button type="button" className="pax-key" disabled={busy} onClick={() => { void paint(); }}>{busy ? "Pintando…" : image === null ? "Pintar realista" : "Pintar de novo"}</button>
+      <div className="flex gap-1" role="radiogroup" aria-label="Quem paga">
+        {(["Paciente", "Clínica"] as const).map((p) => <button key={p} type="button" role="radio" aria-checked={payer === p} className={payer === p ? "pax-well" : "pax-key"} onClick={() => { setPayer(p); }}>{p}</button>)}
+      </div>
+      <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" disabled={busy} onClick={() => { void paint(); }}>{busy ? "Recriando…" : image === null ? "Recriar · R$ 4,53" : "Recriar de novo · R$ 4,53"}</button>
       {image === null ? null : <button type="button" className="pax-key" aria-pressed={show3d} onClick={() => { setShow3d(!show3d); }}>{show3d ? "Ver pintada" : "Ver 3D"}</button>}
     </div>
     {error === null ? null : <p role="alert" className="absolute inset-x-2 bottom-2 z-20 text-center text-xs">{error}</p>}

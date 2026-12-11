@@ -43,11 +43,7 @@ export function ScanStructures(props: Props): ReactNode {
   const off = !sim.enabled;
   return <div className="grid gap-2">
     <details open>
-      <summary className="pax-key w-full justify-start">Reconstrução e cores</summary>
-      <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Vista da arcada">
-        <button type="button" role="radio" aria-checked={!sim.enabled} className={sim.enabled ? "pax-key" : "pax-well"} onClick={() => { props.onSimulation({ ...sim, enabled: false }); }}>Original</button>
-        <button type="button" role="radio" aria-checked={sim.enabled} className={sim.enabled ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, enabled: true }); }}>Reconstruída</button>
-      </div>
+      <summary className="pax-key w-full justify-start">Cores</summary>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <button type="button" aria-pressed={sim.roots && !sim.pulp} disabled={off} className={sim.roots && !sim.pulp ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !(sim.roots && !sim.pulp), pulp: false }); }}>Raízes</button>
         <button type="button" aria-pressed={sim.pulp} disabled={off} className={sim.pulp ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !sim.pulp, pulp: !sim.pulp }); }}>Raiz e polpa</button>

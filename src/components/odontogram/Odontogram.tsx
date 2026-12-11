@@ -47,7 +47,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const [scanJaw, setScanJaw] = useState("both");
   const [scanReady, setScanReady] = useState(false);
   const [scanSurface, setScanSurface] = useState("#e7ddc8");
-  const [simulation, setSimulation] = useState<Simulation>(initialSimulation ?? defaultSimulation);
+  const [simulation, setSimulation] = useState<Simulation>({ ...(initialSimulation ?? defaultSimulation), enabled: false });
   const [presentation, setPresentation] = useState(false);
   const realScan = source !== "basic";
   useEffect(() => { if (access.token !== null) { setSource("patient"); setFreeOrbit(true); } }, [access.token]);
