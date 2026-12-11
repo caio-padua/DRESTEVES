@@ -90,6 +90,7 @@ export const findingKinds: ReadonlyArray<FindingKind> = [
   { id: "tartaro", label: "Tártaro", priority: 2 },
   { id: "canal", label: "Canal", priority: 3 },
   { id: "coroa", label: "Coroa", priority: 3 },
+  { id: "ponte", label: "Ponte", priority: 3 },
   { id: "restauracao", label: "Restauração", priority: 3 },
   { id: "extracao", label: "Extração", priority: 4 },
   { id: "implante", label: "Implante", priority: 4 },

@@ -11,10 +11,10 @@ import { examFileUrl, listExams } from "@/lib/exams.functions";
 import { scanPair, validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
 
-type Props = { token: string; yaw: number; pitch: number; open: boolean; freeOrbit: boolean; resetKey: number; reducedMotion: boolean; jaw: string; onReady: (ready: boolean) => void };
+type Props = { token: string; yaw: number; pitch: number; open: boolean; freeOrbit: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; onReady: (ready: boolean) => void };
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
-const mesh = (geometry: BufferGeometry | null): ReactNode => geometry === null ? null : <mesh geometry={geometry}><meshPhysicalMaterial color="#e7ddc8" roughness={0.46} metalness={0} clearcoat={0.12} clearcoatRoughness={0.32} side={DoubleSide} /></mesh>;
+const mesh = (geometry: BufferGeometry | null, color: string): ReactNode => geometry === null ? null : <mesh geometry={geometry}><meshPhysicalMaterial color={color} roughness={0.46} metalness={0} clearcoat={0.12} clearcoatRoughness={0.32} side={DoubleSide} /></mesh>;
 
 function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props }): ReactNode {
   const turn = useRef<Group>(null);
@@ -33,8 +33,8 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
 
   const offset: [number, number, number] = [-geometries.center.x, -geometries.center.y, -geometries.center.z];
   return <group ref={turn}>
-    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}>{mesh(geometries.upper)}</group></group></group>
-    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}>{mesh(geometries.lower)}</group></group></group>
+    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}>{mesh(geometries.upper, props.surface)}</group></group></group>
+    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}>{mesh(geometries.lower, props.surface)}</group></group></group>
   </group>;
 }
 

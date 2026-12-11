@@ -6,6 +6,7 @@ import { budgetPhases, findingKinds, normalizeAngle, priorities, priorityOf, reg
 import type { Face, Finding, Priority } from "@/lib/odontogram";
 import type { Structures } from "./ArchScene";
 import { useExamAccess } from "@/lib/exam-access";
+import { ScanStructures } from "./ScanStructures";
 
 const ARCH_KEY_STEP = 15;
 const ARCH_DRAG_DEG_PER_PX = 0.5;
@@ -36,6 +37,7 @@ export function Odontogram(): ReactNode {
   const [source, setSource] = useState("basic");
   const [scanJaw, setScanJaw] = useState("both");
   const [scanReady, setScanReady] = useState(false);
+  const [scanSurface, setScanSurface] = useState("#e7ddc8");
   const [presentation, setPresentation] = useState(false);
   const realScan = source !== "basic";
   useEffect(() => { if (access.token !== null) { setSource("patient"); setFreeOrbit(true); } }, [access.token]);
@@ -75,10 +77,11 @@ export function Odontogram(): ReactNode {
     setPitch(0);
     setFaceChoice(null);
     setConfirming(null);
-    if (id !== null) { setOpen(true); }
+    if (id !== null && !realScan) { setOpen(true); }
   }
 
   function archKey(event: KeyboardEvent<HTMLElement>): void {
+    if (event.target !== event.currentTarget) { return; }
     const turn = { ArrowLeft: -ARCH_KEY_STEP, ArrowRight: ARCH_KEY_STEP }[event.key];
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
@@ -193,9 +196,9 @@ export function Odontogram(): ReactNode {
             <h2 id="col-arcadas" className="pax-plate">1 · Arcadas</h2>
             <button type="button" aria-pressed={open} onClick={() => { setOpen(!open); }} className={`${open ? "pax-well" : "pax-key"} pax-fixed-sm`}>{realScan ? (open ? "Separadas" : "Encaixadas") : (open ? "Boca aberta" : "Boca fechada")}</button>
             <div className="relative z-40">
-              <button type="button" disabled={realScan} aria-expanded={structuresMenu} aria-controls="arch-structures" onClick={() => { setStructuresMenu(!structuresMenu); }} className={`${structuresMenu ? "pax-well" : "pax-key"} pax-fixed-sm`}>Estruturas<ChevronDown size={14} /></button>
-              {structuresMenu ? (
-                <div id="arch-structures" className="pax-menu">
+              <button type="button" aria-expanded={structuresMenu} aria-controls="arch-structures" onClick={() => { setStructuresMenu(!structuresMenu); }} className={`${structuresMenu ? "pax-well" : "pax-key"} pax-fixed-sm`}>Estruturas<ChevronDown size={14} /></button>
+              {structuresMenu && !realScan ? (
+                <div id="arch-structures" className="pax-menu" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setStructuresMenu(false); } }}>
                   <button type="button" aria-pressed={xray} onClick={() => { setXray(!xray); }} className={`${xray ? "pax-well" : "pax-key"} pax-fixed`}>{xray ? <Eye size={14} /> : <EyeOff size={14} />}Raízes</button>
                   <button type="button" aria-pressed={structures.gingiva} onClick={() => { setStructures({ ...structures, gingiva: !structures.gingiva }); }} className={`${structures.gingiva ? "pax-well" : "pax-key"} pax-fixed`}>{structures.gingiva ? <Eye size={14} /> : <EyeOff size={14} />}Gengiva</button>
                   <button type="button" aria-pressed={structures.bone} onClick={() => { setStructures({ ...structures, bone: !structures.bone }); }} className={`${structures.bone ? "pax-well" : "pax-key"} pax-fixed`}>{structures.bone ? <Eye size={14} /> : <EyeOff size={14} />}Osso</button>
@@ -205,9 +208,10 @@ export function Odontogram(): ReactNode {
             </div>
             <button type="button" disabled={realScan} aria-pressed={landmarks} onClick={() => { setLandmarks(!landmarks); setHovered(null); }} className={`${landmarks ? "pax-well" : "pax-key"} pax-fixed-sm`}><MapPin size={14} />Acidentes</button>
           </div>
+          {structuresMenu && realScan ? <div id="arch-structures" className="pax-well mt-3 block p-3" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setStructuresMenu(false); } }}><ScanStructures selected={selected} layers={layers} surface={scanSurface} kind={kind} onSelect={(id) => { select(id); setPresentation(false); }} onLayers={setLayers} onSurface={setScanSurface} onPlan={(value) => { setKind(value); setPresentation(false); }} /></div> : null}
           <div data-testid="arch-stage" className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e) => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} onDoubleClick={() => { if (freeOrbit) { archReset(); } }}>
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
-              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} freeOrbit={freeOrbit} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} onReady={setScanReady} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} />}
+              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} freeOrbit={freeOrbit} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} onReady={setScanReady} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} />}
             </Suspense></ClientOnly>
           </div>
           {realScan ? <p role="status" className="pax-hint mt-2">{scanReady ? "Escaneamento real carregado · superfícies originais · sem raízes ou osso" : "Selecione um escaneamento recebido na central"}</p> : null}
@@ -229,14 +233,15 @@ export function Odontogram(): ReactNode {
 
         <section className={`pax-panel ${presentation ? "hidden" : ""}`} aria-labelledby="col-dente">
           <div className="pax-head">
-            <h2 id="col-dente" className="pax-plate">2 · Dente</h2>
+            <h2 id="col-dente" className="pax-plate">{realScan ? "2 · Dente de referência" : "2 · Dente"}</h2>
             <span className="pax-well pax-num">{tooth === null ? "—" : tooth.id}</span>
             <div className="ml-auto flex gap-1" role="group" aria-label="Passo do giro">
               {steps.map((s) => <button key={s} type="button" aria-pressed={step === s} onClick={() => { setStep(s); }} className={step === s ? "pax-well pax-mini" : "pax-key pax-mini"}>{s}°</button>)}
             </div>
           </div>
-          <div className="pax-stage h-[360px] touch-none lg:h-[460px]" onWheel={wheel} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
-            {tooth === null ? <span className="pax-hint">Escolha um dente na arcada</span> : (
+          {realScan ? <p className="pax-hint mt-3">Atlas ilustrativo · raiz e canais não pertencem ao escaneamento do paciente</p> : null}
+          <div data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onWheel={wheel} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
+            {tooth === null ? <span className="pax-hint">{realScan ? "Escolha em Estruturas → Dente e raiz" : "Escolha um dente na arcada"}</span> : (
               <ClientOnly fallback={loading}><Suspense fallback={loading}><ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} /></Suspense></ClientOnly>
             )}
           </div>
@@ -256,6 +261,7 @@ export function Odontogram(): ReactNode {
 
         <section className={`pax-panel ${presentation ? "hidden" : ""}`} aria-labelledby="col-ficha">
           <h2 id="col-ficha" className="pax-plate">3 · Ficha do dente</h2>
+          {realScan ? <p className="pax-hint mt-3">FDI escolhido manualmente · sem identificação automática no exame</p> : null}
           <p className="pax-name mt-3">{tooth?.name ?? "Nenhum dente"}</p>
           <h3 className="pax-label mt-3">Anatomia em vista</h3>
           <ul className="pax-list">{(region?.details ?? ["—"]).map((d) => <li key={d}>{d}</li>)}</ul>

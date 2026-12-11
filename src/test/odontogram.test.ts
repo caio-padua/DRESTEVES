@@ -50,4 +50,7 @@ describe("prioridades", () => {
   it("orçamento segue urgência antes de estética", () => {
     expect(budgetPhases(findings).map((p) => p.label)).toEqual(["Urgência", "Controle de doença", "Estético"]);
   });
+  it("inclui a ponte na fase de reabilitação", () => {
+    expect(budgetPhases([{ tooth: 21, face: "vestibular", kind: "ponte", note: "" }]).map((phase) => phase.label)).toEqual(["Reabilitação"]);
+  });
 });

@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Organizar opções internas em Estruturas e abrir dente anatômico de referência ao lado do escaneamento
+- [ ] Delimitar dentes/gengiva do paciente e simular extração, implantes, pontes e lentes no STL — aguardando escolha da forma de delimitação
+- [ ] Comparativo sincronizado e transição na arcada real — depende de dentes delimitados e proposta revisada
 - [x] Central privada de fotos, exames segmentados e pedidos com upload/download
 - [x] Importar escaneamento real superior/inferior e vincular ao visualizador 3D
 - [x] Testar giro, seleção de arcadas, arquivos e apresentação no computador/celular

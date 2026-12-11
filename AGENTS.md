@@ -78,6 +78,7 @@ them unused.
 - GumSimulator: 2 edits, no mm, chained veneers, per-edit price.
 - Probe plans: dentist-entered, in-memory, 3 mm to bone. Why: reliable mm.
 - Odontogram: rules in src/lib/odontogram.ts; see src/components/odontogram/AGENTS.md.
+- ScanStructures groups patient-scan appearance, anatomical references and clinician-entered plans; actual scan-tooth editing requires reviewed boundaries. Why: atlas teeth must never be presented as segmented patient anatomy.
 
 - Veneer pricing rules live in src/lib/veneer-pricing.ts (tested, cents); prices and discounts are edited only at /clinica/configuracao via src/lib/pricing-config.ts (localStorage until PaxMed); the evaluation reads them and accepts ?cor, arcada, dentes, material presets. Why: one config source.
 - Partial veneer previews are AI image edits of whole FDI teeth (src/lib/partial-veneer*.ts), cached per shade+teeth in the session; never clip or split images. Why: a veneer covers a whole tooth.
