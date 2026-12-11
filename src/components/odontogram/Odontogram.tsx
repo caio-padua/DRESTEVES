@@ -6,6 +6,8 @@ import { budgetPhases, findingKinds, normalizeAngle, priorities, priorityOf, reg
 import type { Face, Finding, Priority } from "@/lib/odontogram";
 import type { Structures } from "./ArchScene";
 import { useExamAccess } from "@/lib/exam-access";
+import { defaultSimulation } from "@/lib/scan-simulation";
+import type { Simulation } from "@/lib/scan-simulation";
 import { ScanStructures } from "./ScanStructures";
 
 const ARCH_KEY_STEP = 15;
@@ -31,13 +33,14 @@ function usePrefersReducedMotion(): boolean {
   return reduced;
 }
 
-export function Odontogram(): ReactNode {
+export function Odontogram({ initialSimulation }: { initialSimulation?: Simulation | undefined } = {}): ReactNode {
   const reducedMotion = usePrefersReducedMotion();
   const access = useExamAccess();
   const [source, setSource] = useState("basic");
   const [scanJaw, setScanJaw] = useState("both");
   const [scanReady, setScanReady] = useState(false);
   const [scanSurface, setScanSurface] = useState("#e7ddc8");
+  const [simulation, setSimulation] = useState<Simulation>(initialSimulation ?? defaultSimulation);
   const [presentation, setPresentation] = useState(false);
   const realScan = source !== "basic";
   useEffect(() => { if (access.token !== null) { setSource("patient"); setFreeOrbit(true); } }, [access.token]);
@@ -209,13 +212,13 @@ export function Odontogram(): ReactNode {
             </div>
             <button type="button" disabled={realScan} aria-pressed={landmarks} onClick={() => { setLandmarks(!landmarks); setHovered(null); }} className={`${landmarks ? "pax-well" : "pax-key"} pax-fixed-sm`}><MapPin size={14} />Acidentes</button>
           </div>
-          {structuresMenu && realScan ? <div id="arch-structures" className="pax-well mt-3 block p-3" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setStructuresMenu(false); } }}><ScanStructures selected={selected} layers={layers} surface={scanSurface} kind={kind} onSelect={(id) => { select(id); setPresentation(false); }} onLayers={setLayers} onSurface={setScanSurface} onPlan={(value) => { setKind(value); setPresentation(false); }} /></div> : null}
+          {structuresMenu && realScan ? <div id="arch-structures" className="pax-well mt-3 block p-3" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setStructuresMenu(false); } }}><ScanStructures selected={selected} layers={layers} surface={scanSurface} kind={kind} simulation={simulation} onSelect={(id) => { select(id); setPresentation(false); }} onLayers={setLayers} onSurface={setScanSurface} onPlan={(value) => { setKind(value); setPresentation(false); }} onSimulation={setSimulation} /></div> : null}
           <div data-testid="arch-stage" className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e) => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} onDoubleClick={() => { if (freeOrbit) { archReset(); } }}>
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
-              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} freeOrbit={freeOrbit} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} onReady={setScanReady} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} />}
+              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} freeOrbit={freeOrbit} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} simulation={simulation} onReady={setScanReady} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} />}
             </Suspense></ClientOnly>
           </div>
-          {realScan ? <p role="status" className="pax-hint mt-2">{scanReady ? "Escaneamento real carregado · superfícies originais · sem raízes ou osso" : "Selecione um escaneamento recebido na central"}</p> : null}
+          {realScan ? <p role="status" className="pax-hint mt-2">{scanReady ? (simulation.enabled ? `Escaneamento real carregado · gengiva e dentes coloridos${simulation.roots ? " · raízes ilustrativas" : ""}` : "Escaneamento real carregado · superfícies originais · sem raízes ou osso") : "Selecione um escaneamento recebido na central"}</p> : null}
           {realScan ? <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Vistas do escaneamento">
             <button type="button" className="pax-key" onClick={() => { archReset(); }}>Vista frontal</button>
             <button type="button" className="pax-key" onClick={() => { setArchYaw(0); setArchPitch(80); setResetKey((k) => k + 1); }}>Vista oclusal</button>

@@ -568,3 +568,8 @@
 .pax-fixed-sm { width: 6.4rem; padding: 0 .4rem; }
 
 .pax-file-card { display: grid; align-items: start; justify-content: stretch; gap: .7rem; padding: .9rem; letter-spacing: .02em; }
+.pax-range { accent-color: var(--pax-gold); height: 1.4rem; cursor: pointer; }
+.pax-range:disabled { opacity: .45; cursor: not-allowed; }
+.pax-swatch { display: grid; place-items: center; min-height: 2.4rem; border-radius: 6px; border: 1px solid rgb(255 255 255 / .14); font-size: .6rem; font-weight: 600; letter-spacing: .06em; color: #10203a; }
+.pax-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pax-gold); }
+.pax-swatch:disabled { opacity: .4; }

@@ -6,8 +6,10 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { Box3, Color, DoubleSide, Float32BufferAttribute, MathUtils, SRGBColorSpace, Vector3 } from "three";
 import type { ThreeEvent } from "@react-three/fiber";
-import { faceCentroids, labelColor, paintFaces } from "@/lib/scan-marking";
+import { GINGIVA, UNMARKED, faceCentroids, labelColor, paintFaces } from "@/lib/scan-marking";
 import type { MarkJaw, MarkStore } from "@/lib/scan-marking";
+import { rootPlacements, simulateLabels } from "@/lib/scan-simulation";
+import type { SimJaw, Simulation } from "@/lib/scan-simulation";
 import type { BufferGeometry, Group, Mesh } from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { examFileUrl, listExams } from "@/lib/exams.functions";
@@ -15,13 +17,13 @@ import { scanPair, validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; freeOrbit: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; onReady: (ready: boolean) => void };
+type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; freeOrbit: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void };
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
-function ScanMesh({ geometry, jaw, surface, marking }: { geometry: BufferGeometry | null; jaw: MarkJaw; surface: string; marking: Marking | undefined }): ReactNode {
+function ScanMesh({ geometry, jaw, surface, marking, simulation }: { geometry: BufferGeometry | null; jaw: MarkJaw; surface: string; marking: Marking | undefined; simulation: Simulation | undefined }): ReactNode {
   const ref = useRef<Mesh>(null);
   const colorRef = useRef<Float32BufferAttribute | null>(null);
-  const centroids = useMemo(() => geometry === null || marking === undefined ? null : faceCentroids(geometry.getAttribute("position").array), [geometry, marking === undefined]);
+  const centroids = useMemo(() => geometry === null ? null : faceCentroids(geometry.getAttribute("position").array), [geometry]);
   const tint = (labels: Uint8Array, colors: Float32BufferAttribute, faces: Iterable<number>): void => {
     const base = new Color(surface);
     const c = new Color();
@@ -42,13 +44,35 @@ function ScanMesh({ geometry, jaw, surface, marking }: { geometry: BufferGeometr
     return fresh;
   };
   useEffect(() => {
-    const labels = labelsFor();
-    if (geometry === null || labels === null) { return; }
-    const colors = new Float32BufferAttribute(new Float32Array(labels.length * 9), 3);
+    if (geometry === null || centroids === null) { return; }
+    const faces = centroids.length / 3;
+    const colors = new Float32BufferAttribute(new Float32Array(faces * 9), 3);
     geometry.setAttribute("color", colors);
     colorRef.current = colors;
-    tint(labels, colors, labels.keys());
-  }, [geometry, surface, marking?.version]);
+    const c = new Color();
+    if (marking !== undefined) {
+      const labels = labelsFor();
+      if (labels !== null) { tint(labels, colors, labels.keys()); }
+      return;
+    }
+    if (simulation !== undefined && simulation.enabled) {
+      const labels = simulateLabels(centroids, jaw, simulation.gumLine);
+      const gum = new Color(simulation.gumColor);
+      const tooth = new Color(simulation.toothColor);
+      for (let f = 0; f < faces; f++) {
+        c.copy((labels[f] ?? UNMARKED) === GINGIVA ? gum : tooth);
+        for (let v = 0; v < 3; v++) { colors.setXYZ(f * 3 + v, c.r, c.g, c.b); }
+      }
+      colors.needsUpdate = true;
+      return;
+    }
+    const base = new Color(surface);
+    for (let f = 0; f < faces; f++) {
+      c.copy(base);
+      for (let v = 0; v < 3; v++) { colors.setXYZ(f * 3 + v, c.r, c.g, c.b); }
+    }
+    colors.needsUpdate = true;
+  }, [geometry, surface, marking?.version, simulation?.enabled, simulation?.gumLine, simulation?.gumColor, simulation?.toothColor, centroids, jaw]);
   if (geometry === null) { return null; }
   const paint = (event: ThreeEvent<PointerEvent>): void => {
     const labels = labelsFor();
@@ -60,7 +84,16 @@ function ScanMesh({ geometry, jaw, surface, marking }: { geometry: BufferGeometr
     if (changed.length > 0 && colors !== null) { tint(labels, colors, changed); marking.onPaint(); }
   };
   const painting = marking !== undefined;
-  return <mesh ref={ref} geometry={geometry} {...(painting ? { onPointerDown: paint, onPointerMove: paint } : {})}><meshPhysicalMaterial key={painting ? "marked" : "plain"} vertexColors={painting} color={painting ? "#ffffff" : surface} roughness={0.46} metalness={0} clearcoat={0.12} clearcoatRoughness={0.32} side={DoubleSide} /></mesh>;
+  const colored = painting || (simulation !== undefined && simulation.enabled);
+  const xray = simulation !== undefined && simulation.enabled && simulation.roots;
+  return <mesh ref={ref} geometry={geometry} {...(painting ? { onPointerDown: paint, onPointerMove: paint } : {})}><meshPhysicalMaterial key={`${colored ? "colored" : "plain"}-${xray ? "xray" : "solid"}`} vertexColors={colored} color={colored ? "#ffffff" : surface} transparent={xray} opacity={xray ? 0.42 : 1} roughness={0.46} metalness={0} clearcoat={0.12} clearcoatRoughness={0.32} side={DoubleSide} /></mesh>;
+}
+
+function Roots({ geometry, jaw, gumLine }: { geometry: BufferGeometry | null; jaw: SimJaw; gumLine: number }): ReactNode {
+  const places = useMemo(() => geometry === null ? [] : rootPlacements(faceCentroids(geometry.getAttribute("position").array), jaw, gumLine), [geometry, jaw, gumLine]);
+  if (places.length === 0) { return null; }
+  const dir = jaw === "upper" ? 1 : -1;
+  return <group>{places.map((p, i) => <group key={i} position={p.position} rotation={[0, 0, p.theta]}><group rotation={[0, dir * 0.22, 0]}><mesh position={[0, 0, (dir * p.length) / 2]} rotation={[(dir * Math.PI) / 2, 0, 0]}><coneGeometry args={[p.radius, p.radius * 0.3, p.length, 12]} /><meshStandardMaterial color="#f0c86a" roughness={0.4} transparent opacity={0.9} depthTest={false} depthWrite={false} /></mesh></group></group>)}</group>;
 }
 
 function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props }): ReactNode {
@@ -79,9 +112,10 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
   });
 
   const offset: [number, number, number] = [-geometries.center.x, -geometries.center.y, -geometries.center.z];
+  const sim = props.simulation;
   return <group ref={turn}>
-    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}><ScanMesh geometry={geometries.upper} jaw="upper" surface={props.surface} marking={props.marking} /></group></group></group>
-    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}><ScanMesh geometry={geometries.lower} jaw="lower" surface={props.surface} marking={props.marking} /></group></group></group>
+    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}><ScanMesh geometry={geometries.upper} jaw="upper" surface={props.surface} marking={props.marking} simulation={sim} />{sim !== undefined && sim.enabled && sim.roots ? <Roots geometry={geometries.upper} jaw="upper" gumLine={sim.gumLine} /> : null}</group></group></group>
+    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group position={offset}><ScanMesh geometry={geometries.lower} jaw="lower" surface={props.surface} marking={props.marking} simulation={sim} />{sim !== undefined && sim.enabled && sim.roots ? <Roots geometry={geometries.lower} jaw="lower" gumLine={sim.gumLine} /> : null}</group></group></group>
   </group>;
 }
 

@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Pintar gengiva e dentes e mostrar raízes ilustrativas na arcada real (simulação por altura)
 - [x] Organizar opções internas em Estruturas e abrir dente anatômico de referência ao lado do escaneamento
 - [ ] Delimitar dentes/gengiva do paciente e simular extração, implantes, pontes e lentes no STL — aguardando escolha da forma de delimitação
 - [ ] Comparativo sincronizado e transição na arcada real — depende de dentes delimitados e proposta revisada

@@ -1,15 +1,19 @@
 import type { ReactNode } from "react";
 import { teeth } from "@/lib/odontogram";
+import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
+import type { Simulation } from "@/lib/scan-simulation";
 
 type Props = {
   selected: number | null;
   layers: boolean;
   surface: string;
   kind: string;
+  simulation: Simulation;
   onSelect: (id: number) => void;
   onLayers: (enabled: boolean) => void;
   onSurface: (color: string) => void;
   onPlan: (kind: string) => void;
+  onSimulation: (next: Simulation) => void;
 };
 
 const procedures = [
@@ -23,12 +27,32 @@ const procedures = [
 
 /**
  * Nested controls distinguish the patient scan from the anatomical reference.
- * @param props - Scan appearance and reference selection callbacks.
+ * @param props - Scan appearance, simulation state and reference selection callbacks.
  * @returns The expandable structure groups.
  */
 export function ScanStructures(props: Props): ReactNode {
+  const sim = props.simulation;
+  const off = !sim.enabled;
   return <div className="grid gap-2">
     <details open>
+      <summary className="pax-key w-full justify-start">Simulação de cores</summary>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <button type="button" aria-pressed={sim.enabled} className={sim.enabled ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, enabled: !sim.enabled }); }}>Pintar gengiva e dentes</button>
+        <button type="button" aria-pressed={sim.roots} disabled={off} className={sim.roots ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !sim.roots }); }}>Raízes ilustrativas</button>
+      </div>
+      <label htmlFor="sim-linha" className="pax-label mt-3 block">Linha da gengiva</label>
+      <input id="sim-linha" type="range" min={0.15} max={0.85} step={0.01} value={sim.gumLine} disabled={off} onChange={(e) => { props.onSimulation({ ...sim, gumLine: Number(e.target.value) }); }} className="pax-range w-full" />
+      <p className="pax-label mt-3">Gengiva</p>
+      <div className="grid grid-cols-4 gap-1">
+        {gumSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.gumColor === s.color} disabled={off} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, gumColor: s.color }); }}>{s.label}</button>)}
+      </div>
+      <p className="pax-label mt-3">Dentes</p>
+      <div className="grid grid-cols-4 gap-1">
+        {toothSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.toothColor === s.color} disabled={off} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, toothColor: s.color }); }}>{s.label}</button>)}
+      </div>
+      <p className="pax-hint mt-2">Cor aplicada sobre o seu escaneamento · ilustração para apresentar ao paciente</p>
+    </details>
+    <details>
       <summary className="pax-key w-full justify-start">Superfície do exame</summary>
       <div className="grid grid-cols-2 gap-2 py-2">
         {[{ color: "#e7ddc8", label: "Marfim" }, { color: "#f1f0e8", label: "Gesso claro" }].map((item) => <button key={item.color} type="button" aria-pressed={props.surface === item.color} className={props.surface === item.color ? "pax-well" : "pax-key"} onClick={() => { props.onSurface(item.color); }}>{item.label}</button>)}
@@ -60,9 +84,9 @@ export function ScanStructures(props: Props): ReactNode {
     <details>
       <summary className="pax-key w-full justify-start">Gengiva e estruturas internas</summary>
       <ul className="pax-list mt-2">
-        <li>Gengiva colorida · delimitação necessária</li>
-        <li>Raízes, osso e nervos · não capturados no STL</li>
-        <li>Anatomia ilustrativa · disponível em Arcada básica</li>
+        <li>Gengiva e dentes coloridos · simulação acima</li>
+        <li>Raízes ilustrativas · forma típica, não a raiz real</li>
+        <li>Osso e nervos · apenas em Arcada básica</li>
       </ul>
     </details>
   </div>;
