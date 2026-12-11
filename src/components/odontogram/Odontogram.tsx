@@ -1,10 +1,13 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import type { PointerEvent, ReactNode, WheelEvent } from "react";
+import type { KeyboardEvent, PointerEvent, ReactNode, WheelEvent } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff, RotateCcw } from "lucide-react";
+import { ArrowLeft, ChevronDown, Eye, EyeOff, MapPin, Move3d, RotateCcw } from "lucide-react";
 import { budgetPhases, findingKinds, normalizeAngle, priorities, priorityOf, regionAt, teeth, toothPriority } from "@/lib/odontogram";
 import type { Face, Finding, Priority } from "@/lib/odontogram";
+import type { Structures } from "./ArchScene";
 
+const ARCH_KEY_STEP = 15;
+const ARCH_DRAG_DEG_PER_PX = 0.5;
 const ArchScene = lazy(() => import("./ArchScene"));
 const ToothViewer = lazy(() => import("./ToothViewer"));
 
@@ -40,6 +43,16 @@ export function Odontogram(): ReactNode {
   const [note, setNote] = useState("");
   const [faceChoice, setFaceChoice] = useState<Face | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
+  const [archYaw, setArchYaw] = useState(0);
+  const [archPitch, setArchPitch] = useState(0);
+  const [archFocused, setArchFocused] = useState(false);
+  const [freeOrbit, setFreeOrbit] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
+  const [structures, setStructures] = useState<Structures>({ gingiva: true, bone: true, sinus: false });
+  const [structuresMenu, setStructuresMenu] = useState(false);
+  const [landmarks, setLandmarks] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const archDrag = useRef<{ x: number; y: number } | null>(null);
   const drag = useRef<{ x: number; y: number; button: number } | null>(null);
 
   const tooth = teeth.find((t) => t.id === selected) ?? null;
@@ -54,6 +67,39 @@ export function Odontogram(): ReactNode {
     setFaceChoice(null);
     setConfirming(null);
     if (id !== null) { setOpen(true); }
+  }
+
+  function archKey(event: KeyboardEvent<HTMLElement>): void {
+    const turn = { ArrowLeft: -ARCH_KEY_STEP, ArrowRight: ARCH_KEY_STEP }[event.key];
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(event.key === "ArrowUp");
+    } else if (turn !== undefined) {
+      event.preventDefault();
+      setArchYaw((v) => v + turn);
+    }
+  }
+
+  function archDown(event: PointerEvent<HTMLDivElement>): void {
+    if (event.button !== 2) { return; }
+    archDrag.current = { x: event.clientX, y: event.clientY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function archMove(event: PointerEvent<HTMLDivElement>): void {
+    const start = archDrag.current;
+    if (start === null) { return; }
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    archDrag.current = { x: event.clientX, y: event.clientY };
+    setArchYaw((v) => v + dx * ARCH_DRAG_DEG_PER_PX);
+    setArchPitch((v) => v + dy * ARCH_DRAG_DEG_PER_PX);
+  }
+
+  function archReset(): void {
+    setArchYaw(0);
+    setArchPitch(0);
+    setResetKey((k) => k + 1);
   }
 
   function wheel(event: WheelEvent<HTMLDivElement>): void {
@@ -126,22 +172,33 @@ export function Odontogram(): ReactNode {
       </nav>
 
       <div className="mx-auto mt-4 grid max-w-[1500px] gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_23rem]">
-        <section className="pax-panel" aria-labelledby="col-arcadas">
+        <section className={`pax-panel ${archFocused ? "pax-panel-active" : ""}`} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocus={() => { setArchFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setArchFocused(false); setStructuresMenu(false); } }}>
           <div className="pax-head">
             <h2 id="col-arcadas" className="pax-plate">1 · Arcadas</h2>
-            <button type="button" aria-pressed={open} onClick={() => { setOpen(!open); }} className={`${open ? "pax-well" : "pax-key"} pax-fixed`}>{open ? "Boca aberta" : "Boca fechada"}</button>
-            <button type="button" aria-pressed={xray} onClick={() => { setXray(!xray); }} className={`${xray ? "pax-well" : "pax-key"} pax-fixed`}>{xray ? <Eye size={14} /> : <EyeOff size={14} />}Raízes</button>
+            <button type="button" aria-pressed={open} onClick={() => { setOpen(!open); }} className={`${open ? "pax-well" : "pax-key"} pax-fixed-sm`}>{open ? "Boca aberta" : "Boca fechada"}</button>
+            <div className="relative z-40">
+              <button type="button" aria-expanded={structuresMenu} aria-controls="arch-structures" onClick={() => { setStructuresMenu(!structuresMenu); }} className={`${structuresMenu ? "pax-well" : "pax-key"} pax-fixed-sm`}>Estruturas<ChevronDown size={14} /></button>
+              {structuresMenu ? (
+                <div id="arch-structures" className="pax-menu">
+                  <button type="button" aria-pressed={xray} onClick={() => { setXray(!xray); }} className={`${xray ? "pax-well" : "pax-key"} pax-fixed`}>{xray ? <Eye size={14} /> : <EyeOff size={14} />}Raízes</button>
+                  <button type="button" aria-pressed={structures.gingiva} onClick={() => { setStructures({ ...structures, gingiva: !structures.gingiva }); }} className={`${structures.gingiva ? "pax-well" : "pax-key"} pax-fixed`}>{structures.gingiva ? <Eye size={14} /> : <EyeOff size={14} />}Gengiva</button>
+                  <button type="button" aria-pressed={structures.bone} onClick={() => { setStructures({ ...structures, bone: !structures.bone }); }} className={`${structures.bone ? "pax-well" : "pax-key"} pax-fixed`}>{structures.bone ? <Eye size={14} /> : <EyeOff size={14} />}Osso</button>
+                  <button type="button" aria-pressed={structures.sinus} onClick={() => { setStructures({ ...structures, sinus: !structures.sinus }); }} className={`${structures.sinus ? "pax-well" : "pax-key"} pax-fixed`}>{structures.sinus ? <Eye size={14} /> : <EyeOff size={14} />}Seio maxilar</button>
+                </div>
+              ) : null}
+            </div>
+            <button type="button" aria-pressed={landmarks} onClick={() => { setLandmarks(!landmarks); setHovered(null); }} className={`${landmarks ? "pax-well" : "pax-key"} pax-fixed-sm`}><MapPin size={14} />Acidentes</button>
           </div>
-          <div className="pax-stage h-[420px] lg:h-[560px]">
+          <div className="pax-stage h-[420px] lg:h-[560px]" onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} onDoubleClick={() => { if (freeOrbit) { archReset(); } }}>
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
-              <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} />
+              <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} />
             </Suspense></ClientOnly>
           </div>
-          <ul className="pax-hints">
-            <li>Clique na gengiva · abre e fecha</li>
-            <li>Clique no dente · ele sai do osso</li>
-            <li>Arraste · gira a boca</li>
-          </ul>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <p className="pax-well pax-readout col-span-2 min-w-0 truncate" aria-live="polite">{hovered ?? (landmarks ? "Passe o mouse sobre um ponto" : `Giro ${Math.round(normalizeAngle(archYaw))}° · Inclinação ${Math.round(normalizeAngle(archPitch))}°`)}</p>
+            <button type="button" aria-pressed={freeOrbit} onClick={() => { setFreeOrbit(!freeOrbit); }} className={`${freeOrbit ? "pax-well" : "pax-key"} w-full`}><Move3d size={14} />Giro livre</button>
+            <button type="button" onClick={archReset} className="pax-key w-full"><RotateCcw size={14} />Centralizar</button>
+          </div>
         </section>
 
         <section className="pax-panel" aria-labelledby="col-dente">

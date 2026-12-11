@@ -2,3 +2,4 @@
 - Jaws open around a hinge on the occlusal plane behind the molars; the viewer poses each tooth crown up, buccal facing the camera.
 - Use the Paxter skin (.pax-* navy/gold, square 6px corners, saliente/côncavo, controls never move or relabel) from the Manager's skill-layout-paxter. Why: PaxMed internal tools share the Manager look.
 - Findings stay in memory until PaxMed provides a chart endpoint.
+- Arch panel: focus frame + arrows (up/down mouth, left/right 15° yaw), right-drag rotates the model on both axes; "Giro livre" adds left-drag orbit with inertia. Landmarks are computed from mesh extremes in ArchScene. Why: owner-specified handling.

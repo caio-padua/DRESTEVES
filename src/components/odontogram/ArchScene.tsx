@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
-import { OrbitControls, useGLTF } from "@react-three/drei";
+import { Html, OrbitControls, useGLTF } from "@react-three/drei";
 import { Box3, Color, Group, MathUtils, Vector3 } from "three";
 import type { MeshPhysicalMaterial, Object3D } from "three";
 import { coreModelUrl, extractionOf } from "./anatomy-assets";
@@ -19,7 +19,19 @@ export type ArchProps = {
   onToggleMouth: () => void;
   onSelect: (tooth: number | null) => void;
   reducedMotion: boolean;
+  /** Giro do modelo em graus: yaw horizontal, pitch vertical. */
+  yaw: number;
+  pitch: number;
+  freeOrbit: boolean;
+  resetKey: number;
+  structures: Structures;
+  landmarks: boolean;
+  onHoverLandmark: (name: string | null) => void;
 };
+
+export type Structures = { gingiva: boolean; bone: boolean; sinus: boolean };
+
+type Landmark = { name: string; jaw: "upper" | "lower"; at: Vector3 };
 
 type Rig = {
   upper: Group;
@@ -27,7 +39,45 @@ type Rig = {
   hinge: Vector3;
   teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3 }>;
   tissue: Array<MeshPhysicalMaterial>;
+  gingiva: Array<Object3D>;
+  bone: Array<Object3D>;
+  sinus: Array<Object3D>;
+  landmarks: Array<Landmark>;
 };
+
+// Vértice extremo de um nó, em coordenadas do modelo, segundo uma pontuação.
+function extreme(node: Object3D | undefined, score: (v: Vector3) => number): Vector3 | null {
+  if (node === undefined) { return null; }
+  let best: Vector3 | null = null;
+  let bestScore = -Infinity;
+  const v = new Vector3();
+  node.traverse((child) => {
+    if (!isMesh(child)) { return; }
+    const pos = child.geometry.getAttribute("position");
+    for (let i = 0; i < pos.count; i += 3) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(child.matrixWorld);
+      const value = score(v);
+      if (value > bestScore) { bestScore = value; best = v.clone(); }
+    }
+  });
+  return best;
+}
+
+function findLandmarks(byName: Map<string, Object3D>, mid: number): Array<Landmark> {
+  const list: Array<Landmark> = [];
+  const add = (name: string, jaw: Landmark["jaw"], at: Vector3 | null): void => { if (at !== null) { list.push({ name, jaw, at }); } };
+  const body = byName.get("mandible-body");
+  for (const [side, sign] of [["direito", -1], ["esquerdo", 1]] as const) {
+    const lateral = (v: Vector3): boolean => (v.x - mid) * sign > 0;
+    add(`Côndilo da mandíbula ${side}`, "lower", extreme(byName.get(`mandibular-condyle-${sign < 0 ? "right" : "left"}`), (v) => v.y));
+    add(`Ângulo da mandíbula (gônio) ${side}`, "lower", extreme(body, (v) => (lateral(v) ? -v.y - v.z : -Infinity)));
+    add(`Processo coronoide ${side}`, "lower", extreme(body, (v) => (lateral(v) ? v.y : -Infinity)));
+    add(`Túber da maxila ${side}`, "upper", extreme(byName.get(`maxillary-alveolar-process-${sign < 0 ? "right" : "left"}`), (v) => -v.z));
+  }
+  add("Mento (sínfise mandibular)", "lower", extreme(body, (v) => v.z - v.y * 0.6 - Math.abs(v.x - mid) * 3));
+  add("Espinha nasal anterior", "upper", extreme(byName.get("maxilla-right"), (v) => v.z + v.y * 0.4 - Math.abs(v.x - mid) * 3));
+  return list;
+}
 
 function toothIdOf(object: Object3D | null): number | null {
   let node: Object3D | null = object;
@@ -48,13 +98,17 @@ function buildRig(scene: Object3D): Rig {
   const tissue: Array<MeshPhysicalMaterial> = [];
   const dentition = new Box3();
   const tops = [...root.children];
+  const byName = new Map(tops.map((n) => [n.name, n]));
+  const gingivaNodes: Array<Object3D> = [];
+  const boneNodes: Array<Object3D> = [];
+  const sinusNodes: Array<Object3D> = [];
   for (const node of tops) {
     const name = node.name;
-    if (name.startsWith("maxillary-sinus")) { continue; }
     const id = toothIdOf(node);
     const isLower = name.startsWith("mandib") || name === "gingiva-lower" || (id !== null && id >= 30);
     if (id !== null) { dentition.expandByObject(node); }
     let material: MeshPhysicalMaterial;
+    if (id === null) { (name.startsWith("gingiva") ? gingivaNodes : name.startsWith("maxillary-sinus") ? sinusNodes : boneNodes).push(node); }
     if (id !== null) { material = enamel(false); } else if (name.startsWith("gingiva")) { material = gingiva(); tissue.push(material); } else { material = bone(); tissue.push(material); }
     node.traverse((child) => { if (isMesh(child)) { child.material = material; } });
     (isLower ? lower : upper).add(node);
@@ -63,6 +117,8 @@ function buildRig(scene: Object3D): Rig {
   // Dobradiça no plano oclusal atrás dos molares: as arcadas abrem como um livro.
   const center = dentition.getCenter(new Vector3());
   const hinge = new Vector3(center.x, center.y, dentition.min.z);
+  const landmarks = findLandmarks(byName, center.x);
+  for (const l of landmarks) { l.at.sub(hinge); }
   for (const g of [upper, lower]) {
     const offset = new Group();
     offset.position.copy(hinge).negate();
@@ -70,7 +126,7 @@ function buildRig(scene: Object3D): Rig {
     g.add(offset);
     g.position.copy(hinge);
   }
-  return { upper, lower, hinge, teeth, tissue };
+  return { upper, lower, hinge, teeth, tissue, gingiva: gingivaNodes, bone: boneNodes, sinus: sinusNodes, landmarks };
 }
 
 function Jaws(props: ArchProps): ReactNode {
@@ -89,6 +145,12 @@ function Jaws(props: ArchProps): ReactNode {
   });
   useEffect(() => { for (const m of rig.tissue) { makeSeeThrough(m, props.xray, 0.2); } }, [rig, props.xray]);
 
+  useEffect(() => {
+    for (const n of rig.gingiva) { n.visible = props.structures.gingiva; }
+    for (const n of rig.bone) { n.visible = props.structures.bone; }
+    for (const n of rig.sinus) { n.visible = props.structures.sinus; }
+  }, [rig, props.structures]);
+
   useFrame((_, delta) => {
     const target = props.open ? 1 : 0;
     anim.current = props.reducedMotion ? target : MathUtils.damp(anim.current, target, 3.5, delta);
@@ -106,10 +168,32 @@ function Jaws(props: ArchProps): ReactNode {
   };
   return (
     <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]} onClick={click} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = toothIdOf(e.object) === null ? "" : "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
-      <primitive object={rig.upper} />
-      <primitive object={rig.lower} />
+      <primitive object={rig.upper}>{props.landmarks ? <Markers rig={rig} jaw="upper" onHover={props.onHoverLandmark} /> : null}</primitive>
+      <primitive object={rig.lower}>{props.landmarks ? <Markers rig={rig} jaw="lower" onHover={props.onHoverLandmark} /> : null}</primitive>
     </group>
   );
+}
+
+function Markers({ rig, jaw, onHover }: { rig: Rig; jaw: Landmark["jaw"]; onHover: (name: string | null) => void }): ReactNode {
+  return rig.landmarks.map((l, index) => (l.jaw === jaw ? (
+    <Html key={l.name} position={l.at} center zIndexRange={[20, 0]}>
+      <button type="button" aria-label={l.name} className="pax-landmark" onPointerEnter={() => { onHover(l.name); }} onPointerLeave={() => { onHover(null); }} onFocus={() => { onHover(l.name); }} onBlur={() => { onHover(null); }}>{index + 1}</button>
+    </Html>
+  ) : null));
+}
+
+// Gira o modelo inteiro com amortecimento até o yaw/pitch pedidos.
+function Turntable({ yaw, pitch, reducedMotion, children }: { yaw: number; pitch: number; reducedMotion: boolean; children: ReactNode }): ReactNode {
+  const ref = useRef<Group>(null);
+  useFrame((_, delta) => {
+    const g = ref.current;
+    if (g === null) { return; }
+    const ty = MathUtils.degToRad(yaw);
+    const tx = MathUtils.degToRad(pitch);
+    g.rotation.y = reducedMotion ? ty : MathUtils.damp(g.rotation.y, ty, 8, delta);
+    g.rotation.x = reducedMotion ? tx : MathUtils.damp(g.rotation.x, tx, 8, delta);
+  });
+  return <group ref={ref}>{children}</group>;
 }
 
 function Lifted({ id, onClose, reducedMotion }: { id: number; onClose: () => void; reducedMotion: boolean }): ReactNode {
@@ -135,10 +219,10 @@ export default function ArchScene(props: ArchProps): ReactNode {
     <Canvas camera={{ position: [0, 1, 26], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }} onContextMenu={(e) => { e.preventDefault(); }}>
       <StudioLights />
       <Suspense fallback={null}>
-        <group position={[0, -1.2, -3]}><Jaws {...props} /></group>
+        <Turntable yaw={props.yaw} pitch={props.pitch} reducedMotion={props.reducedMotion}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>
         {props.selected === null ? null : <Lifted key={props.selected} id={props.selected} onClose={() => { props.onSelect(null); }} reducedMotion={props.reducedMotion} />}
       </Suspense>
-      <OrbitControls enablePan={false} minDistance={10} maxDistance={45} enableDamping />
+      <OrbitControls key={props.resetKey} enablePan={false} enableRotate={props.freeOrbit} minDistance={10} maxDistance={45} enableDamping dampingFactor={0.06} rotateSpeed={0.8} />
       <Finish />
     </Canvas>
   );
