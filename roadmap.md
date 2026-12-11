@@ -1,4 +1,9 @@
 # Roadmap
+- [x] Central privada de fotos, exames segmentados e pedidos com upload/download
+- [x] Importar escaneamento real superior/inferior e vincular ao visualizador 3D
+- [x] Testar giro, seleção de arcadas, arquivos e apresentação no computador/celular
+- [ ] Ativar arcada premium — aguardando definição do serviço e cobrança PaxMed
+- [ ] Conectar impressão direta — aguardando modelo da impressora e programa de preparação
 - [x] Entregar especificação completa das telas e integrações para o PaxMed no Replit, incluindo login, avaliação, consulta, medidas, simulações, planos e prontuário; conferir o repositório público
 - [x] Aproximar dentes dos botões de cor e alinhar sua borda esquerda à dos botões de alteração
 - [x] Criar avaliação clínica demonstrativa para escolher simulação, revisar plano e preparar envio ao paciente via PaxMed

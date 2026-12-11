@@ -566,3 +566,5 @@
 .pax-landmark { width: 1.35rem; height: 1.35rem; border-radius: 9999px; font-size: .6rem; font-weight: 700; color: #0b1629; background: var(--pax-gold); border: 2px solid #fff8e6; box-shadow: 0 2px 6px rgb(0 0 0 / .6); cursor: help; }
 .pax-landmark:hover, .pax-landmark:focus-visible { transform: scale(1.25); outline: none; }
 .pax-fixed-sm { width: 6.4rem; padding: 0 .4rem; }
+
+.pax-file-card { display: grid; align-items: start; justify-content: stretch; gap: .7rem; padding: .9rem; letter-spacing: .02em; }

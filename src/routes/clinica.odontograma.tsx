@@ -12,6 +12,7 @@ export const Route = createFileRoute("/clinica/odontograma")({
       { property: "og:description", content: "Arcadas 3D, ficha do dente e orçamento por prioridade." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalURL("/clinica/odontograma") },
+      { name: "referrer", content: "no-referrer" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -114,6 +114,9 @@ export function ClinicalEvaluation({ preset = {} }: { preset?: EvaluationPreset 
             <Link to="/clinica/odontograma">Odontograma 3D</Link>
           </Button>
           <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
+            <Link to="/clinica/exames">Fotos e exames</Link>
+          </Button>
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/clinica/configuracao">Configuração</Link>
           </Button>
           <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>

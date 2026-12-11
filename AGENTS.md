@@ -53,7 +53,7 @@ standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
 
-- Login (patient and clinic) and all business logic run on the external PaxMed backend built by the user; the site has no own auth/database. Why: user owns the PaxMed engine.
+- Login and permanent clinical integration belong to external PaxMed; a user-approved temporary Cloud exam workspace is the only storage exception. Why: private scan testing must not replace the PaxMed engine.
 - Scroll reveal animations use src/components/Reveal.tsx (IntersectionObserver). Why: one consistent sliding effect.
 - Keep clinic contact and direction URLs in one shared module; contact buttons and map must use the same destination.
 - Equipment previews use accessible buttons with hover, focus and persistent tap selection; all visitors can inspect the same imagery.
@@ -82,3 +82,6 @@ them unused.
 - Veneer pricing rules live in src/lib/veneer-pricing.ts (tested, cents); prices and discounts are edited only at /clinica/configuracao via src/lib/pricing-config.ts (localStorage until PaxMed); the evaluation reads them and accepts ?cor, arcada, dentes, material presets. Why: one config source.
 - Partial veneer previews are AI image edits of whole FDI teeth (src/lib/partial-veneer*.ts), cached per shade+teeth in the session; never clip or split images. Why: a veneer covers a whole tooth.
 - Paid image previews avoid the word IA on screen: 'Recursos simples' (medium quality) / 'Recursos adicionais' (high); payer Paciente or Clínica (PIX or Crédito da mensalidade), recipient PaxMed Odonto; real charging waits for PaxMed.
+
+- Temporary exams use private Storage and RLS-locked tables through server-verified expiring capability hashes; tokens arrive in URL fragments, remain tab-scoped and are never shipped in source. Why: patient scans must not become public assets.
+- Exam categories and file rules live in exam-catalog.ts with tests; ambiguous modalities require clinician confirmation. Why: extension is not diagnosis.

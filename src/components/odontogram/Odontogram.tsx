@@ -5,11 +5,13 @@ import { ArrowLeft, ChevronDown, Eye, EyeOff, MapPin, Move3d, RotateCcw } from "
 import { budgetPhases, findingKinds, normalizeAngle, priorities, priorityOf, regionAt, teeth, toothPriority } from "@/lib/odontogram";
 import type { Face, Finding, Priority } from "@/lib/odontogram";
 import type { Structures } from "./ArchScene";
+import { useExamAccess } from "@/lib/exam-access";
 
 const ARCH_KEY_STEP = 15;
 const ARCH_DRAG_DEG_PER_PX = 0.5;
 const ArchScene = lazy(() => import("./ArchScene"));
 const ToothViewer = lazy(() => import("./ToothViewer"));
+const ScannedArch = lazy(() => import("./ScannedArch"));
 
 export const priorityColor: Record<Priority, string> = { 1: "#e5484d", 2: "#f08c2b", 3: "#e7c43a", 4: "#3b82f6", 5: "#a855f7", 6: "#22a06b" };
 const faces: ReadonlyArray<Face> = ["vestibular", "mesial", "distal", "palatina", "lingual", "incisal", "oclusal", "apical"];
@@ -30,6 +32,13 @@ function usePrefersReducedMotion(): boolean {
 
 export function Odontogram(): ReactNode {
   const reducedMotion = usePrefersReducedMotion();
+  const access = useExamAccess();
+  const [source, setSource] = useState("basic");
+  const [scanJaw, setScanJaw] = useState("both");
+  const [scanReady, setScanReady] = useState(false);
+  const [presentation, setPresentation] = useState(false);
+  const realScan = source !== "basic";
+  useEffect(() => { if (access.token !== null) { setSource("patient"); setFreeOrbit(true); } }, [access.token]);
   const [open, setOpen] = useState(false);
   const [xray, setXray] = useState(false);
   const [layers, setLayers] = useState(false);
@@ -159,10 +168,10 @@ export function Odontogram(): ReactNode {
       <header className="mx-auto flex max-w-[1500px] items-center gap-3">
         <Link to="/clinica/avaliacao" className="pax-key" aria-label="Voltar à avaliação clínica"><ArrowLeft size={15} /></Link>
         <h1 className="pax-title text-2xl sm:text-3xl">Odontograma 3D</h1>
-        <span className="ml-auto hidden sm:block"><span className="pax-well text-xs">Ilustração anatômica · não substitui exame</span></span>
+        <Link to="/clinica/exames" className="pax-key ml-auto">Fotos e exames</Link>
       </header>
 
-      <nav aria-label="Filtro por prioridade" className="mx-auto mt-4 grid max-w-[1500px] grid-cols-2 gap-2 sm:grid-cols-7">
+      <nav aria-label="Filtro por prioridade" className={`${presentation ? "hidden" : "grid"} mx-auto mt-4 max-w-[1500px] grid-cols-2 gap-2 sm:grid-cols-7`}>
         <button type="button" aria-pressed={filter === null} onClick={() => { setFilter(null); }} className={filter === null ? "pax-well pax-chip" : "pax-key pax-chip"}>Todos</button>
         {priorities.map((p) => (
           <button key={p.level} type="button" aria-pressed={filter === p.level} onClick={() => { setFilter(filter === p.level ? null : p.level); }} className={filter === p.level ? "pax-well pax-chip" : "pax-key pax-chip"} style={{ borderLeftColor: priorityColor[p.level] }}>
@@ -171,13 +180,20 @@ export function Odontogram(): ReactNode {
         ))}
       </nav>
 
-      <div className="mx-auto mt-4 grid max-w-[1500px] gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_23rem]">
+      <div className={`mx-auto mt-4 grid max-w-[1500px] gap-4 ${presentation ? "" : "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_23rem]"}`}>
         <section className={`pax-panel ${archFocused ? "pax-panel-active" : ""}`} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocus={() => { setArchFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setArchFocused(false); setStructuresMenu(false); } }}>
+          <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label="Origem da arcada">
+            <button type="button" aria-pressed={source === "basic"} onClick={() => { setSource("basic"); archReset(); }} className={source === "basic" ? "pax-well" : "pax-key"}>Arcada básica</button>
+            <button type="button" aria-pressed={source === "patient"} onClick={() => { setSource("patient"); setFreeOrbit(true); archReset(); }} className={source === "patient" ? "pax-well" : "pax-key"}>Minha arcada</button>
+            <button type="button" aria-pressed={source === "premium"} onClick={() => { setSource("premium"); }} className={source === "premium" ? "pax-well" : "pax-key"}>Arcada premium</button>
+          </div>
+          {source === "premium" ? <p className="pax-well mb-3 p-2 text-xs">Serviço pago · ainda não ativado · nenhuma cobrança · exibindo o escaneamento original</p> : null}
+          {realScan ? <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label="Arcada do escaneamento">{[{ id: "both", label: "Ambas" }, { id: "upper", label: "Superior" }, { id: "lower", label: "Inferior" }].map((j) => <button key={j.id} type="button" aria-pressed={scanJaw === j.id} onClick={() => { setScanJaw(j.id); }} className={scanJaw === j.id ? "pax-well" : "pax-key"}>{j.label}</button>)}</div> : null}
           <div className="pax-head">
             <h2 id="col-arcadas" className="pax-plate">1 · Arcadas</h2>
-            <button type="button" aria-pressed={open} onClick={() => { setOpen(!open); }} className={`${open ? "pax-well" : "pax-key"} pax-fixed-sm`}>{open ? "Boca aberta" : "Boca fechada"}</button>
+            <button type="button" aria-pressed={open} onClick={() => { setOpen(!open); }} className={`${open ? "pax-well" : "pax-key"} pax-fixed-sm`}>{realScan ? (open ? "Separadas" : "Encaixadas") : (open ? "Boca aberta" : "Boca fechada")}</button>
             <div className="relative z-40">
-              <button type="button" aria-expanded={structuresMenu} aria-controls="arch-structures" onClick={() => { setStructuresMenu(!structuresMenu); }} className={`${structuresMenu ? "pax-well" : "pax-key"} pax-fixed-sm`}>Estruturas<ChevronDown size={14} /></button>
+              <button type="button" disabled={realScan} aria-expanded={structuresMenu} aria-controls="arch-structures" onClick={() => { setStructuresMenu(!structuresMenu); }} className={`${structuresMenu ? "pax-well" : "pax-key"} pax-fixed-sm`}>Estruturas<ChevronDown size={14} /></button>
               {structuresMenu ? (
                 <div id="arch-structures" className="pax-menu">
                   <button type="button" aria-pressed={xray} onClick={() => { setXray(!xray); }} className={`${xray ? "pax-well" : "pax-key"} pax-fixed`}>{xray ? <Eye size={14} /> : <EyeOff size={14} />}Raízes</button>
@@ -187,13 +203,23 @@ export function Odontogram(): ReactNode {
                 </div>
               ) : null}
             </div>
-            <button type="button" aria-pressed={landmarks} onClick={() => { setLandmarks(!landmarks); setHovered(null); }} className={`${landmarks ? "pax-well" : "pax-key"} pax-fixed-sm`}><MapPin size={14} />Acidentes</button>
+            <button type="button" disabled={realScan} aria-pressed={landmarks} onClick={() => { setLandmarks(!landmarks); setHovered(null); }} className={`${landmarks ? "pax-well" : "pax-key"} pax-fixed-sm`}><MapPin size={14} />Acidentes</button>
           </div>
-          <div className="pax-stage h-[420px] lg:h-[560px]" onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} onDoubleClick={() => { if (freeOrbit) { archReset(); } }}>
+          <div data-testid="arch-stage" className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e) => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} onDoubleClick={() => { if (freeOrbit) { archReset(); } }}>
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
-              <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} />
+              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} freeOrbit={freeOrbit} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} onReady={setScanReady} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} />}
             </Suspense></ClientOnly>
           </div>
+          {realScan ? <p role="status" className="pax-hint mt-2">{scanReady ? "Escaneamento real carregado · superfícies originais · sem raízes ou osso" : "Selecione um escaneamento recebido na central"}</p> : null}
+          {realScan ? <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Vistas do escaneamento">
+            <button type="button" className="pax-key" onClick={() => { archReset(); }}>Vista frontal</button>
+            <button type="button" className="pax-key" onClick={() => { setArchYaw(0); setArchPitch(80); setResetKey((k) => k + 1); }}>Vista oclusal</button>
+            <button type="button" className="pax-key" onClick={() => { setArchYaw(90); setArchPitch(0); setResetKey((k) => k + 1); }}>Vista lateral</button>
+            <button type="button" className="pax-key" aria-label="Girar arcada à esquerda" onClick={() => { setArchYaw((v) => v - 15); }}>← 15°</button>
+            <Link to="/clinica/exames" className="pax-key">STL para impressão</Link>
+            <button type="button" className="pax-key" aria-label="Girar arcada à direita" onClick={() => { setArchYaw((v) => v + 15); }}>15° →</button>
+          </div> : null}
+          <button type="button" aria-pressed={presentation} className="pax-key mt-3 w-full" onClick={() => { setPresentation(!presentation); }}>{presentation ? "Sair da apresentação" : "Modo apresentação"}</button>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <p className="pax-well pax-readout col-span-2 min-w-0 truncate" aria-live="polite">{hovered ?? (landmarks ? "Passe o mouse sobre um ponto" : `Giro ${Math.round(normalizeAngle(archYaw))}° · Inclinação ${Math.round(normalizeAngle(archPitch))}°`)}</p>
             <button type="button" aria-pressed={freeOrbit} onClick={() => { setFreeOrbit(!freeOrbit); }} className={`${freeOrbit ? "pax-well" : "pax-key"} w-full`}><Move3d size={14} />Giro livre</button>
@@ -201,7 +227,7 @@ export function Odontogram(): ReactNode {
           </div>
         </section>
 
-        <section className="pax-panel" aria-labelledby="col-dente">
+        <section className={`pax-panel ${presentation ? "hidden" : ""}`} aria-labelledby="col-dente">
           <div className="pax-head">
             <h2 id="col-dente" className="pax-plate">2 · Dente</h2>
             <span className="pax-well pax-num">{tooth === null ? "—" : tooth.id}</span>
@@ -228,7 +254,7 @@ export function Odontogram(): ReactNode {
           <button type="button" aria-pressed={layers} className={`${layers ? "pax-well" : "pax-key"} pax-fixed mt-2 ml-2`} onClick={() => { setLayers(!layers); }} disabled={tooth === null}>{layers ? <Eye size={14} /> : <EyeOff size={14} />}Polpa e canais</button>
         </section>
 
-        <section className="pax-panel" aria-labelledby="col-ficha">
+        <section className={`pax-panel ${presentation ? "hidden" : ""}`} aria-labelledby="col-ficha">
           <h2 id="col-ficha" className="pax-plate">3 · Ficha do dente</h2>
           <p className="pax-name mt-3">{tooth?.name ?? "Nenhum dente"}</p>
           <h3 className="pax-label mt-3">Anatomia em vista</h3>
@@ -269,7 +295,7 @@ export function Odontogram(): ReactNode {
         </section>
       </div>
 
-      <section className="pax-panel mx-auto mt-4 max-w-[1500px]" aria-labelledby="orcamento">
+      <section className={`pax-panel mx-auto mt-4 max-w-[1500px] ${presentation ? "hidden" : ""}`} aria-labelledby="orcamento">
         <h2 id="orcamento" className="pax-plate">Orçamento por prioridade</h2>
         {shown.length === 0 ? <p className="pax-hint mt-3">Marque achados nos dentes para montar as fases</p> : (
           <ol className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
