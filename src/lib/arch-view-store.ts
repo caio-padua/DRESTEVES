@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const viewsSchema = z.array(z.string().nullable()).length(8);
+const viewsSchema = z.array(z.string().nullable());
 const DB = "paxmed-arch-views";
 const STORE = "views";
 

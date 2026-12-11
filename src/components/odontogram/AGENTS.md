@@ -6,7 +6,6 @@
 
 - ScannedArch loads paired original STL files from the authorized exam workspace; both share a bounding-box transform and original alignment. Never alter the STL file itself; per-tooth splitting, roots and implants are presentation layers. Why: scans must remain faithful.
 - Real-scan teeth: identifyTeeth in src/lib/arch-teeth.ts runs three deterministic stages (proposal by occlusal notches + DP on typical widths, validation by width scale, audit score/issues) and handles missing, broken and third-molar cases; tested with synthetic arches. Why: every scan type must number teeth without manual work.
-- Arch AI: one paid button paints 8 yaw views sequentially (base tones) via simulateScanGingiva (inline data URL), saved per exam+jaw in IndexedDB; gum (2 pinks) and tooth shades are recoloured in the browser by src/lib/arch-recolor.ts (tested), never regenerated. Why: owner wants to change colours and turn after one generation.
 - Basic anatomy and patient scans share keyboard/right-drag movement, free orbit and view presets; adapt camera distance to viewport aspect. Why: the complete arch must remain visible on phones.
 - ScanStructures owns nested patient-scan controls; FDI choices without a detected real crown open the atlas reference. Why: scan planning must not misrepresent internal anatomy or segmentation.
 - ToothMarking (/clinica/marcacao) paints per-triangle labels (gingiva, FDI) on the original STL via src/lib/scan-marking.ts; marks stay in the tab and export as JSON indices, never altering the file. Why: clinician-reviewed regions precede any per-tooth AI or coloring.
@@ -14,3 +13,5 @@
 - Extracted teeth and implants live in Odontogram state shared by both arches and persist through open/close; implant catalog and position/material rules live in src/lib/implants.ts (tested), drawn procedurally by Implant3D seated at the cervical point. Why: one plan visible in both arches.
 - Realistic tooth render: RealToothViewer captures 8 views (every 45°, src/lib/tooth-render.ts, tested) and sends each to renderToothView (image edit, high quality, exam token required); results stay in tab memory per tooth+shade and show the view nearest the current yaw. Why: owner approved one-tooth AI test before whole arches.
 - Side-panel real tooth = scan crown + AtlasRoot in polished white porcelain (the same FDI atlas tooth below its lowest enamel point, scaled to the crown neck, world-space clip updated per frame). Why: owner prefers the atlas root finish over generated roots.
+
+- Arch AI: one paid button paints the 7 clinical views in src/lib/clinical-views.ts (tested) via simulateScanGingiva; each gum+shade+missing-teeth set is AI-painted and saved in IndexedDB, never recoloured in code. Why: owner rejected code-made rendering.

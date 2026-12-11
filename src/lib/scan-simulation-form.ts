@@ -3,6 +3,7 @@ import { accessSchema } from "@/lib/exam-catalog";
 import { simulationMaxBytes, simulationTypes } from "@/lib/smile-simulation";
 
 const color = z.string().regex(/^#[0-9a-f]{6}$/iu);
+const label = z.string().min(1).max(40);
 
 export const scanSimulationForm = z
   .instanceof(FormData)
@@ -11,19 +12,31 @@ export const scanSimulationForm = z
     photo: form.get("photo"),
     gumColor: form.get("gumColor"),
     toothColor: form.get("toothColor"),
+    gumName: form.get("gumName") ?? "Rosa",
+    toothName: form.get("toothName") ?? "BL1",
+    view: form.get("view") ?? "frontal",
+    missing: form.get("missing") ?? "",
   }))
   .pipe(accessSchema.extend({
     photo: z.instanceof(File).refine((file) => simulationTypes.includes(file.type)).refine((file) => file.size > 0 && file.size <= simulationMaxBytes),
     gumColor: color,
     toothColor: color,
+    gumName: label,
+    toothName: label,
+    view: label,
+    missing: z.string().regex(/^[0-9,]{0,120}$/u),
   }));
 
+export type PaintInput = { gumColor: string; toothColor: string; gumName: string; toothName: string; view: string; missing: string };
+
 /**
- * Prompt for the optional paid presentation image; it does not alter STL geometry.
- * @param gumColor - Gingiva color.
- * @param toothColor - Crown color.
+ * Prompt for one clinical view of the patient scan; the STL is never altered.
+ * @param input - Colours, their names, the clinical view and missing teeth.
  * @returns Image-edit instructions.
  */
-export function scanSimulationPrompt(gumColor: string, toothColor: string): string {
-  return `Edit this exact 3D intraoral scan render into a photorealistic dental presentation. Preserve the original mesh silhouette, every tooth shape, camera angle, framing, dark background and lighting. Identify the visible gingiva by its anatomical scalloped cervical contour around each whole tooth, never by a straight horizontal stripe. Paint only gingival tissue as healthy light pink gingiva (${gumColor}) with natural moist texture; paint only dental crowns as natural enamel (${toothColor}) with realistic translucency, smooth surfaces and no holes or rough edges. Keep interdental papillae and natural tooth texture. Do not move teeth, add teeth, remove teeth, add roots, add bone or invent internal anatomy. No labels or text.`;
+export function scanSimulationPrompt(input: PaintInput): string {
+  const missing = input.missing === ""
+    ? "Do not remove or add any tooth."
+    : `Teeth FDI ${input.missing} are absent in this render: show each gap as a smooth, fully healed edentulous ridge covered by continuous gingiva, with no holes, broken edges or rough scan artifacts. Do not add any other tooth.`;
+  return `Turn this exact 3D intraoral scan render (${input.view} view) into a high-end, photorealistic clinical dental photograph, like a professional intraoral photo taken with a macro lens and ring flash. Keep exactly the same camera angle, framing, tooth count, tooth positions and every tooth outline. Gingiva: ${input.gumName} tone (${input.gumColor}), healthy, moist, stippled, following the natural scalloped cervical contour around each tooth with interdental papillae, never a straight stripe. Teeth: Vita shade ${input.toothName} (${input.toothColor}), natural enamel with incisal translucency, subtle surface texture, perikymata, specular highlights, smooth closed surfaces and clean margins with no holes, pits or scan noise. ${missing} Plain dark navy background. No roots, bone, labels, text or watermarks.`;
 }

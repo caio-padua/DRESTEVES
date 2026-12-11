@@ -14,7 +14,7 @@ export const simulateScanGingiva = createServerFn({ method: "POST" })
       const result = await editImage({
         model: "openai/gpt-image-2.5-sunburst",
         image: data.photo,
-        prompt: scanSimulationPrompt(data.gumColor, data.toothColor),
+        prompt: scanSimulationPrompt(data),
         size: "1536x1024",
         quality: "high",
         output_format: "webp",

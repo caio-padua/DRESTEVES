@@ -1,0 +1,19 @@
+import { describe, expect, it } from "vitest";
+import { CLINICAL_VIEWS, paintKey } from "@/lib/clinical-views";
+
+describe("clinical views", () => {
+  it("has the 7 views the owner chose: front, two 45°, two 90°, both occlusals", () => {
+    expect(CLINICAL_VIEWS.map((v) => v.id)).toEqual(["frente", "dir45", "dir90", "esq45", "esq90", "sup", "inf"]);
+  });
+  it("shows the upper occlusal from below and the lower from above, one jaw each", () => {
+    const sup = CLINICAL_VIEWS.find((v) => v.id === "sup");
+    const inf = CLINICAL_VIEWS.find((v) => v.id === "inf");
+    expect(sup?.jaw).toBe("upper");
+    expect(inf?.jaw).toBe("lower");
+    expect(Math.sign(sup?.pitch ?? 0)).toBe(-Math.sign(inf?.pitch ?? 0));
+  });
+  it("keys a painted set by colours and missing teeth regardless of order", () => {
+    expect(paintKey("x", "Rosa", "BL1", [36, 11])).toBe(paintKey("x", "Rosa", "BL1", [11, 36]));
+    expect(paintKey("x", "Rosa", "BL1", [])).not.toBe(paintKey("x", "Rosa", "A2", []));
+  });
+});
