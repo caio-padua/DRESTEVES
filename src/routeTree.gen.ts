@@ -17,6 +17,7 @@ import { Route as ClinicaAvaliacaoRouteImport } from './routes/clinica.avaliacao
 import { Route as ClinicaConfiguracaoRouteImport } from './routes/clinica.configuracao'
 import { Route as ClinicaConsultaRouteImport } from './routes/clinica.consulta'
 import { Route as ClinicaExamesRouteImport } from './routes/clinica.exames'
+import { Route as ClinicaMarcacaoRouteImport } from './routes/clinica.marcacao'
 import { Route as ClinicaMedidasRouteImport } from './routes/clinica.medidas'
 import { Route as ClinicaOdontogramaRouteImport } from './routes/clinica.odontograma'
 
@@ -60,6 +61,11 @@ const ClinicaExamesRoute = ClinicaExamesRouteImport.update({
   path: '/clinica/exames',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaMarcacaoRoute = ClinicaMarcacaoRouteImport.update({
+  id: '/clinica/marcacao',
+  path: '/clinica/marcacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicaMedidasRoute = ClinicaMedidasRouteImport.update({
   id: '/clinica/medidas',
   path: '/clinica/medidas',
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
+  '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
 }
@@ -92,6 +99,7 @@ export interface FileRoutesByTo {
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
+  '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesById {
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
+  '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
 }
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
     | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/exames'
+    | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
   fileRoutesByTo: FileRoutesByTo
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/exames'
+    | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
   id:
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/exames'
+    | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
   fileRoutesById: FileRoutesById
@@ -156,6 +168,7 @@ export interface RootRouteChildren {
   ClinicaConfiguracaoRoute: typeof ClinicaConfiguracaoRoute
   ClinicaConsultaRoute: typeof ClinicaConsultaRoute
   ClinicaExamesRoute: typeof ClinicaExamesRoute
+  ClinicaMarcacaoRoute: typeof ClinicaMarcacaoRoute
   ClinicaMedidasRoute: typeof ClinicaMedidasRoute
   ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
 }
@@ -218,6 +231,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaExamesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/marcacao': {
+      id: '/clinica/marcacao'
+      path: '/clinica/marcacao'
+      fullPath: '/clinica/marcacao'
+      preLoaderRoute: typeof ClinicaMarcacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinica/medidas': {
       id: '/clinica/medidas'
       path: '/clinica/medidas'
@@ -244,6 +264,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicaConfiguracaoRoute: ClinicaConfiguracaoRoute,
   ClinicaConsultaRoute: ClinicaConsultaRoute,
   ClinicaExamesRoute: ClinicaExamesRoute,
+  ClinicaMarcacaoRoute: ClinicaMarcacaoRoute,
   ClinicaMedidasRoute: ClinicaMedidasRoute,
   ClinicaOdontogramaRoute: ClinicaOdontogramaRoute,
 }

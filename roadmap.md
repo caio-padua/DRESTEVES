@@ -13,7 +13,8 @@
 - [x] Criar Odontograma 3D com arcadas, dente girando, ficha e orçamento por prioridade
 - [x] Seletor espelhado e precificação com desconto por volume e forma de pagamento na avaliação
 - [ ] Ligar a tabela de preços do doutor ao PaxMed — aguardando endpoint financeiro
-- [ ] Salvar marcações do odontograma no prontuário — aguardando endpoint do PaxMed
+- [x] Tela de marcação manual dos dentes e gengiva no escaneamento (/clinica/marcacao)
+- [ ] Salvar marcações do odontograma e dos dentes no prontuário — aguardando endpoint do PaxMed
 - [ ] Entregar o plano ao paciente pelo PaxMed — aguardando endpoint autenticado e contrato de confirmação de envio
 - [x] Compactar alterações em 15%, alinhar seletores à direita, usar “Misto” e criar abas deslizantes Cores/Materiais/Adesão
 - [ ] Ligar cobrança PIX e desbloqueio do upload ao Replit — aguardando endpoint e confirmação da conta recebedora; nenhuma cobrança simulada
