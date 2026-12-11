@@ -13,16 +13,9 @@ import { veneerMaterials } from "@/lib/veneer-materials";
 import { mirrorCounts, mirroredTeeth } from "@/lib/veneer-pricing";
 import type { Arch, MirrorCount } from "@/lib/veneer-pricing";
 import { VeneerPricing } from "@/components/VeneerPricing";
+import { PartialVeneerPreview } from "@/components/PartialVeneerPreview";
 
-const coverage: Record<MirrorCount, number> = { 2: 0.22, 4: 0.4, 6: 0.58, 8: 0.72, 10: 0.86, 14: 1 };
 const arches: ReadonlyArray<{ id: Arch; label: string }> = [{ id: "superior", label: "Superior" }, { id: "inferior", label: "Inferior" }, { id: "ambas", label: "Ambas" }];
-
-function clipFor(arch: Arch, count: MirrorCount): string {
-  const side = `${String(((1 - coverage[count]) / 2) * 100)}%`;
-  const top = arch === "inferior" ? "50%" : "0";
-  const bottom = arch === "superior" ? "50%" : "0";
-  return `inset(${top} ${side} ${bottom} ${side})`;
-}
 
 const beforeImage = shadeImage("smile-f", "natural-before-stained");
 const initialMessage = "Olá! Analisei as simulações e preparei uma proposta inicial para conversarmos. A escolha do material e da cor depende da avaliação presencial e das características do seu sorriso.";
@@ -178,7 +171,7 @@ export function ClinicalEvaluation({ preset = {} }: { preset?: EvaluationPreset 
                 </figure>
                 <figure className="min-w-0">
                   <figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-[0.62rem] font-semibold tracking-[0.12em] text-primary uppercase">Simulação · {selectedShade}</figcaption>
-                  <div className="smile-frame relative overflow-hidden rounded-lg"><img src={beforeImage} alt="" className="aspect-[8/5] w-full object-cover" /><img src={selectedImage} alt={`Simulação digital na cor ${selectedShade} em ${toothCount} dentes`} className="absolute inset-0 aspect-[8/5] w-full object-cover" style={{ clipPath: clipFor(arch, mirror) }} /></div>
+                  <PartialVeneerPreview beforeUrl={beforeImage} shade={selectedShade} teeth={selectedTeeth} />
                 </figure>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Simulações não garantem o resultado clínico. A indicação final considera saúde bucal, mordida, estrutura dental e expectativa do paciente.</p>
