@@ -12,7 +12,10 @@ export const defaultToothPrices = {
 } satisfies Record<string, number>;
 
 /** Real volume discount by total number of teeth. */
-export const volumeTiers: ReadonlyArray<{ minTeeth: number; discount: number }> = [
+export type VolumeTier = { minTeeth: number; discount: number };
+export type PaymentMode = { label: string; entry: number; discount: number };
+
+export const volumeTiers: ReadonlyArray<VolumeTier> = [
   { minTeeth: 2, discount: 0 },
   { minTeeth: 4, discount: 0.05 },
   { minTeeth: 6, discount: 0.08 },
@@ -21,7 +24,7 @@ export const volumeTiers: ReadonlyArray<{ minTeeth: number; discount: number }> 
   { minTeeth: 14, discount: 0.2 },
 ];
 
-export const paymentModes: ReadonlyArray<{ label: string; entry: number; discount: number }> = [
+export const paymentModes: ReadonlyArray<PaymentMode> = [
   { label: "Entrada 30%", entry: 0.3, discount: 0.05 },
   { label: "Entrada 50%", entry: 0.5, discount: 0.1 },
   { label: "Entrada 70%", entry: 0.7, discount: 0.15 },
@@ -44,15 +47,15 @@ export function mirroredTeeth(arch: Arch, count: MirrorCount): Array<number> {
   return quads.flatMap((q) => perSide.map((p) => q * 10 + p)).toSorted((a, b) => a - b);
 }
 
-export function volumeDiscount(teeth: number): number {
-  return volumeTiers.findLast((t) => teeth >= t.minTeeth)?.discount ?? 0;
+export function volumeDiscount(teeth: number, tiers: ReadonlyArray<VolumeTier> = volumeTiers): number {
+  return tiers.toSorted((a, b) => a.minTeeth - b.minTeeth).findLast((t) => teeth >= t.minTeeth)?.discount ?? 0;
 }
 
 export type Quote = { teeth: number; list: number; discount: number; total: number; saving: number };
 
-export function quote(teeth: number, unitPrice: number): Quote {
+export function quote(teeth: number, unitPrice: number, tiers: ReadonlyArray<VolumeTier> = volumeTiers): Quote {
   const list = teeth * unitPrice;
-  const discount = volumeDiscount(teeth);
+  const discount = volumeDiscount(teeth, tiers);
   const total = Math.round(list * (1 - discount));
   return { teeth, list, discount, total, saving: list - total };
 }
@@ -62,10 +65,11 @@ export type PaymentPlan = { label: string; discount: number; total: number; entr
 /**
  * Payment discount over the volume price; balance in 6x, the last absorbing rounding.
  * @param base Volume price in cents.
+ * @param modes Payment modes to apply.
  * @returns One plan per payment mode.
  */
-export function paymentPlans(base: number): Array<PaymentPlan> {
-  return paymentModes.map((m) => {
+export function paymentPlans(base: number, modes: ReadonlyArray<PaymentMode> = paymentModes): Array<PaymentPlan> {
+  return modes.map((m) => {
     const total = Math.round(base * (1 - m.discount));
     const entry = Math.round(total * m.entry);
     const balance = total - entry;

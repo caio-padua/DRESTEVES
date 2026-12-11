@@ -10,7 +10,7 @@ import { controlClass } from "@/lib/control";
 import { shadeImage } from "@/lib/shade-images";
 import { createTreatmentPlanDraft, simulationOptions } from "@/lib/treatment-plan";
 import { veneerMaterials } from "@/lib/veneer-materials";
-import { defaultToothPrices, mirrorCounts, mirroredTeeth } from "@/lib/veneer-pricing";
+import { mirrorCounts, mirroredTeeth } from "@/lib/veneer-pricing";
 import type { Arch, MirrorCount } from "@/lib/veneer-pricing";
 import { VeneerPricing } from "@/components/VeneerPricing";
 
@@ -70,12 +70,13 @@ function SimulationChoice({ shade, description, index, selected, onSelect }: Sim
   );
 }
 
-export function ClinicalEvaluation(): ReactNode {
-  const [selectedShade, setSelectedShade] = useState("BL2");
-  const [material, setMaterial] = useState("Dissilicato de lítio");
-  const [arch, setArch] = useState<Arch>("superior");
-  const [mirror, setMirror] = useState<MirrorCount>(8);
-  const [prices, setPrices] = useState<Record<string, number>>({ ...defaultToothPrices });
+export type EvaluationPreset = { cor?: string; arcada?: Arch; dentes?: MirrorCount; material?: string };
+
+export function ClinicalEvaluation({ preset = {} }: { preset?: EvaluationPreset }): ReactNode {
+  const [selectedShade, setSelectedShade] = useState(preset.cor ?? "BL2");
+  const [material, setMaterial] = useState(preset.material ?? "Dissilicato de lítio");
+  const [arch, setArch] = useState<Arch>(preset.arcada ?? "superior");
+  const [mirror, setMirror] = useState<MirrorCount>(preset.dentes ?? 8);
   const selectedTeeth = mirroredTeeth(arch, mirror);
   const toothCount = String(selectedTeeth.length);
   const [clinicalNotes, setClinicalNotes] = useState("");
@@ -117,6 +118,9 @@ export function ClinicalEvaluation(): ReactNode {
           </Button>
           <Button asChild variant="outline" className={`bevel-button ${controlClass} mr-2 shrink-0 px-3 sm:px-5`}>
             <Link to="/clinica/odontograma">Odontograma 3D</Link>
+          </Button>
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} mr-2 shrink-0 px-3 sm:px-5`}>
+            <Link to="/clinica/configuracao">Configuração</Link>
           </Button>
           <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/acesso"><ArrowLeft size={15} /><span className="hidden sm:inline">Área restrita</span><span className="sm:hidden">Voltar</span></Link>
@@ -235,7 +239,7 @@ export function ClinicalEvaluation(): ReactNode {
           </aside>
         </div>
 
-        <VeneerPricing teeth={selectedTeeth.length} material={material} prices={prices} onPrice={(m, c) => { setPrices({ ...prices, [m]: c }); }} />
+        <VeneerPricing teeth={selectedTeeth.length} material={material} />
 
         <footer className="mt-8 flex items-start gap-2 border-t border-primary/20 pt-5 text-xs leading-relaxed text-muted-foreground">
           <ShieldCheck size={16} className="shrink-0 text-primary" />

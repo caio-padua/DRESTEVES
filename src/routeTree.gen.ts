@@ -14,6 +14,7 @@ import { Route as AcessoRouteImport } from './routes/acesso'
 import { Route as AvaliacaoRouteImport } from './routes/avaliacao'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ClinicaAvaliacaoRouteImport } from './routes/clinica.avaliacao'
+import { Route as ClinicaConfiguracaoRouteImport } from './routes/clinica.configuracao'
 import { Route as ClinicaConsultaRouteImport } from './routes/clinica.consulta'
 import { Route as ClinicaMedidasRouteImport } from './routes/clinica.medidas'
 import { Route as ClinicaOdontogramaRouteImport } from './routes/clinica.odontograma'
@@ -43,6 +44,11 @@ const ClinicaAvaliacaoRoute = ClinicaAvaliacaoRouteImport.update({
   path: '/clinica/avaliacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaConfiguracaoRoute = ClinicaConfiguracaoRouteImport.update({
+  id: '/clinica/configuracao',
+  path: '/clinica/configuracao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicaConsultaRoute = ClinicaConsultaRouteImport.update({
   id: '/clinica/consulta',
   path: '/clinica/consulta',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/avaliacao': typeof AvaliacaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
+  '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/avaliacao': typeof AvaliacaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
+  '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/avaliacao': typeof AvaliacaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
+  '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/avaliacao'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
+    | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/avaliacao'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
+    | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/avaliacao'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
+    | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   AvaliacaoRoute: typeof AvaliacaoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ClinicaAvaliacaoRoute: typeof ClinicaAvaliacaoRoute
+  ClinicaConfiguracaoRoute: typeof ClinicaConfiguracaoRoute
   ClinicaConsultaRoute: typeof ClinicaConsultaRoute
   ClinicaMedidasRoute: typeof ClinicaMedidasRoute
   ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
@@ -171,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaAvaliacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/configuracao': {
+      id: '/clinica/configuracao'
+      path: '/clinica/configuracao'
+      fullPath: '/clinica/configuracao'
+      preLoaderRoute: typeof ClinicaConfiguracaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinica/consulta': {
       id: '/clinica/consulta'
       path: '/clinica/consulta'
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   AvaliacaoRoute: AvaliacaoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ClinicaAvaliacaoRoute: ClinicaAvaliacaoRoute,
+  ClinicaConfiguracaoRoute: ClinicaConfiguracaoRoute,
   ClinicaConsultaRoute: ClinicaConsultaRoute,
   ClinicaMedidasRoute: ClinicaMedidasRoute,
   ClinicaOdontogramaRoute: ClinicaOdontogramaRoute,

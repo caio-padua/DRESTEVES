@@ -1,34 +1,39 @@
 import type { ReactNode } from "react";
-import { brl, paymentPlans, quote, volumeTiers } from "@/lib/veneer-pricing";
+import { Link } from "@tanstack/react-router";
+import { Settings } from "lucide-react";
+import { usePricingConfig } from "@/lib/pricing-config";
+import { brl, paymentPlans, quote } from "@/lib/veneer-pricing";
 import { veneerMaterials } from "@/lib/veneer-materials";
 
 type Props = {
   teeth: number;
   material: string;
-  prices: Record<string, number>;
-  onPrice: (material: string, cents: number) => void;
 };
 
 const cell = "border-b border-primary/15 px-2 py-2 text-left";
 
-export function VeneerPricing({ teeth, material, prices, onPrice }: Props): ReactNode {
+export function VeneerPricing({ teeth, material }: Props): ReactNode {
+  const { prices, tiers, modes } = usePricingConfig();
+  const volumeTiers = tiers.toSorted((a, b) => a.minTeeth - b.minTeeth);
   const unit = prices[material] ?? 0;
-  const q = quote(teeth, unit);
-  const plans = paymentPlans(q.total);
-  const avista = plans.at(-1);
+  const q = quote(teeth, unit, volumeTiers);
+  const plans = paymentPlans(q.total, modes);
+  const avista = plans.toSorted((a, b) => a.total - b.total)[0];
 
   return (
     <section aria-labelledby="pricing-title" className="bevel-panel mt-6 rounded-lg bg-card/70 p-5 sm:p-6">
-      <h2 id="pricing-title" className="font-display text-3xl">Precificação</h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id="pricing-title" className="font-display text-3xl">Precificação</h2>
+        <Link to="/clinica/configuracao" className="flex h-9 items-center gap-2 rounded-md border border-primary/40 px-3 text-sm text-primary"><Settings size={15} />Configuração</Link>
+      </div>
 
       <div className="mt-5 grid gap-6 lg:grid-cols-3">
         <div>
           <h3 className="text-xs tracking-[0.14em] text-primary uppercase">Preço por dente</h3>
           <ul className="mt-3 grid gap-2">
             {veneerMaterials.map((m) => (
-              <li key={m.name} className={`grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-2 rounded-md border p-2 ${m.name === material ? "border-primary" : "border-primary/20"}`}>
-                <label htmlFor={`price-${m.name}`} className="min-w-0 truncate text-sm">{m.name}</label>
-                <input id={`price-${m.name}`} type="number" min="0" step="50" inputMode="numeric" value={(prices[m.name] ?? 0) / 100} onChange={(e) => { onPrice(m.name, Math.round(Number(e.target.value) * 100)); }} className="h-9 rounded-md border border-border bg-background px-2 text-right text-sm" />
+              <li key={m.name} className={`flex items-center justify-between gap-2 rounded-md border p-2 text-sm ${m.name === material ? "border-primary text-primary" : "border-primary/20"}`}>
+                <span className="min-w-0 truncate">{m.name}</span><span>{brl(prices[m.name] ?? 0)}</span>
               </li>
             ))}
           </ul>
@@ -44,7 +49,7 @@ export function VeneerPricing({ teeth, material, prices, onPrice }: Props): Reac
                 const active = teeth >= t.minTeeth && (next === undefined || teeth < next);
                 return (
                   <tr key={t.minTeeth} className={active ? "text-primary" : ""}>
-                    <td className={cell}>{t.minTeeth === 14 ? "Arcada (14+)" : `${t.minTeeth}+`}</td>
+                    <td className={cell}>{t.minTeeth >= 14 ? `Arcada (${String(t.minTeeth)}+)` : `${String(t.minTeeth)}+`}</td>
                     <td className={cell}>{Math.round(t.discount * 100)}%</td>
                     <td className={cell}>{brl(Math.round(unit * (1 - t.discount)))}</td>
                   </tr>
@@ -83,7 +88,7 @@ export function VeneerPricing({ teeth, material, prices, onPrice }: Props): Reac
         </table>
       </div>
       <ul className="mt-3 grid gap-1 text-xs text-muted-foreground">
-        <li>Valores editáveis · ligação à tabela financeira do PaxMed pendente</li>
+        <li>Valores e descontos vêm da Configuração</li>
         <li>Economia comparada ao preço de tabela</li>
       </ul>
     </section>
