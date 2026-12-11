@@ -95,7 +95,7 @@ export function ClinicalEvaluation({ preset = {} }: { preset?: EvaluationPreset 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <header className="border-b border-primary/25 bg-card/70">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
           <Link to="/" aria-label="Dr. Bruno Esteves — início" className="flex min-w-0 items-center gap-3">
             <img src={logo.url} alt="" className="h-11 w-11 shrink-0" />
             <span className="min-w-0">
@@ -103,21 +103,23 @@ export function ClinicalEvaluation({ preset = {} }: { preset?: EvaluationPreset 
               <span className="hidden text-[0.56rem] tracking-[0.12em] text-muted-foreground uppercase sm:block">Odontologia Estética de Precisão</span>
             </span>
           </Link>
-          <Button asChild variant="outline" className={`bevel-button ${controlClass} ml-auto mr-2 shrink-0 px-3 sm:px-5`}>
+          <nav aria-label="Área clínica" className="flex w-full gap-2 overflow-x-auto pb-1 sm:ml-auto sm:w-auto sm:pb-0">
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/clinica/consulta">Consulta</Link>
           </Button>
-          <Button asChild variant="outline" className={`bevel-button ${controlClass} mr-2 shrink-0 px-3 sm:px-5`}>
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/clinica/medidas">Medidas</Link>
           </Button>
-          <Button asChild variant="outline" className={`bevel-button ${controlClass} mr-2 shrink-0 px-3 sm:px-5`}>
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/clinica/odontograma">Odontograma 3D</Link>
           </Button>
-          <Button asChild variant="outline" className={`bevel-button ${controlClass} mr-2 shrink-0 px-3 sm:px-5`}>
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/clinica/configuracao">Configuração</Link>
           </Button>
           <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/acesso"><ArrowLeft size={15} /><span className="hidden sm:inline">Área restrita</span><span className="sm:hidden">Voltar</span></Link>
           </Button>
+          </nav>
         </div>
       </header>
 
@@ -164,7 +166,7 @@ export function ClinicalEvaluation({ preset = {} }: { preset?: EvaluationPreset 
                 <h3 className="flex items-center gap-2 text-sm font-medium"><Sparkles size={16} className="text-primary" />Comparativo selecionado · {selectedShade}</h3>
                 <span className="text-[0.6rem] tracking-[0.12em] text-muted-foreground uppercase">Simulação digital</span>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:gap-5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
                 <figure className="min-w-0">
                   <figcaption className="mb-2 border-b border-primary/25 pb-2 text-center text-[0.62rem] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Antes · Manchado</figcaption>
                   <div className="smile-frame overflow-hidden rounded-lg"><img src={beforeImage} alt="Modelo digital antes, com dentes manchados" className="aspect-[8/5] w-full object-cover" /></div>

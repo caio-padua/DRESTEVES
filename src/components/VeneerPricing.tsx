@@ -70,7 +70,18 @@ export function VeneerPricing({ teeth, material }: Props): ReactNode {
       </div>
 
       <h3 className="mt-7 text-xs tracking-[0.14em] text-primary uppercase">Forma de pagamento</h3>
-      <div className="mt-3 overflow-x-auto">
+      <ul className="mt-3 grid gap-2 sm:hidden">
+        {plans.map((p) => (
+          <li key={p.label} className="grid gap-1 rounded-md border border-border p-3 text-sm">
+            <div className="flex justify-between font-medium"><span>{p.label}</span><span className="text-primary">{Math.round(p.discount * 100)}%</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Entrada</span><span>{brl(p.entry)}</span></div>
+            {p.installment === 0 ? null : <div className="flex justify-between gap-2"><span className="text-muted-foreground">Saldo</span><span className="text-right">5x {brl(p.installment)} + 1x {brl(p.last)}</span></div>}
+            <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span>{brl(p.total)}</span></div>
+            <div className="flex justify-between text-primary"><span>Economia</span><span>{brl(q.list - p.total)}</span></div>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[36rem] text-sm">
           <thead><tr className="text-muted-foreground"><th className={cell}>Modalidade</th><th className={cell}>Desconto</th><th className={cell}>Entrada</th><th className={cell}>Saldo em 6x</th><th className={cell}>Total</th><th className={cell}>Economia</th></tr></thead>
           <tbody>

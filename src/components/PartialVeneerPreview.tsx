@@ -28,7 +28,7 @@ type ClinicPay = "pix" | "credito";
 
 function Choice<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: ReadonlyArray<readonly [T, string]>; onChange: (v: T) => void }): ReactNode {
   return (
-    <div role="radiogroup" aria-label={label} className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-2 text-xs">
+    <div role="radiogroup" aria-label={label} className="grid grid-cols-1 items-center gap-1 text-xs sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:gap-2">
       <span className="text-muted-foreground">{label}</span>
       <div className="grid auto-cols-fr grid-flow-col gap-1">
         {options.map(([v, text]) => (
