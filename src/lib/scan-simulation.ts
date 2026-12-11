@@ -28,10 +28,31 @@ export const toothSwatches: ReadonlyArray<{ color: string; label: string }> = [
   { color: "#ddc9a6", label: "A2" },
 ];
 
-const ROOT_BINS = 64;
-const ROOT_COUNT = 14;
-const ROOT_BAND = 0.08;
-const ROOT_MIN_PER_BIN = 24;
+const CONTOUR_BINS = 96;
+const HEIGHT_LEVELS = 88;
+const MIN_PROFILE_FACES = 8;
+const MIN_TOOTH_FACES = 20;
+const TOOTH_COUNT = 14;
+
+/** Geometric labels and the adaptive cervical margin found in one scan. */
+export type ArchAnalysis = {
+  labels: Uint8Array;
+  heights: Float32Array;
+  bins: Uint16Array;
+  outer: Uint8Array;
+  boundaries: Float64Array;
+  center: [number, number];
+};
+
+/** One anatomically shaped illustrative root, attached to an FDI tooth position. */
+export type RootPlacement = {
+  position: [number, number, number];
+  theta: number;
+  length: number;
+  radius: number;
+  tooth: number;
+  tilt: number;
+};
 
 /**
  * Normalises every triangle centroid to the arch axis: 0 at the biting surface, 1 at the base.
@@ -57,73 +78,285 @@ export function archHeights(centroids: Float32Array, jaw: SimJaw): Float32Array 
   return out;
 }
 
-/**
- * Labels every triangle as gingiva or tooth using the gum line.
- * @param centroids - xyz per triangle, in scan millimetres.
- * @param jaw - Upper or lower scan.
- * @param gumLine - Normalised height where the gingiva starts, 0 to 1.
- * @returns One label per triangle.
- */
-export function simulateLabels(centroids: Float32Array, jaw: SimJaw, gumLine: number): Uint8Array {
-  const heights = archHeights(centroids, jaw);
-  const labels = new Uint8Array(heights.length);
-  for (let f = 0; f < heights.length; f++) {
-    labels[f] = (heights[f] ?? 0) >= gumLine ? GINGIVA : UNMARKED;
+function smoothLine(values: Float64Array, radius: number): Float64Array {
+  const out = new Float64Array(values.length);
+  for (let i = 0; i < values.length; i++) {
+    let sum = 0;
+    let count = 0;
+    for (let d = -radius; d <= radius; d++) {
+      const index = Math.max(0, Math.min(values.length - 1, i + d));
+      sum += values[index] ?? 0;
+      count += 1;
+    }
+    out[i] = sum / count;
   }
-  return labels;
+  return out;
 }
 
-/** One illustrative root standing on the arch centreline at the gum line. */
-export type RootPlacement = { position: [number, number, number]; theta: number; length: number; radius: number };
+function smoothBoundary(values: Float64Array): Float64Array {
+  const out = new Float64Array(values.length);
+  for (let i = 0; i < values.length; i++) {
+    let sum = 0;
+    for (let d = -3; d <= 3; d++) {
+      sum += values[(i + d + values.length) % values.length] ?? 0;
+    }
+    out[i] = sum / 7;
+  }
+  return out;
+}
+
+function profileIndex(side: number, bin: number, level: number): number {
+  return (side * CONTOUR_BINS + bin) * HEIGHT_LEVELS + level;
+}
+
+function fillProfile(profile: Float64Array, sums: Float64Array, counts: Uint32Array, side: number, bin: number): boolean {
+  let valid = 0;
+  for (let level = 0; level < HEIGHT_LEVELS; level++) {
+    const index = profileIndex(side, bin, level);
+    const count = counts[index] ?? 0;
+    if (count > 0) {
+      profile[level] = (sums[index] ?? 0) / count;
+      valid += 1;
+    } else {
+      profile[level] = Number.NaN;
+    }
+  }
+  if (valid < MIN_PROFILE_FACES) { return false; }
+  let previous = -1;
+  for (let level = 0; level < HEIGHT_LEVELS; level++) {
+    if (Number.isFinite(profile[level])) { previous = level; continue; }
+    let next = level + 1;
+    while (next < HEIGHT_LEVELS && !Number.isFinite(profile[next])) { next += 1; }
+    const left = previous >= 0 ? (profile[previous] ?? 0) : (profile[next] ?? 0);
+    const right = next < HEIGHT_LEVELS ? (profile[next] ?? 0) : left;
+    const span = next - previous;
+    profile[level] = left + ((right - left) * (level - previous)) / Math.max(span, 1);
+  }
+  return true;
+}
 
 /**
- * Traces the arch centreline just below the gum line and spreads illustrative roots along it.
+ * Finds a scalloped cervical contour from radial surface transitions, not a horizontal cut.
+ * The outer and inner surfaces of every angular sector receive their own margin.
  * @param centroids - xyz per triangle, in scan millimetres.
+ * @param normals - xyz normal per triangle.
  * @param jaw - Upper or lower scan.
- * @param gumLine - Normalised height where the gingiva starts, 0 to 1.
- * @returns Root placements in scan millimetres.
+ * @param gumLine - Centre of the search band and manual contour adjustment.
+ * @returns Triangle labels and geometric measurements used by anatomical roots.
  */
-export function rootPlacements(centroids: Float32Array, jaw: SimJaw, gumLine: number): Array<RootPlacement> {
+export function segmentArch(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number): ArchAnalysis {
   const heights = archHeights(centroids, jaw);
-  const inBand = (f: number): boolean => {
-    const h = heights[f] ?? 0;
-    return h < gumLine && h >= gumLine - ROOT_BAND;
-  };
+  const count = heights.length;
+  const bins = new Uint16Array(count);
+  const outer = new Uint8Array(count);
+  const sums = new Float64Array(CONTOUR_BINS * HEIGHT_LEVELS * 2);
+  const counts = new Uint32Array(CONTOUR_BINS * HEIGHT_LEVELS * 2);
   let cx = 0;
   let cy = 0;
-  let seen = 0;
-  for (let f = 0; f < heights.length; f++) {
-    if (!inBand(f)) { continue; }
-    cx += centroids[f * 3] ?? 0;
-    cy += centroids[f * 3 + 1] ?? 0;
-    seen += 1;
+  let centerCount = 0;
+  for (let f = 0; f < count; f++) {
+    const h = heights[f] ?? 0;
+    if (h >= 0.1 && h <= 0.35) {
+      cx += centroids[f * 3] ?? 0;
+      cy += centroids[f * 3 + 1] ?? 0;
+      centerCount += 1;
+    }
   }
-  if (seen === 0) { return []; }
-  cx /= seen;
-  cy /= seen;
-  const bins: Array<{ x: number; y: number; z: number; n: number }> = Array.from({ length: ROOT_BINS }, () => ({ x: 0, y: 0, z: 0, n: 0 }));
-  for (let f = 0; f < heights.length; f++) {
-    if (!inBand(f)) { continue; }
-    const dx = (centroids[f * 3] ?? 0) - cx;
-    const dy = (centroids[f * 3 + 1] ?? 0) - cy;
-    const index = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * ROOT_BINS) % ROOT_BINS;
-    const bin = bins[index];
-    if (bin === undefined) { continue; }
-    bin.x += centroids[f * 3] ?? 0;
-    bin.y += centroids[f * 3 + 1] ?? 0;
-    bin.z += centroids[f * 3 + 2] ?? 0;
-    bin.n += 1;
+  if (centerCount === 0) {
+    for (let f = 0; f < count; f++) {
+      cx += centroids[f * 3] ?? 0;
+      cy += centroids[f * 3 + 1] ?? 0;
+    }
+    centerCount = count;
   }
-  const occupied = bins.filter((b) => b.n > ROOT_MIN_PER_BIN);
-  if (occupied.length === 0) { return []; }
+  cx /= Math.max(centerCount, 1);
+  cy /= Math.max(centerCount, 1);
+  for (let f = 0; f < count; f++) {
+    const x = (centroids[f * 3] ?? 0) - cx;
+    const y = (centroids[f * 3 + 1] ?? 0) - cy;
+    const radius = Math.hypot(x, y);
+    const theta = (Math.atan2(y, x) + Math.PI * 2) % (Math.PI * 2);
+    const bin = Math.min(CONTOUR_BINS - 1, Math.floor((theta / (Math.PI * 2)) * CONTOUR_BINS));
+    const radialNormal = ((normals[f * 3] ?? 0) * x + (normals[f * 3 + 1] ?? 0) * y) / Math.max(radius, 0.0001);
+    const side = radialNormal > 0 ? 1 : 0;
+    const level = Math.max(0, Math.min(HEIGHT_LEVELS - 1, Math.floor((heights[f] ?? 0) * HEIGHT_LEVELS)));
+    const index = profileIndex(side, bin, level);
+    bins[f] = bin;
+    outer[f] = side;
+    sums[index] = (sums[index] ?? 0) + radius;
+    counts[index] = (counts[index] ?? 0) + 1;
+  }
+  const rawBoundaries = new Float64Array(CONTOUR_BINS * 2);
+  const low = Math.max(0.06, gumLine - 0.22);
+  const high = Math.min(0.9, gumLine + 0.22);
+  for (let side = 0; side < 2; side++) {
+    for (let bin = 0; bin < CONTOUR_BINS; bin++) {
+      const profile = new Float64Array(HEIGHT_LEVELS);
+      if (!fillProfile(profile, sums, counts, side, bin)) {
+        rawBoundaries[side * CONTOUR_BINS + bin] = gumLine;
+        continue;
+      }
+      const smooth = smoothLine(profile, 2);
+      const derivative = new Float64Array(HEIGHT_LEVELS);
+      for (let level = 1; level < HEIGHT_LEVELS - 1; level++) {
+        derivative[level] = (smooth[level + 1] ?? 0) - (smooth[level - 1] ?? 0);
+      }
+      const score = smoothLine(derivative, 2);
+      const start = Math.max(1, Math.floor(low * HEIGHT_LEVELS));
+      const end = Math.min(HEIGHT_LEVELS - 2, Math.ceil(high * HEIGHT_LEVELS));
+      let best = start;
+      let bestScore = Number.NEGATIVE_INFINITY;
+      for (let level = start; level <= end; level++) {
+        const value = side === 1 ? -(score[level] ?? 0) : (score[level] ?? 0);
+        if (value > bestScore) {
+          bestScore = value;
+          best = level;
+        }
+      }
+      rawBoundaries[side * CONTOUR_BINS + bin] = (best + 0.5) / HEIGHT_LEVELS;
+    }
+  }
+  const boundaries = new Float64Array(CONTOUR_BINS * 2);
+  boundaries.set(smoothBoundary(rawBoundaries.subarray(0, CONTOUR_BINS)), 0);
+  boundaries.set(smoothBoundary(rawBoundaries.subarray(CONTOUR_BINS)), CONTOUR_BINS);
+  const labels = new Uint8Array(count);
+  for (let f = 0; f < count; f++) {
+    const side = outer[f] ?? 0;
+    const boundary = boundaries[side * CONTOUR_BINS + (bins[f] ?? 0)] ?? gumLine;
+    const h = heights[f] ?? 0;
+    const bitingNormal = jaw === "upper" ? -(normals[f * 3 + 2] ?? 0) : (normals[f * 3 + 2] ?? 0);
+    let gingiva = h > boundary;
+    if (bitingNormal > 0.55 && h < 0.55) { gingiva = false; }
+    if (bitingNormal < -0.55 && h > 0.45) { gingiva = true; }
+    labels[f] = gingiva ? GINGIVA : UNMARKED;
+  }
+  return { labels, heights, bins, outer, boundaries, center: [cx, cy] };
+}
+
+/**
+ * Labels triangles using the automatic geometric contour.
+ * @param centroids - xyz per triangle.
+ * @param normals - xyz normal per triangle.
+ * @param jaw - Upper or lower scan.
+ * @param gumLine - Manual contour adjustment.
+ * @returns Gingiva or tooth label per triangle.
+ */
+export function simulateLabels(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number): Uint8Array {
+  return segmentArch(centroids, normals, jaw, gumLine).labels;
+}
+
+/**
+ * Returns the usual number of roots for presentation by FDI tooth.
+ * @param tooth - FDI tooth id.
+ * @returns One, two or three illustrative roots.
+ */
+export function anatomicalRootCount(tooth: number): number {
+  const position = tooth % 10;
+  const upper = Math.floor(tooth / 10) <= 2;
+  if (position >= 6) { return upper ? 3 : 2; }
+  if (upper && position === 4) { return 2; }
+  return 1;
+}
+
+function rootDimensions(tooth: number) {
+  const upper = Math.floor(tooth / 10) <= 2;
+  const position = tooth % 10;
+  const lengths = upper ? [0, 13, 13, 16, 14, 14, 13, 13, 12] : [0, 12, 13, 15, 14, 14, 13, 13, 12];
+  const radii = [0, 1.5, 1.4, 1.8, 1.35, 1.3, 1.2, 1.2, 1.1];
+  const multiple = anatomicalRootCount(tooth) > 1;
+  return { length: (lengths[position] ?? 13) * (multiple ? 0.92 : 1), radius: radii[position] ?? 1.4 };
+}
+
+function rootOffsets(tooth: number): Array<[number, number]> {
+  const count = anatomicalRootCount(tooth);
+  const upper = Math.floor(tooth / 10) <= 2;
+  if (count === 3) { return [[-1.6, 0.7], [1.6, 0.7], [0, -1.8]]; }
+  if (count === 2 && upper && tooth % 10 === 4) { return [[0, 0.9], [0, -0.9]]; }
+  if (count === 2) { return [[-1.5, 0], [1.5, 0]]; }
+  return [[0, 0]];
+}
+
+function orderedArchBins(analysis: ArchAnalysis): Array<number> {
+  const counts = new Uint32Array(CONTOUR_BINS);
+  for (let f = 0; f < analysis.labels.length; f++) {
+    if (analysis.outer[f] === 1 && analysis.labels[f] !== GINGIVA) {
+      const bin = analysis.bins[f] ?? 0;
+      counts[bin] = (counts[bin] ?? 0) + 1;
+    }
+  }
+  const occupied = Array.from(counts.keys()).filter((bin) => (counts[bin] ?? 0) > MIN_TOOTH_FACES);
+  if (occupied.length < TOOTH_COUNT) { return []; }
+  let largestGap = -1;
+  let start = 0;
+  for (let i = 0; i < occupied.length; i++) {
+    const current = occupied[i] ?? 0;
+    const next = occupied[(i + 1) % occupied.length] ?? 0;
+    const gap = (next - current + CONTOUR_BINS) % CONTOUR_BINS;
+    if (gap > largestGap) {
+      largestGap = gap;
+      start = (i + 1) % occupied.length;
+    }
+  }
+  return occupied.slice(start).concat(occupied.slice(0, start));
+}
+
+/**
+ * Places typical single and multiple roots on the real crown positions.
+ * @param centroids - xyz per triangle, in scan millimetres.
+ * @param normals - xyz normal per triangle.
+ * @param jaw - Upper or lower scan.
+ * @param gumLine - Manual contour adjustment.
+ * @returns FDI-identified illustrative roots in scan millimetres.
+ */
+export function rootPlacements(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number): Array<RootPlacement> {
+  const analysis = segmentArch(centroids, normals, jaw, gumLine);
+  const ordered = orderedArchBins(analysis);
+  if (ordered.length === 0) { return []; }
+  const [cx, cy] = analysis.center;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (let f = 0; f < analysis.labels.length; f++) {
+    const z = centroids[f * 3 + 2] ?? 0;
+    minZ = Math.min(minZ, z);
+    maxZ = Math.max(maxZ, z);
+  }
   const out: Array<RootPlacement> = [];
-  for (let k = 0; k < ROOT_COUNT; k++) {
-    const bin = occupied[Math.round((k * (occupied.length - 1)) / (ROOT_COUNT - 1))];
-    if (bin === undefined || bin.n === 0) { continue; }
-    const x = bin.x / bin.n;
-    const y = bin.y / bin.n;
-    const z = bin.z / bin.n;
-    out.push({ position: [x, y, z], theta: Math.atan2(y - cy, x - cx), length: 11, radius: 2.1 });
+  for (let k = 0; k < TOOTH_COUNT; k++) {
+    const bin = ordered[Math.round((k * (ordered.length - 1)) / (TOOTH_COUNT - 1))];
+    if (bin === undefined) { continue; }
+    const boundary = analysis.boundaries[CONTOUR_BINS + bin] ?? gumLine;
+    let x = 0;
+    let y = 0;
+    let seen = 0;
+    for (let f = 0; f < analysis.labels.length; f++) {
+      if (analysis.bins[f] !== bin || analysis.outer[f] !== 1 || Math.abs((analysis.heights[f] ?? 0) - boundary) > 0.06) { continue; }
+      x += centroids[f * 3] ?? 0;
+      y += centroids[f * 3 + 1] ?? 0;
+      seen += 1;
+    }
+    if (seen === 0) { continue; }
+    x /= seen;
+    y /= seen;
+    const theta = Math.atan2(y - cy, x - cx);
+    const quadrant = jaw === "upper" ? (k < 7 ? 1 : 2) : (k < 7 ? 4 : 3);
+    const positionInQuadrant = k < 7 ? 7 - k : k - 6;
+    const tooth = quadrant * 10 + positionInQuadrant;
+    const dimensions = rootDimensions(tooth);
+    const boundaryZ = jaw === "upper" ? minZ + boundary * (maxZ - minZ) : maxZ - boundary * (maxZ - minZ);
+    for (const [tangential, radial] of rootOffsets(tooth)) {
+      const tx = -Math.sin(theta);
+      const ty = Math.cos(theta);
+      const rx = Math.cos(theta);
+      const ry = Math.sin(theta);
+      out.push({
+        position: [x + tx * tangential + rx * radial, y + ty * tangential + ry * radial, boundaryZ],
+        theta,
+        length: dimensions.length,
+        radius: dimensions.radius,
+        tooth,
+        tilt: (k < 7 ? -1 : 1) * 0.1,
+      });
+    }
   }
   return out;
 }

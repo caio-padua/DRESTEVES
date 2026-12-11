@@ -1,9 +1,15 @@
+import { useState } from "react";
 import type { ReactNode } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Download, Loader2, Sparkles } from "lucide-react";
 import { teeth } from "@/lib/odontogram";
 import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
 import type { Simulation } from "@/lib/scan-simulation";
+import { simulateScanGingiva } from "@/lib/scan-simulation.functions";
+import { simulationPriceLabel } from "@/lib/smile-pricing";
 
 type Props = {
+  token: string | null;
   selected: number | null;
   layers: boolean;
   surface: string;
@@ -25,6 +31,10 @@ const procedures = [
   { id: "lente", label: "Lente" },
 ];
 
+type Method = "auto" | "ai";
+type Payer = "paciente" | "clinica";
+type ClinicPay = "pix" | "credito";
+
 /**
  * Nested controls distinguish the patient scan from the anatomical reference.
  * @param props - Scan appearance, simulation state and reference selection callbacks.
@@ -32,25 +42,96 @@ const procedures = [
  */
 export function ScanStructures(props: Props): ReactNode {
   const sim = props.simulation;
-  const off = !sim.enabled;
+  const simulate = useServerFn(simulateScanGingiva);
+  const [method, setMethod] = useState<Method>("auto");
+  const [payer, setPayer] = useState<Payer>("paciente");
+  const [clinicPay, setClinicPay] = useState<ClinicPay>("pix");
+  const [busy, setBusy] = useState(false);
+  const [image, setImage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const off = method === "ai" || !sim.enabled;
+  const colorsOff = method === "auto" && !sim.enabled;
+
+  function chooseMethod(next: Method): void {
+    setMethod(next);
+    setError(null);
+    props.onSimulation({ ...sim, enabled: next === "auto" });
+  }
+
+  async function generate(): Promise<void> {
+    if (busy || props.token === null) { return; }
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="arch-stage"] canvas');
+    if (canvas === null) {
+      setError("Abra o escaneamento antes de gerar.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const blob = await new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, "image/png"); });
+      if (blob === null) { throw new Error("empty canvas"); }
+      const form = new FormData();
+      form.set("token", props.token);
+      form.set("gumColor", sim.gumColor);
+      form.set("toothColor", sim.toothColor);
+      form.set("photo", new File([blob], "arcada.png", { type: "image/png" }));
+      const result = await simulate({ data: form });
+      if (result.image === null) { setError(result.error); } else { setImage(result.image); }
+    } catch {
+      setError("Não foi possível gerar. Tente novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <div className="grid gap-2">
     <details open>
-      <summary className="pax-key w-full justify-start">Simulação de cores</summary>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" aria-pressed={sim.enabled} className={sim.enabled ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, enabled: !sim.enabled }); }}>Pintar gengiva e dentes</button>
-        <button type="button" aria-pressed={sim.roots} disabled={off} className={sim.roots ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !sim.roots }); }}>Raízes ilustrativas</button>
+      <summary className="pax-key w-full justify-start">Delimitação e cores</summary>
+      <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipo de delimitação">
+        <button type="button" role="radio" aria-checked={method === "auto"} className={method === "auto" ? "pax-well" : "pax-key"} onClick={() => { chooseMethod("auto"); }}>Automática · sem IA</button>
+        <button type="button" role="radio" aria-checked={method === "ai"} title="Serviço pago" className={method === "ai" ? "pax-well" : "pax-key"} onClick={() => { chooseMethod("ai"); }}>Com IA · serviço pago</button>
       </div>
-      <label htmlFor="sim-linha" className="pax-label mt-3 block">Linha da gengiva</label>
-      <input id="sim-linha" type="range" min={0.15} max={0.85} step={0.01} value={sim.gumLine} disabled={off} onChange={(e) => { props.onSimulation({ ...sim, gumLine: Number(e.target.value) }); }} className="pax-range w-full" />
+      {method === "auto" ? <div className="mt-2 grid grid-cols-2 gap-2">
+        <button type="button" aria-pressed={sim.enabled} className={sim.enabled ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, enabled: !sim.enabled }); }}>Contorno automático</button>
+        <button type="button" aria-pressed={sim.roots} disabled={off} className={sim.roots ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !sim.roots }); }}>Raízes por dente</button>
+      </div> : null}
+      {method === "auto" ? <>
+        <label htmlFor="sim-linha" className="pax-label mt-3 block">Ajuste do contorno</label>
+        <input id="sim-linha" type="range" min={0.15} max={0.85} step={0.01} value={sim.gumLine} disabled={off} onChange={(e) => { props.onSimulation({ ...sim, gumLine: Number(e.target.value) }); }} className="pax-range w-full" />
+        <ul className="pax-hints mt-1"><li>Curvatura + sulco cervical</li><li>Sem tokens · 3D giratório</li></ul>
+      </> : null}
       <p className="pax-label mt-3">Gengiva</p>
       <div className="grid grid-cols-4 gap-1">
-        {gumSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.gumColor === s.color} disabled={off} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, gumColor: s.color }); }}>{s.label}</button>)}
+        {gumSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.gumColor === s.color} disabled={colorsOff} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, gumColor: s.color }); }}>{s.label}</button>)}
       </div>
       <p className="pax-label mt-3">Dentes</p>
       <div className="grid grid-cols-4 gap-1">
-        {toothSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.toothColor === s.color} disabled={off} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, toothColor: s.color }); }}>{s.label}</button>)}
+        {toothSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.toothColor === s.color} disabled={colorsOff} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, toothColor: s.color }); }}>{s.label}</button>)}
       </div>
-      <p className="pax-hint mt-2">Cor aplicada sobre o seu escaneamento · ilustração para apresentar ao paciente</p>
+      {method === "ai" ? <div className="mt-3 grid gap-2">
+        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Pagamento da imagem">
+          <button type="button" role="radio" aria-checked={payer === "paciente"} title="Serviço pago" className={payer === "paciente" ? "pax-well" : "pax-key"} onClick={() => { setPayer("paciente"); }}>Paciente · PIX</button>
+          <button type="button" role="radio" aria-checked={payer === "clinica"} title="Serviço pago" className={payer === "clinica" ? "pax-well" : "pax-key"} onClick={() => { setPayer("clinica"); }}>Clínica</button>
+        </div>
+        {payer === "clinica" ? <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Pagamento pela clínica">
+          <button type="button" role="radio" aria-checked={clinicPay === "pix"} className={clinicPay === "pix" ? "pax-well" : "pax-key"} onClick={() => { setClinicPay("pix"); }}>PIX</button>
+          <button type="button" role="radio" aria-checked={clinicPay === "credito"} className={clinicPay === "credito" ? "pax-well" : "pax-key"} onClick={() => { setClinicPay("credito"); }}>Crédito da mensalidade</button>
+        </div> : null}
+        <button type="button" title="Serviço pago" disabled={props.token === null} aria-disabled={busy} onClick={() => { void generate(); }} className="pax-key pax-primary w-full">
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}{busy ? "Gerando…" : `Pintar com IA · ${simulationPriceLabel}`}
+        </button>
+        <ul className="pax-hints">
+          <li>Recebedor · PaxMed Odonto</li>
+          <li>{payer === "paciente" || clinicPay === "pix" ? "PIX na hora" : "Desconta do crédito mensal"}</li>
+          <li>Imagem estática · salva em Fotos e exames</li>
+          <li>Cobrança real aguarda PaxMed</li>
+        </ul>
+        {error === null ? null : <p role="alert" className="pax-hint">{error}</p>}
+        {image === null ? null : <div className="grid gap-2">
+          <img src={image} alt="Arcada com gengiva e dentes pintados pela opção com IA" className="w-full rounded-md" />
+          <a href={image} download="arcada-pintada.webp" className="pax-key"><Download size={14} />Baixar imagem</a>
+        </div>}
+      </div> : null}
     </details>
     <details>
       <summary className="pax-key w-full justify-start">Superfície do exame</summary>
@@ -84,8 +165,8 @@ export function ScanStructures(props: Props): ReactNode {
     <details>
       <summary className="pax-key w-full justify-start">Gengiva e estruturas internas</summary>
       <ul className="pax-list mt-2">
-        <li>Gengiva e dentes coloridos · simulação acima</li>
-        <li>Raízes ilustrativas · forma típica, não a raiz real</li>
+        <li>Contorno cervical · automático ou com IA</li>
+        <li>Raízes · quantidade e comprimento por FDI</li>
         <li>Osso e nervos · apenas em Arcada básica</li>
       </ul>
     </details>

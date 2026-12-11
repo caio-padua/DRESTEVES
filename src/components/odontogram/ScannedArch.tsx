@@ -56,7 +56,7 @@ function ScanMesh({ geometry, jaw, surface, marking, simulation }: { geometry: B
       return;
     }
     if (simulation !== undefined && simulation.enabled) {
-      const labels = simulateLabels(centroids, jaw, simulation.gumLine);
+      const labels = simulateLabels(centroids, geometry.getAttribute("normal").array, jaw, simulation.gumLine);
       const gum = new Color(simulation.gumColor);
       const tooth = new Color(simulation.toothColor);
       for (let f = 0; f < faces; f++) {
@@ -90,10 +90,10 @@ function ScanMesh({ geometry, jaw, surface, marking, simulation }: { geometry: B
 }
 
 function Roots({ geometry, jaw, gumLine }: { geometry: BufferGeometry | null; jaw: SimJaw; gumLine: number }): ReactNode {
-  const places = useMemo(() => geometry === null ? [] : rootPlacements(faceCentroids(geometry.getAttribute("position").array), jaw, gumLine), [geometry, jaw, gumLine]);
+  const places = useMemo(() => geometry === null ? [] : rootPlacements(faceCentroids(geometry.getAttribute("position").array), geometry.getAttribute("normal").array, jaw, gumLine), [geometry, jaw, gumLine]);
   if (places.length === 0) { return null; }
   const dir = jaw === "upper" ? 1 : -1;
-  return <group>{places.map((p, i) => <group key={i} position={p.position} rotation={[0, 0, p.theta]}><group rotation={[0, dir * 0.22, 0]}><mesh position={[0, 0, (dir * p.length) / 2]} rotation={[(dir * Math.PI) / 2, 0, 0]}><coneGeometry args={[p.radius, p.radius * 0.3, p.length, 12]} /><meshStandardMaterial color="#f0c86a" roughness={0.4} transparent opacity={0.9} depthTest={false} depthWrite={false} /></mesh></group></group>)}</group>;
+  return <group>{places.map((p, i) => <group key={`${String(p.tooth)}-${String(i)}`} position={p.position} rotation={[0, 0, p.theta]}><group rotation={[0, dir * 0.16 + p.tilt, 0]}><mesh position={[0, 0, (dir * p.length) / 2]} rotation={[(dir * Math.PI) / 2, 0, 0]} renderOrder={3}><coneGeometry args={[p.radius, p.length, 20, 1]} /><meshStandardMaterial color="#f0c86a" roughness={0.4} transparent opacity={0.9} depthTest={false} depthWrite={false} /></mesh></group></group>)}</group>;
 }
 
 function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props }): ReactNode {
@@ -148,7 +148,7 @@ function ScanCanvas({ props, buffers }: { props: Props; buffers: { upper: ArrayB
     return { upper, lower, center: box.getCenter(new Vector3()), scale: 13 / Math.max(size.x, size.y, size.z, 1) };
   }, [buffers]);
   useEffect(() => () => { geometries.upper?.dispose(); geometries.lower?.dispose(); }, [geometries]);
-  return <Canvas camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: false }} onContextMenu={(e) => { e.preventDefault(); }}><ResponsiveCamera /><StudioLights /><Meshes geometries={geometries} props={props} /><OrbitControls key={props.resetKey} enablePan={false} enableRotate={props.freeOrbit && props.marking === undefined} enableDamping dampingFactor={0.06} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
+  return <Canvas camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} onContextMenu={(e) => { e.preventDefault(); }}><ResponsiveCamera /><StudioLights /><Meshes geometries={geometries} props={props} /><OrbitControls key={props.resetKey} enablePan={false} enableRotate={props.freeOrbit && props.marking === undefined} enableDamping dampingFactor={0.06} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
 }
 
 function LoadedScan(props: Props): ReactNode {
