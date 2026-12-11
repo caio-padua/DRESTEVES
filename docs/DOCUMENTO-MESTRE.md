@@ -1,5 +1,7 @@
 # Documento mestre · Odontologia no PaxMed (Dr. Bruno Esteves)
 
+Repositório: **https://github.com/caio-padua/DRESTEVES** (ramo `main`). Este arquivo: https://github.com/caio-padua/DRESTEVES/blob/main/docs/DOCUMENTO-MESTRE.md
+
 Este é o ponto de partida do Replit. Leia este arquivo primeiro, depois os arquivos que ele cita.
 Ele é atualizado a cada pedido do Caio. Antes de cada rodada, **puxe a versão mais nova do GitHub** e leia a seção "Histórico".
 
