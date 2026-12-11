@@ -16,6 +16,11 @@ import type { PlacedImplant } from "@/lib/implants";
 import type { JawScan } from "./real-tooth";
 
 const ARCH_KEY_STEP = 15;
+const DOUBLE_CLICK_MS = 450;
+function visitSummary(list: Array<Finding>, id: number): string {
+  const labels = list.flatMap((f) => (f.tooth === id ? [findingKinds.find((k) => k.id === f.kind)?.label ?? ""] : []));
+  return labels.length === 0 ? "sem achados" : labels.join(", ");
+}
 const ARCH_DRAG_DEG_PER_PX = 0.5;
 const ArchScene = lazy(() => import("./ArchScene"));
 const ToothViewer = lazy(() => import("./ToothViewer"));
@@ -55,7 +60,14 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const [layers, setLayers] = useState(false);
   const [selected, setSelected] = useState<number | null>(initialTooth ?? null);
   const [filter, setFilter] = useState<Priority | null>(null);
-  const [findings, setFindings] = useState<Array<Finding>>([]);
+  const today = new Date().toISOString().slice(0, 10);
+  const [visit, setVisit] = useState(today);
+  const [dated, setDated] = useState<Record<string, Array<Finding>>>({ [today]: [] });
+  const findings = dated[visit] ?? [];
+  const setFindings = (next: (all: Array<Finding>) => Array<Finding>): void => { setDated((d) => ({ ...d, [visit]: next(d[visit] ?? []) })); };
+  const visits = Object.keys(dated).toSorted();
+  const [activePanel, setActivePanel] = useState<"arch" | "tooth" | null>(null);
+  const lastClick = useRef<{ id: number; at: number } | null>(null);
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0);
   const [step, setStep] = useState<5 | 15>(15);
@@ -105,21 +117,10 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
     setXray(true);
   }
 
-  function allImplants(): void {
-    const ids = realScan ? Object.values(scans).flatMap((sc) => sc.seg.sites.map((site) => site.tooth)) : teeth.map((t) => t.id);
-    setImplants(Object.fromEntries(ids.map((id) => [id, { type: recommendedImplant(id), material: "ti4", crown: withCrown }])));
-    setExtracted(ids);
-    setSelected(null);
-    setXray(true);
-  }
-
-  function restoreAll(): void {
-    setImplants({});
-    setExtracted([]);
-  }
 
   function removeImplant(id: number): void {
     setImplants((all) => Object.fromEntries(Object.entries(all).filter(([k]) => Number(k) !== id)));
+    setExtracted((all) => all.filter((t) => t !== id));
   }
 
   function chooseImplant(next: { type?: string; material?: string; crown?: boolean }): void {
@@ -133,7 +134,18 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   }
 
   function select(id: number | null): void {
-    if (id !== null && implantMode && id !== selected) { placeImplant(id); }
+    if (implantMode) {
+      if (id === null) { return; }
+      const now = Date.now();
+      const prev = lastClick.current;
+      if (prev !== null && prev.id === id && now - prev.at < DOUBLE_CLICK_MS) {
+        lastClick.current = null;
+        if (implants[id] === undefined) { placeImplant(id); } else { removeImplant(id); }
+      } else {
+        lastClick.current = { id, at: now };
+      }
+      return;
+    }
     setSelected(id);
     setYaw(0);
     setPitch(0);
@@ -204,10 +216,16 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
     }
   }
 
-  function mark(): void {
+  function toggleFinding(id: string): void {
     if (selected === null) { return; }
-    setFindings((all) => [...all, { tooth: selected, face, kind, note: note.trim() }]);
+    setKind(id);
+    setFindings((all) => (all.some((f) => f.tooth === selected && f.kind === id && f.face === face) ? all.filter((f) => !(f.tooth === selected && f.kind === id && f.face === face)) : [...all, { tooth: selected, face, kind: id, note: note.trim() }]));
     setNote("");
+  }
+
+  function newVisit(): void {
+    setDated((d) => (d[today] === undefined ? { ...d, [today]: [...(d[visit] ?? [])] } : d));
+    setVisit(today);
   }
 
   function remove(index: number): void {
@@ -247,7 +265,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
       </nav>
 
       <div className={`mx-auto mt-4 grid max-w-[1500px] gap-4 ${presentation ? "" : "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_23rem]"}`}>
-        <section className={`pax-panel ${archFocused ? "pax-panel-active" : ""}`} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocus={() => { setArchFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setArchFocused(false); setStructuresMenu(false); } }}>
+        <section className={`pax-panel ${archFocused || activePanel === "arch" ? "pax-panel-active" : ""}`} onPointerDownCapture={() => { setActivePanel("arch"); }} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocus={() => { setArchFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setArchFocused(false); setStructuresMenu(false); } }}>
           <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label="Origem da arcada">
             <button type="button" aria-pressed={source === "basic"} onClick={() => { setSource("basic"); archReset(); }} className={source === "basic" ? "pax-well" : "pax-key"}>Arcada básica</button>
             <button type="button" aria-pressed={source === "patient"} onClick={() => { setSource("patient"); setFreeOrbit(true); archReset(); }} className={source === "patient" ? "pax-well" : "pax-key"}>Minha arcada</button>
@@ -273,10 +291,9 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
           </div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <button type="button" aria-expanded={implantMenu} aria-controls="implant-menu" onClick={() => { setImplantMenu(!implantMenu); }} className={implantMenu ? "pax-well" : "pax-key"}>Implante<ChevronDown size={14} /></button>
-            <button type="button" aria-pressed={implantMode} onClick={() => { setImplantMode(!implantMode); }} className={implantMode ? "pax-well" : "pax-key"}>Clique · põe implante</button>
-            <button type="button" onClick={allImplants} className="pax-key">Tudo implante</button>
-            <button type="button" disabled={extracted.length === 0 && Object.keys(implants).length === 0} onClick={restoreAll} className="pax-key">Recolocar todos</button>
+            <button type="button" role="switch" aria-checked={implantMode} onClick={() => { setImplantMode(!implantMode); lastClick.current = null; }} className={implantMode ? "pax-well" : "pax-key"}>{implantMode ? "Colocar implante · ligado" : "Colocar implante"}</button>
           </div>
+          {implantMode ? <p className="pax-hint mt-2" aria-live="polite">Dois cliques no dente · põe · dois cliques de novo · tira</p> : null}
           {implantMenu ? <div id="implant-menu" className="pax-well mt-3 block p-3"><div className="w-full">
             <p className="pax-label">Tipo{selected === null ? "" : ` · dente ${String(selected)}`}</p>
             <div className="mt-1 grid grid-cols-2 gap-1" role="radiogroup" aria-label="Tipo de implante">
@@ -319,7 +336,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
           </div>
         </section>
 
-        <section className={`pax-panel ${presentation ? "hidden" : ""}`} aria-labelledby="col-dente">
+        <section className={`pax-panel ${presentation ? "hidden" : ""} ${activePanel === "tooth" ? "pax-panel-active" : ""}`} aria-labelledby="col-dente" onPointerDownCapture={() => { setActivePanel("tooth"); }}>
           <div className="pax-head">
             <h2 id="col-dente" className="pax-plate">{realScan && !realFound ? "2 · Dente de referência" : "2 · Dente"}</h2>
             <span className="pax-well pax-num">{tooth === null ? "—" : tooth.id}</span>
@@ -354,6 +371,12 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
 
         <section className={`pax-panel ${presentation ? "hidden" : ""}`} aria-labelledby="col-ficha">
           <h2 id="col-ficha" className="pax-plate">3 · Ficha do dente</h2>
+          <h3 className="pax-label mt-3">Avaliação</h3>
+          <div className="mt-1 grid grid-cols-3 gap-1" role="radiogroup" aria-label="Data da avaliação">
+            {visits.map((v) => <button key={v} type="button" role="radio" aria-checked={visit === v} onClick={() => { setVisit(v); }} className={`${visit === v ? "pax-well" : "pax-key"} pax-mini`}>{v.split("-").toReversed().join("/")} · {String((dated[v] ?? []).length)}</button>)}
+            <button type="button" disabled={visits.includes(today)} onClick={newVisit} className="pax-key pax-mini">Avaliação de hoje</button>
+          </div>
+          {visits.length > 1 && selected !== null ? <ul className="pax-hints mt-1">{visits.map((v) => <li key={v}>{v.split("-").toReversed().join("/")} · {visitSummary(dated[v] ?? [], selected)}</li>)}</ul> : null}
           {realScan ? <p className="pax-hint mt-3">{realFound ? "Dente identificado no seu escaneamento" : "Clique em um dente da arcada"}</p> : null}
           <p className="pax-name mt-3">{tooth?.name ?? "Nenhum dente"}</p>
           <h3 className="pax-label mt-3">Anatomia em vista</h3>
@@ -369,14 +392,13 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
           <h3 className="pax-label mt-4">Achado</h3>
           <div className="grid grid-cols-2 gap-1">
             {findingKinds.map((k) => (
-              <button key={k.id} type="button" disabled={tooth === null} aria-pressed={kind === k.id} onClick={() => { setKind(k.id); }} className={`${kind === k.id ? "pax-well" : "pax-key"} pax-mini justify-start`} style={{ borderLeftColor: priorityColor[k.priority] }}>
+              <button key={k.id} type="button" disabled={tooth === null} aria-pressed={findings.some((f) => f.tooth === selected && f.kind === k.id && f.face === face)} onClick={() => { toggleFinding(k.id); }} className={`${findings.some((f) => f.tooth === selected && f.kind === k.id && f.face === face) ? "pax-well" : "pax-key"} pax-mini justify-start`} style={{ borderLeftColor: priorityColor[k.priority] }}>
                 <span className="pax-led" style={{ background: priorityColor[k.priority] }} aria-hidden="true" />{k.label}
               </button>
             ))}
           </div>
-          <label htmlFor="odonto-nota" className="pax-label mt-4 block">Anotação</label>
+          <label htmlFor="odonto-nota" className="pax-label mt-4 block">Anotação · opcional, antes de apertar o achado</label>
           <textarea id="odonto-nota" value={note} disabled={tooth === null} onChange={(e) => { setNote(e.target.value); }} rows={2} className="pax-field mt-1 w-full" />
-          <button type="button" disabled={tooth === null} onClick={mark} className="pax-key pax-primary mt-2 w-full">Marcar no dente</button>
 
           <h3 className="pax-label mt-4">Marcações</h3>
           <ul className="space-y-1">
