@@ -73,7 +73,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | Odontograma 3D | `src/components/odontogram/Odontogram.tsx`, `ArchScene.tsx`, `ToothViewer.tsx`, regras em `src/lib/odontogram.ts`, guia em `src/components/odontogram/AGENTS.md` |
 | Arcada real (escaneamento) | `ScannedArch.tsx`, `RealToothViewer.tsx`, `ScanStructures.tsx`, `src/lib/arch-teeth.ts`, `src/lib/tooth-reconstruction.ts` |
 | Raiz do atlas encaixada na coroa | `src/components/odontogram/AtlasRoot.tsx`, `anatomy-assets.ts` |
-| Pintura por IA (7 fotos) | `ArchPaint.tsx`, `src/lib/clinical-views.ts`, `src/lib/scan-simulation*.ts`, `src/lib/arch-view-store.ts` |
+| Pintura por IA (7 fotos) | `ArchPaint.tsx`, `src/lib/clinical-views.ts`, `src/lib/scan-simulation*.ts`, `src/lib/arch-view-store.ts`. As fotos prontas ficam no armazenamento privado do exame (pasta `clinical-exams`, uma subpasta por combinação de gengiva, cor e dentes faltando) e são lidas por `loadPaintedViews`; o navegador guarda uma cópia rápida. |
 | Dente isolado (vistas) | `src/lib/tooth-render.ts`, `src/lib/tooth-render.functions.ts` |
 | Implantes | `src/lib/implants.ts`, `Implant3D.tsx` |
 | Marcação manual | `ToothMarking.tsx`, `src/lib/scan-marking.ts` |
@@ -116,6 +116,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Simulações de sorriso, gengiva e lentes parciais.
 - Mapeamento do cockpit (seção 3).
 - Pintura das 7 fotos da arcada até o fim, retomando só as que faltam.
+- Fotos pintadas guardadas no exame privado do paciente, abre pintado em qualquer dispositivo.
 - Um único seletor de cor (BL1, BL2, A1, A2) e duas gengivas (Rosa intenso, Rosa claro), no quadro da arcada.
 - Dente isolado perolizado com raiz, botão Canal e 10 vistas.
 
@@ -136,3 +137,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 |---|---|
 | 2026-12-11 | Criado o documento mestre: cockpit por especialidade, ferramentas comuns mantidas (prescrição, exames, atestado, laudo), nomes odontológicos do topo (Periograma, Análise do sorriso, Escaneamento intraoral, Fotografias). |
 | 2026-12-11 | Telas concluídas: 7 fotos completas, seletor único, duas gengivas, dente perolizado com Canal e 10 vistas. |
+| 2026-12-11 | Fotos pintadas da arcada passam a ficar guardadas no exame privado (pasta `clinical-exams`), com cópia rápida no navegador. |
