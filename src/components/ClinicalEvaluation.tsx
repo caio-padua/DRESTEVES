@@ -70,7 +70,7 @@ function SimulationChoice({ shade, description, index, selected, onSelect }: Sim
   );
 }
 
-export type EvaluationPreset = { cor?: string; arcada?: Arch; dentes?: MirrorCount; material?: string };
+export type EvaluationPreset = { cor?: string | undefined; arcada?: Arch | undefined; dentes?: MirrorCount | undefined; material?: string | undefined };
 
 export function ClinicalEvaluation({ preset = {} }: { preset?: EvaluationPreset }): ReactNode {
   const [selectedShade, setSelectedShade] = useState(preset.cor ?? "BL2");
