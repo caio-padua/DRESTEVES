@@ -15,7 +15,7 @@ export type Simulation = {
   pulp: boolean;
 };
 
-export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gumColor: "#c9767f", toothColor: "#f2ead8", roots: false, pulp: false };
+export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gumColor: "#d9828f", toothColor: "#f2ead8", roots: false, pulp: false };
 
 export const gumSwatches: ReadonlyArray<{ color: string; label: string }> = [
   { color: "#d9828f", label: "Rosa intenso" },
