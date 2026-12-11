@@ -28,3 +28,12 @@ describe("paint request limits", () => {
     expect(gumSwatches.map((g) => g.label)).toEqual(["Rosa intenso", "Rosa claro"]);
   });
 });
+
+describe("painted set folder", () => {
+  it("keeps each gum, shade and missing-teeth set in its own folder", async () => {
+    const { paintFolder } = await import("@/lib/scan-simulation-form");
+    expect(paintFolder("Rosa claro", "BL2", "")).toBe("paint/rosa-claro_bl2_completa");
+    expect(paintFolder("Rosa intenso", "BL2", "")).not.toBe(paintFolder("Rosa claro", "BL2", ""));
+    expect(paintFolder("Rosa claro", "BL2", "11,36")).not.toBe(paintFolder("Rosa claro", "BL2", ""));
+  });
+});

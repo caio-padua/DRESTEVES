@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { simulateScanGingiva } from "@/lib/scan-simulation.functions";
+import { loadPaintedViews, simulateScanGingiva } from "@/lib/scan-simulation.functions";
 import type { SimulationResult } from "@/lib/smile-simulation.functions";
 import { loadArchViews, saveArchViews } from "@/lib/arch-view-store";
 import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
@@ -38,6 +38,7 @@ async function paintView(job: Job): Promise<string> {
   form.set("toothName", job.tooth.label);
   form.set("view", job.view.prompt);
   form.set("missing", job.missing);
+  form.set("viewId", job.view.id);
   form.set("photo", new File([blob], `arcada-${job.view.id}.png`, { type: "image/png" }));
   const result = await job.simulate({ data: form });
   if (result.image === null) { throw new Error(result.error); }
@@ -52,6 +53,7 @@ async function paintView(job: Job): Promise<string> {
 export function ArchPaint(props: Props): ReactNode {
   const { token, pose, missing, onPose, onToothColor } = props;
   const simulate = useServerFn(simulateScanGingiva);
+  const loadSaved = useServerFn(loadPaintedViews);
   const [gum, setGum] = useState<Swatch>(gumSwatches[1] ?? FALLBACK);
   const tooth = toothSwatches.find((s) => s.color === props.toothColor) ?? toothSwatches[0] ?? TOOTH_FALLBACK;
   const [views, setViews] = useState<Views | null>(null);
@@ -65,7 +67,16 @@ export function ArchPaint(props: Props): ReactNode {
   useEffect(() => {
     let live = true;
     setViews(null);
-    void loadArchViews(storeKey).then((saved) => { if (live) { setViews(saved); } return saved; });
+    async function load(): Promise<void> {
+      const local = await loadArchViews(storeKey);
+      if (local !== null && local.every((v) => v !== null)) { if (live) { setViews(local); } return; }
+      const remote = await loadSaved({ data: { token, gumName: gum.label, toothName: tooth.label, missing: missingText, viewIds: CLINICAL_VIEWS.map((v) => v.id) } }).catch(() => null);
+      const merged = CLINICAL_VIEWS.map((_, k) => local?.[k] ?? remote?.[k] ?? null);
+      if (!live) { return; }
+      setViews(merged.some((v) => v !== null) ? merged : null);
+      if (merged.some((v) => v !== null)) { await saveArchViews(storeKey, merged); }
+    }
+    void load();
     return () => { live = false; };
   }, [storeKey]);
   async function step(i: number, acc: Views): Promise<Views> {

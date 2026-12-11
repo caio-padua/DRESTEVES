@@ -18,6 +18,7 @@ export const scanSimulationForm = z
     toothName: form.get("toothName") ?? "BL1",
     view: form.get("view") ?? "frontal",
     missing: form.get("missing") ?? "",
+    viewId: form.get("viewId") ?? "",
   }))
   .pipe(accessSchema.extend({
     photo: z.instanceof(File).refine((file) => simulationTypes.includes(file.type)).refine((file) => file.size > 0 && file.size <= simulationMaxBytes),
@@ -27,7 +28,30 @@ export const scanSimulationForm = z
     toothName: label,
     view: label,
     missing: z.string().regex(/^[0-9,]{0,120}$/u),
+    viewId: z.string().regex(/^[a-z0-9]{0,12}$/u),
   }));
+
+function safe(v: string): string {
+  return v.toLowerCase().normalize("NFD").replaceAll(/[^a-z0-9]+/gu, "-");
+}
+
+/**
+ * Private storage folder of one painted set, so it opens painted on any device.
+ * @param gum - Gum label.
+ * @param tooth - Tooth shade label.
+ * @param missing - Missing FDI numbers, comma separated.
+ * @returns Folder name with only safe characters.
+ */
+export function paintFolder(gum: string, tooth: string, missing: string): string {
+  return `paint/${safe(gum)}_${safe(tooth)}_${missing === "" ? "completa" : safe(missing)}`;
+}
+
+export const paintedViewsInput = accessSchema.extend({
+  gumName: label,
+  toothName: label,
+  missing: z.string().regex(/^[0-9,]{0,120}$/u),
+  viewIds: z.array(z.string().regex(/^[a-z0-9]{1,12}$/u)).max(10),
+});
 
 export type PaintInput = { gumColor: string; toothColor: string; gumName: string; toothName: string; view: string; missing: string };
 
