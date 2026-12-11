@@ -18,9 +18,7 @@ export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gu
 
 export const gumSwatches: ReadonlyArray<{ color: string; label: string }> = [
   { color: "#c9767f", label: "Coral" },
-  { color: "#a8545f", label: "Vinho" },
   { color: "#e0a3a3", label: "Rosa" },
-  { color: "#8d5a52", label: "Parda" },
 ];
 
 export const toothSwatches: ReadonlyArray<{ color: string; label: string }> = [
@@ -28,20 +26,6 @@ export const toothSwatches: ReadonlyArray<{ color: string; label: string }> = [
   { color: "#f2ead8", label: "BL2" },
   { color: "#e9dcc2", label: "A1" },
   { color: "#ddc9a6", label: "A2" },
-  { color: "#d6bf98", label: "A3" },
-  { color: "#cdb085", label: "A3,5" },
-  { color: "#c2a274", label: "A4" },
-  { color: "#ece2cd", label: "B1" },
-  { color: "#e3d5b6", label: "B2" },
-  { color: "#d8c39a", label: "B3" },
-  { color: "#ccb383", label: "B4" },
-  { color: "#ddd2bd", label: "C1" },
-  { color: "#d1c3a7", label: "C2" },
-  { color: "#c3b394", label: "C3" },
-  { color: "#b2a081", label: "C4" },
-  { color: "#e0d4bf", label: "D2" },
-  { color: "#d6c6a8", label: "D3" },
-  { color: "#cbb994", label: "D4" },
 ];
 
 const CONTOUR_BINS = 96;
