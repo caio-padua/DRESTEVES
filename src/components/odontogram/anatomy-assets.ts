@@ -43,3 +43,16 @@ export function extractionOf(id: number): Extraction {
   if (frame === null) { return { direction: new Vector3(0, 1, 0), distance: 2 }; }
   return { direction: vec(frame.axis).normalize(), distance: frame.extract };
 }
+
+const ROOT_MM = [0, 13, 13, 16, 14, 14, 13, 13, 12];
+
+/** Cervical centre, crown direction and model units per millimetre of one atlas tooth. */
+export type ToothSite = { origin: Vector3; axis: Vector3; unitsPerMm: number; rootMm: number };
+
+export function toothSite(id: number): ToothSite | null {
+  const frame = frameOf(id);
+  if (frame === null) { return null; }
+  const origin = vec(frame.origin);
+  const rootMm = ROOT_MM[id % 10] ?? 13;
+  return { origin, axis: vec(frame.axis).normalize(), unitsPerMm: origin.distanceTo(vec(frame.apex)) / rootMm, rootMm };
+}

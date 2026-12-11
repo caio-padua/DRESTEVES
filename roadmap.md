@@ -1,7 +1,8 @@
 # Roadmap
 - [x] Delimitar gengiva por curvatura sem IA, posicionar raízes por anatomia FDI e oferecer pintura com IA sob demanda e armazenamento privado
 - [x] Organizar opções internas em Estruturas e abrir dente anatômico de referência ao lado do escaneamento
-- [ ] Delimitar dentes/gengiva do paciente e simular extração, implantes, pontes e lentes no STL — aguardando escolha da forma de delimitação
+- [x] Separar cada dente da arcada real, tirar dente, raiz e polpa, implantes por tipo/material com ou sem coroa nas duas arcadas
+- [ ] Delimitação por IA dente a dente na arcada real (versão paga, mais precisa) e pontes/lentes no STL
 - [ ] Comparativo sincronizado e transição na arcada real — depende de dentes delimitados e proposta revisada
 - [x] Central privada de fotos, exames segmentados e pedidos com upload/download
 - [x] Importar escaneamento real superior/inferior e vincular ao visualizador 3D

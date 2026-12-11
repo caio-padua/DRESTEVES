@@ -1,5 +1,5 @@
 import { GINGIVA, UNMARKED } from "@/lib/scan-marking";
-import { anatomicalRootCount, archHeights, rootPlacements, segmentArch } from "@/lib/scan-simulation";
+import { anatomicalRootCount, archHeights, rootPlacements, segmentArch, toothSegmentation } from "@/lib/scan-simulation";
 
 const BINS = 96;
 const LEVELS = 88;
@@ -78,5 +78,19 @@ describe("anatomia radicular por FDI", () => {
 
   it("não inventa raízes sem superfície", () => {
     expect(rootPlacements(new Float32Array(0), new Float32Array(0), "upper", 0.45)).toEqual([]);
+  });
+});
+
+describe("separação de cada dente no escaneamento real", () => {
+  it("divide a coroa em 14 dentes e deixa a gengiva sem dente", () => {
+    const { centroids, normals } = syntheticArch("upper");
+    const seg = toothSegmentation(centroids, normals, "upper", 0.45);
+    const labels = segmentArch(centroids, normals, "upper", 0.45).labels;
+    expect(seg.sites).toHaveLength(14);
+    const found = new Set(Array.from(seg.faceTooth).filter((t) => t > 0));
+    expect(found.size).toBe(14);
+    for (let f = 0; f < labels.length; f++) {
+      if (labels[f] === GINGIVA) { expect(seg.faceTooth[f]).toBe(0); }
+    }
   });
 });

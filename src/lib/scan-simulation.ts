@@ -1,4 +1,5 @@
 import { GINGIVA, UNMARKED } from "@/lib/scan-marking";
+import { crownSize } from "@/lib/implants";
 
 /** Arch side of a surface scan: the upper arch carries its base above the teeth. */
 export type SimJaw = "upper" | "lower";
@@ -10,9 +11,10 @@ export type Simulation = {
   gumColor: string;
   toothColor: string;
   roots: boolean;
+  pulp: boolean;
 };
 
-export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gumColor: "#c9767f", toothColor: "#f2ead8", roots: false };
+export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gumColor: "#c9767f", toothColor: "#f2ead8", roots: false, pulp: false };
 
 export const gumSwatches: ReadonlyArray<{ color: string; label: string }> = [
   { color: "#c9767f", label: "Coral" },
@@ -26,6 +28,20 @@ export const toothSwatches: ReadonlyArray<{ color: string; label: string }> = [
   { color: "#f2ead8", label: "BL2" },
   { color: "#e9dcc2", label: "A1" },
   { color: "#ddc9a6", label: "A2" },
+  { color: "#d6bf98", label: "A3" },
+  { color: "#cdb085", label: "A3,5" },
+  { color: "#c2a274", label: "A4" },
+  { color: "#ece2cd", label: "B1" },
+  { color: "#e3d5b6", label: "B2" },
+  { color: "#d8c39a", label: "B3" },
+  { color: "#ccb383", label: "B4" },
+  { color: "#ddd2bd", label: "C1" },
+  { color: "#d1c3a7", label: "C2" },
+  { color: "#c3b394", label: "C3" },
+  { color: "#b2a081", label: "C4" },
+  { color: "#e0d4bf", label: "D2" },
+  { color: "#d6c6a8", label: "D3" },
+  { color: "#cbb994", label: "D4" },
 ];
 
 const CONTOUR_BINS = 96;
@@ -309,7 +325,10 @@ function orderedArchBins(analysis: ArchAnalysis): Array<number> {
  * @returns FDI-identified illustrative roots in scan millimetres.
  */
 export function rootPlacements(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number): Array<RootPlacement> {
-  const analysis = segmentArch(centroids, normals, jaw, gumLine);
+  return placementsFrom(segmentArch(centroids, normals, jaw, gumLine), centroids, jaw, gumLine);
+}
+
+function placementsFrom(analysis: ArchAnalysis, centroids: Float32Array, jaw: SimJaw, gumLine: number): Array<RootPlacement> {
   const ordered = orderedArchBins(analysis);
   if (ordered.length === 0) { return []; }
   const [cx, cy] = analysis.center;
@@ -359,4 +378,54 @@ export function rootPlacements(centroids: Float32Array, normals: ArrayLike<numbe
     }
   }
   return out;
+}
+
+/** One detected tooth on the real scan: FDI, cervical centre and arch angle. */
+export type ToothSite = { tooth: number; position: [number, number, number]; theta: number };
+
+/** Per-face FDI tooth (0 = gingiva or unassigned), detected sites and their roots. */
+export type ToothSegmentation = { labels: Uint8Array; faceTooth: Uint8Array; sites: Array<ToothSite>; roots: Array<RootPlacement> };
+
+// Raio horizontal da coroa: um pouco além da metade da largura típica do dente.
+const reach = (tooth: number): number => crownSize(tooth).width * 0.62 + 1;
+
+const angleGap = (a: number, b: number): number => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+
+/**
+ * Splits the crown surface of a real scan into individual FDI teeth: each crown face goes to the
+ * detected tooth whose arch angle is nearest, bounded halfway to its neighbours.
+ * @param centroids - xyz per triangle.
+ * @param normals - xyz normal per triangle.
+ * @param jaw - Upper or lower scan.
+ * @param gumLine - Manual contour adjustment.
+ * @returns Face labels, tooth sites and illustrative roots.
+ */
+export function toothSegmentation(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number): ToothSegmentation {
+  const analysis = segmentArch(centroids, normals, jaw, gumLine);
+  const roots = placementsFrom(analysis, centroids, jaw, gumLine);
+  const byTooth = new Map<number, { x: number; y: number; z: number; theta: number; n: number }>();
+  for (const r of roots) {
+    const e = byTooth.get(r.tooth) ?? { x: 0, y: 0, z: 0, theta: r.theta, n: 0 };
+    e.x += r.position[0]; e.y += r.position[1]; e.z += r.position[2]; e.n += 1;
+    byTooth.set(r.tooth, e);
+  }
+  const sites: Array<ToothSite> = [...byTooth].map(([tooth, e]) => ({ tooth, position: [e.x / e.n, e.y / e.n, e.z / e.n], theta: e.theta }));
+  const faceTooth = new Uint8Array(analysis.labels.length);
+  if (sites.length === 0) { return { labels: analysis.labels, faceTooth, sites, roots }; }
+  const [cx, cy] = analysis.center;
+  for (let f = 0; f < faceTooth.length; f++) {
+    if (analysis.labels[f] === GINGIVA) { continue; }
+    const theta = Math.atan2((centroids[f * 3 + 1] ?? 0) - cy, (centroids[f * 3] ?? 0) - cx);
+    let best = 0;
+    let gap = Number.POSITIVE_INFINITY;
+    for (const site of sites) {
+      const d = angleGap(theta, site.theta);
+      if (d < gap) { gap = d; best = site.tooth; }
+    }
+    const site = sites.find((x) => x.tooth === best);
+    const dx = (centroids[f * 3] ?? 0) - (site?.position[0] ?? 0);
+    const dy = (centroids[f * 3 + 1] ?? 0) - (site?.position[1] ?? 0);
+    faceTooth[f] = gap < 0.35 && dx * dx + dy * dy < reach(best) ** 2 ? best : 0;
+  }
+  return { labels: analysis.labels, faceTooth, sites, roots };
 }

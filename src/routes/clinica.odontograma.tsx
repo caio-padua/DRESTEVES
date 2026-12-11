@@ -14,6 +14,7 @@ const searchSchema = z.object({
   gengiva: z.string().regex(/^#[0-9a-f]{6}$/iu).optional(),
   dentes: z.string().regex(/^#[0-9a-f]{6}$/iu).optional(),
   raizes: flag.optional(),
+  polpa: flag.optional(),
 });
 
 function toSimulation(search: z.infer<typeof searchSchema>): Simulation {
@@ -23,6 +24,7 @@ function toSimulation(search: z.infer<typeof searchSchema>): Simulation {
     gumColor: search.gengiva ?? defaultSimulation.gumColor,
     toothColor: search.dentes ?? defaultSimulation.toothColor,
     roots: search.raizes === "1",
+    pulp: search.polpa === "1",
   };
 }
 

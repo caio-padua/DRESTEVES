@@ -3,9 +3,12 @@ import type { ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
-import { Box3, Color, Group, MathUtils, Vector3 } from "three";
+import { Box3, Color, Group, MathUtils, Quaternion, Vector3 } from "three";
 import type { MeshPhysicalMaterial, Object3D } from "three";
-import { coreModelUrl, extractionOf } from "./anatomy-assets";
+import { coreModelUrl, extractionOf, toothSite } from "./anatomy-assets";
+import { crownSize } from "@/lib/implants";
+import type { PlacedImplant } from "@/lib/implants";
+import { Implant3D } from "./Implant3D";
 import { bone, enamel, gingiva, isMesh, makeSeeThrough } from "./anatomy-materials";
 import { AnatomicTooth } from "./AnatomicTooth";
 import { Finish, StudioLights } from "./scene-parts";
@@ -27,6 +30,9 @@ export type ArchProps = {
   structures: Structures;
   landmarks: boolean;
   onHoverLandmark: (name: string | null) => void;
+  /** Dentes retirados: o alvéolo fica vazio mesmo com a boca fechada. */
+  extracted: ReadonlyArray<number>;
+  implants: Readonly<Record<number, PlacedImplant>>;
 };
 
 export type Structures = { gingiva: boolean; bone: boolean; sinus: boolean };
@@ -37,7 +43,7 @@ type Rig = {
   upper: Group;
   lower: Group;
   hinge: Vector3;
-  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3 }>;
+  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; tip: Vector3 | null; apex: Vector3 | null }>;
   tissue: Array<MeshPhysicalMaterial>;
   gingiva: Array<Object3D>;
   bone: Array<Object3D>;
@@ -112,7 +118,10 @@ function buildRig(scene: Object3D): Rig {
     if (id !== null) { material = enamel(false); } else if (name.startsWith("gingiva")) { material = gingiva(); tissue.push(material); } else { material = bone(); tissue.push(material); }
     node.traverse((child) => { if (isMesh(child)) { child.material = material; } });
     (isLower ? lower : upper).add(node);
-    if (id !== null) { teeth.set(id, { node, material, rest: node.position.clone() }); }
+    if (id !== null) {
+      const axis = toothSite(id)?.axis ?? new Vector3(0, 1, 0);
+      teeth.set(id, { node, material, rest: node.position.clone(), tip: extreme(node, (v) => v.dot(axis)), apex: extreme(node, (v) => -v.dot(axis)) });
+    }
   }
   // Dobradiça no plano oclusal atrás dos molares: as arcadas abrem como um livro.
   const center = dentition.getCenter(new Vector3());
@@ -140,7 +149,7 @@ function Jaws(props: ArchProps): ReactNode {
       entry.material.color = new Color(props.dimmed(id) ? "#77767c" : "#f7f3ea");
       entry.material.emissive = new Color(tint ?? "#000000");
       entry.material.emissiveIntensity = tint === null ? 0 : 0.45;
-      entry.node.visible = props.selected !== id;
+      entry.node.visible = props.selected !== id && !props.extracted.includes(id) && props.implants[id] === undefined;
     }
   });
   useEffect(() => { for (const m of rig.tissue) { makeSeeThrough(m, props.xray, 0.2); } }, [rig, props.xray]);
@@ -168,10 +177,30 @@ function Jaws(props: ArchProps): ReactNode {
   };
   return (
     <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]} onClick={click} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = toothIdOf(e.object) === null ? "" : "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
-      <primitive object={rig.upper}>{props.landmarks ? <Markers rig={rig} jaw="upper" onHover={props.onHoverLandmark} /> : null}</primitive>
-      <primitive object={rig.lower}>{props.landmarks ? <Markers rig={rig} jaw="lower" onHover={props.onHoverLandmark} /> : null}</primitive>
+      <primitive object={rig.upper}>{props.landmarks ? <Markers rig={rig} jaw="upper" onHover={props.onHoverLandmark} /> : null}<Implants rig={rig} upper implants={props.implants} /></primitive>
+      <primitive object={rig.lower}>{props.landmarks ? <Markers rig={rig} jaw="lower" onHover={props.onHoverLandmark} /> : null}<Implants rig={rig} upper={false} implants={props.implants} /></primitive>
     </group>
   );
+}
+
+const UP = new Vector3(0, 1, 0);
+
+function Implants({ rig, upper, implants }: { rig: Rig; upper: boolean; implants: Readonly<Record<number, PlacedImplant>> }): ReactNode {
+  return Object.entries(implants).map(([key, implant]) => {
+    const id = Number(key);
+    if ((id < 30) !== upper) { return null; }
+    const site = toothSite(id);
+    const entry = rig.teeth.get(id);
+    if (site === null || entry?.tip === null || entry?.apex === null || entry === undefined) { return null; }
+    // Colo do dente: a partir do ápice, o comprimento da raiz na escala real do dente.
+    const lengthUnits = entry.tip.clone().sub(entry.apex).dot(site.axis);
+    const mm = site.rootMm + crownSize(id).height;
+    const unitsPerMm = lengthUnits / mm;
+    const cervical = entry.apex.clone().addScaledVector(site.axis, site.rootMm * unitsPerMm).sub(rig.hinge);
+    const turn = new Quaternion().setFromUnitVectors(UP, site.axis);
+    const side = site.origin.x > rig.hinge.x ? 1 : -1;
+    return <group key={id} name={`tooth-${String(id)}`} position={cervical} quaternion={turn} scale={unitsPerMm}><Implant3D implant={implant} tooth={id} side={side} /></group>;
+  });
 }
 
 function Markers({ rig, jaw, onHover }: { rig: Rig; jaw: Landmark["jaw"]; onHover: (name: string | null) => void }): ReactNode {

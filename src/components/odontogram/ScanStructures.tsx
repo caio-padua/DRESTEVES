@@ -91,21 +91,22 @@ export function ScanStructures(props: Props): ReactNode {
         <button type="button" role="radio" aria-checked={method === "auto"} className={method === "auto" ? "pax-well" : "pax-key"} onClick={() => { chooseMethod("auto"); }}>Automática · sem IA</button>
         <button type="button" role="radio" aria-checked={method === "ai"} title="Serviço pago" className={method === "ai" ? "pax-well" : "pax-key"} onClick={() => { chooseMethod("ai"); }}>Com IA · serviço pago</button>
       </div>
-      {method === "auto" ? <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" aria-pressed={sim.enabled} className={sim.enabled ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, enabled: !sim.enabled }); }}>Contorno automático</button>
-        <button type="button" aria-pressed={sim.roots} disabled={off} className={sim.roots ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !sim.roots }); }}>Raízes por dente</button>
+      {method === "auto" ? <div className="mt-2 grid grid-cols-3 gap-2">
+        <button type="button" aria-pressed={sim.enabled} className={sim.enabled ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, enabled: !sim.enabled }); }}>Contorno</button>
+        <button type="button" aria-pressed={sim.roots} disabled={off} className={sim.roots ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !sim.roots }); }}>Raízes</button>
+        <button type="button" aria-pressed={sim.pulp} disabled={off} className={sim.pulp ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: true, pulp: !sim.pulp }); }}>Raiz e polpa</button>
       </div> : null}
       {method === "auto" ? <>
         <label htmlFor="sim-linha" className="pax-label mt-3 block">Ajuste do contorno</label>
         <input id="sim-linha" type="range" min={0.15} max={0.85} step={0.01} value={sim.gumLine} disabled={off} onChange={(e) => { props.onSimulation({ ...sim, gumLine: Number(e.target.value) }); }} className="pax-range w-full" />
-        <ul className="pax-hints mt-1"><li>Curvatura + sulco cervical</li><li>Sem tokens · 3D giratório</li></ul>
+        <ul className="pax-hints mt-1"><li>Curvatura + sulco cervical</li><li>Sem tokens · 3D giratório</li><li>Clique no dente · ele sai</li></ul>
       </> : null}
       <p className="pax-label mt-3">Gengiva</p>
       <div className="grid grid-cols-4 gap-1">
         {gumSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.gumColor === s.color} disabled={colorsOff} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, gumColor: s.color }); }}>{s.label}</button>)}
       </div>
       <p className="pax-label mt-3">Dentes</p>
-      <div className="grid grid-cols-4 gap-1">
+      <div className="grid grid-cols-5 gap-1">
         {toothSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.toothColor === s.color} disabled={colorsOff} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, toothColor: s.color }); }}>{s.label}</button>)}
       </div>
       {method === "ai" ? <div className="mt-3 grid gap-2">
