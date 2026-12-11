@@ -98,6 +98,9 @@ export function ClinicalEvaluation(): ReactNode {
           <Button asChild variant="outline" className={`bevel-button ${controlClass} mr-2 shrink-0 px-3 sm:px-5`}>
             <Link to="/clinica/medidas">Medidas</Link>
           </Button>
+          <Button asChild variant="outline" className={`bevel-button ${controlClass} mr-2 shrink-0 px-3 sm:px-5`}>
+            <Link to="/clinica/odontograma">Odontograma 3D</Link>
+          </Button>
           <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3 sm:px-5`}>
             <Link to="/acesso"><ArrowLeft size={15} /><span className="hidden sm:inline">Área restrita</span><span className="sm:hidden">Voltar</span></Link>
           </Button>

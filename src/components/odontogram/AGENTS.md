@@ -1,0 +1,3 @@
+- Teeth are procedural FDI geometry (tooth-geometry.ts); arches and viewer are client-only lazy Canvases with N8AO/SMAA finishing.
+- Use the Paxter skin (.pax-* navy/gold, square 6px corners, saliente/côncavo, controls never move or relabel) from the Manager's skill-layout-paxter. Why: PaxMed internal tools share the Manager look.
+- Findings stay in memory until PaxMed provides a chart endpoint.

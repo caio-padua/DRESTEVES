@@ -2,6 +2,8 @@
 - [x] Entregar especificação completa das telas e integrações para o PaxMed no Replit, incluindo login, avaliação, consulta, medidas, simulações, planos e prontuário; conferir o repositório público
 - [x] Aproximar dentes dos botões de cor e alinhar sua borda esquerda à dos botões de alteração
 - [x] Criar avaliação clínica demonstrativa para escolher simulação, revisar plano e preparar envio ao paciente via PaxMed
+- [x] Criar Odontograma 3D com arcadas, dente girando, ficha e orçamento por prioridade
+- [ ] Salvar marcações do odontograma no prontuário — aguardando endpoint do PaxMed
 - [ ] Entregar o plano ao paciente pelo PaxMed — aguardando endpoint autenticado e contrato de confirmação de envio
 - [x] Compactar alterações em 15%, alinhar seletores à direita, usar “Misto” e criar abas deslizantes Cores/Materiais/Adesão
 - [ ] Ligar cobrança PIX e desbloqueio do upload ao Replit — aguardando endpoint e confirmação da conta recebedora; nenhuma cobrança simulada

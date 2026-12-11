@@ -77,3 +77,4 @@ them unused.
 - SmileSimulator owns controls and preview, upload beside shades.
 - GumSimulator: 2 edits, no mm, chained veneers, per-edit price.
 - Probe plans: dentist-entered, in-memory, 3 mm to bone. Why: reliable mm.
+- Odontogram: rules in src/lib/odontogram.ts; see src/components/odontogram/AGENTS.md.
