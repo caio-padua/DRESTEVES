@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useServerFn } from "@tanstack/react-start";
 import { MathUtils } from "three";
 import type { Group } from "three";
 import { SolidTooth } from "./real-tooth";
+import { AtlasRoot } from "./AtlasRoot";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights } from "./scene-parts";
 import { nearestView, RENDER_YAWS } from "@/lib/tooth-render";
@@ -15,7 +16,7 @@ type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
 
-function Spin({ scan, tooth, yaw, pitch, layers, reducedMotion, color, frozen, capture }: Props & { frozen: boolean; capture: { current: Capture | null } }): ReactNode {
+function Spin({ scan, tooth, yaw, pitch, reducedMotion, color, frozen, capture }: Props & { frozen: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
@@ -43,19 +44,15 @@ function Spin({ scan, tooth, yaw, pitch, layers, reducedMotion, color, frozen, c
   });
   if (body === undefined) { return null; }
   const { crownHeight, rootLength, axis, cervicalRadius } = body.solid;
-  const scale = FIT / (crownHeight + rootLength);
-  const gumH = rootLength * 0.45 + crownHeight * 0.12;
+  const shownRoot = rootLength * 1.6;
+  const scale = FIT / (crownHeight + shownRoot);
   // Coroa para cima e face vestibular para a câmera; centro do dente inteiro no meio do quadro.
   return <group ref={group}>
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
-        <group position={[-axis[0], -axis[1], (rootLength - crownHeight) / 2]}>
-          <SolidTooth body={body} color={color} root pulp={layers} placed={false} />
-          {/* Gengiva com corpo preenchido, translúcida: a raiz aparece por dentro. */}
-          <mesh position={[axis[0], axis[1], crownHeight * 0.12 - gumH / 2]} rotation={[Math.PI / 2, 0, 0]} renderOrder={5}>
-            <cylinderGeometry args={[cervicalRadius * 1.75, cervicalRadius * 1.9, gumH, 48, 1, false]} />
-            <meshPhysicalMaterial color="#f3b8c4" roughness={0.55} transmission={0.35} thickness={2} transparent opacity={0.5} depthWrite={false} />
-          </mesh>
+        <group position={[-axis[0], -axis[1], (shownRoot - crownHeight) / 2]}>
+          <SolidTooth body={body} color={color} root={false} pulp={false} placed={false} />
+          <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={axis} /></Suspense>
         </group>
       </group>
     </group>
