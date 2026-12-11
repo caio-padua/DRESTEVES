@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Atualizar o guia do Replit com as telas atuais e o pipeline de IA 3D que recebe STL e entrega malhas volumétricas
 - [x] Delimitar gengiva por curvatura sem IA, posicionar raízes por anatomia FDI e oferecer pintura com IA sob demanda e armazenamento privado
 - [x] Organizar opções internas em Estruturas e abrir dente anatômico de referência ao lado do escaneamento
 - [x] Separar cada dente da arcada real, tirar dente, raiz e polpa, implantes por tipo/material com ou sem coroa nas duas arcadas

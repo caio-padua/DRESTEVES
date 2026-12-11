@@ -8,7 +8,9 @@
 
 > Texto inicial para colar no Replit:
 >
-> Implemente no Protocolo-Manager o módulo odontológico Dr. Bruno Esteves descrito neste documento. Reutilize autenticação, clientes, profissionais, clínicas, armazenamento, IA, Asaas, OpenAPI e testes já existentes. Não crie uma base paralela de pacientes, um segundo login, um segundo financeiro nem um backend no Lovable. O Lovable continua responsável pela apresentação pública; o Manager passa a ser a única fonte de verdade para login, dados clínicos, mídia, simulações, pagamentos, planos e prontuários. Antes de migrar banco, cobrar ou publicar, apresente o plano e aguarde minha autorização. Não marque nada como enviado, pago ou conectado sem confirmação real do servidor.
+> Implemente no Protocolo-Manager o módulo odontológico Dr. Bruno Esteves descrito neste documento e no guia complementar `docs/paxmed-replit-ia-3d.md`. Reutilize autenticação, clientes, profissionais, clínicas, armazenamento, IA, Asaas, OpenAPI e testes já existentes. Não crie uma base paralela de pacientes, um segundo login, um segundo financeiro nem um backend no Lovable. O Lovable continua responsável pela apresentação pública; o Manager passa a ser a única fonte de verdade para login, dados clínicos, mídia, simulações, pagamentos, planos e prontuários. O odontograma deve usar o pipeline de IA 3D do guia complementar: entrada STL/PLY/OBJ e saída de malhas volumétricas, numeração FDI, validação geométrica e vistas persistidas. Antes de migrar banco, cobrar ou publicar, apresente o plano e aguarde minha autorização. Não marque nada como enviado, pago ou conectado sem confirmação real do servidor.
+
+**Escopo complementar obrigatório:** central de exames, marcação FDI, odontograma, avaliações por data, implantes, sete fotos clínicas, dez vistas do dente e pipeline assíncrono de IA 3D estão especificados em `docs/paxmed-replit-ia-3d.md`. Para esses módulos, as decisões mais recentes do guia complementar prevalecem sobre estados provisórios da interface.
 
 ---
 
@@ -299,7 +301,7 @@ Toda entidade clínica carrega o tenant/clínica no servidor. Índices mínimos:
 - Gengiva com duas edições: **906 centavos / R$ 9,06**.
 - Base histórica: média de `0,0795546667` crédito × 10 × câmbio `5,6887`, arredondada para centavos.
 - Valores devem vir de configuração do servidor; nunca confiar em `amountCents` enviado pelo navegador.
-- Recebedor PAXMKT e conta Asaas precisam ser confirmados pelo proprietário antes de produção.
+- Recebedor **PaxMed Odonto** e conta Asaas precisam ser confirmados pelo proprietário antes de produção.
 
 ### PIX
 
