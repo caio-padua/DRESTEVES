@@ -81,3 +81,4 @@ them unused.
 
 - Veneer pricing rules live in src/lib/veneer-pricing.ts (tested, cents); prices and discounts are edited only at /clinica/configuracao via src/lib/pricing-config.ts (localStorage until PaxMed); the evaluation reads them and accepts ?cor, arcada, dentes, material presets. Why: one config source.
 - Partial veneer previews are AI image edits of whole FDI teeth (src/lib/partial-veneer*.ts), cached per shade+teeth in the session; never clip or split images. Why: a veneer covers a whole tooth.
+- Paid image previews avoid the word IA on screen: 'Recursos simples' (medium quality) / 'Recursos adicionais' (high); payer Paciente or Clínica (PIX or Crédito da mensalidade), recipient PaxMed Odonto; real charging waits for PaxMed.

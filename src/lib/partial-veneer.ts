@@ -29,9 +29,10 @@ export function partialVeneerPrompt(shade: string, teeth: ReadonlyArray<number>)
 
 export const partialVeneerForm = z
   .instanceof(FormData)
-  .transform((form) => ({ shade: form.get("shade"), teeth: z.string().catch("").parse(form.get("teeth")).split(",").map(Number), photo: form.get("photo") }))
+  .transform((form) => ({ shade: form.get("shade"), teeth: z.string().catch("").parse(form.get("teeth")).split(",").map(Number), photo: form.get("photo"), mode: form.get("mode") === "simples" ? "simples" : "adicionais" }))
   .pipe(z.object({
     shade: z.enum(simulationShades),
     teeth: z.array(z.number().int().min(11).max(48)).min(1).max(28),
+    mode: z.enum(["simples", "adicionais"]),
     photo: z.instanceof(File).refine((f) => simulationTypes.includes(f.type)).refine((f) => f.size <= simulationMaxBytes),
   }));

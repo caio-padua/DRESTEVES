@@ -12,7 +12,7 @@ export const simulatePartialVeneers = createServerFn({ method: "POST" })
         image: data.photo,
         prompt: partialVeneerPrompt(data.shade, data.teeth),
         size: "1536x1024",
-        quality: "high",
+        quality: data.mode === "simples" ? "medium" : "high",
         output_format: "webp",
       });
       const b64 = result.data?.[0]?.b64_json;
