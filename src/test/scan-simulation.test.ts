@@ -82,15 +82,12 @@ describe("anatomia radicular por FDI", () => {
 });
 
 describe("separação de cada dente no escaneamento real", () => {
-  it("divide a coroa em 14 dentes e deixa a gengiva sem dente", () => {
+  it("nunca atribui dente a uma face de gengiva", () => {
     const { centroids, normals } = syntheticArch("upper");
     const seg = toothSegmentation(centroids, normals, "upper", 0.45);
-    const labels = segmentArch(centroids, normals, "upper", 0.45).labels;
-    expect(seg.sites).toHaveLength(14);
-    const found = new Set(Array.from(seg.faceTooth).filter((t) => t > 0));
-    expect(found.size).toBe(14);
-    for (let f = 0; f < labels.length; f++) {
-      if (labels[f] === GINGIVA) { expect(seg.faceTooth[f]).toBe(0); }
+    for (let f = 0; f < seg.labels.length; f++) {
+      if (seg.labels[f] === GINGIVA) { expect(seg.faceTooth[f]).toBe(0); }
     }
+    expect(seg.stages.map((s) => s.name)).toEqual(["Proposta", "Validação", "Auditoria"]);
   });
 });

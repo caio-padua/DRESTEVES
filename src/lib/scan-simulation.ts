@@ -1,5 +1,6 @@
 import { GINGIVA, UNMARKED } from "@/lib/scan-marking";
-import { crownSize } from "@/lib/implants";
+import { identifyTeeth } from "@/lib/arch-teeth";
+import type { ArchAudit, ArchSite, StageReport } from "@/lib/arch-teeth";
 
 /** Arch side of a surface scan: the upper arch carries its base above the teeth. */
 export type SimJaw = "upper" | "lower";
@@ -365,51 +366,22 @@ function placementsFrom(analysis: ArchAnalysis, centroids: Float32Array, jaw: Si
 }
 
 /** One detected tooth on the real scan: FDI, cervical centre and arch angle. */
-export type ToothSite = { tooth: number; position: [number, number, number]; theta: number };
+export type ToothSite = ArchSite;
 
-/** Per-face FDI tooth (0 = gingiva or unassigned), detected sites and their roots. */
-export type ToothSegmentation = { labels: Uint8Array; faceTooth: Uint8Array; sites: Array<ToothSite>; roots: Array<RootPlacement> };
-
-// Raio horizontal da coroa: um pouco além da metade da largura típica do dente.
-const reach = (tooth: number): number => crownSize(tooth).width * 0.62 + 1;
-
-const angleGap = (a: number, b: number): number => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+/** Per-face FDI tooth (0 = gingiva or unassigned), detected sites and the three-stage report. */
+export type ToothSegmentation = { labels: Uint8Array; faceTooth: Uint8Array; sites: Array<ToothSite>; missing: Array<number>; stages: Array<StageReport>; audit: ArchAudit };
 
 /**
- * Splits the crown surface of a real scan into individual FDI teeth: each crown face goes to the
- * detected tooth whose arch angle is nearest, bounded halfway to its neighbours.
+ * Splits a real scan into gingiva and individual FDI teeth: the cervical contour comes from
+ * radial surface transitions, then three stages propose, validate and audit each tooth.
  * @param centroids - xyz per triangle.
  * @param normals - xyz normal per triangle.
  * @param jaw - Upper or lower scan.
  * @param gumLine - Manual contour adjustment.
- * @returns Face labels, tooth sites and illustrative roots.
+ * @returns Face labels, tooth sites, missing teeth and the stage reports.
  */
 export function toothSegmentation(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number): ToothSegmentation {
   const analysis = segmentArch(centroids, normals, jaw, gumLine);
-  const roots = placementsFrom(analysis, centroids, jaw, gumLine);
-  const byTooth = new Map<number, { x: number; y: number; z: number; theta: number; n: number }>();
-  for (const r of roots) {
-    const e = byTooth.get(r.tooth) ?? { x: 0, y: 0, z: 0, theta: r.theta, n: 0 };
-    e.x += r.position[0]; e.y += r.position[1]; e.z += r.position[2]; e.n += 1;
-    byTooth.set(r.tooth, e);
-  }
-  const sites: Array<ToothSite> = [...byTooth].map(([tooth, e]) => ({ tooth, position: [e.x / e.n, e.y / e.n, e.z / e.n], theta: e.theta }));
-  const faceTooth = new Uint8Array(analysis.labels.length);
-  if (sites.length === 0) { return { labels: analysis.labels, faceTooth, sites, roots }; }
-  const [cx, cy] = analysis.center;
-  for (let f = 0; f < faceTooth.length; f++) {
-    if (analysis.labels[f] === GINGIVA) { continue; }
-    const theta = Math.atan2((centroids[f * 3 + 1] ?? 0) - cy, (centroids[f * 3] ?? 0) - cx);
-    let best = 0;
-    let gap = Number.POSITIVE_INFINITY;
-    for (const site of sites) {
-      const d = angleGap(theta, site.theta);
-      if (d < gap) { gap = d; best = site.tooth; }
-    }
-    const site = sites.find((x) => x.tooth === best);
-    const dx = (centroids[f * 3] ?? 0) - (site?.position[0] ?? 0);
-    const dy = (centroids[f * 3 + 1] ?? 0) - (site?.position[1] ?? 0);
-    faceTooth[f] = gap < 0.35 && dx * dx + dy * dy < reach(best) ** 2 ? best : 0;
-  }
-  return { labels: analysis.labels, faceTooth, sites, roots };
+  const teeth = identifyTeeth(centroids, analysis.labels, jaw, analysis.center);
+  return { labels: teeth.labels, faceTooth: teeth.faceTooth, sites: teeth.sites, missing: teeth.missing, stages: teeth.stages, audit: teeth.audit };
 }

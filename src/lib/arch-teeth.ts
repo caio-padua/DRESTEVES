@@ -19,7 +19,7 @@ export type ArchTeeth = { labels: Uint8Array; faceTooth: Uint8Array; sites: Arra
 const BINS = 720;
 const CELL = 0.25;
 const PRESENT = 0.25;
-const LOW_VOLUME = 0.55;
+const LOW_VOLUME = 0.5;
 
 // Espessura vestíbulo-lingual típica da coroa (mm) por posição FDI 1 a 8.
 const BUCCOLINGUAL_UPPER = [0, 7, 6.2, 8, 9, 9, 11, 11, 10];
@@ -44,13 +44,13 @@ function quadrants(jaw: ArchJaw): [number, number] {
 
 function median(values: Array<number>): number {
   if (values.length === 0) { return 0; }
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = values.toSorted((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }
 
 function percentile(values: Array<number>, p: number): number {
   if (values.length === 0) { return 0; }
-  const sorted = [...values].sort((a, b) => a - b);
+  const sorted = values.toSorted((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(p * (sorted.length - 1))))] ?? 0;
 }
 
@@ -144,7 +144,7 @@ function archLine(centroids: Float32Array, labels: Uint8Array, center: [number, 
   for (let c = 0; c < cells; c++) { if (!Number.isFinite(top[c] ?? Number.NaN)) { top[c] = lowest; } }
   const height = new Float64Array(cells);
   for (let c = 0; c < cells; c++) {
-    const w = [top[Math.max(0, c - 1)] ?? 0, top[c] ?? 0, top[Math.min(cells - 1, c + 1)] ?? 0].sort((a, b) => a - b);
+    const w = [top[Math.max(0, c - 1)] ?? 0, top[c] ?? 0, top[Math.min(cells - 1, c + 1)] ?? 0].toSorted((a, b) => a - b);
     height[c] = w[1] ?? 0;
   }
   const notch = new Float64Array(cells);
@@ -231,7 +231,7 @@ function walkSide(line: ArchLine, dir: 1 | -1, jaw: ArchJaw, scale: number, midl
     const c = from?.[cellsPath[0] ?? 0] ?? 0;
     cellsPath.unshift(Math.max(0, c));
   }
-  const boundaries = cellsPath.map(at);
+  const boundaries = cellsPath.map((c) => at(c));
   const density: Array<number> = [];
   const snapped: Array<boolean> = [];
   for (let i = 0; i < boundaries.length - 1; i++) {
@@ -295,8 +295,8 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
   const present = presentTeeth(sides);
   let moved = 0;
   for (const side of sides) {
-    const before = first.find((s) => s.quadrant === side.quadrant);
-    side.walk.boundaries.forEach((b, i) => { if (Math.abs(b - (before?.walk.boundaries[i] ?? b)) > 0.5) { moved += 1; } });
+    const before = first.find((s) => s.quadrant === side.quadrant)?.walk.boundaries ?? [];
+    moved += side.walk.boundaries.filter((b, i) => Math.abs(b - (before[i] ?? b)) > 0.5).length;
   }
 
   const faces = new Map<number, Array<number>>();
@@ -335,9 +335,16 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
     }
     faces.set(tooth, kept);
   }
-  const volumeRef = median([...present].map(([, { side, index }]) => side.walk.density[index] ?? 0));
+  // Volume relativo: altura medida da coroa contra a altura típica, comparada à mediana do paciente.
+  const elevation = (f: number): number => (jaw === "upper" ? -(centroids[f * 3 + 2] ?? 0) : (centroids[f * 3 + 2] ?? 0));
+  const heightRatio = new Map<number, number>();
+  for (const [tooth, list] of faces) {
+    const e = list.map((f) => elevation(f));
+    heightRatio.set(tooth, (percentile(e, 0.97) - percentile(e, 0.03)) / crownSize(tooth).height);
+  }
+  const volumeRef = median([...heightRatio.values()]);
   const sites: Array<ArchSite> = [];
-  for (const [tooth, list] of [...faces].sort((a, b) => a[0] - b[0])) {
+  for (const [tooth, list] of [...faces].toSorted((a, b) => a[0] - b[0])) {
     let x = 0;
     let y = 0;
     const zs: Array<number> = [];
@@ -352,7 +359,7 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
       position: [x, y, percentile(zs, jaw === "upper" ? 0.92 : 0.08)],
       theta: Math.atan2(y - center[1], x - center[0]),
       width,
-      volume: volumeRef === 0 ? 0 : (entry?.side.walk.density[entry.index] ?? 0) / volumeRef,
+      volume: volumeRef === 0 ? 0 : (heightRatio.get(tooth) ?? 0) / volumeRef,
     });
   }
   const expected = [qa, qb].flatMap((q) => [1, 2, 3, 4, 5, 6, 7].map((p) => q * 10 + p));
@@ -362,9 +369,9 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
   const countA = sites.filter((s) => Math.floor(s.tooth / 10) === qa).length;
   const countB = sites.filter((s) => Math.floor(s.tooth / 10) === qb).length;
   if (missing.length > 0) { issues.push(`Ausentes · ${missing.join(" · ")}`); }
-  const low = sites.filter((s) => s.volume < LOW_VOLUME).map((s) => s.tooth);
+  const low = sites.flatMap((s) => (s.volume < LOW_VOLUME ? [s.tooth] : []));
   if (low.length > 0) { issues.push(`Volume reduzido · ${low.join(" · ")}`); }
-  const odd = sites.filter((s) => Math.abs(s.width / (crownSize(s.tooth).width * scale) - 1) > 0.35).map((s) => s.tooth);
+  const odd = sites.flatMap((s) => (Math.abs(s.width / (crownSize(s.tooth).width * scale) - 1) > 0.35 ? [s.tooth] : []));
   if (odd.length > 0) { issues.push(`Largura fora do padrão · ${odd.join(" · ")}`); }
   const loose = crownTotal === 0 ? 0 : unassigned / crownTotal;
   if (loose > 0.08) { issues.push(`Superfície sem dono · ${String(Math.round(loose * 100))}%`); }

@@ -12,8 +12,9 @@ import { toothSegmentation } from "@/lib/scan-simulation";
 import type { SimJaw, Simulation, ToothSegmentation } from "@/lib/scan-simulation";
 import type { PlacedImplant } from "@/lib/implants";
 import { Implant3D } from "./Implant3D";
-import { RootCones } from "./real-tooth";
-import type { JawScan } from "./real-tooth";
+import { SolidTooth, toBodies, useDisposeBodies } from "./real-tooth";
+import type { JawScan, ToothBody } from "./real-tooth";
+import { reconstructArch } from "@/lib/tooth-reconstruction";
 import type { BufferGeometry, Group, Mesh } from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { examFileUrl, listExams } from "@/lib/exams.functions";
@@ -21,10 +22,10 @@ import { scanPair, validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; freeOrbit: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; onPickTooth?: (tooth: number) => void; onScan?: (scan: JawScan) => void };
+type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; freeOrbit: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void };
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
-function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, onPick }: { geometry: BufferGeometry | null; jaw: MarkJaw; surface: string; marking: Marking | undefined; simulation: Simulation | undefined; seg: ToothSegmentation | null; hidden: ReadonlyArray<number>; onPick: ((tooth: number) => void) | undefined }): ReactNode {
+function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, xray, onPick }: { geometry: BufferGeometry | null; jaw: MarkJaw; surface: string; marking: Marking | undefined; simulation: Simulation | undefined; seg: ToothSegmentation | null; hidden: ReadonlyArray<number>; xray: boolean; onPick: ((tooth: number) => void) | undefined }): ReactNode {
   const kept = useRef<Uint32Array | null>(null);
   const ref = useRef<Mesh>(null);
   const colorRef = useRef<Float32BufferAttribute | null>(null);
@@ -101,7 +102,6 @@ function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, on
   };
   const painting = marking !== undefined;
   const colored = painting || (simulation !== undefined && simulation.enabled);
-  const xray = simulation !== undefined && simulation.enabled && (simulation.roots || hidden.length > 0);
   const pick = (event: ThreeEvent<MouseEvent>): void => {
     const hit = event.faceIndex;
     if (onPick === undefined || seg === null || event.delta > 6 || hit === undefined || hit === null) { return; }
@@ -109,7 +109,7 @@ function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, on
     const tooth = face === undefined ? 0 : seg.faceTooth[face] ?? 0;
     if (tooth > 0) { event.stopPropagation(); onPick(tooth); }
   };
-  return <mesh ref={ref} geometry={geometry} {...(painting ? { onPointerDown: paint, onPointerMove: paint } : { onClick: pick })}><meshPhysicalMaterial key={`${colored ? "colored" : "plain"}-${xray ? "xray" : "solid"}`} vertexColors={colored} color={colored ? "#ffffff" : surface} transparent={xray} opacity={xray ? 0.42 : 1} roughness={0.46} metalness={0} clearcoat={0.12} clearcoatRoughness={0.32} side={DoubleSide} /></mesh>;
+  return <mesh ref={ref} geometry={geometry} {...(painting ? { onPointerDown: paint, onPointerMove: paint } : { onClick: pick })}><meshPhysicalMaterial key={`${colored ? "colored" : "plain"}-${xray ? "xray" : "solid"}`} vertexColors={colored} color={colored ? "#ffffff" : surface} transparent={xray} opacity={xray ? 0.38 : 1} depthWrite={!xray} roughness={0.46} metalness={0} clearcoat={0.12} clearcoatRoughness={0.32} side={DoubleSide} /></mesh>;
 }
 
 const UP = new Vector3(0, 1, 0);
@@ -121,15 +121,21 @@ function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry | null;
     if (geometry === null || props.marking !== undefined) { return null; }
     return toothSegmentation(faceCentroids(geometry.getAttribute("position").array), geometry.getAttribute("normal").array, jaw, gumLine);
   }, [geometry, jaw, gumLine, props.marking]);
+  const bodies = useMemo(() => {
+    if (geometry === null || seg === null) { return new Map<number, ToothBody>(); }
+    return toBodies(reconstructArch(geometry.getAttribute("position").array, seg.faceTooth, seg.sites, jaw === "upper"));
+  }, [geometry, seg, jaw]);
+  useDisposeBodies(bodies);
   const { onScan } = props;
-  useEffect(() => { if (geometry !== null && seg !== null && onScan !== undefined) { onScan({ jaw, geometry, seg }); } }, [geometry, seg, jaw, onScan]);
+  useEffect(() => { if (geometry !== null && seg !== null && onScan !== undefined) { onScan({ jaw, geometry, seg, bodies }); } }, [geometry, seg, jaw, onScan, bodies]);
   const implants = props.implants ?? {};
-  const hidden = [...(props.hidden ?? []), ...Object.keys(implants).map(Number)];
-  const showRoots = sim !== undefined && sim.enabled && sim.roots && seg !== null;
+  const out = [...(props.hidden ?? []), ...Object.keys(implants).map(Number)];
+  const rebuilt = sim !== undefined && sim.enabled && seg !== null;
+  const hiddenFaces = rebuilt ? seg.sites.map((s) => s.tooth) : out;
   const down = new Vector3(0, 0, jaw === "upper" ? -1 : 1);
   return <>
-    <ScanMesh geometry={geometry} jaw={jaw} surface={props.surface} marking={props.marking} simulation={sim} seg={seg} hidden={hidden} onPick={props.onPickTooth} />
-    {showRoots ? <RootCones roots={seg.roots.filter((r) => !hidden.includes(r.tooth))} jaw={jaw} pulp={sim.pulp} /> : null}
+    <ScanMesh geometry={geometry} jaw={jaw} surface={props.surface} marking={props.marking} simulation={sim} seg={seg} hidden={hiddenFaces} xray={rebuilt && (sim.roots || out.length > 0)} onPick={props.onPickTooth} />
+    {rebuilt ? [...bodies.values()].flatMap((b) => out.includes(b.solid.tooth) ? [] : [<SolidTooth key={b.solid.tooth} body={b} color={sim.toothColor} root={sim.roots} pulp={sim.pulp} highlight={props.hovered === b.solid.tooth} {...(props.onPickTooth === undefined ? {} : { onPick: props.onPickTooth })} {...(props.onHoverTooth === undefined ? {} : { onHover: props.onHoverTooth })} />]) : null}
     {seg === null ? null : seg.sites.map((site) => {
       const implant = implants[site.tooth];
       if (implant === undefined) { return null; }

@@ -1,4 +1,5 @@
 import { crownSize } from "@/lib/implants";
+import { buccolingual } from "@/lib/arch-teeth";
 
 /** Closed triangle mesh in the tooth's own frame (millimetres). */
 export type SolidMesh = { positions: Float32Array; index: Uint32Array };
@@ -18,12 +19,16 @@ export type ToothSolid = {
   rootLength: number;
   crownHeight: number;
   cervicalRadius: number;
+  /** Long axis position in the frame's xy plane. */
+  axis: [number, number];
 };
 
 export const SEGMENTS = 48;
 const CROWN_ROWS = 24;
 const ROOT_ROWS = 20;
 const DOME_ROWS = 4;
+// Colo típico em relação à média das larguras mesiodistal e vestíbulo-lingual da coroa.
+const NECK = 1.04;
 
 type Row = { z: number; r: Float64Array };
 
@@ -74,6 +79,8 @@ function lobeAngles(tooth: number): Array<number> {
   return [];
 }
 
+const pick = (v: Array<number>, q: number): number => v[Math.floor((v.length - 1) * q)] ?? 0;
+
 const smoothstep = (a: number, b: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -85,7 +92,7 @@ function fillCircular(r: Float64Array): boolean {
   if (known.length === 0) { return false; }
   for (let k = 0; k < SEGMENTS; k++) {
     if ((r[k] ?? 0) > 0) { continue; }
-    let prev = known[known.length - 1] ?? 0;
+    let prev = known.at(-1) ?? 0;
     let next = known[0] ?? 0;
     for (const q of known) { if (q < k) { prev = q; } }
     for (let i = known.length - 1; i >= 0; i--) { const q = known[i] ?? 0; if (q > k) { next = q; } }
@@ -164,6 +171,54 @@ export function signedVolume(mesh: SolidMesh): number {
   return volume;
 }
 
+function merge(meshes: Array<SolidMesh>): SolidMesh {
+  const total = meshes.reduce((a, m) => a + m.positions.length, 0);
+  const faces = meshes.reduce((a, m) => a + m.index.length, 0);
+  const positions = new Float32Array(total);
+  const index = new Uint32Array(faces);
+  let pOff = 0;
+  let iOff = 0;
+  for (const m of meshes) {
+    positions.set(m.positions, pOff);
+    for (let i = 0; i < m.index.length; i++) { index[iOff + i] = (m.index[i] ?? 0) + pOff / 3; }
+    pOff += m.positions.length;
+    iOff += m.index.length;
+  }
+  return { positions, index };
+}
+
+// Raiz separada a partir da furca: tubo que afina até o ápice e diverge levemente.
+function rootTube(cx: number, cy: number, angle: number, offset: number, radius: number, top: number, length: number, p: number, q: number): SolidMesh {
+  const rows: Array<Row> = [];
+  const centres: Array<[number, number]> = [];
+  for (let i = 0; i < ROOT_ROWS; i++) {
+    const t = i / ROOT_ROWS;
+    const taper = Math.max(0.05, (1 - t ** p) ** q);
+    rows.push({ z: top - t * length, r: new Float64Array(SEGMENTS).fill(radius * taper) });
+    const spread = offset * (1 + 0.45 * t);
+    centres.push([cx + Math.cos(angle) * spread, cy + Math.sin(angle) * spread]);
+  }
+  rows.reverse();
+  centres.reverse();
+  const mesh = buildMesh(rows, top - length, top + 0.3, 0, 0);
+  const ringCount = rows.length;
+  for (let j = 0; j < ringCount; j++) {
+    const [ox, oy] = centres[j] ?? [cx, cy];
+    for (let k = 0; k < SEGMENTS; k++) {
+      const v = (1 + j * SEGMENTS + k) * 3;
+      mesh.positions[v] = (mesh.positions[v] ?? 0) + ox;
+      mesh.positions[v + 1] = (mesh.positions[v + 1] ?? 0) + oy;
+    }
+  }
+  const apex = centres[0] ?? [cx, cy];
+  mesh.positions[0] = apex[0];
+  mesh.positions[1] = apex[1];
+  const lastTop = centres[ringCount - 1] ?? [cx, cy];
+  mesh.positions[(1 + ringCount * SEGMENTS) * 3] = lastTop[0];
+  mesh.positions[(1 + ringCount * SEGMENTS) * 3 + 1] = lastTop[1];
+  return mesh;
+}
+
 /**
  * Converts scan points to the tooth frame.
  * @param points - xyz triples in scan millimetres.
@@ -197,19 +252,21 @@ export function reconstructTooth(local: Float32Array, tooth: number, frame: Toot
   const zs: Array<number> = [];
   for (let i = 2; i < local.length; i += 3) { const z = local[i] ?? 0; if (z > -1) { zs.push(z); } }
   if (zs.length < 30) { return null; }
-  zs.sort((a, b) => a - b);
-  const height = zs[Math.floor(zs.length * 0.98)] ?? 0;
+  const sortedZ = zs.toSorted((a, b) => a - b);
+  const height = sortedZ[Math.floor(sortedZ.length * 0.98)] ?? 0;
   if (height < 1.5) { return null; }
-  let cx = 0;
-  let cy = 0;
-  let n = 0;
+  const xs: Array<number> = [];
+  const ys: Array<number> = [];
   for (let i = 0; i < local.length; i += 3) {
     const z = local[i + 2] ?? 0;
-    if (z >= height * 0.15 && z <= height * 0.6) { cx += local[i] ?? 0; cy += local[i + 1] ?? 0; n += 1; }
+    if (z >= height * 0.4 && z <= height) { xs.push(local[i] ?? 0); ys.push(local[i + 1] ?? 0); }
   }
-  if (n === 0) { return null; }
-  cx /= n;
-  cy /= n;
+  if (xs.length < 10) { return null; }
+  const sx = xs.toSorted((a, b) => a - b);
+  const sy = ys.toSorted((a, b) => a - b);
+  // Eixo no centro da silhueta oclusal (mais completa que as paredes do escaneamento).
+  const cx = (pick(sx, 0.04) + pick(sx, 0.96)) / 2;
+  const cy = (pick(sy, 0.04) + pick(sy, 0.96)) / 2;
 
   const crown: Array<Row> = [];
   const step = height / (CROWN_ROWS - 1);
@@ -228,39 +285,71 @@ export function reconstructTooth(local: Float32Array, tooth: number, frame: Toot
       if (row !== undefined && r > (row.r[k] ?? 0)) { row.r[k] = r; }
     }
   }
-  const filled = crown.map((row) => fillCircular(row.r));
-  const firstGood = filled.indexOf(true);
-  if (firstGood < 0) { return null; }
-  for (let j = 0; j < CROWN_ROWS; j++) {
-    if (filled[j] === true) { continue; }
-    let near = firstGood;
-    for (let q = 0; q < CROWN_ROWS; q++) { if (filled[q] === true && Math.abs(q - j) < Math.abs(near - j)) { near = q; } }
-    crown[j]?.r.set(crown[near]?.r ?? new Float64Array(SEGMENTS));
+  // Gesso de cima para baixo: setor sem parede (ou com parede rasa) herda a fatia de cima.
+  const topRow = crown.findLastIndex((row) => row.r.some((v) => v > 0));
+  if (topRow < 0) { return null; }
+  for (let j = topRow - 1; j >= 0; j--) {
+    const row = crown[j];
+    const above = crown[j + 1];
+    if (row === undefined || above === undefined) { continue; }
+    for (let k = 0; k < SEGMENTS; k++) {
+      const up = above.r[k] ?? 0;
+      if ((row.r[k] ?? 0) < up * 0.75) { row.r[k] = Math.max(row.r[k] ?? 0, up * 0.97); }
+    }
   }
-  // Envelope monotônica perto do colo: o gesso não deixa reentrância abaixo do equador.
-  const cervical = Float64Array.from(crown[0]?.r ?? new Float64Array(SEGMENTS));
+  for (let j = 0; j <= topRow; j++) { fillCircular(crown[j]?.r ?? new Float64Array(SEGMENTS)); }
+  for (let j = topRow + 1; j < CROWN_ROWS; j++) { crown[j]?.r.set(crown[topRow]?.r ?? new Float64Array(SEGMENTS)); }
+  // Sem saliências soltas: cada setor fica perto da mediana da própria fatia.
+  for (const row of crown) {
+    const med = [...row.r].toSorted((x, y) => x - y)[Math.floor(SEGMENTS / 2)] ?? 0;
+    for (let k = 0; k < SEGMENTS; k++) { row.r[k] = Math.max(med * 0.55, Math.min(row.r[k] ?? 0, med * 1.3)); }
+  }
+  // Sem abas: nenhuma fatia cresce de repente em relação à de baixo.
+  for (let j = 1; j < CROWN_ROWS; j++) {
+    const row = crown[j];
+    const below = crown[j - 1];
+    if (row === undefined || below === undefined) { continue; }
+    const upperHalf = row.z > height * 0.6;
+    for (let k = 0; k < SEGMENTS; k++) { row.r[k] = Math.min(row.r[k] ?? 0, upperHalf ? (below.r[k] ?? 0) * 1.02 + 0.04 : (below.r[k] ?? 0) * 1.1 + 0.25); }
+  }
+  // Colo: a junção amelocementária é mais estreita que o equador da coroa.
+  const neckRows = Math.max(2, Math.round(CROWN_ROWS * 0.35));
+  const cervical = Float64Array.from(crown[neckRows]?.r ?? new Float64Array(SEGMENTS)).map((v) => v * 0.82);
+  for (let j = 0; j < neckRows; j++) {
+    const row = crown[j];
+    if (row === undefined) { continue; }
+    const t = smoothstep(0, 1, j / neckRows);
+    for (let k = 0; k < SEGMENTS; k++) { row.r[k] = (cervical[k] ?? 0) * (1 - t) + (crown[neckRows]?.r[k] ?? 0) * t; }
+  }
   const cervicalRadius = cervical.reduce((a, b) => a + b, 0) / SEGMENTS;
 
   const width = crownSize(tooth).width;
-  const ratio = (2 * cervicalRadius) / (width * 0.78);
+  const ratio = (2 * cervicalRadius) / (((width + buccolingual(tooth)) / 2) * NECK);
   const rootModel: "fino" | "grosso" = ratio >= 1 ? "grosso" : "fino";
-  const rootScale = Math.max(0.8, Math.min(1.25, ratio));
+  const rootScale = Math.max(0.82, Math.min(1.18, Math.sqrt(ratio)));
   const rootLength = typicalRootLength(tooth) * rootScale;
   const [p, q] = rootModel === "grosso" ? [2.2, 0.55] : [1.5, 0.8];
   const lobes = lobeAngles(tooth);
+  const furcation = lobes.length === 0 ? 1 : 0.3;
   const root: Array<Row> = [];
   for (let i = ROOT_ROWS - 1; i >= 1; i--) {
-    const t = i / ROOT_ROWS;
-    const taper = Math.max(0.04, (1 - t ** p) ** q);
-    const split = lobes.length === 0 ? 0 : 0.62 * smoothstep(0.26, 0.6, t);
+    const t = (i / ROOT_ROWS) * furcation;
+    const taper = lobes.length === 0 ? Math.max(0.04, (1 - t ** p) ** q) : 1 - 0.35 * smoothstep(0, 1, t / furcation);
     const r = new Float64Array(SEGMENTS);
-    for (let k = 0; k < SEGMENTS; k++) {
-      const a = (k / SEGMENTS) * Math.PI * 2;
-      let lobe = 1;
-      if (lobes.length > 0) { lobe = Math.max(...lobes.map((l) => Math.max(0, Math.cos(a - l)) ** 1.2)); }
-      r[k] = (cervical[k] ?? cervicalRadius) * taper * (1 - split * (1 - lobe));
-    }
+    for (let k = 0; k < SEGMENTS; k++) { r[k] = (cervical[k] ?? cervicalRadius) * taper; }
     root.push({ z: -t * rootLength, r });
+  }
+  const separate: Array<SolidMesh> = [];
+  const separatePulp: Array<SolidMesh> = [];
+  const neck = cervicalRadius * 0.75;
+  for (const angle of lobes) {
+    const k = Math.round((((angle + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * SEGMENTS) % SEGMENTS;
+    const reach = (cervical[k] ?? cervicalRadius) * 0.42;
+    const radius = neck * (lobes.length === 3 ? 0.6 : 0.7);
+    const top = -furcation * rootLength * 0.55;
+    const length = rootLength * (1 - furcation * 0.55);
+    separate.push(rootTube(cx, cy, angle, reach, radius, top, length, p, q));
+    separatePulp.push(rootTube(cx, cy, angle, reach, radius * 0.3, top, length * 0.94, p, q));
   }
   const last = crown[CROWN_ROWS - 1];
   const dome: Array<Row> = [];
@@ -273,18 +362,17 @@ export function reconstructTooth(local: Float32Array, tooth: number, frame: Toot
   }
   const fullRows = [...root, ...crown, ...dome].map((row) => ({ z: row.z, r: Float64Array.from(row.r) }));
   grind(fullRows, 3);
-  const full = buildMesh(fullRows, -rootLength, topZ + 0.2, cx, cy);
+  const trunk = buildMesh(fullRows, -rootLength * furcation * 1.02, topZ + 0.2, cx, cy);
+  const full = separate.length === 0 ? trunk : merge([trunk, ...separate]);
 
   const crownRows = [...crown, ...dome].map((row) => ({ z: row.z, r: Float64Array.from(row.r) }));
   grind(crownRows, 3);
   const crownMesh = buildMesh(crownRows, -0.4, topZ + 0.2, cx, cy);
 
-  const pulpRows = fullRows.filter((row) => row.z <= height * 0.62).map((row) => {
-    const factor = row.z >= 0 ? 0.36 : 0.3;
-    return { z: row.z, r: row.r.map((v) => v * factor) };
-  });
-  const pulp = buildMesh(pulpRows, -rootLength * 0.96, height * 0.66, cx, cy);
-  return { tooth, frame, full, crown: crownMesh, pulp, rootModel, rootScale, rootLength, crownHeight: height, cervicalRadius };
+  const pulpRows = fullRows.flatMap((row) => (row.z <= height * 0.62 ? [{ z: row.z, r: row.r.map((v) => v * (row.z >= 0 ? 0.36 : 0.3)) }] : []));
+  const pulpTrunk = buildMesh(pulpRows, -rootLength * furcation * 0.96, height * 0.66, cx, cy);
+  const pulp = separatePulp.length === 0 ? pulpTrunk : merge([pulpTrunk, ...separatePulp]);
+  return { tooth, frame, full, crown: crownMesh, pulp, rootModel, rootScale, rootLength, crownHeight: height, cervicalRadius, axis: [cx, cy] };
 }
 
 /**
