@@ -195,7 +195,7 @@ function rootTube(cx: number, cy: number, angle: number, offset: number, radius:
     const t = i / ROOT_ROWS;
     const taper = Math.max(0.05, (1 - t ** p) ** q);
     rows.push({ z: top - t * length, r: new Float64Array(SEGMENTS).fill(radius * taper) });
-    const spread = offset * (1 + 0.45 * t);
+    const spread = offset * (1 + 1.25 * t);
     centres.push([cx + Math.cos(angle) * spread, cy + Math.sin(angle) * spread]);
   }
   rows.reverse();
@@ -330,7 +330,7 @@ export function reconstructTooth(local: Float32Array, tooth: number, frame: Toot
   const rootLength = typicalRootLength(tooth) * rootScale;
   const [p, q] = rootModel === "grosso" ? [2.2, 0.55] : [1.5, 0.8];
   const lobes = lobeAngles(tooth);
-  const furcation = lobes.length === 0 ? 1 : 0.3;
+  const furcation = lobes.length === 0 ? 1 : 0.22;
   const root: Array<Row> = [];
   for (let i = ROOT_ROWS - 1; i >= 1; i--) {
     const t = (i / ROOT_ROWS) * furcation;
@@ -344,8 +344,8 @@ export function reconstructTooth(local: Float32Array, tooth: number, frame: Toot
   const neck = cervicalRadius * 0.75;
   for (const angle of lobes) {
     const k = Math.round((((angle + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * SEGMENTS) % SEGMENTS;
-    const reach = (cervical[k] ?? cervicalRadius) * 0.42;
-    const radius = neck * (lobes.length === 3 ? 0.6 : 0.7);
+    const reach = (cervical[k] ?? cervicalRadius) * 0.55;
+    const radius = neck * (lobes.length === 3 ? 0.5 : 0.58);
     const top = -furcation * rootLength * 0.55;
     const length = rootLength * (1 - furcation * 0.55);
     separate.push(rootTube(cx, cy, angle, reach, radius, top, length, p, q));

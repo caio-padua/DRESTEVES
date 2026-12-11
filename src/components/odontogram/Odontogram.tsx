@@ -6,7 +6,7 @@ import { budgetPhases, findingKinds, normalizeAngle, priorities, priorityOf, reg
 import type { Face, Finding, Priority } from "@/lib/odontogram";
 import type { Structures } from "./ArchScene";
 import { useExamAccess } from "@/lib/exam-access";
-import { defaultSimulation } from "@/lib/scan-simulation";
+import { defaultSimulation, toothSwatches } from "@/lib/scan-simulation";
 import type { Simulation } from "@/lib/scan-simulation";
 import { ScanStructures } from "./ScanStructures";
 import type { JawReport } from "./ScanStructures";
@@ -328,7 +328,7 @@ export function Odontogram({ initialSimulation }: { initialSimulation?: Simulati
           {realScan ? <p className="pax-hint mt-3">{realFound ? `Coroa do escaneamento · raiz ${realJaw.bodies.get(shownId)?.solid.rootModel ?? ""} encaixada` : "Atlas de referência"}</p> : null}
           <div data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onWheel={wheel} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
             {tooth === null ? <span className="pax-hint">{realScan ? "Passe o mouse ou clique num dente" : "Escolha um dente na arcada"}</span> : (
-              <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realFound ? <RealToothViewer scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} color={simulation.enabled ? simulation.toothColor : scanSurface} /> : <ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} />}</Suspense></ClientOnly>
+              <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realFound ? <RealToothViewer scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} color={simulation.enabled ? simulation.toothColor : scanSurface} token={access.token} shade={toothSwatches.find((w) => w.color === simulation.toothColor)?.label ?? "A1"} /> : <ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} />}</Suspense></ClientOnly>
             )}
           </div>
           <dl className="pax-grid">
