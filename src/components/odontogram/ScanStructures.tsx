@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { teeth } from "@/lib/odontogram";
-import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
+import { toothSwatches } from "@/lib/scan-simulation";
 import type { Simulation } from "@/lib/scan-simulation";
 import type { ArchAudit, StageReport } from "@/lib/arch-teeth";
 
@@ -40,24 +40,13 @@ const procedures = [
  */
 export function ScanStructures(props: Props): ReactNode {
   const sim = props.simulation;
-  const off = !sim.enabled;
   return <div className="grid gap-2">
     <details open>
       <summary className="pax-key w-full justify-start">Cores</summary>
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <button type="button" aria-pressed={sim.roots && !sim.pulp} disabled={off} className={sim.roots && !sim.pulp ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !(sim.roots && !sim.pulp), pulp: false }); }}>Raízes</button>
-        <button type="button" aria-pressed={sim.pulp} disabled={off} className={sim.pulp ? "pax-well" : "pax-key"} onClick={() => { props.onSimulation({ ...sim, roots: !sim.pulp, pulp: !sim.pulp }); }}>Raiz e polpa</button>
-      </div>
-      <p className="pax-label mt-3">Gengiva</p>
-      <div className="grid grid-cols-4 gap-1">
-        {gumSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.gumColor === s.color} disabled={off} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, gumColor: s.color }); }}>{s.label}</button>)}
-      </div>
       <p className="pax-label mt-3">Dentes</p>
       <div className="grid grid-cols-4 gap-1">
-        {toothSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.toothColor === s.color} disabled={off} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, toothColor: s.color }); }}>{s.label}</button>)}
+        {toothSwatches.map((s) => <button key={s.color} type="button" aria-pressed={sim.toothColor === s.color} className="pax-swatch" style={{ background: s.color }} onClick={() => { props.onSimulation({ ...sim, toothColor: s.color }); }}>{s.label}</button>)}
       </div>
-      <label htmlFor="sim-linha" className="pax-label mt-3 block">Ajuste do contorno</label>
-      <input id="sim-linha" type="range" min={0.15} max={0.85} step={0.01} value={sim.gumLine} disabled={off} onChange={(e) => { props.onSimulation({ ...sim, gumLine: Number(e.target.value) }); }} className="pax-range w-full" />
       {sim.enabled ? <div className="mt-3 grid gap-2" aria-label="Conferência da reconstrução">
         {props.reports.map((r) => <div key={r.label} className="pax-well block p-2">
           <p className="pax-label flex items-center gap-1">{r.audit.approved ? <CheckCircle2 size={13} /> : <AlertTriangle size={13} />}{r.label} · {r.audit.approved ? "aprovada" : "revisar"} · nota {r.audit.score}</p>

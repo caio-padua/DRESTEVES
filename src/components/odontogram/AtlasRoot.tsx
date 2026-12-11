@@ -54,6 +54,12 @@ export function AtlasRoot(props: Props): ReactNode {
       const name = node.name === "" ? node.parent?.name ?? "" : node.name;
       const material = layer(name);
       if (material === null || name.startsWith("enamel")) { node.visible = false; return; }
+      // Porcelana polida: branca, brilho de verniz; as ranhuras vêm da própria malha do atlas.
+      material.color.set("#f5f2ec");
+      material.roughness = 0.16;
+      material.metalness = 0;
+      material.clearcoat = 1;
+      material.clearcoatRoughness = 0.06;
       material.clippingPlanes = [cut];
       material.clipShadows = true;
       node.material = material;
