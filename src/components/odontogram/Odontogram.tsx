@@ -29,6 +29,7 @@ export function Odontogram(): ReactNode {
   const reducedMotion = usePrefersReducedMotion();
   const [open, setOpen] = useState(false);
   const [xray, setXray] = useState(false);
+  const [layers, setLayers] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const [filter, setFilter] = useState<Priority | null>(null);
   const [findings, setFindings] = useState<Array<Finding>>([]);
@@ -153,7 +154,7 @@ export function Odontogram(): ReactNode {
           </div>
           <div className="pax-stage h-[360px] touch-none lg:h-[460px]" onWheel={wheel} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
             {tooth === null ? <span className="pax-hint">Escolha um dente na arcada</span> : (
-              <ClientOnly fallback={loading}><Suspense fallback={loading}><ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} reducedMotion={reducedMotion} /></Suspense></ClientOnly>
+              <ClientOnly fallback={loading}><Suspense fallback={loading}><ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} /></Suspense></ClientOnly>
             )}
           </div>
           <dl className="pax-grid">
@@ -167,6 +168,7 @@ export function Odontogram(): ReactNode {
             <li>Celular · arraste com o dedo</li>
           </ul>
           <button type="button" className="pax-key pax-fixed mt-2" onClick={() => { setYaw(0); setPitch(0); }} disabled={tooth === null}><RotateCcw size={14} />Frente</button>
+          <button type="button" aria-pressed={layers} className={`${layers ? "pax-well" : "pax-key"} pax-fixed mt-2 ml-2`} onClick={() => { setLayers(!layers); }} disabled={tooth === null}>{layers ? <Eye size={14} /> : <EyeOff size={14} />}Polpa e canais</button>
         </section>
 
         <section className="pax-panel" aria-labelledby="col-ficha">
@@ -227,6 +229,7 @@ export function Odontogram(): ReactNode {
         <ul className="pax-hints mt-3">
           <li>Marcações ficam só nesta tela</li>
           <li>Salvar no prontuário · aguardando PaxMed</li>
+          <li>Anatomia: BodyParts3D, © The Database Center for Life Science, CC BY-SA 2.1 Japan</li>
         </ul>
       </section>
     </main>

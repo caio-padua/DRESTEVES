@@ -1,23 +1,6 @@
-import { useMemo } from "react";
 import type { ReactNode } from "react";
 import { Environment, Lightformer } from "@react-three/drei";
 import { EffectComposer, N8AO, SMAA, Vignette } from "@react-three/postprocessing";
-import type { BufferGeometry } from "three";
-import type { ToothKind } from "@/lib/odontogram";
-import { buildToothGeometry } from "./tooth-geometry";
-
-const cache = new Map<string, BufferGeometry>();
-
-export function useToothGeometry(kind: ToothKind, upper: boolean): BufferGeometry {
-  return useMemo(() => {
-    const key = `${kind}-${String(upper)}`;
-    const hit = cache.get(key);
-    if (hit !== undefined) { return hit; }
-    const geometry = buildToothGeometry(kind, upper);
-    cache.set(key, geometry);
-    return geometry;
-  }, [kind, upper]);
-}
 
 export function StudioLights(): ReactNode {
   return (
@@ -45,4 +28,3 @@ export function Finish(): ReactNode {
   );
 }
 
-export const enamelMaterial = { vertexColors: true, roughness: 0.26, clearcoat: 0.9, clearcoatRoughness: 0.12, sheen: 0.35, sheenColor: "#ffffff", ior: 1.62, specularIntensity: 0.7 };

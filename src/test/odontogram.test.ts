@@ -24,9 +24,11 @@ describe("região voltada ao observador", () => {
     expect(regionAt(tooth(41), 180, 0).face).toBe("lingual");
   });
   it("lado mesial depende do quadrante", () => {
-    expect(regionAt(tooth(11), 90, 0).face).toBe("distal");
-    expect(regionAt(tooth(21), 90, 0).face).toBe("mesial");
-    expect(regionAt(tooth(21), -90, 0).face).toBe("distal");
+    expect(regionAt(tooth(11), 90, 0).face).toBe("mesial");
+    expect(regionAt(tooth(21), 90, 0).face).toBe("distal");
+    expect(regionAt(tooth(21), -90, 0).face).toBe("mesial");
+    expect(regionAt(tooth(36), 90, 0).face).toBe("mesial");
+    expect(regionAt(tooth(46), 90, 0).face).toBe("distal");
   });
   it("inclinando mostra incisal, oclusal ou ápice", () => {
     expect(regionAt(tooth(11), 0, 60).face).toBe("incisal");

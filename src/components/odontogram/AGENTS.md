@@ -1,3 +1,4 @@
-- Teeth are procedural FDI geometry (tooth-geometry.ts); arches and viewer are client-only lazy Canvases with N8AO/SMAA finishing.
+- Anatomy comes from BodyParts3D (CC BY-SA 2.1 JP, credit shown on the page): dental-core.glb (maxilla, mandible, gingiva, 32 teeth) and per-tooth layered GLBs as Lovable assets; tooth frames in src/lib/tooth-frames.json. Why: real bone and tooth shapes instead of drawn ones.
+- Jaws open around a hinge on the occlusal plane behind the molars; the viewer poses each tooth crown up, buccal facing the camera.
 - Use the Paxter skin (.pax-* navy/gold, square 6px corners, saliente/côncavo, controls never move or relabel) from the Manager's skill-layout-paxter. Why: PaxMed internal tools share the Manager look.
 - Findings stay in memory until PaxMed provides a chart endpoint.

@@ -43,7 +43,7 @@ export function normalizeAngle(deg: number): number {
 }
 
 // Região voltada ao observador. yaw 0 = vestibular de frente; yaw 90 traz o lado
-// esquerdo da tela (−x). Nos quadrantes 1 e 4 esse lado é o distal; nos 2 e 3, o mesial.
+// esquerdo da tela (−x). Com a coroa para cima, nos quadrantes 1 e 3 esse lado é o mesial; nos 2 e 4, o distal.
 // pitch > 50 mostra a borda que morde; pitch < −50 mostra o ápice.
 export function regionAt(tooth: Tooth, yawDeg: number, pitchDeg: number): RegionView {
   const anterior = tooth.position <= 3;
@@ -57,7 +57,7 @@ export function regionAt(tooth: Tooth, yawDeg: number, pitchDeg: number): Region
     return { face: "apical", label: "Ápice radicular", details: tooth.kind === "molar" ? ["Raízes múltiplas", "Furca", "Forame apical"] : ["Raiz", "Forame apical"] };
   }
   const yaw = normalizeAngle(yawDeg);
-  const leftOfScreen = tooth.quadrant === 1 || tooth.quadrant === 4 ? "distal" : "mesial";
+  const leftOfScreen = tooth.quadrant === 1 || tooth.quadrant === 3 ? "mesial" : "distal";
   const rightOfScreen = leftOfScreen === "distal" ? "mesial" : "distal";
   const inner: Face = tooth.upper ? "palatina" : "lingual";
   if (yaw < 45 || yaw >= 315) { return { face: "vestibular", label: "Face vestibular", details: ["Esmalte", "Colo (junção cemento-esmalte)", "Terço cervical, médio e incisal"] }; }
