@@ -198,3 +198,13 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - O Gemini pediu os arquivos da última atualização em texto puro para escrever o ajuste ponto a ponto, a cervical acastanhada, o corte com vizinhos e a lente a partir do dente preenchido.
 - Arquivo: `docs/gemini-stl-cervical/12-GEMINI-CODIGO-ATUAL.md` (6 arquivos de código + 4 testes, completos, com as regras de lint).
 - Nada nas telas mudou nesta rodada.
+
+## 12/12/2026 · Os 4 ajustes do Gemini aplicados no dente isolado
+- Dente inteiro do mesmo número (coroa, colo, raiz e canais numa peça só), moldado ponto a ponto ao escaneamento: `src/lib/tooth-fill.ts` (testado) e `AtlasCrownFill.tsx`.
+- Colo fechado: a borda da coroa encosta na raiz seguindo a junção curva; a raiz entra por dentro da coroa.
+- Cervical acastanhada (`#c9a273`) na faixa do colo, mais forte onde a superfície é rugosa; esmalte e lente perolizados.
+- Corte olhando os vizinhos: `cutPlan` em `tooth-contact.ts`; lado com vizinho usa só a superfície do próprio dente, dente terminal fica com a face livre arredondada.
+- Lente do painel do dente nasce do dente preenchido (`createVeneerMesh(..., filledCrown)`).
+- Correção do Gemini: o mapeamento vestibular do atlas estava espelhado; agora vestibular do modelo = vestibular do scan.
+- Testado no escaneamento do Caio: 47, 23 e 11, frente, lado, baixo e Canal; 170 testes.
+- Falta: o STL baixado da lente ainda sai da casca original; aleta lingual no 11 visto de lado.

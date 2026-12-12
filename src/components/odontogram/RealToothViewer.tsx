@@ -54,8 +54,9 @@ function preparedTooth(scan: JawScan, tooth: number, frame: ToothFrame): Prepare
  */
 function windowFor(scan: JawScan, tooth: number, frame: ToothFrame, crownGeometry: ReturnType<typeof finishScanSurface>["geometry"]): MoldWindow {
   const plan = cutPlan(tooth, new Set(scan.bodies.keys()));
-  const extent = robustExtent(crownGeometry.getAttribute("position").array, 0);
-  const centre = (extent[0] + extent[1]) / 2;
+  const positions = crownGeometry.getAttribute("position").array;
+  const rough = robustExtent(positions, 0);
+  const centre = (rough[0] + rough[1]) / 2;
   const side = (neighbour: number | null): number | null => {
     const site = scan.seg.sites.find((entry) => entry.tooth === neighbour);
     if (site === undefined) { return null; }
@@ -66,7 +67,16 @@ function windowFor(scan: JawScan, tooth: number, frame: ToothFrame, crownGeometr
   let mesialSign: 1 | -1 = 1;
   if (mesialOffset !== null) { mesialSign = mesialOffset >= 0 ? 1 : -1; }
   else if (distalOffset !== null) { mesialSign = distalOffset >= 0 ? -1 : 1; }
-  return moldWindow(extent, mesialSign, plan.mesial.contact === "touching", plan.distal.contact === "touching");
+  const mesialTouching = plan.mesial.contact === "touching";
+  const distalTouching = plan.distal.contact === "touching";
+  // Do lado com vizinho, os últimos pontos costumam ser a casca do dente ao lado: corte mais justo.
+  const plusTouching = mesialSign === 1 ? mesialTouching : distalTouching;
+  const minusTouching = mesialSign === 1 ? distalTouching : mesialTouching;
+  const extent: [number, number] = [
+    robustExtent(positions, 0, minusTouching ? 0.07 : 0.02, 0.5)[0],
+    robustExtent(positions, 0, 0.5, plusTouching ? 0.93 : 0.98)[1],
+  ];
+  return moldWindow(extent, mesialSign, mesialTouching, distalTouching);
 }
 
 function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, veneer: veneerId }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {

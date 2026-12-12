@@ -130,16 +130,35 @@ export function moldToScan(
     target[v * 3 + 1] = grid.points[found + 1] ?? py;
     target[v * 3 + 2] = grid.points[found + 2] ?? pz;
   }
+  let shift = new Float32Array(positions.length);
   for (let v = 0; v < count; v += 1) {
     const w = weights[v] ?? 0;
     if (w <= 0) { continue; }
     for (let k = 0; k < 3; k += 1) {
       const p = positions[v * 3 + k] ?? 0;
-      positions[v * 3 + k] = p + ((target[v * 3 + k] ?? p) - p) * w;
+      shift[v * 3 + k] = ((target[v * 3 + k] ?? p) - p) * w;
     }
   }
+  // O deslocamento é suavizado entre vizinhos: um fragmento solto do scan não cria aletas na coroa.
+  for (let pass = 0; pass < SHIFT_SMOOTH_PASSES; pass += 1) { shift = smoothField(shift, neighbours); }
+  for (let i = 0; i < positions.length; i += 1) { positions[i] = (positions[i] ?? 0) + (shift[i] ?? 0); }
   relax(positions, neighbours, moldable, weights, 4);
   return weights;
+}
+
+const SHIFT_SMOOTH_PASSES = 3;
+
+function smoothField(field: Float32Array, neighbours: ReadonlyArray<ReadonlySet<number>>): Float32Array {
+  const out = Float32Array.from(field);
+  neighbours.forEach((adj, v) => {
+    if (adj.size === 0) { return; }
+    for (let k = 0; k < 3; k += 1) {
+      let sum = 0;
+      for (const n of adj) { sum += field[n * 3 + k] ?? 0; }
+      out[v * 3 + k] = 0.5 * (field[v * 3 + k] ?? 0) + 0.5 * (sum / adj.size);
+    }
+  });
+  return out;
 }
 
 /**
@@ -200,9 +219,9 @@ export function surfaceRoughness(normals: ArrayLike<number>, neighbours: Readonl
  * @returns Blend weight towards the cervical tone.
  */
 export function cervicalWeight(heightAboveMargin: number, crownHeight: number, roughness: number): number {
-  const band = Math.max(1, crownHeight * 0.22);
-  if (heightAboveMargin < 0) { return 1 - smoothstep(0, 0.8, -heightAboveMargin); }
-  const fade = 1 - smoothstep(band * 0.35, band, heightAboveMargin);
+  const band = Math.max(1.2, crownHeight * 0.24);
+  if (heightAboveMargin < 0) { return 1 - smoothstep(0.3, 1.8, -heightAboveMargin); }
+  const fade = 1 - smoothstep(band * 0.4, band, heightAboveMargin);
   return fade * (0.6 + 0.4 * clamp01(roughness / 0.08));
 }
 
@@ -237,4 +256,106 @@ export function moldWindow(extent: [number, number], mesialSign: 1 | -1, mesialT
   const plusTouching = mesialSign === 1 ? mesialTouching : distalTouching;
   const minusTouching = mesialSign === 1 ? distalTouching : mesialTouching;
   return { minX: extent[0] - (minusTouching ? tight : free), maxX: extent[1] + (plusTouching ? tight : free) };
+}
+
+/**
+ * Distance from each vertex to the nearest open edge of a surface (the crown's cervical rim).
+ * @param positions - Vertex positions.
+ * @param index - Triangle indices.
+ * @param maxZ - Open edges above this height (thin incisal edges, cusp tips) are not the cervical rim.
+ * @returns Euclidean distance in mm to the closest rim vertex (Infinity when the surface is closed).
+ */
+export function rimDistances(positions: ArrayLike<number>, index: ArrayLike<number>, maxZ = Number.POSITIVE_INFINITY): Float32Array {
+  const uses = new Map<string, number>();
+  for (let i = 0; i < index.length; i += 3) {
+    for (let k = 0; k < 3; k += 1) {
+      const a = index[i + k] ?? 0;
+      const b = index[i + ((k + 1) % 3)] ?? 0;
+      const key = a < b ? `${String(a)}:${String(b)}` : `${String(b)}:${String(a)}`;
+      uses.set(key, (uses.get(key) ?? 0) + 1);
+    }
+  }
+  const rim = new Set<number>();
+  for (const [key, count] of uses) {
+    if (count !== 1) { continue; }
+    for (const part of key.split(":")) {
+      const v = Number(part);
+      if ((positions[v * 3 + 2] ?? 0) <= maxZ) { rim.add(v); }
+    }
+  }
+  const rimList = [...rim];
+  const out = new Float32Array(positions.length / 3).fill(Number.POSITIVE_INFINITY);
+  for (let v = 0; v < out.length; v += 1) {
+    let best = Number.POSITIVE_INFINITY;
+    for (const r of rimList) {
+      const d = ((positions[v * 3] ?? 0) - (positions[r * 3] ?? 0)) ** 2 + ((positions[v * 3 + 1] ?? 0) - (positions[r * 3 + 1] ?? 0)) ** 2 + ((positions[v * 3 + 2] ?? 0) - (positions[r * 3 + 2] ?? 0)) ** 2;
+      if (d < best) { best = d; }
+    }
+    out[v] = Math.sqrt(best);
+  }
+  return out;
+}
+
+/** Rim sits this far outside the root surface and this far below its own height, in mm. */
+export const SEAM_OVERLAP = 0.04;
+export const SEAM_DROP = 0.25;
+
+/**
+ * Closes the cemento-enamel junction: crown vertices near the cervical rim are drawn onto the root's
+ * own surface, fully at the rim and fading out over `band`, so crown and root read as one piece.
+ * The rim follows the curved junction, higher on the proximal faces of anterior teeth.
+ * Mutates `positions`.
+ * @param positions - Crown vertex positions in the tooth frame.
+ * @param normals - Crown vertex normals.
+ * @param root - Root vertex positions near the junction.
+ * @param centre - Point inside the tooth at the junction height.
+ * @param band - Distance in mm from the rim over which the blend fades.
+ * @param rim - Distance of each crown vertex to the cervical rim (rimDistances).
+ * @returns Number of crown vertices moved.
+ */
+export function seamToRoot(positions: Float32Array, normals: ArrayLike<number>, root: ArrayLike<number>, centre: Vec3, band: number, rim: ArrayLike<number>): number {
+  const reach = Math.max(band * 1.5, 1.2);
+  const grid = buildGrid(root, reach, { minX: Number.NEGATIVE_INFINITY, maxX: Number.POSITIVE_INFINITY });
+  let moved = 0;
+  for (let v = 0; v < positions.length / 3; v += 1) {
+    const p: Vec3 = [positions[v * 3] ?? 0, positions[v * 3 + 1] ?? 0, positions[v * 3 + 2] ?? 0];
+    const weight = 1 - smoothstep(0, band, rim[v] ?? Number.POSITIVE_INFINITY);
+    if (weight <= 0) { continue; }
+    const n: Vec3 = [normals[v * 3] ?? 0, normals[v * 3 + 1] ?? 0, 0];
+    const hit = nearestSameSide(grid, p, n, centre, reach * reach);
+    if (hit === null) { continue; }
+    // O contorno encosta na raiz e a borda desce um pouco por fora dela: a junção fica coberta, sem fresta.
+    const rx = (grid.points[hit.index] ?? p[0]) - centre[0];
+    const ry = (grid.points[hit.index + 1] ?? p[1]) - centre[1];
+    const radial = Math.max(Math.hypot(rx, ry), 1e-6);
+    const tx = centre[0] + rx * (1 + SEAM_OVERLAP / radial);
+    const ty = centre[1] + ry * (1 + SEAM_OVERLAP / radial);
+    positions[v * 3] = p[0] + (tx - p[0]) * weight;
+    positions[v * 3 + 1] = p[1] + (ty - p[1]) * weight;
+    positions[v * 3 + 2] = p[2] - SEAM_DROP * weight * weight;
+    moved += 1;
+  }
+  return moved;
+}
+
+/**
+ * Spatial index answering "how far is the nearest point", within `cell` (farther returns Infinity).
+ * @param points - xyz triples.
+ * @param cell - Search radius and grid cell size.
+ * @returns Distance query.
+ */
+export function distanceIndex(points: ArrayLike<number>, cell: number): (p: Vec3) => number {
+  const grid = buildGrid(points, cell, { minX: Number.NEGATIVE_INFINITY, maxX: Number.POSITIVE_INFINITY });
+  return (p: Vec3): number => {
+    const gx = Math.floor(p[0] / cell);
+    const gy = Math.floor(p[1] / cell);
+    const gz = Math.floor(p[2] / cell);
+    let best = Number.POSITIVE_INFINITY;
+    for (const [dx, dy, dz] of OFFSETS) {
+      for (const i of grid.buckets.get(cellKey(gx + dx, gy + dy, gz + dz)) ?? []) {
+        best = Math.min(best, ((grid.points[i] ?? 0) - p[0]) ** 2 + ((grid.points[i + 1] ?? 0) - p[1]) ** 2 + ((grid.points[i + 2] ?? 0) - p[2]) ** 2);
+      }
+    }
+    return Math.sqrt(best);
+  };
 }

@@ -159,3 +159,16 @@ describe("lentes e gengiva a partir do STL", () => {
     expect(new DataView(bytes.buffer).getUint32(80, true)).toBe(1);
   });
 });
+
+describe("lente nascendo do dente preenchido", () => {
+  it("cobre só a face da frente do dente fechado e fica por fora dela", async () => {
+    const { BoxGeometry } = await import("three");
+    const filled = new BoxGeometry(8, 6, 10, 4, 4, 4).translate(0, 0, 5);
+    const mesh = createVeneerMesh(syntheticScan(), 11, 0.4, filled);
+    expect(mesh).not.toBeNull();
+    const ys: Array<number> = [];
+    for (let i = 1; i < (mesh?.positions.length ?? 0); i += 3) { ys.push(mesh?.positions[i] ?? 0); }
+    expect(Math.min(...ys)).toBeGreaterThan(2.9);
+    expect(Math.max(...ys)).toBeGreaterThan(3.3);
+  });
+});

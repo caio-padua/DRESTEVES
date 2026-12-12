@@ -68,3 +68,25 @@ describe("cervical acastanhada", () => {
     expect(cervicalWeight(1, 9, 0.1)).toBeGreaterThan(cervicalWeight(1, 9, 0));
   });
 });
+
+describe("colo fechado entre coroa e raiz", () => {
+  it("a borda da coroa encosta na raiz e o meio da coroa fica onde está", async () => {
+    const { seamToRoot } = await import("@/lib/tooth-fill");
+    const positions = Float32Array.from([0, 3.4, 0, 0, 3.4, 3]);
+    const moved = seamToRoot(positions, [0, 1, 0, 0, 1, 0], [0, 3, 0, 0, 3, 3], [0, 0, 0], 0.9, [0, 3]);
+    expect(moved).toBe(1);
+    expect(positions[1]).toBeCloseTo(3.04);
+    expect(positions[2]).toBeLessThan(0);
+    expect(positions[4]).toBeCloseTo(3.4);
+  });
+});
+
+describe("borda cervical", () => {
+  it("borda aberta no alto (incisal fina) não conta como colo", async () => {
+    const { rimDistances } = await import("@/lib/tooth-fill");
+    const positions = [0, 0, 0, 1, 0, 0, 0, 0, 8];
+    const rim = rimDistances(positions, [0, 1, 2], 4);
+    expect(rim[0]).toBe(0);
+    expect(rim[2]).toBeGreaterThan(7);
+  });
+});

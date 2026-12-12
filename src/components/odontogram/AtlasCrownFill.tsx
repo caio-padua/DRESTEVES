@@ -5,7 +5,8 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, MeshPhysicalMateria
 import type { Object3D } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { PEARL } from "@/lib/tooth-render";
-import { cervicalWeight, moldToScan, surfaceRoughness } from "@/lib/tooth-fill";
+import { cervicalWeight, distanceIndex, robustExtent, moldToScan, rimDistances, seamToRoot, surfaceRoughness } from "@/lib/tooth-fill";
+import { smoothAtlasSurface } from "@/lib/scan-surface-finish";
 import type { MoldWindow } from "@/lib/tooth-fill";
 import { createVeneerMesh, meshGeometry } from "@/lib/scan-restorations";
 import type { JawScan } from "./real-tooth";
@@ -13,7 +14,7 @@ import { toothModelUrl, toothPose } from "./anatomy-assets";
 import { isMesh } from "./anatomy-materials";
 
 /** Cervical tone: exposed root shows slightly brown, enamel and veneer stay pearl. */
-export const CERVICAL_TONE = "#cfae84";
+export const CERVICAL_TONE = "#c9a273";
 
 type Built = { crown: BufferGeometry; root: BufferGeometry | null; canal: BufferGeometry | null };
 
@@ -90,14 +91,14 @@ function welded(soup: Soup, map: (p: Vector3) => void): BufferGeometry | null {
   return geometry;
 }
 
-function paint(geometry: BufferGeometry, crownHeight: number, roughness: Float32Array | null): void {
+function paint(geometry: BufferGeometry, crownHeight: number, roughness: Float32Array | null, heights: Float32Array | null): void {
   const pos = geometry.getAttribute("position");
   const colors = new Float32Array(pos.count * 3);
   const enamel = new Color(PEARL);
   const cervical = new Color(CERVICAL_TONE);
   const mixed = new Color();
   for (let i = 0; i < pos.count; i += 1) {
-    const w = cervicalWeight(pos.getZ(i), crownHeight, roughness?.[i] ?? 0);
+    const w = cervicalWeight(heights?.[i] ?? pos.getZ(i), crownHeight, roughness?.[i] ?? 0);
     mixed.copy(enamel).lerp(cervical, w * 0.85);
     colors[i * 3] = mixed.r; colors[i * 3 + 1] = mixed.g; colors[i * 3 + 2] = mixed.b;
   }
@@ -149,14 +150,14 @@ export function buildAtlasTooth(scene: Object3D, tooth: number, scanGeometry: Bu
   const inner = new Vector3(acx, cej + atlasHeight * 0.3, acz);
 
   const scanPos = scanGeometry.getAttribute("position").array;
-  const extent = (axis: 0 | 1): [number, number] => {
-    const values: Array<number> = [];
-    for (let i = axis; i < scanPos.length; i += 3) { values.push(scanPos[i] ?? 0); }
-    values.sort((a, b) => a - b);
-    return [values[Math.floor((values.length - 1) * 0.03)] ?? 0, values[Math.floor((values.length - 1) * 0.97)] ?? 0];
-  };
-  const [x0, x1] = extent(0);
-  const [y0, y1] = extent(1);
+  const [x0, x1] = robustExtent(scanPos, 0);
+  // Vestíbulo-lingual pelo terço médio da coroa: restos de gengiva no colo não deslocam o dente.
+  const middle: Array<number> = [];
+  for (let i = 0; i < scanPos.length; i += 3) {
+    const z = scanPos[i + 2] ?? 0;
+    if (z > crownHeight * 0.25 && z < crownHeight * 0.75) { middle.push(scanPos[i] ?? 0, scanPos[i + 1] ?? 0, z); }
+  }
+  const [y0, y1] = robustExtent(middle.length >= 30 ? middle : Array.from(scanPos), 1, 0.04, 0.96);
   const sx = (Math.min(x1, window.maxX) - Math.max(x0, window.minX)) / Math.max(maxX - minX, 1e-6);
   const sy = (y1 - y0) / Math.max(maxZ - minZ, 1e-6);
   const sz = crownHeight / atlasHeight;
@@ -170,14 +171,25 @@ export function buildAtlasTooth(scene: Object3D, tooth: number, scanGeometry: Bu
   const canalSoup: Soup = { positions: [], index: [] };
   const edgeA = new Vector3();
   const edgeB = new Vector3();
-  const rootTop = cej + atlasHeight * 0.05;
+  // A raiz sobe por dentro da coroa: nos anteriores a junção é curva e mais alta nas faces proximais.
+  const rootTop = cej + atlasHeight * 0.45;
+  // Face interna do esmalte assenta sobre a dentina coronária; a externa fica afastada dela.
+  const dentin: Array<number> = [];
+  object.traverse((node) => {
+    if (!isMesh(node) || !nameOf(node).startsWith("dentin-coronal")) { return; }
+    const pos = node.geometry.getAttribute("position");
+    for (let i = 0; i < pos.count; i += 1) { v.fromBufferAttribute(pos, i).applyMatrix4(node.matrixWorld); dentin.push(v.x, v.y, v.z); }
+  });
+  const nearDentin = distanceIndex(dentin, atlasHeight * 0.1);
+  const outerThreshold = atlasHeight * 0.05;
   object.traverse((node) => {
     const name = nameOf(node);
     if (name.startsWith("enamel")) {
       append(node, crownSoup, (a, b, c) => {
         const normal = edgeA.subVectors(b, a).cross(edgeB.subVectors(c, a));
-        const mid = new Vector3().add(a).add(b).add(c).divideScalar(3).sub(inner);
-        return normal.dot(mid) > 0;
+        const mid = new Vector3().add(a).add(b).add(c).divideScalar(3);
+        if (dentin.length > 0 && nearDentin([mid.x, mid.y, mid.z]) > outerThreshold) { return true; }
+        return normal.dot(mid.sub(inner)) > 0;
       });
     } else if (hasRadicular ? name.startsWith("dentin-radicular") : name.startsWith("cementum")) {
       append(node, rootSoup, (a, b, c) => Math.min(a.y, b.y, c.y) < rootTop);
@@ -200,13 +212,35 @@ export function buildAtlasTooth(scene: Object3D, tooth: number, scanGeometry: Bu
     centre: [cx, cy, crownHeight * 0.35],
     window,
   });
+  let rootTopZ = Number.NEGATIVE_INFINITY;
+  for (let i = 1; i < rootSoup.positions.length; i += 3) { rootTopZ = Math.max(rootTopZ, ((rootSoup.positions[i] ?? 0) - cej) * sz); }
+  // A raiz entra um pouco na coroa: o colo nunca mostra um vão entre as duas.
+  const lift = Number.isFinite(rootTopZ) ? Math.max(0, 0.45 - rootTopZ) : 0;
+  const weldedRoot = welded(rootSoup, (p) => { toFrame(p); p.z += lift; });
+  const root = weldedRoot === null ? null : smoothAtlasSurface(weldedRoot);
+  weldedRoot?.dispose();
+  let rimHeights: Float32Array | null = null;
+  if (root !== null) {
+    // Colo fechado: a borda da coroa encosta na superfície da própria raiz, sem degrau nem faixa aberta.
+    const rootPos = root.getAttribute("position").array;
+    const index = crown.getIndex();
+    const rim = rimDistances(positions, index === null ? [] : index.array, crownHeight * 0.55);
+    let rimTop = 0;
+    rim.forEach((distance, vertex) => { if (distance === 0) { rimTop = Math.max(rimTop, positions[vertex * 3 + 2] ?? 0); } });
+    const neck: Array<number> = [];
+    for (let i = 0; i < rootPos.length; i += 3) {
+      const z = rootPos[i + 2] ?? 0;
+      if (z > -0.5 && z < rimTop + 0.5) { neck.push(rootPos[i] ?? 0, rootPos[i + 1] ?? 0, z); }
+    }
+    seamToRoot(positions, normals, neck, [cx, cy, 0], 0.9, rim);
+    // A faixa cervical acompanha a junção curva, não um plano reto.
+    rimHeights = rim.map((distance) => (Number.isFinite(distance) ? distance : crownHeight));
+    paint(root, crownHeight, null, null);
+  }
   crown.setAttribute("position", new BufferAttribute(positions, 3));
   crown.computeVertexNormals();
-  paint(crown, crownHeight, surfaceRoughness(crown.getAttribute("normal").array, neighbours));
+  paint(crown, crownHeight, surfaceRoughness(crown.getAttribute("normal").array, neighbours), rimHeights);
   crown.computeBoundingSphere();
-
-  const root = welded(rootSoup, toFrame);
-  if (root !== null) { paint(root, crownHeight, null); }
   const canal = welded(canalSoup, toFrame);
   return { crown, root, canal };
 }
@@ -238,7 +272,7 @@ export function AtlasCrownFill({ scan, tooth, scanGeometry, crownHeight, window,
   const materials = useMemo(() => {
     const see = { transparent: canal, opacity: canal ? 0.34 : 1, depthWrite: !canal };
     return {
-      crown: new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.26, clearcoat: 0.7, clearcoatRoughness: 0.14, sheen: 0.3, side: DoubleSide, ...see }),
+      crown: new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.26, clearcoat: 0.7, clearcoatRoughness: 0.14, sheen: 0.3, ...see }),
       root: new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, ...see }),
       canal: new MeshPhysicalMaterial({ color: new Color("#c23b48"), roughness: 0.35, emissive: new Color("#5a0d14"), emissiveIntensity: 0.4, transparent: true, opacity: 0.9 }),
       veneer: new MeshPhysicalMaterial({ color: PEARL, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, side: DoubleSide }),
