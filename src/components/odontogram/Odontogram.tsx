@@ -346,7 +346,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
 
         <section className={`pax-panel ${presentation ? "hidden" : ""} ${activePanel === "tooth" ? "pax-panel-active" : ""}`} aria-labelledby="col-dente" onPointerDownCapture={() => { setActivePanel("tooth"); }}>
           <div className="pax-head">
-            <h2 id="col-dente" className="pax-plate">{realScan && !realFound ? "2 · Dente de referência" : "2 · Dente"}</h2>
+            <h2 id="col-dente" className="pax-plate">{realScan && !realFound ? "2 · Dente de referência" : "2 · Identificação isolada do dente"}</h2>
             <span className="pax-well pax-num">{tooth === null ? "—" : tooth.id}</span>
             <div className="ml-auto flex gap-1" role="group" aria-label="Passo do giro">
               {steps.map((s) => <button key={s} type="button" aria-pressed={step === s} onClick={() => { setStep(s); }} className={step === s ? "pax-well pax-mini" : "pax-key pax-mini"}>{s}°</button>)}
