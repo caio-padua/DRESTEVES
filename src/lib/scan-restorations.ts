@@ -155,19 +155,46 @@ function boundaryDistances(base: ReadonlyArray<number>, neighbours: ReadonlyArra
 }
 
 /**
+ * @param geometry - Indexed or non-indexed triangles.
+ * @returns A non-indexed copy with positions only (nine numbers per triangle).
+ */
+function nonIndexed(geometry: BufferGeometry): BufferGeometry {
+  const position = geometry.getAttribute("position");
+  const index = geometry.getIndex();
+  const out = new BufferGeometry();
+  if (index === null) {
+    out.setAttribute("position", new BufferAttribute(Float32Array.from(position.array), 3));
+    return out;
+  }
+  const flat = new Float32Array(index.count * 3);
+  for (let i = 0; i < index.count; i += 1) {
+    const v = index.getX(i);
+    flat[i * 3] = position.getX(v);
+    flat[i * 3 + 1] = position.getY(v);
+    flat[i * 3 + 2] = position.getZ(v);
+  }
+  out.setAttribute("position", new BufferAttribute(flat, 3));
+  return out;
+}
+
+/**
  * Builds a closed veneer shell over the facial surface of the original crown.
  * Selects every facial-facing triangle (incisal edge to cervical, no fixed depth
  * cut), smooths normals and bevels the thickness to 0.05 mm at the margins.
  * @param scan - Segmented patient jaw.
  * @param tooth - FDI tooth number.
  * @param thicknessMm - Outer offset in millimetres.
+ * @param filledCrown - Optional filled crown in the tooth frame; the veneer then grows from it.
  * @returns Closed veneer mesh in the tooth frame, or null when unavailable.
  */
-export function createVeneerMesh(scan: JawScan, tooth: number, thicknessMm: number): SolidMesh | null {
+export function createVeneerMesh(scan: JawScan, tooth: number, thicknessMm: number, filledCrown?: BufferGeometry | null): SolidMesh | null {
   if (!Number.isFinite(thicknessMm) || thicknessMm <= 0 || thicknessMm > 2) { return null; }
   const body = scan.bodies.get(tooth);
   if (body === undefined) { return null; }
-  const crown = extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, body.solid.frame);
+  // A lente nasce do dente preenchido quando existe; senão, da superfície original do STL.
+  const crown = filledCrown === undefined || filledCrown === null
+    ? extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, body.solid.frame)
+    : { geometry: nonIndexed(filledCrown) };
   if (crown === null) { return null; }
   const source = crown.geometry.getAttribute("position").array;
   let cx = 0; let cy = 0; let cz = 0;

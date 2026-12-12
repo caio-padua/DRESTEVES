@@ -73,3 +73,32 @@ export function keepAnteriorSide(x: number, cut: number, tooth: number): boolean
   const quadrant = Math.floor(tooth / 10);
   return quadrant === 1 || quadrant === 4 ? x <= cut : x >= cut;
 }
+
+export type ToothSide = "mesial" | "distal";
+export type NeighbourState = { tooth: number | null; contact: "touching" | "none" };
+export type ToothCutPlan = Record<ToothSide, NeighbourState>;
+
+/**
+ * Central incisors meet across the midline: 11↔21 and 31↔41.
+ * @param quadrant - FDI quadrant 1–4.
+ * @returns The quadrant on the other side of the midline.
+ */
+function midline(quadrant: number): number {
+  return quadrant % 2 === 1 ? quadrant + 1 : quadrant - 1;
+}
+
+/**
+ * Plans the mesial and distal boundaries by checking the adjacent FDI teeth. A terminal tooth,
+ * or one next to a gap, gets `contact: "none"` on the free side, so its face stays whole and rounded.
+ * @param tooth - FDI tooth number.
+ * @param present - FDI teeth present in the same jaw.
+ * @returns Neighbour on each side, or none.
+ */
+export function cutPlan(tooth: number, present: ReadonlySet<number>): ToothCutPlan {
+  const quadrant = Math.floor(tooth / 10);
+  const position = tooth % 10;
+  const mesialNeighbour = position === 1 ? midline(quadrant) * 10 + 1 : quadrant * 10 + position - 1;
+  const distalNeighbour = position < 8 ? quadrant * 10 + position + 1 : null;
+  const state = (neighbour: number | null): NeighbourState => (neighbour !== null && present.has(neighbour) ? { tooth: neighbour, contact: "touching" } : { tooth: null, contact: "none" });
+  return { mesial: state(mesialNeighbour), distal: state(distalNeighbour) };
+}

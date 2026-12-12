@@ -18,6 +18,10 @@ import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
 import { createVeneerMesh, meshGeometry, veneerProfile } from "@/lib/scan-restorations";
+import { cutPlan } from "@/lib/tooth-contact";
+import { moldWindow, robustExtent } from "@/lib/tooth-fill";
+import type { MoldWindow } from "@/lib/tooth-fill";
+import { toLocal } from "@/lib/tooth-reconstruction";
 import type { VeneerProfileId } from "@/lib/scan-restorations";
 
 type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; crownOpen: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined; veneer?: VeneerProfileId | undefined };
@@ -40,6 +44,31 @@ function preparedTooth(scan: JawScan, tooth: number, frame: ToothFrame): Prepare
   return result;
 }
 
+/**
+ * Scan points allowed to shape the crown: tight towards a touching neighbour, free on a terminal side.
+ * @param scan - Segmented jaw.
+ * @param tooth - FDI tooth.
+ * @param frame - Tooth frame.
+ * @param crownGeometry - Scan crown in the tooth frame.
+ * @returns Mesiodistal window in the tooth frame.
+ */
+function windowFor(scan: JawScan, tooth: number, frame: ToothFrame, crownGeometry: ReturnType<typeof finishScanSurface>["geometry"]): MoldWindow {
+  const plan = cutPlan(tooth, new Set(scan.bodies.keys()));
+  const extent = robustExtent(crownGeometry.getAttribute("position").array, 0);
+  const centre = (extent[0] + extent[1]) / 2;
+  const side = (neighbour: number | null): number | null => {
+    const site = scan.seg.sites.find((entry) => entry.tooth === neighbour);
+    if (site === undefined) { return null; }
+    return (toLocal(site.position, frame)[0] ?? 0) - centre;
+  };
+  const mesialOffset = side(plan.mesial.tooth);
+  const distalOffset = side(plan.distal.tooth);
+  let mesialSign: 1 | -1 = 1;
+  if (mesialOffset !== null) { mesialSign = mesialOffset >= 0 ? 1 : -1; }
+  else if (distalOffset !== null) { mesialSign = distalOffset >= 0 ? -1 : 1; }
+  return moldWindow(extent, mesialSign, plan.mesial.contact === "touching", plan.distal.contact === "touching");
+}
+
 function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, veneer: veneerId }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
@@ -47,16 +76,13 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
   const prepared = useMemo(() => body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame), [body, scan, tooth]);
   const crown = prepared?.crown ?? null;
   const finish = prepared?.finish ?? null;
-  const bounds = useMemo(() => {
-    if (crown === null) { return null; }
-    crown.geometry.computeBoundingBox();
-    return crown.geometry.boundingBox;
-  }, [crown]);
+  const moldArea = useMemo(() => (body === undefined || finish === null ? null : windowFor(scan, tooth, body.solid.frame, finish.geometry)), [body, finish, scan, tooth]);
+  const filled = !crownOpen && moldArea !== null;
   const veneer = useMemo(() => {
-    if (veneerId === undefined) { return null; }
+    if (veneerId === undefined || filled) { return null; }
     const mesh = createVeneerMesh(scan, tooth, veneerProfile(veneerId).thicknessMm);
     return mesh === null ? null : meshGeometry(mesh);
-  }, [scan, tooth, veneerId]);
+  }, [scan, tooth, veneerId, filled]);
   useEffect(() => () => { veneer?.dispose(); }, [veneer]);
   useEffect(() => {
     capture.current = {
@@ -80,13 +106,18 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group position={[-crown.axis[0], -crown.axis[1], (shownRoot - crown.height) / 2]}>
-          <mesh geometry={finish.geometry} renderOrder={2}>
-            <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal || crownOpen} opacity={canal ? 0.42 : implantCrownOpacity(crownOpen)} depthWrite={!canal && !crownOpen} />
-          </mesh>
-          {bounds === null || crownOpen ? null : <Suspense fallback={null}><AtlasCrownFill tooth={tooth} bounds={bounds} canal={canal} /></Suspense>}
+          {filled && moldArea !== null ? (
+            <Suspense fallback={<mesh geometry={finish.geometry}><meshPhysicalMaterial color={PEARL} roughness={0.3} side={DoubleSide} /></mesh>}>
+              <AtlasCrownFill scan={scan} tooth={tooth} scanGeometry={finish.geometry} crownHeight={crown.height} window={moldArea} canal={canal} showRoot={implant === undefined} veneerMm={veneerId === undefined ? undefined : veneerProfile(veneerId).thicknessMm} />
+            </Suspense>
+          ) : (
+            <mesh geometry={finish.geometry} renderOrder={2}>
+              <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal || crownOpen} opacity={canal ? 0.42 : implantCrownOpacity(crownOpen)} depthWrite={!canal && !crownOpen} />
+            </mesh>
+          )}
           {veneer === null ? null : <mesh geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
           {implant === undefined
-            ? <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>
+            ? (filled ? null : <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>)
             : <group position={[crown.axis[0], crown.axis[1], 0]} rotation={[Math.PI / 2, 0, 0]}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} /></group>}
         </group>
       </group>
