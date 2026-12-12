@@ -150,6 +150,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 ### Falta (ainda em construção aqui)
 - Pontes direto na arcada real; comparação antes e depois sincronizada.
+- Substituir a arcada básica por anatomia premium comprada: aguarda pacote licenciado com dentes individualizados, raízes, gengiva, ossos, nervos, artérias e veias. Pesquisa de 12/12 encontrou Zygote 3D Teeth and Nerves como candidato profissional, não como compra aprovada: US$ 1.625 anunciados, vasos/inervação descritos apenas para quatro dentes inferiores, separação dos 32 dentes e licença de distribuição no aplicativo ainda não confirmadas.
 
 ## 8. Histórico
 
@@ -212,3 +213,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Falta: aleta lingual no 11 visto de lado.
 
 - 12/12/2026 · Implantes posteriores na arcada básica refeitos: assentamento pela junção cemento-esmalte do próprio dente, plataforma 2 mm abaixo, perfil de emergência até o contorno da gengiva.
+- 12/12/2026 · Pesquisa de arcada premium solicitada pelo Caio, sem repetir o modelo de US$ 50 rejeitado. Candidato profissional: https://www.zygote.com/poly-models/3d-human-teeth/3d-teeth-and-nerves (US$ 1.625 anunciados; raízes, gengiva e grupos anatômicos; rede neurovascular descrita em quatro dentes inferiores). O fornecedor oferece integração em software, mas escopo e licença precisam de proposta específica: https://www.zygote.com/contact. Nenhum anúncio pesquisado foi confirmado como atendendo todos os requisitos. Nenhuma compra, importação ou troca de modelo realizada.
