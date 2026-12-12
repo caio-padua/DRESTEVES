@@ -94,6 +94,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - `exam-center.md` · central privada de exames
 - `paxmed-treatment-plan.md` · plano de tratamento, preços e pagamentos
 - `paxmed-smile-payment.md` · cobrança das simulações (recebedor PaxMed Odonto)
+- `gemini-stl-cervical/` · pacote para o Gemini: histórico dos pedidos, conceitos (cervical), diagnóstico e solução final do STL aprimorado
 
 ## 6. Decisões do Caio (valem para tudo)
 
@@ -174,3 +175,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-12 | Esclarecimento técnico confirmado no código e nos quatro prints: lentes, isolamento da gengiva, recorte e identificação dos dentes usam cálculos geométricos determinísticos; a IA atual somente edita as sete imagens e não reconstrói o STL. O modelo 3D aprimorado por IA continua sendo requisito futuro, não recurso já implementado. Nenhum código alterado nesta rodada. |
 | 2026-12-12 | Ordem confirmada pelo Caio: primeiro aprimorar o STL malfeito (uma vez, créditos do sistema), depois delimitar dente, cervical e gengiva, e só então extrair lentes, gengiva e dentes. Registro de requisito, sem código nesta rodada. |
 | 2026-12-12 | Requisito do Caio: a IA precisa receber a definição de cervical (faixa entre o fim da gengiva e o início do dente, onde a superfície muda e o escaneamento borra). Ordem: aprimorar → identificar dentes → delimitar cervical/gengiva/dente → extrair dente inteiro preenchido com inserção simulada → lentes fina/média/grossa e implante. Registro de requisito, sem código nesta rodada. |
+| 2026-12-12 | Pacote para o Gemini em `docs/gemini-stl-cervical/`: últimos 5 pedidos com as palavras do Caio, o que foi feito, erros, conceitos-base e solução final (STL aprimorado → 4 classes esmalte/cervical/gengiva/base → dente fechado → lentes cobrindo a cervical). Cervical redefinida pelo Caio: raiz exposta por retração da gengiva; a lente cobre coroa + cervical. Sem código nesta rodada. |
