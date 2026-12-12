@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BufferAttribute, BufferGeometry, Matrix4 } from "three";
-import { aestheticCutMm, binaryStl, createVeneerMesh, extractGingivaPositions, gingivaCutFaces, measureScanCrown, veneerProfile } from "@/lib/scan-restorations";
+import { aestheticCutMm, binaryStl, createVeneerMesh, veneerThicknessAt, extractGingivaPositions, gingivaCutFaces, measureScanCrown, veneerProfile } from "@/lib/scan-restorations";
 import type { ToothFrame, ToothSolid } from "@/lib/tooth-reconstruction";
 import type { JawScan, ToothBody } from "@/components/odontogram/real-tooth";
 
@@ -64,6 +64,16 @@ describe("lentes e gengiva a partir do STL", () => {
     expect(aestheticCutMm({ ...measure, widthMm: 6.4 })).toBe(0);
   });
 
+  it("afina a lente até 0,05 mm na margem e mantém a espessura no corpo", () => {
+    expect(veneerThicknessAt(0.2, 0)).toBeCloseTo(0.05, 5);
+    expect(veneerThicknessAt(0.6, 0)).toBeCloseTo(0.05, 5);
+    expect(veneerThicknessAt(0.4, 0.8)).toBeCloseTo(0.4, 5);
+    expect(veneerThicknessAt(0.6, 3)).toBeCloseTo(0.6, 5);
+    const middle = veneerThicknessAt(0.4, 0.4);
+    expect(middle).toBeGreaterThan(0.05);
+    expect(middle).toBeLessThan(0.4);
+  });
+
   it("cria uma casca fechada com face interna original e espessura externa exata", () => {
     const mesh = createVeneerMesh(syntheticScan(), 11, 0.2);
     expect(mesh).not.toBeNull();
@@ -72,7 +82,7 @@ describe("lentes e gengiva a partir do STL", () => {
     expect(vertices).toBe(8);
     expect(mesh.index.length / 3).toBe(12);
     const outerY = mesh.positions[4 * 3 + 1];
-    expect(outerY).toBeCloseTo(2.2, 5);
+    expect(outerY).toBeCloseTo(2.05, 5);
     const edgeUses = new Map<string, number>();
     for (let i = 0; i < mesh.index.length; i += 3) {
       const face = [mesh.index[i] ?? 0, mesh.index[i + 1] ?? 0, mesh.index[i + 2] ?? 0];

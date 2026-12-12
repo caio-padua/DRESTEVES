@@ -181,3 +181,8 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 ## 12/12/2026 · Pacote para o ChatGPT
 - Criado docs/gemini-stl-cervical/09-ORQUESTRACAO-CHATGPT.md (dor, solução, papéis das LLMs, mapa do código).
 - Site publicado em drbrunoesteves.com.br.
+
+## 12/12/2026 · Revisão do Gemini aplicada (passo 4: lentes)
+- createVeneerMesh: removido o corte fixo de 52%; seleciona toda face voltada para a frente (normal vestibular > 0,15), da borda incisal à cervical.
+- Normais suavizadas (3 passes) e borda em bisel: espessura cai até 0,05 mm nos últimos 0,8 mm da margem cervical e proximal.
+- Pendentes da revisão: 4 classes (cervical/base), dente-modelo ajustado antes do corte, corte com vizinhos, cor acastanhada da cervical.

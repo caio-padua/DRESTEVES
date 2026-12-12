@@ -111,10 +111,53 @@ function largestFaceComponent(faces: Array<OrientedFace>): Array<OrientedFace> {
   });
 }
 
+/** Facial faces: outward normal pointing to the buccal side of the tooth frame. */
+const FACIAL_NORMAL_MIN = 0.15;
+const NORMAL_SMOOTH_PASSES = 3;
+/** Bevel width and edge thickness in millimetres: the veneer seals the cervical without a step. */
+export const VENEER_TAPER_MM = 0.8;
+export const VENEER_EDGE_MM = 0.05;
+
+/**
+ * Veneer thickness at a given distance from its margin (cervical or proximal edge).
+ * @param thicknessMm - Body thickness of the chosen profile.
+ * @param marginDistanceMm - Surface distance to the nearest open edge.
+ * @returns Local thickness, smoothly rising from the edge value to the body value.
+ */
+export function veneerThicknessAt(thicknessMm: number, marginDistanceMm: number): number {
+  const edge = Math.min(VENEER_EDGE_MM, thicknessMm);
+  const t = Math.min(1, Math.max(0, marginDistanceMm / VENEER_TAPER_MM));
+  const eased = t * t * (3 - 2 * t);
+  return edge + (thicknessMm - edge) * eased;
+}
+
+function boundaryDistances(base: ReadonlyArray<number>, neighbours: ReadonlyArray<Set<number>>, edgeCount: ReadonlyMap<string, number>): Array<number> {
+  const count = base.length / 3;
+  const distance = Array.from({ length: count }, () => Number.POSITIVE_INFINITY);
+  const queue: Array<number> = [];
+  for (const [key, uses] of edgeCount) {
+    if (uses !== 1) { continue; }
+    for (const part of key.split(":")) {
+      const index = Number(part);
+      if (distance[index] !== 0) { distance[index] = 0; queue.push(index); }
+    }
+  }
+  const length = (a: number, b: number): number => Math.hypot((base[a * 3] ?? 0) - (base[b * 3] ?? 0), (base[a * 3 + 1] ?? 0) - (base[b * 3 + 1] ?? 0), (base[a * 3 + 2] ?? 0) - (base[b * 3 + 2] ?? 0));
+  for (let head = 0; head < queue.length; head += 1) {
+    const current = queue[head];
+    if (current === undefined) { continue; }
+    for (const next of neighbours[current] ?? []) {
+      const candidate = (distance[current] ?? 0) + length(current, next);
+      if (candidate < (distance[next] ?? Number.POSITIVE_INFINITY)) { distance[next] = candidate; queue.push(next); }
+    }
+  }
+  return distance.map((value) => (Number.isFinite(value) ? value : VENEER_TAPER_MM));
+}
+
 /**
  * Builds a closed veneer shell over the facial surface of the original crown.
- * Inner vertices are unchanged STL coordinates; outer vertices move only along
- * the surface normal by the chosen thickness in millimetres.
+ * Selects every facial-facing triangle (incisal edge to cervical, no fixed depth
+ * cut), smooths normals and bevels the thickness to 0.05 mm at the margins.
  * @param scan - Segmented patient jaw.
  * @param tooth - FDI tooth number.
  * @param thicknessMm - Outer offset in millimetres.
@@ -127,17 +170,20 @@ export function createVeneerMesh(scan: JawScan, tooth: number, thicknessMm: numb
   const crown = extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, body.solid.frame);
   if (crown === null) { return null; }
   const source = crown.geometry.getAttribute("position").array;
-  let minY = Number.POSITIVE_INFINITY;
-  let maxY = Number.NEGATIVE_INFINITY;
-  for (let i = 1; i < source.length; i += 3) {
-    minY = Math.min(minY, source[i] ?? 0);
-    maxY = Math.max(maxY, source[i] ?? 0);
-  }
-  const facialLimit = minY + (maxY - minY) * 0.52;
+  let cx = 0; let cy = 0; let cz = 0;
+  for (let i = 0; i < source.length; i += 3) { cx += source[i] ?? 0; cy += source[i + 1] ?? 0; cz += source[i + 2] ?? 0; }
+  const vertexTotal = Math.max(1, source.length / 3);
+  cx /= vertexTotal; cy /= vertexTotal; cz /= vertexTotal;
   const selected: Array<[number, number, number]> = [];
   for (let i = 0; i < source.length; i += 9) {
-    const meanY = ((source[i + 1] ?? 0) + (source[i + 4] ?? 0) + (source[i + 7] ?? 0)) / 3;
-    if (meanY >= facialLimit) { selected.push([i / 3, i / 3 + 1, i / 3 + 2]); }
+    const ax = source[i] ?? 0; const ay = source[i + 1] ?? 0; const az = source[i + 2] ?? 0;
+    const ux = (source[i + 3] ?? 0) - ax; const uy = (source[i + 4] ?? 0) - ay; const uz = (source[i + 5] ?? 0) - az;
+    const vx = (source[i + 6] ?? 0) - ax; const vy = (source[i + 7] ?? 0) - ay; const vz = (source[i + 8] ?? 0) - az;
+    const nx = uy * vz - uz * vy; const ny = uz * vx - ux * vz; const nz = ux * vy - uy * vx;
+    const length = Math.hypot(nx, ny, nz);
+    const mx = ax + (ux + vx) / 3 - cx; const my = ay + (uy + vy) / 3 - cy; const mz = az + (uz + vz) / 3 - cz;
+    const outward = nx * mx + ny * my + nz * mz < 0 ? -1 : 1;
+    if (length > 1e-12 && (outward * ny) / length > FACIAL_NORMAL_MIN) { selected.push([i / 3, i / 3 + 1, i / 3 + 2]); }
   }
   crown.geometry.dispose();
   if (selected.length === 0) { return null; }
@@ -205,16 +251,39 @@ export function createVeneerMesh(scan: JawScan, tooth: number, thicknessMm: numb
   normalSums = compactNormals;
 
   const count = base.length / 3;
+  const neighbours: Array<Set<number>> = Array.from({ length: count }, () => new Set<number>());
+  const edgeCount = new Map<string, number>();
+  for (const face of faces) {
+    for (const [a, b] of [[face.a, face.b], [face.b, face.c], [face.c, face.a]] as const) {
+      neighbours[a]?.add(b); neighbours[b]?.add(a);
+      const key = a < b ? `${String(a)}:${String(b)}` : `${String(b)}:${String(a)}`;
+      edgeCount.set(key, (edgeCount.get(key) ?? 0) + 1);
+    }
+  }
+  let smooth: Array<[number, number, number]> = normalSums.map((sum) => {
+    const length = Math.hypot(sum[0], sum[1], sum[2]);
+    return length < 1e-12 ? [0, 1, 0] : [sum[0] / length, sum[1] / length, sum[2] / length];
+  });
+  const smoothPass = (current: ReadonlyArray<[number, number, number]>): Array<[number, number, number]> => current.map((normal, i) => {
+      const total: [number, number, number] = [normal[0], normal[1], normal[2]];
+      for (const next of neighbours[i] ?? []) {
+        const other = current[next];
+        if (other !== undefined) { total[0] += other[0]; total[1] += other[1]; total[2] += other[2]; }
+      }
+      const length = Math.hypot(total[0], total[1], total[2]);
+      return length < 1e-12 ? normal : [total[0] / length, total[1] / length, total[2] / length];
+    });
+  for (let pass = 0; pass < NORMAL_SMOOTH_PASSES; pass += 1) { smooth = smoothPass(smooth); }
+  const margin = boundaryDistances(base, neighbours, edgeCount);
   const positions = new Float32Array(count * 6);
   positions.set(base, 0);
   for (let i = 0; i < count; i++) {
-    const sum = normalSums[i] ?? [0, 1, 0];
-    const normal = new Vector3(sum[0], sum[1], sum[2]);
-    if (normal.lengthSq() < 1e-12) { normal.set(0, 1, 0); } else { normal.normalize(); }
-    if (normal.y < 0) { normal.negate(); }
-    positions[(i + count) * 3] = (base[i * 3] ?? 0) + normal.x * thicknessMm;
-    positions[(i + count) * 3 + 1] = (base[i * 3 + 1] ?? 0) + normal.y * thicknessMm;
-    positions[(i + count) * 3 + 2] = (base[i * 3 + 2] ?? 0) + normal.z * thicknessMm;
+    const normal = smooth[i] ?? [0, 1, 0];
+    const sign = normal[1] < 0 ? -1 : 1;
+    const local = veneerThicknessAt(thicknessMm, margin[i] ?? 0);
+    positions[(i + count) * 3] = (base[i * 3] ?? 0) + sign * normal[0] * local;
+    positions[(i + count) * 3 + 1] = (base[i * 3 + 1] ?? 0) + sign * normal[1] * local;
+    positions[(i + count) * 3 + 2] = (base[i * 3 + 2] ?? 0) + sign * normal[2] * local;
   }
 
   const indices: Array<number> = [];
