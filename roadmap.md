@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Melhorar a arcada básica com superfícies lisas, gengiva e estruturas nervosas de referência, sem aparência quadriculada
+- [x] Refazer o encontro coroa–implante pela margem gengival e perfil de emergência, com botão Coroa fechada/Coroa vazada; validar clinicamente e testar nos dois painéis
 - [x] Fazer arcada e dente isolado responderem somente ao botão direito, rodinha e setas do painel ativo, sem giro automático nem inércia; testar na arcada básica e real
 - [x] Entregar ao Replit um documento com os caminhos e o código completo da arcada 3D, inspetor do dente, implantes e encaixe da raiz, depois da validação final
 - [x] Refazer o implante do zero, com backup da versão anterior no banco, coroa original preservada, conexão interna e arcadas independentes; comparar antes/depois no computador e celular

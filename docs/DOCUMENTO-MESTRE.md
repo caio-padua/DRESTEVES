@@ -102,6 +102,8 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Arcada: 7 fotos pintadas pela IA (frente, direita e esquerda em 45° e 90°, oclusal superior e inferior).
 - Dente isolado: 10 vistas (8 ao redor a cada 45°, topo da coroa, ponta da raiz).
 - Implante: um só grupo. Com o modo ligado, dois cliques põem e dois cliques tiram. Sem "Tudo implante" nem "Recolocar todos".
+- Coroa do implante: fechada ou vazada; contorno anatômico curvo e perfil de emergência na gengiva, sem corte reto. Gengiva opaca, salvo quando Raízes é acionado.
+- Arcada básica: versão atual Dental Scope/BodyParts3D, dentes lisos e nervos âmbar de referência em Estruturas; nervos não são medidos do paciente. Créditos em `docs/anatomy-credits.md`.
 - Moldura no painel ativo.
 - Achados e anotações por dente e por data, com comparação entre avaliações.
 - Recursos pagos não usam a palavra "IA" na tela: "Recursos simples" e "Recursos adicionais". Pagador: Paciente (PIX) ou Clínica (PIX ou crédito). Recebedor: PaxMed Odonto.
@@ -148,3 +150,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 - 2026-12-12: arcada básica esconde a raiz natural do dente com implante (corte no colo); implante com acabamento metálico renderizado (roscas arredondadas, mais detalhe).
 | 2026-12-12 | Controles dos painéis 1 e 2 refeitos: clique ativa a moldura, botão direito segue o arraste nos dois eixos, setas mudam giro/inclinação e rodinha aproxima. Removidos giro automático, giro livre com botão esquerdo e toda inércia de rotação; regras em `src/lib/viewer-navigation.ts`, com testes. |
+| 2026-12-12 | Arcada básica atualizada para Dental Scope/BodyParts3D v2: raízes lisas, gengiva aprimorada e nervos orais âmbar de referência (Z-Anatomy). Implante sem corte plano: ImplantCrown preserva esmalte/dentina e a margem curva; gengiva opaca; botões Coroa fechada/vazada e parafuso interno. Referências clínicas e licenças em `anatomy-credits.md`; inspeção visual nos dois painéis. |

@@ -36,6 +36,24 @@ export function implantXray(implants: Readonly<Record<number, PlacedImplant>>, j
   return Object.keys(implants).some((key) => implantJaw(Number(key)) === jaw);
 }
 
+/**
+ * Closed crowns hide their internal connection; open crowns use a fixed translucent value.
+ * @param open - Whether Coroa vazada is selected.
+ * @returns One for closed crowns or 0.24 for open crowns.
+ */
+export function implantCrownOpacity(open: boolean): number {
+  return open ? 0.24 : 1;
+}
+
+/**
+ * Placing an implant never makes the gingiva transparent automatically; only Raízes does that.
+ * @param manual - Whether the dentist explicitly selected Raízes.
+ * @returns Whether gingival tissue is transparent.
+ */
+export function implantGingivaXray(manual: boolean): boolean {
+  return manual;
+}
+
 export type ImplantConnection = {
   fixtureBottom: number;
   fixtureTop: number;

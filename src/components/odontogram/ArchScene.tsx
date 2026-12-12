@@ -3,15 +3,17 @@ import type { ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
-import { Box3, Color, Group, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
+import { Box3, Color, Group, MathUtils, Quaternion, Vector3 } from "three";
 import type { MeshPhysicalMaterial, Object3D } from "three";
 import { coreModelUrl, extractionOf, toothSite } from "./anatomy-assets";
-import { implantXray } from "@/lib/implant-placement";
+import { implantGingivaXray, implantXray } from "@/lib/implant-placement";
 import { crownSize } from "@/lib/implants";
 import type { PlacedImplant } from "@/lib/implants";
 import { Implant3D } from "./Implant3D";
 import { bone, enamel, gingiva, isMesh, makeSeeThrough } from "./anatomy-materials";
 import { AnatomicTooth } from "./AnatomicTooth";
+import { ArchNerves } from "./ArchNerves";
+import { ImplantCrown } from "./ImplantCrown";
 import { Finish, StudioLights } from "./scene-parts";
 
 export type ArchProps = {
@@ -33,11 +35,10 @@ export type ArchProps = {
   /** Dentes retirados: o alvéolo fica vazio mesmo com a boca fechada. */
   extracted: ReadonlyArray<number>;
   implants: Readonly<Record<number, PlacedImplant>>;
+  crownOpen: boolean;
 };
 
-export type Structures = { gingiva: boolean; bone: boolean; sinus: boolean };
-
-type RootCut = { value: number };
+export type Structures = { gingiva: boolean; bone: boolean; sinus: boolean; nerves: boolean };
 
 type Landmark = { name: string; jaw: "upper" | "lower"; at: Vector3 };
 
@@ -45,8 +46,8 @@ type Rig = {
   upper: Group;
   lower: Group;
   hinge: Vector3;
-  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; cervical: Vector3; axis: Vector3; unitsPerMm: number; cut: RootCut }>;
-  tissue: Array<{ material: MeshPhysicalMaterial; jaw: "upper" | "lower" }>;
+  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; cervical: Vector3; axis: Vector3; unitsPerMm: number }>;
+  tissue: Array<{ material: MeshPhysicalMaterial; jaw: "upper" | "lower"; kind: "gingiva" | "bone" }>;
   gingiva: Array<Object3D>;
   bone: Array<Object3D>;
   sinus: Array<Object3D>;
@@ -97,36 +98,6 @@ function toothIdOf(object: Object3D | null): number | null {
   return null;
 }
 
-/**
- * Hides the natural root of an implanted tooth in the shader: fragments apical to the cervical plane
- * (in model space) are discarded, so the crown stays intact and the fixture takes the root's place.
- * @param node - Tooth node from the core model.
- * @param material - The tooth's own enamel material.
- * @param cervical - Cervical point in model space.
- * @param axis - Tooth long axis pointing to the crown.
- * @returns Uniform switch: 1 hides the root, 0 shows the whole tooth.
- */
-function rootCut(node: Object3D, material: MeshPhysicalMaterial, cervical: Vector3, axis: Vector3): RootCut {
-  const cut: RootCut = { value: 0 };
-  let matrix = new Matrix4();
-  let found = false;
-  node.traverse((child) => { if (!found && isMesh(child)) { matrix = child.matrixWorld.clone(); found = true; } });
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms["uCut"] = cut;
-    shader.uniforms["uRigMatrix"] = { value: matrix };
-    shader.uniforms["uCervical"] = { value: cervical };
-    shader.uniforms["uAxis"] = { value: axis };
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nuniform mat4 uRigMatrix;\nvarying vec3 vRig;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRig = (uRigMatrix * vec4(position, 1.0)).xyz;");
-    shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", "#include <common>\nuniform float uCut;\nuniform vec3 uCervical;\nuniform vec3 uAxis;\nvarying vec3 vRig;")
-      .replace("void main() {", "void main() {\n  if (uCut > 0.5 && dot(vRig - uCervical, uAxis) < 0.0) { discard; }");
-  };
-  material.customProgramCacheKey = (): string => "root-cut";
-  return cut;
-}
-
 function buildRig(scene: Object3D): Rig {
   const root = scene.clone(true);
   root.updateMatrixWorld(true);
@@ -147,7 +118,7 @@ function buildRig(scene: Object3D): Rig {
     if (id !== null) { dentition.expandByObject(node); }
     let material: MeshPhysicalMaterial;
     if (id === null) { (name.startsWith("gingiva") ? gingivaNodes : name.startsWith("maxillary-sinus") ? sinusNodes : boneNodes).push(node); }
-    if (id !== null) { material = enamel(false); } else if (name.startsWith("gingiva")) { material = gingiva(); tissue.push({ material, jaw: isLower ? "lower" : "upper" }); } else { material = bone(); tissue.push({ material, jaw: isLower ? "lower" : "upper" }); }
+    if (id !== null) { material = enamel(false); } else if (name.startsWith("gingiva")) { material = gingiva(); tissue.push({ material, jaw: isLower ? "lower" : "upper", kind: "gingiva" }); } else { material = bone(); tissue.push({ material, jaw: isLower ? "lower" : "upper", kind: "bone" }); }
     node.traverse((child) => { if (isMesh(child)) { child.material = material; } });
     (isLower ? lower : upper).add(node);
     if (id !== null) {
@@ -161,8 +132,7 @@ function buildRig(scene: Object3D): Rig {
       const cervical = apex !== null && site !== null
         ? apex.clone().addScaledVector(axis, site.rootMm * unitsPerMm)
         : site?.origin.clone() ?? new Vector3();
-      const cut = rootCut(node, material, cervical, axis);
-      teeth.set(id, { node, material, rest: node.position.clone(), cervical, axis, unitsPerMm, cut });
+      teeth.set(id, { node, material, rest: node.position.clone(), cervical, axis, unitsPerMm });
     }
   }
   // Dobradiça no plano oclusal atrás dos molares: as arcadas abrem como um livro.
@@ -191,15 +161,19 @@ function Jaws(props: ArchProps): ReactNode {
       entry.material.color = new Color(props.dimmed(id) ? "#77767c" : "#f7f3ea");
       entry.material.emissive = new Color(tint ?? "#000000");
       entry.material.emissiveIntensity = tint === null ? 0 : 0.45;
-      entry.cut.value = props.implants[id] === undefined ? 0 : 1;
-      entry.node.visible = (props.selected !== id || props.implants[id]?.crown === true) && !props.extracted.includes(id);
+      entry.node.visible = props.implants[id] === undefined && props.selected !== id && !props.extracted.includes(id);
     }
   });
-  useEffect(() => { for (const entry of rig.tissue) { makeSeeThrough(entry.material, implantXray(props.implants, entry.jaw, props.xray), 0.2); } }, [rig, props.xray, props.implants]);
+  useEffect(() => {
+    for (const entry of rig.tissue) {
+      const transparent = entry.kind === "bone" ? implantXray(props.implants, entry.jaw, props.xray) : implantGingivaXray(props.xray);
+      makeSeeThrough(entry.material, transparent, entry.kind === "bone" ? 0.18 : 0.32);
+    }
+  }, [rig, props.xray, props.implants]);
 
   useEffect(() => {
-    for (const n of rig.gingiva) { n.visible = props.structures.gingiva; }
-    for (const n of rig.bone) { n.visible = props.structures.bone; }
+    for (const n of rig.gingiva) { n.visible = props.structures.gingiva && !props.structures.nerves; }
+    for (const n of rig.bone) { n.visible = props.structures.bone && !props.structures.nerves; }
     for (const n of rig.sinus) { n.visible = props.structures.sinus; }
   }, [rig, props.structures]);
 
@@ -221,15 +195,15 @@ function Jaws(props: ArchProps): ReactNode {
   };
   return (
     <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]} onClick={click} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = toothIdOf(e.object) === null ? "" : "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>
-      <primitive object={rig.upper}>{props.landmarks ? <Markers rig={rig} jaw="upper" onHover={props.onHoverLandmark} /> : null}<Implants rig={rig} upper implants={props.implants} /></primitive>
-      <primitive object={rig.lower}>{props.landmarks ? <Markers rig={rig} jaw="lower" onHover={props.onHoverLandmark} /> : null}<Implants rig={rig} upper={false} implants={props.implants} /></primitive>
+      <primitive object={rig.upper}>{props.landmarks ? <Markers rig={rig} jaw="upper" onHover={props.onHoverLandmark} /> : null}<Implants rig={rig} upper implants={props.implants} extracted={props.extracted} crownOpen={props.crownOpen} />{props.structures.nerves ? <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]}><ArchNerves upper /></group> : null}</primitive>
+      <primitive object={rig.lower}>{props.landmarks ? <Markers rig={rig} jaw="lower" onHover={props.onHoverLandmark} /> : null}<Implants rig={rig} upper={false} implants={props.implants} extracted={props.extracted} crownOpen={props.crownOpen} />{props.structures.nerves ? <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]}><ArchNerves upper={false} /></group> : null}</primitive>
     </group>
   );
 }
 
 const UP = new Vector3(0, 1, 0);
 
-function Implants({ rig, upper, implants }: { rig: Rig; upper: boolean; implants: Readonly<Record<number, PlacedImplant>> }): ReactNode {
+function Implants({ rig, upper, implants, extracted, crownOpen }: { rig: Rig; upper: boolean; implants: Readonly<Record<number, PlacedImplant>>; extracted: ReadonlyArray<number>; crownOpen: boolean }): ReactNode {
   return Object.entries(implants).map(([key, implant]) => {
     const id = Number(key);
     if ((id < 30) !== upper) { return null; }
@@ -239,7 +213,10 @@ function Implants({ rig, upper, implants }: { rig: Rig; upper: boolean; implants
     const cervical = entry.cervical.clone().sub(rig.hinge);
     const turn = new Quaternion().setFromUnitVectors(UP, entry.axis);
     const side = site.origin.x > rig.hinge.x ? 1 : -1;
-    return <group key={id} name={`tooth-${String(id)}`} position={cervical} quaternion={turn} scale={entry.unitsPerMm}><Implant3D implant={implant} tooth={id} side={side} /></group>;
+    return <group key={id}>
+      {implant.crown && !extracted.includes(id) ? <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]}><ImplantCrown id={id} open={crownOpen} /></group> : null}
+      <group name={`tooth-${String(id)}`} position={cervical} quaternion={turn} scale={entry.unitsPerMm}><Implant3D implant={implant} tooth={id} side={side} /></group>
+    </group>;
   });
 }
 
@@ -279,7 +256,7 @@ export default function ArchScene(props: ArchProps): ReactNode {
       <StudioLights />
       <Suspense fallback={null}>
         <Turntable yaw={props.yaw} pitch={props.pitch}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>
-        {props.selected === null || props.implants[props.selected]?.crown === true ? null : <Lifted key={props.selected} id={props.selected} onClose={() => { props.onSelect(null); }} reducedMotion={props.reducedMotion} />}
+        {props.selected === null || props.implants[props.selected] !== undefined ? null : <Lifted key={props.selected} id={props.selected} onClose={() => { props.onSelect(null); }} reducedMotion={props.reducedMotion} />}
       </Suspense>
       <OrbitControls key={props.resetKey} enablePan={false} enableRotate={false} enableDamping={false} minDistance={10} maxDistance={45} zoomSpeed={0.8} />
       <Finish />

@@ -8,12 +8,12 @@ import { isMesh, layer, makeSeeThrough } from "./anatomy-materials";
 import { Implant3D } from "./Implant3D";
 import { crownSize } from "@/lib/implants";
 import type { PlacedImplant } from "@/lib/implants";
-import { implantSide } from "@/lib/implant-placement";
+import { implantCrownOpacity, implantSide } from "@/lib/implant-placement";
 
 const isRootPart = (name: string): boolean => name.startsWith("cementum") || name.startsWith("dentin-radicular") || name.startsWith("pulp") || name.startsWith("canal");
 
 // Dente anatômico real (esmalte, dentina, cemento, polpa e canais) em pose de atlas.
-export function AnatomicTooth({ id, layers, scale, implant }: { id: number; layers: boolean; scale: number; implant?: PlacedImplant | undefined }): ReactNode {
+export function AnatomicTooth({ id, layers, scale, implant, crownOpen = false }: { id: number; layers: boolean; scale: number; implant?: PlacedImplant | undefined; crownOpen?: boolean }): ReactNode {
   const url = toothModelUrl(id) ?? "";
   const gltf = useGLTF(url);
   const withImplant = implant !== undefined;
@@ -43,10 +43,10 @@ export function AnatomicTooth({ id, layers, scale, implant }: { id: number; laye
   }, [gltf, id, withImplant]);
   useEffect(() => {
     for (const { name, material } of materials) {
-      if (name.startsWith("enamel") || name.startsWith("cementum")) { makeSeeThrough(material, layers, 0.22); }
-      if (name.startsWith("dentin")) { makeSeeThrough(material, layers, 0.45); }
+      if (name.startsWith("enamel") || name.startsWith("cementum")) { makeSeeThrough(material, layers || crownOpen, crownOpen ? implantCrownOpacity(true) : 0.22); }
+      if (name.startsWith("dentin")) { makeSeeThrough(material, layers || crownOpen, crownOpen ? 0.2 : 0.45); }
     }
-  }, [materials, layers]);
+  }, [materials, layers, crownOpen]);
   useEffect(() => () => { for (const { material } of materials) { material.dispose(); } }, [materials]);
   return <group scale={scale}>
     <primitive object={object} />

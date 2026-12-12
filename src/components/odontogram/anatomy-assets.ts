@@ -1,11 +1,13 @@
-import core from "@/assets/anatomy/dental-core.glb.asset.json";
+import core from "@/assets/models/dental-core-v2.glb.asset.json";
+import neurovascular from "@/assets/models/dental-neurovascular.glb.asset.json";
 import frames from "@/lib/tooth-frames.json";
 import { Matrix4, Vector3 } from "three";
 
 type AssetPointer = { url: string };
-const toothAssets = import.meta.glob<AssetPointer>("../../assets/anatomy/tooth-*.glb.asset.json", { eager: true, import: "default" });
+const toothAssets = import.meta.glob<AssetPointer>("../../assets/anatomy-v2/tooth-*.glb.asset.json", { eager: true, import: "default" });
 
 export const coreModelUrl: string = core.url;
+export const neurovascularModelUrl: string = neurovascular.url;
 
 export function toothModelUrl(id: number): string | null {
   const entry = Object.entries(toothAssets).find(([path]) => path.endsWith(`tooth-${String(id)}.glb.asset.json`));

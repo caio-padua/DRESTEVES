@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractionAfterImplant, implantConnection, implantJaw, implantSide, implantXray } from "@/lib/implant-placement";
+import { extractionAfterImplant, implantConnection, implantCrownOpacity, implantGingivaXray, implantJaw, implantSide, implantXray } from "@/lib/implant-placement";
 
 const implant = { type: "conico", material: "ti4", crown: true };
 
@@ -42,6 +42,18 @@ describe("colocação do implante sem deformar a arcada", () => {
   it("o botão Raízes continua valendo para as duas arcadas", () => {
     expect(implantXray({}, "upper", true)).toBe(true);
     expect(implantXray({}, "lower", true)).toBe(true);
+  });
+});
+
+describe("coroa e gengiva na emergência do implante", () => {
+  it("a coroa fechada é opaca e a vazada usa 24% de opacidade", () => {
+    expect(implantCrownOpacity(false)).toBe(1);
+    expect(implantCrownOpacity(true)).toBe(0.24);
+  });
+
+  it("colocar implante não torna a gengiva transparente automaticamente", () => {
+    expect(implantGingivaXray(false)).toBe(false);
+    expect(implantGingivaXray(true)).toBe(true);
   });
 });
 

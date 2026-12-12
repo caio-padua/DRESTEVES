@@ -19,13 +19,17 @@ export function bone(): MeshPhysicalMaterial {
 }
 
 export function gingiva(): MeshPhysicalMaterial {
-  return new MeshPhysicalMaterial({ color: new Color("#c86a70"), roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.25, sheen: 1, sheenColor: new Color("#ffc2bd"), sheenRoughness: 0.4, side: DoubleSide });
+  return new MeshPhysicalMaterial({ color: new Color("#c9767d"), roughness: 0.3, clearcoat: 0.62, clearcoatRoughness: 0.22, sheen: 1, sheenColor: new Color("#ffc2bd"), sheenRoughness: 0.4, transmission: 0.06, thickness: 0.45, attenuationColor: new Color("#e89aa0"), attenuationDistance: 0.8, side: DoubleSide });
+}
+
+export function nerve(): MeshPhysicalMaterial {
+  return new MeshPhysicalMaterial({ color: new Color("#e7b45a"), roughness: 0.32, clearcoat: 0.5, clearcoatRoughness: 0.2, emissive: new Color("#5b350c"), emissiveIntensity: 0.24, sheen: 0.5, sheenColor: new Color("#ffe0a0") });
 }
 
 export function layer(name: string): MeshPhysicalMaterial | null {
   if (name.startsWith("enamel")) { return enamel(true); }
   if (name.startsWith("dentin")) { return new MeshPhysicalMaterial({ color: new Color("#ecd8a6"), roughness: 0.45, clearcoat: 0.2 }); }
-  if (name.startsWith("cementum")) { return new MeshPhysicalMaterial({ color: new Color("#dcc28c"), roughness: 0.55, clearcoat: 0.3 }); }
+  if (name.startsWith("cementum")) { return new MeshPhysicalMaterial({ color: new Color("#e9e2d3"), roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.24 }); }
   if (name.startsWith("pulp") || name.startsWith("canal")) { return new MeshPhysicalMaterial({ color: new Color("#c23b48"), roughness: 0.4, emissive: new Color("#5a0d14"), emissiveIntensity: 0.4 }); }
   return null;
 }
