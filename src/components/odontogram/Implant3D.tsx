@@ -32,8 +32,8 @@ function fixtureProfile(form: string, diameter: number, length: number): Array<V
 
 /**
  * Only the fixture and its internal connection are drawn. The patient's/atlas crown is rendered
- * separately and is never replaced or scaled here. Only the bone fixture has x-ray visibility;
- * the connection uses normal depth testing and cannot appear in front of the crown or gingiva.
+ * separately and is never replaced or scaled here. All parts use normal depth testing: the fixture shows
+ * only through the transparent tissue of the implanted jaw and never in front of the crown.
  * @param props - Chosen implant, FDI tooth and side for tilted fixtures.
  * @returns The fixture and its internal connection, without a generated crown.
  */
@@ -52,14 +52,14 @@ export function Implant3D(props: ImplantProps): ReactNode {
   const abutmentHeight = connection.abutmentTop;
   return (
     <group name={`implant-${String(tooth)}`}>
-      <group name="implant-fixture" rotation={[0, 0, tilt]} renderOrder={2}>
+      <group name="implant-fixture" rotation={[0, 0, tilt]}>
         {type.form === "subperiosteo" ? (
           <>
-            <mesh position={[0, -1.5, 0]}><cylinderGeometry args={[1.2, 1.5, 3, 24]} /><meshStandardMaterial {...surface} depthTest={false} /></mesh>
-            {[-2.5, 2.5].map((x) => <group key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}><mesh rotation={[0, 0, Math.PI]}><torusGeometry args={[4, 0.4, 12, 32, Math.PI]} /><meshStandardMaterial {...surface} depthTest={false} /></mesh></group>)}
-            <mesh position={[0, -0.2, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.4, 0.4, 5.8, 12]} /><meshStandardMaterial {...surface} depthTest={false} /></mesh>
+            <mesh position={[0, -1.5, 0]}><cylinderGeometry args={[1.2, 1.5, 3, 24]} /><meshStandardMaterial {...surface} /></mesh>
+            {[-2.5, 2.5].map((x) => <group key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}><mesh rotation={[0, 0, Math.PI]}><torusGeometry args={[4, 0.4, 12, 32, Math.PI]} /><meshStandardMaterial {...surface} /></mesh></group>)}
+            <mesh position={[0, -0.2, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.4, 0.4, 5.8, 12]} /><meshStandardMaterial {...surface} /></mesh>
           </>
-        ) : <mesh geometry={fixture}><meshStandardMaterial {...surface} depthTest={false} /></mesh>}
+        ) : <mesh geometry={fixture}><meshStandardMaterial {...surface} /></mesh>}
       </group>
       <mesh name="implant-connection" position={[0, abutmentHeight / 2, 0]}>
         <cylinderGeometry args={[type.diameter * 0.28, type.diameter * 0.4, abutmentHeight, 32]} />

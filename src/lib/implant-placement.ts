@@ -63,3 +63,12 @@ export function implantConnection(tooth: number, typeId: string): ImplantConnect
     crownHeight,
   };
 }
+
+/**
+ * @param tooth - FDI tooth number.
+ * @returns Tilt direction for angled fixtures: patient's right quadrants (1, 4) tilt to -1.
+ */
+export function implantSide(tooth: number): number {
+  const quadrant = Math.floor(tooth / 10);
+  return quadrant === 1 || quadrant === 4 ? -1 : 1;
+}

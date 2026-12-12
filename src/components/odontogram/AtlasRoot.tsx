@@ -93,7 +93,7 @@ export function AtlasRoot(props: Props): ReactNode {
   });
   useEffect(() => () => { for (const m of fitted.mats) { m.dispose(); } }, [fitted]);
   // Atlas tem coroa em +Y; o referencial do dente tem coroa em +Z.
-  return <group position={[axis[0], axis[1], -0.35]} rotation={[Math.PI / 2, 0, 0]} scale={fitted.scale}>
+  return <group position={[axis[0], axis[1], 0.15]} rotation={[Math.PI / 2, 0, 0]} scale={fitted.scale}>
     <group position={[0, -fitted.cej, 0]}><group ref={holder}><primitive object={fitted.object} /></group></group>
   </group>;
 }

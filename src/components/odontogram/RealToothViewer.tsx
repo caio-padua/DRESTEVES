@@ -4,19 +4,22 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useServerFn } from "@tanstack/react-start";
 import { DoubleSide, MathUtils } from "three";
 import type { Group } from "three";
+import { implantSide } from "@/lib/implant-placement";
 import { AtlasRoot } from "./AtlasRoot";
+import { Implant3D } from "./Implant3D";
+import type { PlacedImplant } from "@/lib/implants";
 import { extractScanCrown } from "@/lib/scan-crown";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
 
-type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; token?: string | null };
+type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
 
-function Spin({ scan, tooth, yaw, pitch, reducedMotion, canal, frozen, capture }: Props & { canal: boolean; frozen: boolean; capture: { current: Capture | null } }): ReactNode {
+function Spin({ scan, tooth, yaw, pitch, reducedMotion, implant, canal, frozen, capture }: Props & { canal: boolean; frozen: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
@@ -56,7 +59,9 @@ function Spin({ scan, tooth, yaw, pitch, reducedMotion, canal, frozen, capture }
           <mesh geometry={crown.geometry} renderOrder={2}>
             <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal} opacity={canal ? 0.42 : 1} depthWrite={!canal} />
           </mesh>
-          <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>
+          {implant === undefined
+            ? <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>
+            : <group position={[crown.axis[0], crown.axis[1], 0]} rotation={[Math.PI / 2, 0, 0]}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} /></group>}
         </group>
       </group>
     </group>

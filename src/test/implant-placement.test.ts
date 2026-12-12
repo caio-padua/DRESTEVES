@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractionAfterImplant, implantConnection, implantJaw, implantXray } from "@/lib/implant-placement";
+import { extractionAfterImplant, implantConnection, implantJaw, implantSide, implantXray } from "@/lib/implant-placement";
 
 const implant = { type: "conico", material: "ti4", crown: true };
 
@@ -42,5 +42,14 @@ describe("colocação do implante sem deformar a arcada", () => {
   it("o botão Raízes continua valendo para as duas arcadas", () => {
     expect(implantXray({}, "upper", true)).toBe(true);
     expect(implantXray({}, "lower", true)).toBe(true);
+  });
+});
+
+describe("implantSide", () => {
+  it("inclina para lados opostos à direita e à esquerda do paciente", () => {
+    expect(implantSide(16)).toBe(-1);
+    expect(implantSide(46)).toBe(-1);
+    expect(implantSide(26)).toBe(1);
+    expect(implantSide(36)).toBe(1);
   });
 });
