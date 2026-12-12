@@ -294,7 +294,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const shown = filter === null ? phases : phases.filter((p) => p.level === filter);
 
   return (
-    <main className="pax-console min-h-screen px-3 py-4 sm:px-6">
+    <main className="pax-console pax-light min-h-screen px-3 py-4 sm:px-6">
       <header className="mx-auto flex max-w-[1500px] items-center gap-3">
         <Link to="/clinica/avaliacao" className="pax-key" aria-label="Voltar à avaliação clínica"><ArrowLeft size={15} /></Link>
         <h1 className="pax-title text-2xl sm:text-3xl">Odontograma 3D</h1>

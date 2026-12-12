@@ -573,3 +573,29 @@
 .pax-swatch { display: grid; place-items: center; min-height: 2.4rem; border-radius: 6px; border: 1px solid rgb(255 255 255 / .14); font-size: .6rem; font-weight: 600; letter-spacing: .06em; color: #10203a; }
 .pax-swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--pax-gold); }
 .pax-swatch:disabled { opacity: .4; }
+
+/* Gemini-inspired light clinical skin for the 3D odontogram: screen chrome only, 3D materials untouched. */
+.pax-console.pax-light {
+  --pax-navy: #2f3a4a; --pax-navy-deep: #1f2733; --pax-gold: #5f9e8f; --pax-gold-soft: #e3f0ec; --pax-ink: #1f2733; --pax-muted: #6b7280;
+  --pax-line: #e6e1d8; --pax-card: #ffffff; --pax-soft: #f4f1ea;
+  color: var(--pax-ink);
+  background: #f7f5f0;
+}
+.pax-light .pax-title { background: none; color: var(--pax-ink); font-family: Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: 0; }
+.pax-light .pax-name, .pax-light .pax-num { font-family: Inter, system-ui, sans-serif; }
+.pax-light .pax-panel { border: 1px solid var(--pax-line); background: var(--pax-card); border-radius: 10px; box-shadow: 0 1px 2px rgb(31 39 51 / .05), 0 8px 24px -16px rgb(31 39 51 / .18); }
+.pax-light .pax-panel-active { border-color: var(--pax-gold); box-shadow: 0 0 0 2px rgb(95 158 143 / .35), 0 8px 24px -16px rgb(31 39 51 / .2); }
+.pax-light .pax-plate { color: var(--pax-ink); background: transparent; box-shadow: none; padding: 0; letter-spacing: .08em; font-weight: 700; }
+.pax-light .pax-key, .pax-light .pax-well { color: var(--pax-ink); border: 1px solid var(--pax-line); border-left-width: 1px; border-radius: 8px; letter-spacing: .01em; font-size: .74rem; }
+.pax-light .pax-key { background: var(--pax-card); box-shadow: 0 1px 2px rgb(31 39 51 / .06); }
+.pax-light .pax-key:hover:not(:disabled) { background: var(--pax-soft); box-shadow: 0 0 0 1px rgb(95 158 143 / .45); }
+.pax-light .pax-key:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 3px rgb(31 39 51 / .15); }
+.pax-light .pax-key[aria-pressed="true"], .pax-light .pax-well { background: var(--pax-gold-soft); color: #24584c; border-color: rgb(95 158 143 / .5); box-shadow: inset 0 1px 2px rgb(31 39 51 / .08); }
+.pax-light .pax-primary { color: #fff; background: var(--pax-gold); border-color: var(--pax-gold); letter-spacing: .02em; text-transform: none; box-shadow: 0 1px 2px rgb(31 39 51 / .12); }
+.pax-light .pax-danger { color: #b42318; border-left-color: #e5484d; }
+.pax-light .pax-stage { background: radial-gradient(80% 70% at 50% 40%, #ffffff, #f1ede5); box-shadow: inset 0 0 0 1px var(--pax-line); border-radius: 8px; }
+.pax-light .pax-field, .pax-light .pax-row { color: var(--pax-ink); background: var(--pax-card); border: 1px solid var(--pax-line); box-shadow: none; }
+.pax-light .pax-menu { background: var(--pax-card); border: 1px solid var(--pax-line); box-shadow: 0 14px 28px -12px rgb(31 39 51 / .25); }
+.pax-light .pax-label { color: #3f6f63; }
+.pax-light .pax-landmark { color: #fff; border-color: #fff; box-shadow: 0 2px 6px rgb(31 39 51 / .3); }
+.pax-light .pax-swatch { border-color: var(--pax-line); }

@@ -154,7 +154,7 @@ export function ArchPaint(props: Props): ReactNode {
       {ready ? <button type="button" className="pax-key" aria-pressed={show3d} onClick={() => { setShow3d(!show3d); }}>{show3d ? "Ver fotos" : "Ver 3D"}</button> : null}
       {ready ? <button type="button" className="pax-key" onClick={() => { setShow3d(true); props.onPlanVeneers(); }}>Criar lentes</button> : null}
       </div>
-      {error === null ? null : <p role="alert" className="m-0 max-w-full rounded-md bg-[#0b1630]/95 px-3 py-2 text-center text-xs">{error}</p>}
+      {error === null ? null : <p role="alert" className="m-0 max-w-full rounded-md bg-[#f7f5f0]/95 px-3 py-2 text-center text-xs">{error}</p>}
     </div>
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-20 grid gap-1" onPointerDown={(e) => { e.stopPropagation(); }}>
       {ready && !show3d ? <div className="flex flex-wrap justify-center gap-1" role="radiogroup" aria-label="Vista clínica">

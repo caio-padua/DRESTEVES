@@ -1,6 +1,6 @@
 - Anatomy comes from the current Dental Scope processing of BodyParts3D (CC BY-SA 2.1 JP, credit shown on the page): dental-core-v2.glb (maxilla, mandible, gingiva, 32 teeth) and per-tooth layered GLBs in anatomy-v2 as Lovable assets; oral nerve paths come from Z-Anatomy (CC BY-SA 4.0), fitted by Dental Scope, and are reference anatomy rather than patient measurements. Tooth frames stay in src/lib/tooth-frames.json. Why: smooth real bone, tooth and nerve shapes instead of ridged or drawn ones.
 - Jaws open around a hinge on the occlusal plane behind the molars; the viewer poses each tooth crown up, buccal facing the camera.
-- Use the Paxter skin (.pax-* navy/gold, square 6px corners, saliente/côncavo, controls never move or relabel) from the Manager's skill-layout-paxter. Why: PaxMed internal tools share the Manager look.
+- Odontogram uses .pax-console.pax-light (Gemini-style light clinical chrome over the .pax-* classes; controls never move or relabel); the 3D anatomy, scan and painted images keep their own materials. Why: owner chose the Gemini screen look without touching dental imagery.
 - Findings stay in memory until PaxMed provides a chart endpoint.
 - Arch and isolated-tooth panels: click selects the panel; right-drag follows the pointer immediately on both axes, arrows rotate the focused panel, and the wheel zooms. No auto-rotation, damping or residual inertia. Arch landmarks are computed from mesh extremes in ArchScene. Why: owner-specified direct handling.
 

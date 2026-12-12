@@ -186,3 +186,6 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - createVeneerMesh: removido o corte fixo de 52%; seleciona toda face voltada para a frente (normal vestibular > 0,15), da borda incisal à cervical.
 - Normais suavizadas (3 passes) e borda em bisel: espessura cai até 0,05 mm nos últimos 0,8 mm da margem cervical e proximal.
 - Pendentes da revisão: 4 classes (cervical/base), dente-modelo ajustado antes do corte, corte com vizinhos, cor acastanhada da cervical.
+
+## 12/12/2026 · Visual claro no padrão do Gemini
+- Odontograma com tema claro (.pax-light): fundo creme, cartões brancos, destaque verde-água. Nenhum botão removido; arcada, dentes e fotos pintadas sem mudança.
