@@ -59,7 +59,8 @@ export function measureScanCrown(scan: JawScan, tooth: number): CrownMeasurement
     maxY = Math.max(maxY, y);
   }
   crown.geometry.dispose();
-  const widthMm = site.width > 0 ? site.width : maxX - minX;
+  const measuredWidth = maxX - minX;
+  const widthMm = measuredWidth > 0 ? measuredWidth : site.width;
   const heightMm = crown.height;
   return {
     tooth,

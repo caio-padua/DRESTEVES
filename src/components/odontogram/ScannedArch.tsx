@@ -20,6 +20,7 @@ import { reconstructArch } from "@/lib/tooth-reconstruction";
 import type { Group } from "three";
 import { createVeneerMesh, gingivaCutFaces, meshGeometry } from "@/lib/scan-restorations";
 import type { TissueView, VeneerProfileId } from "@/lib/scan-restorations";
+import { hierarchyVisible } from "@/lib/scan-capture";
 import type { ScanMaskCaptureRef } from "@/lib/scan-capture";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { examFileUrl, listExams } from "@/lib/exams.functions";
@@ -111,7 +112,7 @@ function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, xr
   }, [geometry, seg, hiddenKey, marking, tissueView, cutFaces]);
   useEffect(() => {
     const mesh = ref.current;
-    const source = mesh === null || seg === null ? null : { geometry: mesh.geometry, matrixWorld: mesh.matrixWorld, updateWorldMatrix: mesh.updateWorldMatrix.bind(mesh), faceTooth: seg.faceTooth };
+    const source = mesh === null || seg === null ? null : { geometry: mesh.geometry, matrixWorld: mesh.matrixWorld, updateWorldMatrix: mesh.updateWorldMatrix.bind(mesh), isVisible: () => hierarchyVisible(ref.current), faceTooth: seg.faceTooth };
     if (source !== null && captureRef !== undefined) { captureRef.sources.set(jaw, source); }
     return () => { if (source !== null && captureRef !== undefined && captureRef.sources.get(jaw) === source) { captureRef.sources.delete(jaw); } };
   }, [geometry, seg, jaw, captureRef]);
@@ -262,7 +263,7 @@ function MaskCapture({ captureRef }: { captureRef: ScanMaskCaptureRef | undefine
       const disposables: Array<{ geometry: BufferGeometry; material: MeshBasicMaterial }> = [];
       for (const jaw of ["upper", "lower"]) {
         const source = captureRef.sources.get(jaw);
-        if (source === undefined) { continue; }
+        if (source === undefined || !source.isVisible()) { continue; }
         source.updateWorldMatrix(true, false);
         const geometry = source.geometry.clone();
         const colors = new Float32Array(geometry.getAttribute("position").count * 3);

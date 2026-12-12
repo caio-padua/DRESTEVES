@@ -46,6 +46,60 @@ describe("acabamento da coroa escaneada", () => {
     finished.geometry.dispose();
   });
 
+  it("solda vértices mesmo quando o STL já trouxe normais diferentes por triângulo", () => {
+    const source = geometryFromTriangles([
+      -1, -1, 0, 1, -1, 0, 0, 0, 2,
+      1, -1, 0, 1, 1, 0, 0, 0, 2,
+    ]);
+    source.computeVertexNormals();
+    const finished = finishScanSurface(source);
+    expect(finished.sourceTriangles).toBe(2);
+    expect(finished.geometry.getAttribute("position").count).toBe(4);
+    expect(finished.geometry.getIndex()).not.toBeNull();
+    source.dispose();
+    finished.geometry.dispose();
+  });
+
+  it("não fecha um contorno dobrado com um remendo esticado", () => {
+    const source = geometryFromTriangles([
+      0, 0, 0, 1, 0, 0, 0, 1, 0,
+      1, 0, 0, 1, 1, 2, 0, 1, 0,
+    ]);
+    source.computeVertexNormals();
+    const finished = finishScanSurface(source);
+    expect(finished.patchedTriangles).toBe(0);
+    source.dispose();
+    finished.geometry.dispose();
+  });
+
+  it("não apaga um escaneamento fragmentado sem uma superfície principal", () => {
+    const values = Array.from({ length: 100 }, (_, index) => [index * 3, 0, 0, index * 3 + 1, 0, 0, index * 3, 1, 0]).flat();
+    const source = geometryFromTriangles(values);
+    source.computeVertexNormals();
+    const finished = finishScanSurface(source);
+    expect(finished.sourceTriangles).toBe(100);
+    expect(finished.removedTriangles).toBe(0);
+    source.dispose();
+    finished.geometry.dispose();
+  });
+
+  it("remove somente um fragmento minúsculo desconectado de uma coroa maior", () => {
+    const values: Array<number> = [];
+    for (let y = 0; y < 10; y += 1) {
+      for (let x = 0; x < 10; x += 1) {
+        values.push(x, y, 0, x + 1, y, 0, x + 1, y + 1, 0, x, y, 0, x + 1, y + 1, 0, x, y + 1, 0);
+      }
+    }
+    values.push(30, 30, 0, 31, 30, 0, 30, 31, 0);
+    const source = geometryFromTriangles(values);
+    source.computeVertexNormals();
+    const finished = finishScanSurface(source);
+    expect(finished.sourceTriangles).toBe(201);
+    expect(finished.removedTriangles).toBe(1);
+    source.dispose();
+    finished.geometry.dispose();
+  });
+
   it("não duplica um triângulo isolado já existente", () => {
     const source = geometryFromTriangles([0, 0, 0, 1, 0, 0, 0, 1, 0]);
     const finished = finishScanSurface(source);

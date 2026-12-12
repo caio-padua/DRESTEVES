@@ -1,5 +1,6 @@
 import { GINGIVA } from "@/lib/scan-marking";
 import { crownSize } from "@/lib/implants";
+import { anteriorContactCut, keepAnteriorSide } from "@/lib/tooth-contact";
 
 /** Upper or lower arch of a surface scan. */
 export type ArchJaw = "upper" | "lower";
@@ -362,6 +363,39 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
       volume: volumeRef === 0 ? 0 : (heightRatio.get(tooth) ?? 0) / volumeRef,
     });
   }
+  // Nos anteriores, um rebaixo incisal profundo fecha o contato sem impor largura ao paciente.
+  let contactCuts = 0;
+  let widthCuts = 0;
+  for (const site of sites) {
+    const local = (faces.get(site.tooth) ?? []).map((face) => {
+      const dx = (centroids[face * 3] ?? 0) - site.position[0];
+      const dy = (centroids[face * 3 + 1] ?? 0) - site.position[1];
+      const dz = (centroids[face * 3 + 2] ?? 0) - site.position[2];
+      const sine = Math.sin(site.theta);
+      const cosine = Math.cos(site.theta);
+      return {
+        face,
+        x: jaw === "upper" ? -dx * sine + dy * cosine : dx * sine - dy * cosine,
+        z: jaw === "upper" ? -dz : dz,
+      };
+    });
+    const cut = anteriorContactCut(local, site.tooth);
+    let rejected = cut === null ? [] : local.filter((point) => !keepAnteriorSide(point.x, cut, site.tooth));
+    if (cut === null && site.width > 0) {
+      const xs = local.map((point) => point.x);
+      const measuredSpan = Math.max(...xs) - Math.min(...xs);
+      if (measuredSpan > site.width * 1.12) {
+        const half = site.width / 2;
+        const outside = local.filter((point) => Math.abs(point.x) > half);
+        if (outside.length <= local.length * 0.45) { rejected = outside; }
+      }
+    }
+    if (rejected.length === 0) { continue; }
+    for (const point of rejected) { faceTooth[point.face] = 0; }
+    unassigned += rejected.length;
+    if (cut === null) { widthCuts += 1; } else { contactCuts += 1; }
+  }
+
   const expected = [qa, qb].flatMap((q) => [1, 2, 3, 4, 5, 6, 7].map((p) => q * 10 + p));
   const missing = expected.filter((t) => !faces.has(t));
 
@@ -384,7 +418,7 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
     missing,
     stages: [
       { name: "Proposta", detail: `${String(firstPresent.size)} dentes pelos vãos entre coroas` },
-      { name: "Validação", detail: `Escala ${scale.toFixed(2)} · ${String(moved)} limites corrigidos` },
+      { name: "Validação", detail: `Escala ${scale.toFixed(2)} · ${String(moved)} limites corrigidos · ${String(contactCuts)} contatos · ${String(widthCuts)} larguras` },
       { name: "Auditoria", detail: `${String(sites.length)} dentes · nota ${String(score)}` },
     ],
     audit: { score, approved, issues },

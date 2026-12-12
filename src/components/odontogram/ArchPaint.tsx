@@ -145,13 +145,16 @@ export function ArchPaint(props: Props): ReactNode {
   const total = CLINICAL_VIEWS.length;
   return <div className="pointer-events-none z-10">
     {image === null ? null : <img src={image} alt={`Arcada pintada · ${CLINICAL_VIEWS[current]?.label ?? ""}`} className="pointer-events-none absolute inset-0 z-10 h-full w-full bg-[#0b1630] object-contain" />}
-    <div className="pointer-events-auto absolute right-2 top-2 z-20 flex flex-wrap justify-end gap-2" onPointerDown={(e) => { e.stopPropagation(); }}>
+    <div className="pointer-events-auto absolute inset-x-2 top-2 z-20 grid justify-items-end gap-2" onPointerDown={(e) => { e.stopPropagation(); }}>
+      <div className="flex flex-wrap justify-end gap-2">
       <div className="flex gap-1" role="radiogroup" aria-label="Quem paga">
         {(["Paciente", "Clínica"] as const).map((p) => <button key={p} type="button" role="radio" aria-checked={payer === p} className={payer === p ? "pax-well" : "pax-key"} onClick={() => { setPayer(p); }}>{p}</button>)}
       </div>
       <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" disabled={progress !== null || done === total} onClick={() => { void generate(); }}>{progress === null ? (done === total ? "Fotos prontas" : ready ? `Continuar · faltam ${String(total - done)}` : `Pintar ${String(total)} fotos`) : `Pintando ${String(progress)}/${String(total)}…`}</button>
       {ready ? <button type="button" className="pax-key" aria-pressed={show3d} onClick={() => { setShow3d(!show3d); }}>{show3d ? "Ver fotos" : "Ver 3D"}</button> : null}
       {ready ? <button type="button" className="pax-key" onClick={() => { setShow3d(true); props.onPlanVeneers(); }}>Criar lentes</button> : null}
+      </div>
+      {error === null ? null : <p role="alert" className="m-0 max-w-full rounded-md bg-[#0b1630]/95 px-3 py-2 text-center text-xs">{error}</p>}
     </div>
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-20 grid gap-1" onPointerDown={(e) => { e.stopPropagation(); }}>
       {ready && !show3d ? <div className="flex flex-wrap justify-center gap-1" role="radiogroup" aria-label="Vista clínica">
@@ -167,6 +170,5 @@ export function ArchPaint(props: Props): ReactNode {
       </div>
       {!ready && progress === null ? <p className="text-center text-xs">Esta combinação ainda não foi pintada</p> : null}
     </div>
-    {error === null ? null : <p role="alert" className="absolute inset-x-2 top-14 z-20 text-center text-xs">{error}</p>}
   </div>;
 }

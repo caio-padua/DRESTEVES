@@ -10,16 +10,22 @@
 - **Lentes**: Resina 0,6 mm, Porcelana 0,4 mm ou Ultrafina 0,2 mm.
 - Criar nos dentes visíveis ou alternar cada FDI.
 - Baixar a gengiva de cada arcada ou cada lente em STL binário.
+- A gengiva exportada preserva a superfície original aberta; impressão exige espessamento e preparo específico.
+- A lente exportada é uma casca fechada, mas ainda exige revisão de encaixe e fabricação.
 - A impressão direta continua dependendo da impressora e do programa de preparação.
 
 ## Delimitação antes da pintura
 
 - `toothSegmentation` identifica a margem gengival e os dentes por FDI nos triângulos originais.
+- Nos anteriores, um contato incisal profundo separa a faixa do dente vizinho sem aplicar largura fixa.
+- Nos demais dentes, uma faixa acima de 112% da largura medida na própria arcada é revista; sulcos oclusais não viram contatos.
+- A auditoria mantém visível o percentual de superfície sem dono para revisão clínica.
 - A captura da pintura produz duas imagens com a mesma câmera e o mesmo enquadramento:
   - fotografia da arcada;
   - mapa com uma cor por dente e gengiva cinza.
 - O formulário exige `photo` e `segmentation`.
 - A chamada de edição envia as duas imagens.
+- Nas vistas oclusais, a máscara ignora objetos ocultos e contém somente a arcada fotografada.
 - O prompt proíbe apagar contatos mesial/distal, unir dentes ou pintar gengiva como dente.
 - As medidas vêm dos vértices do STL, nunca da foto pintada.
 
@@ -55,11 +61,14 @@ Arquivo principal: `src/lib/scan-restorations.ts`.
 
 ## Validação em 12/12/2026
 
-- Suíte completa, tipos e regras do projeto.
-- Escaneamento fornecido pelo usuário, copiado para espaços privados de teste.
+- 155 testes em 33 arquivos, tipos, regras do projeto e compilação aprovados.
+- Escaneamento fornecido pelo usuário em um único espaço privado, com sete arquivos originais; a duplicata antiga foi removida.
+- 31 dentes delimitados. A auditoria superior informou nota 84 e 10% de superfície sem dono; a revisão clínica permanece visível.
 - Gengiva isolada e proposta do dente 11 alterada de 2,0 para 2,1 mm.
-- STL da gengiva superior: 101.127 triângulos.
-- Lente ultrafina do dente 11: 12.040 triângulos e zero arestas irregulares após soldagem por coordenadas.
-- Download da lente e da gengiva verificado no navegador.
-- Celular 390 × 844 sem overflow horizontal.
+- STL da gengiva superior: 101.127 triângulos, superfície original aberta.
+- Lente ultrafina do dente 11: 9.696 triângulos e zero arestas irregulares após a nova delimitação.
+- Downloads, implante com coroa vazada, remoção do implante e arraste com botão direito verificados no navegador.
+- Celular 390 × 844 sem overflow horizontal e sem sobreposição entre o erro de pintura e os botões.
+- A máscara oclusal superior coincidiu com a foto e excluiu a arcada inferior.
 - A solicitação de pintura foi interceptada antes do servidor: continha foto e segmentação; nenhuma imagem paga foi gerada.
+- No Chromium por software, a captura com todas as lentes é mais lenta; foto e máscara foram validadas também em uma página limpa.

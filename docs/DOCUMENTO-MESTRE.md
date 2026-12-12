@@ -112,6 +112,13 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - A simulação não precisa de aviso de "simulação". Defeitos reais do escaneamento são sinalizados para o dentista, não apagados.
 - Antes da pintura, a arcada envia também a máscara automática por dente. Gengiva pode ser isolada; lentes têm Resina 0,6 mm, Porcelana 0,4 mm e Ultrafina 0,2 mm, medidas por FDI e STL individual. Recorte estético é revisto pelo dentista; sondagem define o limite cirúrgico.
 
+### Benefício clínico e receita honesta
+- Um STL reúne revisão da arcada, dentes isolados, medidas, gengiva, lentes, implantes e exportações.
+- O dentista revisa limites e condutas; o sistema não decide o tratamento.
+- A clínica reduz desenho repetitivo e mostra o plano de forma organizada ao paciente e ao protético.
+- Recursos de imagem podem ser pagos pelo paciente ou pela clínica, sempre com recebedor e condição visíveis.
+- Crescimento depende de privacidade, revisão clínica e cobrança real confirmada; não de promoção artificial.
+
 ## 7. O que está pronto e o que falta
 
 ### Pronto (neste repositório)
@@ -125,8 +132,9 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Um único seletor de cor (BL1, BL2, A1, A2) e duas gengivas (Rosa intenso, Rosa claro), no quadro da arcada.
 - Dente isolado perolizado com raiz, botão Canal e 10 vistas.
 - Implante refeito na arcada básica e real: coroa original preservada, conexão interna, duplo clique para pôr/tirar e arcada oposta imóvel; versão anterior preservada em `public.implant_version_backups`.
-- Painel 2 da arcada real com acabamento 3D: solda vértices coincidentes, fecha contornos abertos usando somente coordenadas originais e suaviza a raiz do atlas; ângulos arredondados nos mostradores.
+- Painel 2 da arcada real com acabamento 3D: solda vértices pela posição, remove só fragmentos minúsculos, fecha contornos quase planos usando coordenadas originais e suaviza a raiz do atlas; ângulos arredondados nos mostradores.
 - Gengiva isolada, proposta de gengivoplastia por dente, lentes em três espessuras na arcada e no dente isolado, download de STL da gengiva e de cada lente; detalhes em `scan-restorations.md`.
+- Delimitação compartilhada: contatos incisais anteriores e excesso de largura posterior são revistos nos triângulos; a auditoria informa superfície sem dono. A máscara oclusal inclui somente a arcada presente na foto.
 
 ### Falta (depende do PaxMed/Replit)
 - Login real e escolha da especialidade por clínica.
@@ -152,8 +160,9 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-12 | Painel do meio renomeado para "2 · Identificação isolada do dente". Testado na arcada real: dois cliques põem o implante, que aparece na arcada (Ver 3D) e no painel isolado, sob a coroa do STL. As 7 fotos pintadas são imagens e não mostram o implante. |
 | 2026-12-12 | Vistas de 90° corrigidas para qualquer STL: a captura vai centralizada no quadro 3:2 da IA (`src/lib/paint-frame.ts`, testado), sem esticar, e o prompt proíbe inventar, aumentar ou redesenhar dentes; base do escaneamento vira só gengiva. Vistas renomeadas `dir90b`/`esq90b` para repintar só as duas. |
 
-- 2026-12-12: arcada básica esconde a raiz natural do dente com implante (corte no colo); implante com acabamento metálico renderizado (roscas arredondadas, mais detalhe).
+| 2026-12-12 | Arcada básica esconde a raiz natural do dente com implante; implante com acabamento metálico renderizado e roscas arredondadas. |
 | 2026-12-12 | Controles dos painéis 1 e 2 refeitos: clique ativa a moldura, botão direito segue o arraste nos dois eixos, setas mudam giro/inclinação e rodinha aproxima. Removidos giro automático, giro livre com botão esquerdo e toda inércia de rotação; regras em `src/lib/viewer-navigation.ts`, com testes. |
 | 2026-12-12 | Arcada básica atualizada para Dental Scope/BodyParts3D v2: raízes lisas, gengiva aprimorada e nervos orais âmbar de referência (Z-Anatomy). Implante sem corte plano: ImplantCrown preserva esmalte/dentina e a margem curva; gengiva opaca; botões Coroa fechada/vazada e parafuso interno. Referências clínicas e licenças em `anatomy-credits.md`; inspeção visual nos dois painéis. |
 | 2026-12-12 | Gengiva e lentes no STL: isolamento dos tecidos, recorte estético por FDI, três espessuras, máscara por dente obrigatória antes da pintura e STL individual fechado. No escaneamento fornecido, lente 11 validada com 12.040 triângulos e zero arestas irregulares; gengiva superior com 101.127 triângulos; celular sem overflow. Nenhuma foto paga foi gerada na validação. |
-| 2026-12-12 | Painel 2: corrigidas coroa oca/rasgada e raiz facetada no 3D gratuito da arcada real. `scan-surface-finish.ts` preserva os triângulos e coordenadas originais, fecha apenas contornos abertos com vértices existentes e pule a raiz anatômica. Testes de base aberta, furo interno, triângulo isolado e suavização; inspeção de dente 33 de teste em três ângulos. O acesso antigo usado pelo agente não existe no banco atual, portanto o exame pessoal não foi reaberto nesta validação. |
+| 2026-12-12 | Painel 2: `scan-surface-finish.ts` solda pela posição, remove fragmentos minúsculos apenas quando há superfície principal, fecha somente contornos quase planos com vértices existentes e suaviza a raiz anatômica. Dobras permanecem abertas para não criar remendos deformados. |
+| 2026-12-12 | Validação completa no STL fornecido: 31 dentes, gengiva, lentes, implantes, movimentos, downloads e celular. Lente 11 final com 9.696 triângulos e zero arestas irregulares; máscara oclusal sem a arcada oculta. Auditoria superior 84, com 10% sem dono para revisão. 155 testes, lint e compilação aprovados; nenhuma imagem paga gerada. |
