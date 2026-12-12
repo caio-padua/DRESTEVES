@@ -6,9 +6,12 @@ import { DoubleSide, MathUtils } from "three";
 import type { Group } from "three";
 import { implantCrownOpacity, implantSide } from "@/lib/implant-placement";
 import { AtlasRoot } from "./AtlasRoot";
+import { AtlasCrownFill } from "./AtlasCrownFill";
 import { Implant3D } from "./Implant3D";
 import type { PlacedImplant } from "@/lib/implants";
 import { extractScanCrown } from "@/lib/scan-crown";
+import type { ScanCrown } from "@/lib/scan-crown";
+import type { ToothFrame } from "@/lib/tooth-reconstruction";
 import { finishScanSurface } from "@/lib/scan-surface-finish";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
@@ -22,14 +25,33 @@ type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
 
+type Prepared = { crown: ScanCrown; finish: ReturnType<typeof finishScanSurface> };
+/** Per-scan cache: a tooth is extracted and finished once, so later clicks show it at once. */
+const preparedCache = new WeakMap<JawScan, Map<number, Prepared | null>>();
+
+function preparedTooth(scan: JawScan, tooth: number, frame: ToothFrame): Prepared | null {
+  let teeth = preparedCache.get(scan);
+  if (teeth === undefined) { teeth = new Map(); preparedCache.set(scan, teeth); }
+  const cached = teeth.get(tooth);
+  if (cached !== undefined) { return cached; }
+  const crown = extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, frame);
+  const result = crown === null ? null : { crown, finish: finishScanSurface(crown.geometry) };
+  teeth.set(tooth, result);
+  return result;
+}
+
 function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, veneer: veneerId }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
-  const crown = useMemo(() => body === undefined ? null : extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, body.solid.frame), [body, scan.geometry, scan.seg.faceTooth, tooth]);
-  const finish = useMemo(() => crown === null ? null : finishScanSurface(crown.geometry), [crown]);
-  useEffect(() => () => { crown?.geometry.dispose(); }, [crown]);
-  useEffect(() => () => { finish?.geometry.dispose(); }, [finish]);
+  const prepared = useMemo(() => body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame), [body, scan, tooth]);
+  const crown = prepared?.crown ?? null;
+  const finish = prepared?.finish ?? null;
+  const bounds = useMemo(() => {
+    if (crown === null) { return null; }
+    crown.geometry.computeBoundingBox();
+    return crown.geometry.boundingBox;
+  }, [crown]);
   const veneer = useMemo(() => {
     if (veneerId === undefined) { return null; }
     const mesh = createVeneerMesh(scan, tooth, veneerProfile(veneerId).thicknessMm);
@@ -61,6 +83,7 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
           <mesh geometry={finish.geometry} renderOrder={2}>
             <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal || crownOpen} opacity={canal ? 0.42 : implantCrownOpacity(crownOpen)} depthWrite={!canal && !crownOpen} />
           </mesh>
+          {bounds === null || crownOpen ? null : <Suspense fallback={null}><AtlasCrownFill tooth={tooth} bounds={bounds} canal={canal} /></Suspense>}
           {veneer === null ? null : <mesh geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
           {implant === undefined
             ? <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>

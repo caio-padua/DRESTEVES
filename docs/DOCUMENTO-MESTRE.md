@@ -189,3 +189,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 ## 12/12/2026 · Visual claro no padrão do Gemini
 - Odontograma com tema claro (.pax-light): fundo creme, cartões brancos, destaque verde-água. Nenhum botão removido; arcada, dentes e fotos pintadas sem mudança.
+
+## 12/12/2026 · Dente isolado preenchido e clique rápido
+- AtlasCrownFill: coroa do dente-modelo do mesmo número, no tamanho da coroa escaneada, por dentro da casca original.
+- Cada dente fica guardado depois do primeiro clique.
