@@ -20,6 +20,7 @@ import { Route as ClinicaExamesRouteImport } from './routes/clinica.exames'
 import { Route as ClinicaMarcacaoRouteImport } from './routes/clinica.marcacao'
 import { Route as ClinicaMedidasRouteImport } from './routes/clinica.medidas'
 import { Route as ClinicaOdontogramaRouteImport } from './routes/clinica.odontograma'
+import { Route as ClinicaTomografiaRouteImport } from './routes/clinica.tomografia'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -76,6 +77,11 @@ const ClinicaOdontogramaRoute = ClinicaOdontogramaRouteImport.update({
   path: '/clinica/odontograma',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaTomografiaRoute = ClinicaTomografiaRouteImport.update({
+  id: '/clinica/tomografia',
+  path: '/clinica/tomografia',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,6 +95,7 @@ export interface FileRoutesByFullPath {
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
+  '/clinica/tomografia': typeof ClinicaTomografiaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +109,7 @@ export interface FileRoutesByTo {
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
+  '/clinica/tomografia': typeof ClinicaTomografiaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
+  '/clinica/tomografia': typeof ClinicaTomografiaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -131,6 +140,7 @@ export interface FileRouteTypes {
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
+    | '/clinica/tomografia'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
+    | '/clinica/tomografia'
   id:
     | '__root__'
     | '/'
@@ -157,6 +168,7 @@ export interface FileRouteTypes {
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
+    | '/clinica/tomografia'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -171,6 +183,7 @@ export interface RootRouteChildren {
   ClinicaMarcacaoRoute: typeof ClinicaMarcacaoRoute
   ClinicaMedidasRoute: typeof ClinicaMedidasRoute
   ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
+  ClinicaTomografiaRoute: typeof ClinicaTomografiaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -252,6 +265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaOdontogramaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/tomografia': {
+      id: '/clinica/tomografia'
+      path: '/clinica/tomografia'
+      fullPath: '/clinica/tomografia'
+      preLoaderRoute: typeof ClinicaTomografiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -267,6 +287,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicaMarcacaoRoute: ClinicaMarcacaoRoute,
   ClinicaMedidasRoute: ClinicaMedidasRoute,
   ClinicaOdontogramaRoute: ClinicaOdontogramaRoute,
+  ClinicaTomografiaRoute: ClinicaTomografiaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

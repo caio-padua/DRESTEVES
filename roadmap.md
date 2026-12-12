@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Criar tela de tomografia com cortes DICOM, superfície 3D e importação GLB para comparação; validar ZIP sintético, três planos, limpeza de sessão e celular
+- [ ] Validar o formato DICOM do aparelho do Caio — aguarda série anonimizada
+- [ ] Comparar com a arcada premium comprada — aguarda pacote licenciado
 - [x] Validar no STL fornecido o fluxo completo de gengiva, lentes, implantes, movimentos, máscaras e celular; corrigir as falhas visuais antes de entregar o acesso privado
 - [x] Corrigir no painel 2 da arcada real as coroas ocas/rasgadas, o facetamento da raiz e as dízimas dos controles, preservando os triângulos originais do STL; testado em dente 33 aberto, com furo lateral e três ângulos
 - [x] Melhorar a arcada básica com superfícies lisas, gengiva e estruturas nervosas de referência, sem aparência quadriculada

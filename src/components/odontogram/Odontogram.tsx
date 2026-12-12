@@ -300,6 +300,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
         <h1 className="pax-title text-2xl sm:text-3xl">Odontograma 3D</h1>
         <Link to="/clinica/marcacao" className="pax-key ml-auto">Marcar dentes</Link>
         <Link to="/clinica/exames" className="pax-key">Fotos e exames</Link>
+        <Link to="/clinica/tomografia" className="pax-key">Tomografia</Link>
       </header>
 
       <nav aria-label="Filtro por prioridade" className={`${presentation ? "hidden" : "grid"} mx-auto mt-4 max-w-[1500px] grid-cols-2 gap-2 sm:grid-cols-7`}>

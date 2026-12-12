@@ -119,5 +119,5 @@ function AccessCenter(): ReactNode {
 }
 
 export function ExamCenter(): ReactNode {
-  return <main className="pax-console min-h-screen px-3 py-5 sm:px-6"><header className="mx-auto mb-5 flex max-w-[1500px] items-center gap-3"><Link to="/clinica/avaliacao" className="pax-key" aria-label="Voltar à avaliação clínica"><ArrowLeft size={15} /></Link><h1 className="pax-title text-2xl sm:text-3xl"><FolderOpen className="mr-2 inline" />Central de fotos e exames</h1></header><div className="mx-auto max-w-[1500px]"><ClientOnly fallback={<p>Preparando central…</p>}><AccessCenter /></ClientOnly></div></main>;
+  return <main className="pax-console min-h-screen px-3 py-5 sm:px-6"><header className="mx-auto mb-5 flex max-w-[1500px] items-center gap-3"><Link to="/clinica/avaliacao" className="pax-key" aria-label="Voltar à avaliação clínica"><ArrowLeft size={15} /></Link><h1 className="pax-title text-2xl sm:text-3xl"><FolderOpen className="mr-2 inline" />Central de fotos e exames</h1></header><div className="mx-auto max-w-[1500px]"><Link to="/clinica/tomografia" className="pax-key mb-4"><Scan size={15} />Simulação de tomografia</Link><ClientOnly fallback={<p>Preparando central…</p>}><AccessCenter /></ClientOnly></div></main>;
 }

@@ -27,6 +27,7 @@ Site publicado: **https://www.drbrunoesteves.com.br**
 | Consulta (CPF + fotos) | https://www.drbrunoesteves.com.br/clinica/consulta |
 | Avaliação clínica / simulações | https://www.drbrunoesteves.com.br/clinica/avaliacao |
 | Periograma (medidas com sonda) | https://www.drbrunoesteves.com.br/clinica/medidas |
+| Simulação de tomografia (após publicar) | https://www.drbrunoesteves.com.br/clinica/tomografia |
 | Central de exames e escaneamentos | https://www.drbrunoesteves.com.br/clinica/exames |
 | Marcação dos dentes no escaneamento | https://www.drbrunoesteves.com.br/clinica/marcacao |
 | Odontograma 3D | https://www.drbrunoesteves.com.br/clinica/odontograma |
@@ -214,3 +215,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 - 12/12/2026 · Implantes posteriores na arcada básica refeitos: assentamento pela junção cemento-esmalte do próprio dente, plataforma 2 mm abaixo, perfil de emergência até o contorno da gengiva.
 - 12/12/2026 · Pesquisa de arcada premium solicitada pelo Caio, sem repetir o modelo de US$ 50 rejeitado. Candidato profissional: https://www.zygote.com/poly-models/3d-human-teeth/3d-teeth-and-nerves (US$ 1.625 anunciados; raízes, gengiva e grupos anatômicos; rede neurovascular descrita em quatro dentes inferiores). O fornecedor oferece integração em software, mas escopo e licença precisam de proposta específica: https://www.zygote.com/contact. Nenhum anúncio pesquisado foi confirmado como atendendo todos os requisitos. Nenhuma compra, importação ou troca de modelo realizada.
+
+- 12/12/2026 · Tela /clinica/tomografia: leitura local DICOM Part 10 CT nativo de 16 bits (cortes individuais), ZIP com limite de 256 MB/600 cortes, organização por série e validação espacial, cortes axial/coronal/sagital e superfície por limiar via MarchingCubes (48/64/96). Não separa dentes, vasos ou nervos automaticamente nem acrescenta detalhes do atlas ao paciente. Comparação visual lado a lado com GLB licenciado incorporado, sem alinhamento clínico automático. Sem armazenamento, envio ou mudanças no login PaxMed. DICOM comprimido, multiframe, séries inclinadas/deslocadas e espaçamento irregular exigem processamento especializado. Aguardando série anonimizada do Caio e pacote premium comprado; o nível de detalhe é limitado pela aquisição e pela grade da prévia. Arquivos: src/lib/tomography.ts, src/lib/tomography-import.ts e src/components/Tomography*.tsx.
+
+- Validação da tomografia: 178 testes passaram; lint sem erros. Navegador validou ZIP DICOM sintético com 24 cortes, três planos, superfície 3D, limpeza da sessão e celular sem transbordamento. Aguardando série do aparelho do Caio; não foi validado nível premium em paciente real.
