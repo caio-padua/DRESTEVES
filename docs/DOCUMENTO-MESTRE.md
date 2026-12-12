@@ -193,3 +193,8 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 ## 12/12/2026 · Dente isolado preenchido e clique rápido
 - AtlasCrownFill: coroa do dente-modelo do mesmo número, no tamanho da coroa escaneada, por dentro da casca original.
 - Cada dente fica guardado depois do primeiro clique.
+
+## 12/12/2026 · Código atual em texto puro para o Gemini
+- O Gemini pediu os arquivos da última atualização em texto puro para escrever o ajuste ponto a ponto, a cervical acastanhada, o corte com vizinhos e a lente a partir do dente preenchido.
+- Arquivo: `docs/gemini-stl-cervical/12-GEMINI-CODIGO-ATUAL.md` (6 arquivos de código + 4 testes, completos, com as regras de lint).
+- Nada nas telas mudou nesta rodada.
