@@ -4,18 +4,20 @@ import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Box3, BufferAttribute, Color, DoubleSide, Float32BufferAttribute, MathUtils, Quaternion, SRGBColorSpace, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, MathUtils, Quaternion, SRGBColorSpace, Vector3 } from "three";
 import type { ThreeEvent } from "@react-three/fiber";
 import { GINGIVA, UNMARKED, faceCentroids, labelColor, paintFaces } from "@/lib/scan-marking";
 import type { MarkJaw, MarkStore } from "@/lib/scan-marking";
 import { toothSegmentation } from "@/lib/scan-simulation";
 import type { SimJaw, Simulation, ToothSegmentation } from "@/lib/scan-simulation";
 import type { PlacedImplant } from "@/lib/implants";
+import { implantXray } from "@/lib/implant-placement";
+import { extractArchCrownPositions } from "@/lib/scan-crown";
 import { Implant3D } from "./Implant3D";
 import { SolidTooth, toBodies, useDisposeBodies } from "./real-tooth";
 import type { JawScan, ToothBody } from "./real-tooth";
 import { reconstructArch } from "@/lib/tooth-reconstruction";
-import type { BufferGeometry, Group, Mesh } from "three";
+import type { Group, Mesh } from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { examFileUrl, listExams } from "@/lib/exams.functions";
 import { scanPair, validBinaryStl } from "@/lib/exam-catalog";
@@ -114,6 +116,26 @@ function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, xr
 
 const UP = new Vector3(0, 1, 0);
 
+// Opaque original crown over the transparent jaw, preserving every scanned triangle.
+function OriginalImplantCrown({ geometry, seg, tooth, color, onPick }: { geometry: BufferGeometry; seg: ToothSegmentation; tooth: number; color: string; onPick: ((tooth: number) => void) | undefined }): ReactNode {
+  const crown = useMemo(() => {
+    const positions = extractArchCrownPositions(geometry.getAttribute("position").array, seg.faceTooth, tooth);
+    if (positions === null) { return null; }
+    const result = new BufferGeometry();
+    result.setAttribute("position", new BufferAttribute(positions, 3));
+    result.computeVertexNormals();
+    return result;
+  }, [geometry, seg, tooth]);
+  useEffect(() => () => { crown?.dispose(); }, [crown]);
+  if (crown === null) { return null; }
+  const pick = (event: ThreeEvent<MouseEvent>): void => {
+    if (onPick === undefined || event.delta > 6) { return; }
+    event.stopPropagation();
+    onPick(tooth);
+  };
+  return <mesh name={`implant-crown-${String(tooth)}`} geometry={crown} onClick={pick}><meshPhysicalMaterial color={color} roughness={0.2} clearcoat={0.8} clearcoatRoughness={0.14} depthWrite /></mesh>;
+}
+
 function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry | null; jaw: SimJaw; props: Props }): ReactNode {
   const sim = props.simulation;
   const gumLine = sim?.gumLine ?? 0.45;
@@ -129,17 +151,21 @@ function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry | null;
   const { onScan } = props;
   useEffect(() => { if (geometry !== null && seg !== null && onScan !== undefined) { onScan({ jaw, geometry, seg, bodies }); } }, [geometry, seg, jaw, onScan, bodies]);
   const implants = props.implants ?? {};
-  const out = [...(props.hidden ?? []), ...Object.keys(implants).map(Number)];
+  const out = props.hidden ?? [];
+  const implantIds = Object.keys(implants).map(Number);
   const rebuilt = sim !== undefined && sim.enabled && seg !== null;
-  const hiddenFaces = rebuilt ? seg.sites.map((s) => s.tooth) : out;
+  const hiddenFaces = rebuilt ? seg.sites.map((s) => s.tooth) : [...new Set([...out, ...implantIds])];
   const down = new Vector3(0, 0, jaw === "upper" ? -1 : 1);
   return <>
-    <ScanMesh geometry={geometry} jaw={jaw} surface={props.surface} marking={props.marking} simulation={sim} seg={seg} hidden={hiddenFaces} xray={rebuilt && (sim.roots || out.length > 0)} onPick={props.onPickTooth} />
-    {rebuilt ? [...bodies.values()].flatMap((b) => out.includes(b.solid.tooth) ? [] : [<SolidTooth key={b.solid.tooth} body={b} color={sim.toothColor} root={sim.roots} pulp={sim.pulp} highlight={props.hovered === b.solid.tooth} {...(props.onPickTooth === undefined ? {} : { onPick: props.onPickTooth })} {...(props.onHoverTooth === undefined ? {} : { onHover: props.onHoverTooth })} />]) : null}
-    {seg === null ? null : seg.sites.map((site) => {
+    <ScanMesh geometry={geometry} jaw={jaw} surface={props.surface} marking={props.marking} simulation={sim} seg={seg} hidden={hiddenFaces} xray={implantXray(implants, jaw, rebuilt && sim.roots)} onPick={props.onPickTooth} />
+    {rebuilt ? [...bodies.values()].flatMap((b) => out.includes(b.solid.tooth) || implants[b.solid.tooth] !== undefined ? [] : [<SolidTooth key={b.solid.tooth} body={b} color={sim.toothColor} root={sim.roots} pulp={sim.pulp} highlight={props.hovered === b.solid.tooth} {...(props.onPickTooth === undefined ? {} : { onPick: props.onPickTooth })} {...(props.onHoverTooth === undefined ? {} : { onHover: props.onHoverTooth })} />]) : null}
+    {seg === null || geometry === null ? null : seg.sites.map((site) => {
       const implant = implants[site.tooth];
       if (implant === undefined) { return null; }
-      return <group key={site.tooth} position={site.position} quaternion={new Quaternion().setFromUnitVectors(UP, down)}><Implant3D implant={implant} tooth={site.tooth} side={Math.cos(site.theta) > 0 ? 1 : -1} /></group>;
+      return <group key={site.tooth}>
+        {implant.crown ? <OriginalImplantCrown geometry={geometry} seg={seg} tooth={site.tooth} color={sim?.toothColor ?? props.surface} onPick={props.onPickTooth} /> : null}
+        <group position={site.position} quaternion={new Quaternion().setFromUnitVectors(UP, down)}><Implant3D implant={implant} tooth={site.tooth} side={Math.cos(site.theta) > 0 ? 1 : -1} /></group>
+      </group>;
     })}
   </>;
 }

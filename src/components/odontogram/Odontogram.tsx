@@ -13,6 +13,7 @@ import { ArchPaint } from "./ArchPaint";
 import type { JawReport } from "./ScanStructures";
 import { fitsMaterial, fitsTooth, implantMaterials, implantTypes, recommendedImplant } from "@/lib/implants";
 import type { PlacedImplant } from "@/lib/implants";
+import { extractionAfterImplant } from "@/lib/implant-placement";
 import type { JawScan } from "./real-tooth";
 
 const ARCH_KEY_STEP = 15;
@@ -112,9 +113,10 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   }
 
   function placeImplant(id: number): void {
-    setImplants((all) => ({ ...all, [id]: implantFor(id) }));
-    setExtracted((all) => (all.includes(id) ? all : [...all, id]));
-    setXray(true);
+    const implant = implantFor(id);
+    setImplants((all) => ({ ...all, [id]: implant }));
+    setExtracted((all) => extractionAfterImplant(all, id, implant.crown));
+    setSelected(id);
   }
 
 
@@ -130,7 +132,11 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
     setImplantType(type);
     setImplantMaterial(material);
     setWithCrown(crown);
-    if (selected !== null && implants[selected] !== undefined) { setImplants((all) => ({ ...all, [selected]: implantFor(selected, type, material, crown) })); }
+    if (selected !== null && implants[selected] !== undefined) {
+      const implant = implantFor(selected, type, material, crown);
+      setImplants((all) => ({ ...all, [selected]: implant }));
+      setExtracted((all) => extractionAfterImplant(all, selected, implant.crown));
+    }
   }
 
   function select(id: number | null): void {
@@ -367,7 +373,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
             <button type="button" disabled={selected === null} aria-pressed={selected !== null && extracted.includes(selected)} onClick={() => { if (selected !== null) { setExtracted((all) => (all.includes(selected) ? all.filter((t) => t !== selected) : [...all, selected])); if (extracted.includes(selected)) { removeImplant(selected); } } }} className={selected !== null && extracted.includes(selected) ? "pax-well" : "pax-key"}>{selected !== null && extracted.includes(selected) ? "Recolocar dente" : "Manter fora"}</button>
             <button type="button" disabled={selected === null} onClick={() => { if (selected !== null) { if (implants[selected] === undefined) { placeImplant(selected); } else { removeImplant(selected); } } }} className={selected !== null && implants[selected] !== undefined ? "pax-well" : "pax-key"}>{selected !== null && implants[selected] !== undefined ? "Tirar implante" : "Pôr implante"}</button>
           </div>
-          <p className="pax-hint mt-2" aria-live="polite">{extracted.length === 0 ? "Nenhum dente fora" : `Fora: ${extracted.join(" · ")}${Object.keys(implants).length > 0 ? ` · implantes: ${Object.keys(implants).join(" · ")}` : ""}`}</p>
+          <p className="pax-hint mt-2" aria-live="polite">{extracted.length === 0 ? "Nenhum dente fora" : `Fora: ${extracted.join(" · ")}`}{Object.keys(implants).length > 0 ? ` · Implantes: ${Object.keys(implants).join(" · ")}` : ""}</p>
         </section>
 
         <section className={`pax-panel ${presentation ? "hidden" : ""}`} aria-labelledby="col-ficha">

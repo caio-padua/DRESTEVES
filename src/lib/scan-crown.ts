@@ -16,6 +16,21 @@ function middle(values: Array<number>): number {
 }
 
 /**
+ * @param positions - Non-indexed STL positions, nine numbers per triangle.
+ * @param faceTooth - FDI number assigned to each source triangle.
+ * @param tooth - Requested FDI tooth.
+ * @returns Original tooth triangles in arch coordinates, without transforms or generated vertices.
+ */
+export function extractArchCrownPositions(positions: ArrayLike<number>, faceTooth: Uint8Array, tooth: number): Float32Array | null {
+  const source: Array<number> = [];
+  for (let face = 0; face < faceTooth.length; face += 1) {
+    if (faceTooth[face] !== tooth) { continue; }
+    for (let offset = 0; offset < 9; offset += 1) { source.push(positions[face * 9 + offset] ?? 0); }
+  }
+  return source.length < 9 ? null : Float32Array.from(source);
+}
+
+/**
  * Extracts only the triangles assigned to one FDI tooth. No envelope, smoothing, filling or
  * procedural vertices are applied: every output coordinate comes from the patient's STL.
  * @param positions - Non-indexed STL positions, nine numbers per triangle.
@@ -25,12 +40,8 @@ function middle(values: Array<number>): number {
  * @returns The unchanged scan surface in local coordinates, or null when the tooth is absent.
  */
 export function extractScanCrown(positions: ArrayLike<number>, faceTooth: Uint8Array, tooth: number, frame: ToothFrame): ScanCrown | null {
-  const source: Array<number> = [];
-  for (let face = 0; face < faceTooth.length; face += 1) {
-    if (faceTooth[face] !== tooth) { continue; }
-    for (let offset = 0; offset < 9; offset += 1) { source.push(positions[face * 9 + offset] ?? 0); }
-  }
-  if (source.length < 9) { return null; }
+  const source = extractArchCrownPositions(positions, faceTooth, tooth);
+  if (source === null) { return null; }
 
   const local = toLocal(source, frame);
   const heights: Array<number> = [];

@@ -87,6 +87,31 @@ export type Database = {
         }
         Relationships: []
       }
+      implant_version_backups: {
+        Row: {
+          backed_up_at: string
+          id: string
+          source_commit: string
+          source_files: NonNullable<Json>
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          backed_up_at?: string
+          id?: string
+          source_commit: string
+          source_files: NonNullable<Json>
+          version: string
+        }
+        Update: {
+          backed_up_at?: string
+          id?: string
+          source_commit?: string
+          source_files?: NonNullable<Json>
+          version?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

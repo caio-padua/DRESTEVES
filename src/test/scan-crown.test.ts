@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractScanCrown } from "@/lib/scan-crown";
+import { extractArchCrownPositions, extractScanCrown } from "@/lib/scan-crown";
 import { toothFrame, toLocal } from "@/lib/tooth-reconstruction";
 
 const frame = toothFrame([4, -2, 8], 0.7, true);
@@ -46,5 +46,11 @@ describe("coroa original do escaneamento", () => {
 
   it("não inventa uma coroa quando o dente não foi delimitado", () => {
     expect(extractScanCrown(positions, new Uint8Array([0, 0]), 16, frame)).toBeNull();
+  });
+
+  it("a coroa usada com o implante conserva as coordenadas originais na arcada", () => {
+    const crown = extractArchCrownPositions(positions, new Uint8Array([16, 13]), 16);
+    expect(crown).not.toBeNull();
+    expect(Array.from(crown ?? [])).toEqual(Array.from(positions.slice(0, 9)));
   });
 });

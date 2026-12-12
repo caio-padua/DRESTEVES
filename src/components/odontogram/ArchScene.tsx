@@ -6,6 +6,7 @@ import { Html, OrbitControls, useGLTF } from "@react-three/drei";
 import { Box3, Color, Group, MathUtils, Quaternion, Vector3 } from "three";
 import type { MeshPhysicalMaterial, Object3D } from "three";
 import { coreModelUrl, extractionOf, toothSite } from "./anatomy-assets";
+import { implantXray } from "@/lib/implant-placement";
 import { crownSize } from "@/lib/implants";
 import type { PlacedImplant } from "@/lib/implants";
 import { Implant3D } from "./Implant3D";
@@ -43,8 +44,8 @@ type Rig = {
   upper: Group;
   lower: Group;
   hinge: Vector3;
-  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; tip: Vector3 | null; apex: Vector3 | null }>;
-  tissue: Array<MeshPhysicalMaterial>;
+  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; cervical: Vector3; axis: Vector3; unitsPerMm: number }>;
+  tissue: Array<{ material: MeshPhysicalMaterial; jaw: "upper" | "lower" }>;
   gingiva: Array<Object3D>;
   bone: Array<Object3D>;
   sinus: Array<Object3D>;
@@ -101,7 +102,7 @@ function buildRig(scene: Object3D): Rig {
   const upper = new Group();
   const lower = new Group();
   const teeth: Rig["teeth"] = new Map();
-  const tissue: Array<MeshPhysicalMaterial> = [];
+  const tissue: Rig["tissue"] = [];
   const dentition = new Box3();
   const tops = [...root.children];
   const byName = new Map(tops.map((n) => [n.name, n]));
@@ -115,12 +116,21 @@ function buildRig(scene: Object3D): Rig {
     if (id !== null) { dentition.expandByObject(node); }
     let material: MeshPhysicalMaterial;
     if (id === null) { (name.startsWith("gingiva") ? gingivaNodes : name.startsWith("maxillary-sinus") ? sinusNodes : boneNodes).push(node); }
-    if (id !== null) { material = enamel(false); } else if (name.startsWith("gingiva")) { material = gingiva(); tissue.push(material); } else { material = bone(); tissue.push(material); }
+    if (id !== null) { material = enamel(false); } else if (name.startsWith("gingiva")) { material = gingiva(); tissue.push({ material, jaw: isLower ? "lower" : "upper" }); } else { material = bone(); tissue.push({ material, jaw: isLower ? "lower" : "upper" }); }
     node.traverse((child) => { if (isMesh(child)) { child.material = material; } });
     (isLower ? lower : upper).add(node);
     if (id !== null) {
-      const axis = toothSite(id)?.axis ?? new Vector3(0, 1, 0);
-      teeth.set(id, { node, material, rest: node.position.clone(), tip: extreme(node, (v) => v.dot(axis)), apex: extreme(node, (v) => -v.dot(axis)) });
+      const site = toothSite(id);
+      const axis = site?.axis ?? new Vector3(0, 1, 0);
+      const tip = extreme(node, (v) => v.dot(axis));
+      const apex = extreme(node, (v) => -v.dot(axis));
+      const unitsPerMm = tip !== null && apex !== null && site !== null
+        ? tip.clone().sub(apex).dot(axis) / (site.rootMm + crownSize(id).height)
+        : site?.unitsPerMm ?? 1;
+      const cervical = apex !== null && site !== null
+        ? apex.clone().addScaledVector(axis, site.rootMm * unitsPerMm)
+        : site?.origin.clone() ?? new Vector3();
+      teeth.set(id, { node, material, rest: node.position.clone(), cervical, axis, unitsPerMm });
     }
   }
   // Dobradiça no plano oclusal atrás dos molares: as arcadas abrem como um livro.
@@ -149,10 +159,10 @@ function Jaws(props: ArchProps): ReactNode {
       entry.material.color = new Color(props.dimmed(id) ? "#77767c" : "#f7f3ea");
       entry.material.emissive = new Color(tint ?? "#000000");
       entry.material.emissiveIntensity = tint === null ? 0 : 0.45;
-      entry.node.visible = props.selected !== id && !props.extracted.includes(id) && props.implants[id] === undefined;
+      entry.node.visible = (props.selected !== id || props.implants[id]?.crown === true) && !props.extracted.includes(id);
     }
   });
-  useEffect(() => { for (const m of rig.tissue) { makeSeeThrough(m, props.xray, 0.2); } }, [rig, props.xray]);
+  useEffect(() => { for (const entry of rig.tissue) { makeSeeThrough(entry.material, implantXray(props.implants, entry.jaw, props.xray), 0.2); } }, [rig, props.xray, props.implants]);
 
   useEffect(() => {
     for (const n of rig.gingiva) { n.visible = props.structures.gingiva; }
@@ -191,15 +201,11 @@ function Implants({ rig, upper, implants }: { rig: Rig; upper: boolean; implants
     if ((id < 30) !== upper) { return null; }
     const site = toothSite(id);
     const entry = rig.teeth.get(id);
-    if (site === null || entry?.tip === null || entry?.apex === null || entry === undefined) { return null; }
-    // Colo do dente: a partir do ápice, o comprimento da raiz na escala real do dente.
-    const lengthUnits = entry.tip.clone().sub(entry.apex).dot(site.axis);
-    const mm = site.rootMm + crownSize(id).height;
-    const unitsPerMm = lengthUnits / mm;
-    const cervical = entry.apex.clone().addScaledVector(site.axis, site.rootMm * unitsPerMm).sub(rig.hinge);
-    const turn = new Quaternion().setFromUnitVectors(UP, site.axis);
+    if (site === null || entry === undefined) { return null; }
+    const cervical = entry.cervical.clone().sub(rig.hinge);
+    const turn = new Quaternion().setFromUnitVectors(UP, entry.axis);
     const side = site.origin.x > rig.hinge.x ? 1 : -1;
-    return <group key={id} name={`tooth-${String(id)}`} position={cervical} quaternion={turn} scale={unitsPerMm}><Implant3D implant={implant} tooth={id} side={side} /></group>;
+    return <group key={id} name={`tooth-${String(id)}`} position={cervical} quaternion={turn} scale={entry.unitsPerMm}><Implant3D implant={implant} tooth={id} side={side} /></group>;
   });
 }
 
@@ -249,7 +255,7 @@ export default function ArchScene(props: ArchProps): ReactNode {
       <StudioLights />
       <Suspense fallback={null}>
         <Turntable yaw={props.yaw} pitch={props.pitch} reducedMotion={props.reducedMotion}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>
-        {props.selected === null ? null : <Lifted key={props.selected} id={props.selected} onClose={() => { props.onSelect(null); }} reducedMotion={props.reducedMotion} />}
+        {props.selected === null || props.implants[props.selected]?.crown === true ? null : <Lifted key={props.selected} id={props.selected} onClose={() => { props.onSelect(null); }} reducedMotion={props.reducedMotion} />}
       </Suspense>
       <OrbitControls key={props.resetKey} enablePan={false} enableRotate={props.freeOrbit} minDistance={10} maxDistance={45} enableDamping dampingFactor={0.06} rotateSpeed={0.8} />
       <Finish />
