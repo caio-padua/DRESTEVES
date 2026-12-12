@@ -69,7 +69,7 @@ export function ToothMarking(): ReactNode {
         <div data-testid="mark-stage" className="pax-stage h-[440px] touch-none lg:h-[620px]" onContextMenu={(e) => { e.preventDefault(); }} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
           {access.ready && access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : null}
           {access.token === null ? null : <ClientOnly fallback={<span className="pax-hint">Preparando 3D…</span>}><Suspense fallback={<span className="pax-hint">Preparando 3D…</span>}>
-            <ScannedArch token={access.token} yaw={yaw} pitch={pitch} open={false} freeOrbit={false} resetKey={0} reducedMotion={true} jaw={jaw} surface="#e7ddc8" onReady={setReady} marking={{ store: store.current, label, radius, version, onPaint: () => { setTick((t) => t + 1); } }} />
+            <ScannedArch token={access.token} yaw={yaw} pitch={pitch} open={false} resetKey={0} reducedMotion={true} jaw={jaw} surface="#e7ddc8" onReady={setReady} marking={{ store: store.current, label, radius, version, onPaint: () => { setTick((t) => t + 1); } }} />
           </Suspense></ClientOnly>}
         </div>
         <ul className="pax-hint mt-2 grid gap-1 sm:grid-cols-3">

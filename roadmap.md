@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Fazer arcada e dente isolado responderem somente ao botão direito, rodinha e setas do painel ativo, sem giro automático nem inércia; testar na arcada básica e real
 - [x] Entregar ao Replit um documento com os caminhos e o código completo da arcada 3D, inspetor do dente, implantes e encaixe da raiz, depois da validação final
 - [x] Refazer o implante do zero, com backup da versão anterior no banco, coroa original preservada, conexão interna e arcadas independentes; comparar antes/depois no computador e celular
 - [x] Corrigir o dente isolado para usar a coroa original do STL, raiz/canais anatômicos e acabamento pago das falhas do escaneamento; testar o dente 16 na arcada real

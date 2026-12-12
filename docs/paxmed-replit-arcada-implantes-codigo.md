@@ -13,6 +13,7 @@ Este documento copia integralmente os arquivos responsáveis pelo pedido do Caio
 - Na arcada básica, a coroa anatômica original continua no lugar, mesmo selecionada.
 - Correções do Gemini (12/12): implante sem `depthTest={false}` (obedece à profundidade); painel "2 · Dente" mostra o implante no lugar da raiz, nos dois modos; raiz do atlas encaixada 0,15 mm para dentro da coroa escaneada, sem vão.
 - Com o controle ligado, dois cliques põem e dois cliques tiram; clique comum só seleciona.
+- Arcada e dente isolado não têm giro automático nem inércia: botão direito segue o arraste nos dois eixos, setas giram o painel ativo e rodinha aproxima/afasta.
 - A raiz do painel vem do atlas do mesmo número FDI, encaixada pelo colo medido na coroa real.
 - A versão anterior está preservada no banco, em `public.implant_version_backups`, versão `antes-reescrita-2026-12-12`, commit de origem `33d0de0914fb723b9835ee796e378944d38f398b`.
 - O script reprodutível do backup está em `docs/backups/2026-12-12-implante-antes-reescrita.sql`.
@@ -27,7 +28,8 @@ Este documento copia integralmente os arquivos responsáveis pelo pedido do Caio
 | Inspetor individual e raiz | `ToothViewer.tsx`, `RealToothViewer.tsx`, `AtlasRoot.tsx` |
 | Corpo/conexão do implante | `Implant3D.tsx`, `implant-placement.ts` |
 | Tipo, material e regras por posição | `implants.ts` |
-| Testes das regras | `src/test/implants.test.ts`, `implant-placement.test.ts`, `scan-crown.test.ts` |
+| Movimento direto e zoom | `viewer-navigation.ts`, `scene-parts.tsx` |
+| Testes das regras | `src/test/implants.test.ts`, `implant-placement.test.ts`, `scan-crown.test.ts`, `viewer-navigation.test.ts` |
 
 ## Código integral
 
@@ -35,9 +37,9 @@ Este documento copia integralmente os arquivos responsáveis pelo pedido do Caio
 
 ```tsx
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent, ReactNode, WheelEvent } from "react";
+import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown, Eye, EyeOff, MapPin, Move3d, RotateCcw } from "lucide-react";
+import { ArrowLeft, ChevronDown, Eye, EyeOff, MapPin, RotateCcw } from "lucide-react";
 import { budgetPhases, findingKinds, normalizeAngle, priorities, priorityOf, regionAt, teeth, toothPriority } from "@/lib/odontogram";
 import type { Face, Finding, Priority } from "@/lib/odontogram";
 import type { Structures } from "./ArchScene";
@@ -51,14 +53,13 @@ import { fitsMaterial, fitsTooth, implantMaterials, implantTypes, recommendedImp
 import type { PlacedImplant } from "@/lib/implants";
 import { extractionAfterImplant } from "@/lib/implant-placement";
 import type { JawScan } from "./real-tooth";
+import { arrowAngles, draggedAngles, wheelZoom } from "@/lib/viewer-navigation";
 
-const ARCH_KEY_STEP = 15;
 const DOUBLE_CLICK_MS = 450;
 function visitSummary(list: Array<Finding>, id: number): string {
   const labels = list.flatMap((f) => (f.tooth === id ? [findingKinds.find((k) => k.id === f.kind)?.label ?? ""] : []));
   return labels.length === 0 ? "sem achados" : labels.join(", ");
 }
-const ARCH_DRAG_DEG_PER_PX = 0.5;
 const ArchScene = lazy(() => import("./ArchScene"));
 const ToothViewer = lazy(() => import("./ToothViewer"));
 const ScannedArch = lazy(() => import("./ScannedArch"));
@@ -91,7 +92,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const [simulation, setSimulation] = useState<Simulation>({ ...(initialSimulation ?? defaultSimulation), enabled: false });
   const [presentation, setPresentation] = useState(false);
   const realScan = source !== "basic";
-  useEffect(() => { if (access.token !== null) { setSource("patient"); setFreeOrbit(true); } }, [access.token]);
+  useEffect(() => { if (access.token !== null) { setSource("patient"); } }, [access.token]);
   const [open, setOpen] = useState(false);
   const [xray, setXray] = useState(false);
   const [layers, setLayers] = useState(false);
@@ -107,6 +108,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const lastClick = useRef<{ id: number; at: number } | null>(null);
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0);
+  const [toothZoom, setToothZoom] = useState(1);
   const [step, setStep] = useState<5 | 15>(15);
   const [kind, setKind] = useState<string>("carie");
   const [note, setNote] = useState("");
@@ -115,7 +117,6 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const [archYaw, setArchYaw] = useState(0);
   const [archPitch, setArchPitch] = useState(0);
   const [archFocused, setArchFocused] = useState(false);
-  const [freeOrbit, setFreeOrbit] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [structures, setStructures] = useState<Structures>({ gingiva: true, bone: true, sinus: false });
   const [structuresMenu, setStructuresMenu] = useState(false);
@@ -133,7 +134,17 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const [hover, setHover] = useState<number | null>(null);
   const reports: Array<JawReport> = (["upper", "lower"] as const).flatMap((j) => { const sc = scans[j]; return sc === undefined ? [] : [{ label: j === "upper" ? "Superior" : "Inferior", stages: sc.seg.stages, audit: sc.seg.audit, missing: sc.seg.missing }]; });
   const archDrag = useRef<{ x: number; y: number } | null>(null);
-  const drag = useRef<{ x: number; y: number; button: number } | null>(null);
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const toothStage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const stage = toothStage.current;
+    const zoom = (event: globalThis.WheelEvent): void => {
+      event.preventDefault();
+      setToothZoom((current) => wheelZoom(current, event.deltaY, event.deltaMode));
+    };
+    stage?.addEventListener("wheel", zoom, { passive: false });
+    return () => { stage?.removeEventListener("wheel", zoom); };
+  }, []);
 
   const shownId = selected ?? (realScan && simulation.enabled ? hover : null);
   const tooth = teeth.find((t) => t.id === shownId) ?? null;
@@ -192,21 +203,36 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
     setSelected(next);
     setYaw(0);
     setPitch(0);
+    setToothZoom(1);
     setFaceChoice(null);
     setConfirming(null);
     if (next !== null && !realScan) { setOpen(true); }
   }
 
-  function archKey(event: KeyboardEvent<HTMLElement>): void {
-    if (event.target !== event.currentTarget) { return; }
-    const turn = { ArrowLeft: -ARCH_KEY_STEP, ArrowRight: ARCH_KEY_STEP }[event.key];
-    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      event.preventDefault();
-      setOpen(event.key === "ArrowUp");
-    } else if (turn !== undefined) {
-      event.preventDefault();
-      setArchYaw((v) => v + turn);
+  function activatePanel(event: PointerEvent<HTMLElement>, panel: "arch" | "tooth"): void {
+    setActivePanel(panel);
+    if ("tagName" in event.target && (event.target.tagName === "CANVAS" || event.target.tagName === "DIV")) {
+      event.currentTarget.focus({ preventScroll: true });
     }
+  }
+
+  function archKey(event: KeyboardEvent<HTMLElement>): void {
+    if (event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
+    const next = arrowAngles({ yaw: archYaw, pitch: archPitch }, event.key);
+    if (next.yaw === archYaw && next.pitch === archPitch) { return; }
+    event.preventDefault();
+    setArchYaw(next.yaw);
+    setArchPitch(next.pitch);
+  }
+
+  function toothKey(event: KeyboardEvent<HTMLElement>): void {
+    if (event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
+    const next = arrowAngles({ yaw, pitch }, event.key, step);
+    if (next.yaw === yaw && next.pitch === pitch) { return; }
+    event.preventDefault();
+    setYaw(next.yaw);
+    setPitch(next.pitch);
+    setFaceChoice(null);
   }
 
   function archDown(event: PointerEvent<HTMLDivElement>): void {
@@ -221,8 +247,9 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     archDrag.current = { x: event.clientX, y: event.clientY };
-    setArchYaw((v) => v + dx * ARCH_DRAG_DEG_PER_PX);
-    setArchPitch((v) => v + dy * ARCH_DRAG_DEG_PER_PX);
+    const next = draggedAngles({ yaw: archYaw, pitch: archPitch }, dx, dy);
+    setArchYaw(next.yaw);
+    setArchPitch(next.pitch);
   }
 
   function archReset(): void {
@@ -231,16 +258,11 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
     setResetKey((k) => k + 1);
   }
 
-  function wheel(event: WheelEvent<HTMLDivElement>): void {
-    event.preventDefault();
-    setYaw((y) => y + (event.deltaY > 0 ? step : -step));
-    setFaceChoice(null);
-  }
-
   function down(event: PointerEvent<HTMLDivElement>): void {
     if (!("tagName" in event.target) || event.target.tagName !== "CANVAS") { return; }
+    if (event.pointerType === "mouse" && event.button !== 2) { return; }
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { x: event.clientX, y: event.clientY, button: event.button };
+    drag.current = { x: event.clientX, y: event.clientY };
   }
 
   function move(event: PointerEvent<HTMLDivElement>): void {
@@ -248,16 +270,11 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
     if (d === null) { return; }
     const dx = event.clientX - d.x;
     const dy = event.clientY - d.y;
-    const vertical = d.button === 2 || (event.pointerType !== "mouse" && Math.abs(dy) > Math.abs(dx));
-    if (vertical && Math.abs(dy) >= 22) {
-      setPitch((p) => Math.max(-90, Math.min(90, p + (dy < 0 ? step : -step))));
-      drag.current = { ...d, y: event.clientY, x: event.clientX };
-      setFaceChoice(null);
-    } else if (!vertical && Math.abs(dx) >= 22) {
-      setYaw((y) => y + (dx > 0 ? -step : step));
-      drag.current = { ...d, x: event.clientX, y: event.clientY };
-      setFaceChoice(null);
-    }
+    drag.current = { x: event.clientX, y: event.clientY };
+    const next = draggedAngles({ yaw, pitch }, dx, dy);
+    setYaw(next.yaw);
+    setPitch(next.pitch);
+    setFaceChoice(null);
   }
 
   function toggleFinding(id: string): void {
@@ -309,10 +326,10 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
       </nav>
 
       <div className={`mx-auto mt-4 grid max-w-[1500px] gap-4 ${presentation ? "" : "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_23rem]"}`}>
-        <section className={`pax-panel ${archFocused || activePanel === "arch" ? "pax-panel-active" : ""}`} onPointerDownCapture={() => { setActivePanel("arch"); }} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocus={() => { setArchFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setArchFocused(false); setStructuresMenu(false); } }}>
+        <section className={`pax-panel ${archFocused || activePanel === "arch" ? "pax-panel-active" : ""}`} onPointerDownCapture={(event) => { activatePanel(event, "arch"); }} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocus={() => { setArchFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setArchFocused(false); setStructuresMenu(false); } }}>
           <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label="Origem da arcada">
             <button type="button" aria-pressed={source === "basic"} onClick={() => { setSource("basic"); archReset(); }} className={source === "basic" ? "pax-well" : "pax-key"}>Arcada básica</button>
-            <button type="button" aria-pressed={source === "patient"} onClick={() => { setSource("patient"); setFreeOrbit(true); archReset(); }} className={source === "patient" ? "pax-well" : "pax-key"}>Minha arcada</button>
+            <button type="button" aria-pressed={source === "patient"} onClick={() => { setSource("patient"); archReset(); }} className={source === "patient" ? "pax-well" : "pax-key"}>Minha arcada</button>
             <button type="button" aria-pressed={source === "premium"} onClick={() => { setSource("premium"); }} className={source === "premium" ? "pax-well" : "pax-key"}>Arcada premium</button>
           </div>
           {source === "premium" ? <p className="pax-well mb-3 p-2 text-xs">Serviço pago · ainda não ativado · nenhuma cobrança · exibindo o escaneamento original</p> : null}
@@ -357,9 +374,9 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
             </ul>
           </div></div> : null}
           {structuresMenu && realScan ? <div id="arch-structures" className="pax-well mt-3 block p-3" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setStructuresMenu(false); } }}><ScanStructures token={access.token} selected={selected} layers={layers} surface={scanSurface} kind={kind} simulation={simulation} onSelect={(id) => { select(id); setPresentation(false); }} onLayers={setLayers} onSurface={setScanSurface} onPlan={(value) => { setKind(value); setPresentation(false); }} onSimulation={setSimulation} reports={reports} /></div> : null}
-          <div data-testid="arch-stage" className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e) => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} onDoubleClick={() => { if (freeOrbit) { archReset(); } }}>
+          <div data-testid="arch-stage" className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e) => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} aria-label="Arcada: botão direito arrasta, rodinha aproxima e setas giram">
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
-              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} freeOrbit={freeOrbit} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} simulation={simulation} onReady={setScanReady} hidden={extracted} implants={implants} onPickTooth={select} onHoverTooth={setHover} hovered={hover} onScan={onScan} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} freeOrbit={freeOrbit} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} extracted={extracted} implants={implants} />}
+              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} simulation={simulation} onReady={setScanReady} hidden={extracted} implants={implants} onPickTooth={select} onHoverTooth={setHover} hovered={hover} onScan={onScan} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} extracted={extracted} implants={implants} />}
             </Suspense></ClientOnly>
             {realScan && access.token !== null && scanReady ? <ArchPaint token={access.token} pose={{ yaw: archYaw, pitch: archPitch, jaw: scanJaw }} missing={extracted} toothColor={simulation.toothColor} onToothColor={(color) => { setSimulation({ ...simulation, toothColor: color }); }} onPose={(p) => { setArchYaw(p.yaw); setArchPitch(p.pitch); setScanJaw(p.jaw); setResetKey((k) => k + 1); }} /> : null}
           </div>
@@ -373,25 +390,25 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
             <button type="button" className="pax-key" aria-label="Girar arcada à direita" onClick={() => { setArchYaw((v) => v + 15); }}>15° →</button>
           </div> : null}
           <button type="button" aria-pressed={presentation} className="pax-key mt-3 w-full" onClick={() => { setPresentation(!presentation); }}>{presentation ? "Sair da apresentação" : "Modo apresentação"}</button>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <p className="pax-well pax-readout col-span-2 min-w-0 truncate" aria-live="polite">{hovered ?? (landmarks ? "Passe o mouse sobre um ponto" : `Giro ${Math.round(normalizeAngle(archYaw))}° · Inclinação ${Math.round(normalizeAngle(archPitch))}°`)}</p>
-            <button type="button" aria-pressed={freeOrbit} onClick={() => { setFreeOrbit(!freeOrbit); }} className={`${freeOrbit ? "pax-well" : "pax-key"} w-full`}><Move3d size={14} />Giro livre</button>
+          <div className="mt-3 grid gap-2">
+            <p className="pax-well pax-readout min-w-0 truncate" aria-live="polite">{hovered ?? (landmarks ? "Passe o mouse sobre um ponto" : `Giro ${Math.round(normalizeAngle(archYaw))}° · Inclinação ${Math.round(normalizeAngle(archPitch))}°`)}</p>
+            <p className="pax-hint">Botão direito + arrastar · gira e inclina · rodinha aproxima · setas giram</p>
             <button type="button" onClick={archReset} className="pax-key w-full"><RotateCcw size={14} />Centralizar</button>
           </div>
         </section>
 
-        <section className={`pax-panel ${presentation ? "hidden" : ""} ${activePanel === "tooth" ? "pax-panel-active" : ""}`} aria-labelledby="col-dente" onPointerDownCapture={() => { setActivePanel("tooth"); }}>
+        <section className={`pax-panel ${presentation ? "hidden" : ""} ${activePanel === "tooth" ? "pax-panel-active" : ""}`} aria-labelledby="col-dente" tabIndex={0} onKeyDown={toothKey} onPointerDownCapture={(event) => { activatePanel(event, "tooth"); }}>
           <div className="pax-head">
-            <h2 id="col-dente" className="pax-plate">{realScan && !realFound ? "2 · Dente de referência" : "2 · Dente"}</h2>
+            <h2 id="col-dente" className="pax-plate">{realScan && !realFound ? "2 · Dente de referência" : "2 · Identificação isolada do dente"}</h2>
             <span className="pax-well pax-num">{tooth === null ? "—" : tooth.id}</span>
-            <div className="ml-auto flex gap-1" role="group" aria-label="Passo do giro">
+            <div className="ml-auto flex gap-1" role="group" aria-label="Passo das setas">
               {steps.map((s) => <button key={s} type="button" aria-pressed={step === s} onClick={() => { setStep(s); }} className={step === s ? "pax-well pax-mini" : "pax-key pax-mini"}>{s}°</button>)}
             </div>
           </div>
           {realScan ? <p className="pax-hint mt-3">{realFound ? `Coroa do escaneamento · raiz ${realJaw.bodies.get(shownId)?.solid.rootModel ?? ""} encaixada` : "Atlas de referência"}</p> : null}
-          <div data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onWheel={wheel} onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
+          <div ref={toothStage} data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
             {tooth === null ? <span className="pax-hint">{realScan ? "Passe o mouse ou clique num dente" : "Escolha um dente na arcada"}</span> : (
-              <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realFound ? <RealToothViewer scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} token={access.token} implant={implants[tooth.id]} /> : <ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} layers={layers} reducedMotion={reducedMotion} implant={implants[tooth.id]} />}</Suspense></ClientOnly>
+              <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realFound ? <RealToothViewer scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} reducedMotion={reducedMotion} token={access.token} implant={implants[tooth.id]} /> : <ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} reducedMotion={reducedMotion} implant={implants[tooth.id]} />}</Suspense></ClientOnly>
             )}
           </div>
           <dl className="pax-grid">
@@ -400,11 +417,11 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
             <dt>Voltada</dt><dd className="pax-well">{region?.label ?? "—"}</dd>
           </dl>
           <ul className="pax-hints">
-            <li>Rodinha · gira na horizontal</li>
-            <li>Botão direito + arrastar · inclina</li>
-            <li>Celular · arraste com o dedo</li>
+            <li>Botão direito + arrastar · gira e inclina</li>
+            <li>Rodinha · aproxima e afasta</li>
+            <li>Setas · giram o painel selecionado</li>
           </ul>
-          <button type="button" className="pax-key pax-fixed mt-2" onClick={() => { setYaw(0); setPitch(0); }} disabled={tooth === null}><RotateCcw size={14} />Frente</button>
+          <button type="button" className="pax-key pax-fixed mt-2" onClick={() => { setYaw(0); setPitch(0); setToothZoom(1); }} disabled={tooth === null}><RotateCcw size={14} />Frente</button>
           <button type="button" aria-pressed={layers} className={`${layers ? "pax-well" : "pax-key"} pax-fixed mt-2 ml-2`} onClick={() => { setLayers(!layers); }} disabled={tooth === null}>{layers ? <Eye size={14} /> : <EyeOff size={14} />}Polpa e canais</button>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <button type="button" disabled={selected === null} aria-pressed={selected !== null && extracted.includes(selected)} onClick={() => { if (selected !== null) { setExtracted((all) => (all.includes(selected) ? all.filter((t) => t !== selected) : [...all, selected])); if (extracted.includes(selected)) { removeImplant(selected); } } }} className={selected !== null && extracted.includes(selected) ? "pax-well" : "pax-key"}>{selected !== null && extracted.includes(selected) ? "Recolocar dente" : "Manter fora"}</button>
@@ -493,7 +510,7 @@ import type { ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
-import { Box3, Color, Group, MathUtils, Quaternion, Vector3 } from "three";
+import { Box3, Color, Group, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { MeshPhysicalMaterial, Object3D } from "three";
 import { coreModelUrl, extractionOf, toothSite } from "./anatomy-assets";
 import { implantXray } from "@/lib/implant-placement";
@@ -516,7 +533,6 @@ export type ArchProps = {
   /** Giro do modelo em graus: yaw horizontal, pitch vertical. */
   yaw: number;
   pitch: number;
-  freeOrbit: boolean;
   resetKey: number;
   structures: Structures;
   landmarks: boolean;
@@ -528,13 +544,15 @@ export type ArchProps = {
 
 export type Structures = { gingiva: boolean; bone: boolean; sinus: boolean };
 
+type RootCut = { value: number };
+
 type Landmark = { name: string; jaw: "upper" | "lower"; at: Vector3 };
 
 type Rig = {
   upper: Group;
   lower: Group;
   hinge: Vector3;
-  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; cervical: Vector3; axis: Vector3; unitsPerMm: number }>;
+  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; cervical: Vector3; axis: Vector3; unitsPerMm: number; cut: RootCut }>;
   tissue: Array<{ material: MeshPhysicalMaterial; jaw: "upper" | "lower" }>;
   gingiva: Array<Object3D>;
   bone: Array<Object3D>;
@@ -586,6 +604,36 @@ function toothIdOf(object: Object3D | null): number | null {
   return null;
 }
 
+/**
+ * Hides the natural root of an implanted tooth in the shader: fragments apical to the cervical plane
+ * (in model space) are discarded, so the crown stays intact and the fixture takes the root's place.
+ * @param node - Tooth node from the core model.
+ * @param material - The tooth's own enamel material.
+ * @param cervical - Cervical point in model space.
+ * @param axis - Tooth long axis pointing to the crown.
+ * @returns Uniform switch: 1 hides the root, 0 shows the whole tooth.
+ */
+function rootCut(node: Object3D, material: MeshPhysicalMaterial, cervical: Vector3, axis: Vector3): RootCut {
+  const cut: RootCut = { value: 0 };
+  let matrix = new Matrix4();
+  let found = false;
+  node.traverse((child) => { if (!found && isMesh(child)) { matrix = child.matrixWorld.clone(); found = true; } });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms["uCut"] = cut;
+    shader.uniforms["uRigMatrix"] = { value: matrix };
+    shader.uniforms["uCervical"] = { value: cervical };
+    shader.uniforms["uAxis"] = { value: axis };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform mat4 uRigMatrix;\nvarying vec3 vRig;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRig = (uRigMatrix * vec4(position, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uCut;\nuniform vec3 uCervical;\nuniform vec3 uAxis;\nvarying vec3 vRig;")
+      .replace("void main() {", "void main() {\n  if (uCut > 0.5 && dot(vRig - uCervical, uAxis) < 0.0) { discard; }");
+  };
+  material.customProgramCacheKey = (): string => "root-cut";
+  return cut;
+}
+
 function buildRig(scene: Object3D): Rig {
   const root = scene.clone(true);
   root.updateMatrixWorld(true);
@@ -620,7 +668,8 @@ function buildRig(scene: Object3D): Rig {
       const cervical = apex !== null && site !== null
         ? apex.clone().addScaledVector(axis, site.rootMm * unitsPerMm)
         : site?.origin.clone() ?? new Vector3();
-      teeth.set(id, { node, material, rest: node.position.clone(), cervical, axis, unitsPerMm });
+      const cut = rootCut(node, material, cervical, axis);
+      teeth.set(id, { node, material, rest: node.position.clone(), cervical, axis, unitsPerMm, cut });
     }
   }
   // Dobradiça no plano oclusal atrás dos molares: as arcadas abrem como um livro.
@@ -649,6 +698,7 @@ function Jaws(props: ArchProps): ReactNode {
       entry.material.color = new Color(props.dimmed(id) ? "#77767c" : "#f7f3ea");
       entry.material.emissive = new Color(tint ?? "#000000");
       entry.material.emissiveIntensity = tint === null ? 0 : 0.45;
+      entry.cut.value = props.implants[id] === undefined ? 0 : 1;
       entry.node.visible = (props.selected !== id || props.implants[id]?.crown === true) && !props.extracted.includes(id);
     }
   });
@@ -708,28 +758,18 @@ function Markers({ rig, jaw, onHover }: { rig: Rig; jaw: Landmark["jaw"]; onHove
   ) : null));
 }
 
-// Gira o modelo inteiro com amortecimento até o yaw/pitch pedidos.
-function Turntable({ yaw, pitch, reducedMotion, children }: { yaw: number; pitch: number; reducedMotion: boolean; children: ReactNode }): ReactNode {
-  const ref = useRef<Group>(null);
-  useFrame((_, delta) => {
-    const g = ref.current;
-    if (g === null) { return; }
-    const ty = MathUtils.degToRad(yaw);
-    const tx = MathUtils.degToRad(pitch);
-    g.rotation.y = reducedMotion ? ty : MathUtils.damp(g.rotation.y, ty, 8, delta);
-    g.rotation.x = reducedMotion ? tx : MathUtils.damp(g.rotation.x, tx, 8, delta);
-  });
-  return <group ref={ref}>{children}</group>;
+// A pose acompanha imediatamente o mouse ou a seta, sem velocidade residual.
+function Turntable({ yaw, pitch, children }: { yaw: number; pitch: number; children: ReactNode }): ReactNode {
+  return <group rotation={[MathUtils.degToRad(pitch), MathUtils.degToRad(yaw), 0]}>{children}</group>;
 }
 
 function Lifted({ id, onClose, reducedMotion }: { id: number; onClose: () => void; reducedMotion: boolean }): ReactNode {
   const group = useRef<Group>(null);
   const lift = extractionOf(id);
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const g = group.current;
     if (g === null) { return; }
-    g.scale.setScalar(MathUtils.damp(g.scale.x, 1, 4, delta));
-    if (!reducedMotion) { g.rotation.y = state.clock.getElapsedTime() * 0.7; }
+    g.scale.setScalar(reducedMotion ? 1 : MathUtils.damp(g.scale.x, 1, 4, delta));
   });
   return (
     <group position={[4.6, 4.4 + lift.distance * 0.1, 2]}>
@@ -745,10 +785,10 @@ export default function ArchScene(props: ArchProps): ReactNode {
     <Canvas camera={{ position: [0, 1, 26], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }} onContextMenu={(e) => { e.preventDefault(); }}>
       <StudioLights />
       <Suspense fallback={null}>
-        <Turntable yaw={props.yaw} pitch={props.pitch} reducedMotion={props.reducedMotion}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>
+        <Turntable yaw={props.yaw} pitch={props.pitch}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>
         {props.selected === null || props.implants[props.selected]?.crown === true ? null : <Lifted key={props.selected} id={props.selected} onClose={() => { props.onSelect(null); }} reducedMotion={props.reducedMotion} />}
       </Suspense>
-      <OrbitControls key={props.resetKey} enablePan={false} enableRotate={props.freeOrbit} minDistance={10} maxDistance={45} enableDamping dampingFactor={0.06} rotateSpeed={0.8} />
+      <OrbitControls key={props.resetKey} enablePan={false} enableRotate={false} enableDamping={false} minDistance={10} maxDistance={45} zoomSpeed={0.8} />
       <Finish />
     </Canvas>
   );
@@ -784,7 +824,7 @@ import { scanPair, validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; freeOrbit: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void };
+type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void };
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
 function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, xray, onPick }: { geometry: BufferGeometry | null; jaw: MarkJaw; surface: string; marking: Marking | undefined; simulation: Simulation | undefined; seg: ToothSegmentation | null; hidden: ReadonlyArray<number>; xray: boolean; onPick: ((tooth: number) => void) | undefined }): ReactNode {
@@ -937,8 +977,8 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
   useEffect(() => { props.onReady(true); return () => { props.onReady(false); }; }, [props.onReady]);
   useFrame((state, delta) => {
     if (turn.current !== null) {
-      turn.current.rotation.y = props.reducedMotion ? MathUtils.degToRad(props.yaw) : MathUtils.damp(turn.current.rotation.y, MathUtils.degToRad(props.yaw), 8, delta);
-      turn.current.rotation.x = props.reducedMotion ? MathUtils.degToRad(props.pitch) : MathUtils.damp(turn.current.rotation.x, MathUtils.degToRad(props.pitch), 8, delta);
+      turn.current.rotation.y = MathUtils.degToRad(props.yaw);
+      turn.current.rotation.x = MathUtils.degToRad(props.pitch);
     }
     if (turn.current !== null) { state.gl.domElement.dataset["scanYaw"] = String(Math.round(MathUtils.radToDeg(turn.current.rotation.y))); state.gl.domElement.dataset["scanPitch"] = String(Math.round(MathUtils.radToDeg(turn.current.rotation.x))); }
     if (top.current !== null) { top.current.position.y = MathUtils.damp(top.current.position.y, props.open ? 2.2 : 0, 6, delta); }
@@ -981,7 +1021,7 @@ function ScanCanvas({ props, buffers }: { props: Props; buffers: { upper: ArrayB
     return { upper, lower, center: box.getCenter(new Vector3()), scale: 13 / Math.max(size.x, size.y, size.z, 1) };
   }, [buffers]);
   useEffect(() => () => { geometries.upper?.dispose(); geometries.lower?.dispose(); }, [geometries]);
-  return <Canvas camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} onContextMenu={(e) => { e.preventDefault(); }}><ResponsiveCamera /><StudioLights /><Meshes geometries={geometries} props={props} /><OrbitControls key={props.resetKey} enablePan={false} enableRotate={props.freeOrbit && props.marking === undefined} enableDamping dampingFactor={0.06} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
+  return <Canvas camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} onContextMenu={(e) => { e.preventDefault(); }}><ResponsiveCamera /><StudioLights /><Meshes geometries={geometries} props={props} /><OrbitControls key={props.resetKey} enablePan={false} enableRotate={false} enableDamping={false} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
 }
 
 function LoadedScan(props: Props): ReactNode {
@@ -1011,34 +1051,25 @@ export default function ScannedArch(props: Props): ReactNode {
 ### `src/components/odontogram/ToothViewer.tsx`
 
 ```tsx
-import { Suspense, useRef } from "react";
+import { Suspense } from "react";
 import type { ReactNode } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas } from "@react-three/fiber";
 import { MathUtils } from "three";
-import type { Group } from "three";
 import type { Tooth } from "@/lib/odontogram";
 import type { PlacedImplant } from "@/lib/implants";
 import { AnatomicTooth } from "./AnatomicTooth";
-import { Finish, StudioLights } from "./scene-parts";
+import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
 
-type Props = { tooth: Tooth; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; implant?: PlacedImplant | undefined };
+type Props = { tooth: Tooth; yaw: number; pitch: number; zoom: number; layers: boolean; reducedMotion: boolean; implant?: PlacedImplant | undefined };
 
-function Turntable({ tooth, yaw, pitch, layers, reducedMotion, implant }: Props): ReactNode {
-  const group = useRef<Group>(null);
-  useFrame((_, delta) => {
-    const g = group.current;
-    if (g === null) { return; }
-    const ty = MathUtils.degToRad(yaw);
-    const tx = MathUtils.degToRad(pitch);
-    g.rotation.y = reducedMotion ? ty : MathUtils.damp(g.rotation.y, ty, 7, delta);
-    g.rotation.x = reducedMotion ? tx : MathUtils.damp(g.rotation.x, tx, 7, delta);
-  });
-  return <group ref={group}><AnatomicTooth id={tooth.id} layers={layers} scale={1.6} implant={implant} /></group>;
+function Turntable({ tooth, yaw, pitch, layers, implant }: Props): ReactNode {
+  return <group rotation={[MathUtils.degToRad(pitch), MathUtils.degToRad(yaw), 0]}><AnatomicTooth id={tooth.id} layers={layers} scale={1.6} implant={implant} /></group>;
 }
 
 export default function ToothViewer(props: Props): ReactNode {
   return (
     <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }}>
+      <ZoomCamera zoom={props.zoom} />
       <StudioLights />
       <Suspense fallback={null}><Turntable {...props} /></Suspense>
       <Finish />
@@ -1052,7 +1083,7 @@ export default function ToothViewer(props: Props): ReactNode {
 ```tsx
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { useServerFn } from "@tanstack/react-start";
 import { DoubleSide, MathUtils } from "three";
 import type { Group } from "three";
@@ -1062,16 +1093,16 @@ import { Implant3D } from "./Implant3D";
 import type { PlacedImplant } from "@/lib/implants";
 import { extractScanCrown } from "@/lib/scan-crown";
 import type { JawScan } from "./real-tooth";
-import { Finish, StudioLights } from "./scene-parts";
+import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
 
-type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined };
+type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
 
-function Spin({ scan, tooth, yaw, pitch, reducedMotion, implant, canal, frozen, capture }: Props & { canal: boolean; frozen: boolean; capture: { current: Capture | null } }): ReactNode {
+function Spin({ scan, tooth, yaw, pitch, implant, canal, capture }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
@@ -1090,21 +1121,12 @@ function Spin({ scan, tooth, yaw, pitch, reducedMotion, implant, canal, frozen, 
     };
     return () => { capture.current = null; };
   }, [gl, scene, camera, capture]);
-  useFrame((state, delta) => {
-    const g = group.current;
-    if (g === null) { return; }
-    const spin = reducedMotion || frozen ? 0 : state.clock.getElapsedTime() * 0.25;
-    const ty = MathUtils.degToRad(yaw) + spin;
-    const tx = MathUtils.degToRad(pitch);
-    g.rotation.y = reducedMotion ? ty : MathUtils.damp(g.rotation.y, ty, 7, delta);
-    g.rotation.x = reducedMotion ? tx : MathUtils.damp(g.rotation.x, tx, 7, delta);
-  });
   if (body === undefined || crown === null) { return null; }
   const { rootLength, cervicalRadius } = body.solid;
   const shownRoot = rootLength * 1.6;
   const scale = FIT / (crown.height + shownRoot);
   // Coroa para cima e face vestibular para a câmera; centro do dente inteiro no meio do quadro.
-  return <group ref={group}>
+  return <group ref={group} rotation={[MathUtils.degToRad(pitch), MathUtils.degToRad(yaw), 0]}>
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group position={[-crown.axis[0], -crown.axis[1], (shownRoot - crown.height) / 2]}>
@@ -1158,8 +1180,8 @@ export default function RealToothViewer(props: Props): ReactNode {
     setShow3d(false);
   };
   return <div className="relative h-full w-full">
-    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><StudioLights /><Spin {...props} canal={canal} frozen={ready && !show3d} capture={capture} /><Finish /></Canvas>
-    {ready && !show3d && current !== null ? <img src={current} alt={`Dente ${props.tooth} renderizado`} className="pointer-events-none absolute inset-0 h-full w-full object-contain" /> : null}
+    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><ZoomCamera zoom={props.zoom} /><StudioLights /><Spin {...props} canal={canal} capture={capture} /><Finish /></Canvas>
+    {ready && !show3d && current !== null ? <img src={current} alt={`Dente ${props.tooth} renderizado`} className="pointer-events-none absolute inset-0 h-full w-full object-contain" style={{ transform: `scale(${String(props.zoom)})` }} /> : null}
     {token === null ? null : <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-2">
       <button type="button" className={canal ? "pax-well" : "pax-key"} aria-pressed={canal} disabled={busy !== null} onClick={() => { setCanal(!canal); }}>Canal</button>
       {busy === null ? <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" onClick={() => { void generate(); }}>{ready ? "Renderizar de novo" : `Renderizar ${String(total)} vistas`}</button> : <span className="pax-key" role="status">Renderizando {busy}/{total}…</span>}
@@ -1168,6 +1190,148 @@ export default function RealToothViewer(props: Props): ReactNode {
     {error === null ? null : <p role="alert" className="absolute inset-x-2 top-2 text-center text-xs">{error}</p>}
   </div>;
 }
+```
+
+### `src/components/odontogram/scene-parts.tsx`
+
+```tsx
+import { useEffect } from "react";
+import type { ReactNode } from "react";
+import { useThree } from "@react-three/fiber";
+import { Environment, Lightformer } from "@react-three/drei";
+import { EffectComposer, N8AO, SMAA, Vignette } from "@react-three/postprocessing";
+
+export function ZoomCamera({ zoom, distance = 9 }: { zoom: number; distance?: number }): ReactNode {
+  const { camera } = useThree();
+  useEffect(() => {
+    camera.position.z = distance / zoom;
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, distance, zoom]);
+  return null;
+}
+
+export function StudioLights(): ReactNode {
+  return (
+    <>
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[4, 6, 8]} intensity={1.6} />
+      <directionalLight position={[-6, -2, 4]} intensity={0.5} color="#cfe0ff" />
+      <Environment resolution={256}>
+        <Lightformer form="rect" intensity={2.2} position={[0, 4, 6]} scale={[10, 3, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[-6, 0, 2]} rotation-y={Math.PI / 2} scale={[6, 4, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[6, 0, 2]} rotation-y={-Math.PI / 2} scale={[6, 4, 1]} color="#ffe9c4" />
+        <Lightformer form="ring" intensity={1.5} position={[0, -4, -4]} scale={4} />
+      </Environment>
+    </>
+  );
+}
+
+export function Finish(): ReactNode {
+  return (
+    <EffectComposer multisampling={0} enableNormalPass={false}>
+      <N8AO aoRadius={0.6} intensity={2.2} distanceFalloff={0.8} quality="high" />
+      <SMAA />
+      <Vignette offset={0.3} darkness={0.55} />
+    </EffectComposer>
+  );
+}
+```
+
+### `src/lib/viewer-navigation.ts`
+
+```ts
+export type ViewerAngles = { yaw: number; pitch: number };
+
+export const DRAG_DEGREES_PER_PIXEL = 0.5;
+export const ARROW_STEP_DEGREES = 15;
+export const MIN_TOOTH_ZOOM = 0.55;
+export const MAX_TOOTH_ZOOM = 2.5;
+
+/**
+ * Applies the whole pointer delta immediately, without velocity or inertia.
+ * @param current - Current viewer angles in degrees.
+ * @param dx - Horizontal pointer movement in pixels.
+ * @param dy - Vertical pointer movement in pixels.
+ * @returns The exact new angles, with pitch limited to ±90°.
+ */
+export function draggedAngles(current: ViewerAngles, dx: number, dy: number): ViewerAngles {
+  return {
+    yaw: current.yaw + dx * DRAG_DEGREES_PER_PIXEL,
+    pitch: Math.max(-90, Math.min(90, current.pitch + dy * DRAG_DEGREES_PER_PIXEL)),
+  };
+}
+
+/**
+ * Applies one discrete keyboard step to the selected viewer.
+ * @param current - Current viewer angles in degrees.
+ * @param key - Keyboard key name.
+ * @param step - Rotation step in degrees.
+ * @returns The angles after one arrow-key step.
+ */
+export function arrowAngles(current: ViewerAngles, key: string, step = ARROW_STEP_DEGREES): ViewerAngles {
+  if (key === "ArrowLeft") { return { ...current, yaw: current.yaw - step }; }
+  if (key === "ArrowRight") { return { ...current, yaw: current.yaw + step }; }
+  if (key === "ArrowUp") { return { ...current, pitch: Math.max(-90, current.pitch - step) }; }
+  if (key === "ArrowDown") { return { ...current, pitch: Math.min(90, current.pitch + step) }; }
+  return current;
+}
+
+/**
+ * Zooms proportionally to the wheel delta, including trackpad pinches.
+ * @param current - Current zoom multiplier.
+ * @param deltaY - Wheel delta reported by the browser.
+ * @param deltaMode - Browser unit: pixels, lines or pages.
+ * @returns The new zoom multiplier, within the allowed limits.
+ */
+export function wheelZoom(current: number, deltaY: number, deltaMode = 0): number {
+  const pixels = deltaY * (deltaMode === 1 ? 16 : deltaMode === 2 ? 100 : 1);
+  return Math.max(MIN_TOOTH_ZOOM, Math.min(MAX_TOOTH_ZOOM, current * Math.exp(-pixels * 0.0015)));
+}
+```
+
+### `src/test/viewer-navigation.test.ts`
+
+```ts
+import { describe, expect, it } from "vitest";
+import { arrowAngles, draggedAngles, MAX_TOOTH_ZOOM, MIN_TOOTH_ZOOM, wheelZoom } from "@/lib/viewer-navigation";
+
+describe("movimento direto do visualizador", () => {
+  it("segue todo o arraste nos dois eixos, sem guardar velocidade", () => {
+    expect(draggedAngles({ yaw: 10, pitch: 5 }, 40, -20)).toEqual({ yaw: 30, pitch: -5 });
+    expect(draggedAngles({ yaw: 30, pitch: -5 }, 0, 0)).toEqual({ yaw: 30, pitch: -5 });
+  });
+
+  it("limita a inclinação a noventa graus", () => {
+    expect(draggedAngles({ yaw: 0, pitch: 89 }, 0, 40).pitch).toBe(90);
+    expect(draggedAngles({ yaw: 0, pitch: -89 }, 0, -40).pitch).toBe(-90);
+  });
+});
+
+describe("setas do painel selecionado", () => {
+  it("gira quinze graus para os lados", () => {
+    expect(arrowAngles({ yaw: 10, pitch: 5 }, "ArrowRight")).toEqual({ yaw: 25, pitch: 5 });
+    expect(arrowAngles({ yaw: 10, pitch: 5 }, "ArrowLeft")).toEqual({ yaw: -5, pitch: 5 });
+  });
+
+  it("muda somente o ângulo vertical para cima e para baixo", () => {
+    expect(arrowAngles({ yaw: 10, pitch: 5 }, "ArrowUp")).toEqual({ yaw: 10, pitch: -10 });
+    expect(arrowAngles({ yaw: 10, pitch: 5 }, "ArrowDown")).toEqual({ yaw: 10, pitch: 20 });
+  });
+});
+
+describe("rodinha do dente", () => {
+  it("aproxima ao rolar para cima e afasta ao rolar para baixo", () => {
+    expect(wheelZoom(1, -100)).toBeGreaterThan(1);
+    expect(wheelZoom(1, 100)).toBeLessThan(1);
+  });
+
+  it("normaliza linhas e limita o zoom", () => {
+    expect(wheelZoom(1, -10, 1)).toBeCloseTo(wheelZoom(1, -160));
+    expect(wheelZoom(1, -100_000)).toBe(MAX_TOOTH_ZOOM);
+    expect(wheelZoom(1, 100_000)).toBe(MIN_TOOTH_ZOOM);
+  });
+});
 ```
 
 ### `src/components/odontogram/AtlasRoot.tsx`

@@ -2,11 +2,11 @@
 - Jaws open around a hinge on the occlusal plane behind the molars; the viewer poses each tooth crown up, buccal facing the camera.
 - Use the Paxter skin (.pax-* navy/gold, square 6px corners, saliente/côncavo, controls never move or relabel) from the Manager's skill-layout-paxter. Why: PaxMed internal tools share the Manager look.
 - Findings stay in memory until PaxMed provides a chart endpoint.
-- Arch panel: focus frame + arrows (up/down mouth, left/right 15° yaw), right-drag rotates the model on both axes; "Giro livre" adds left-drag orbit with inertia. Landmarks are computed from mesh extremes in ArchScene. Why: owner-specified handling.
+- Arch and isolated-tooth panels: click selects the panel; right-drag follows the pointer immediately on both axes, arrows rotate the focused panel, and the wheel zooms. No auto-rotation, damping or residual inertia. Arch landmarks are computed from mesh extremes in ArchScene. Why: owner-specified direct handling.
 
 - ScannedArch loads paired original STL files from the authorized exam workspace; both share a bounding-box transform and original alignment. Never alter the STL file itself; per-tooth splitting, roots and implants are presentation layers. Why: scans must remain faithful.
 - Real-scan teeth: identifyTeeth in src/lib/arch-teeth.ts runs three deterministic stages (proposal by occlusal notches + DP on typical widths, validation by width scale, audit score/issues) and handles missing, broken and third-molar cases; tested with synthetic arches. Why: every scan type must number teeth without manual work.
-- Basic anatomy and patient scans share keyboard/right-drag movement, free orbit and view presets; adapt camera distance to viewport aspect. Why: the complete arch must remain visible on phones.
+- Basic anatomy and patient scans share keyboard/right-drag movement and view presets; adapt camera distance to viewport aspect. Why: the complete arch must remain visible on phones.
 - ScanStructures owns nested patient-scan controls; FDI choices without a detected real crown open the atlas reference. Why: scan planning must not misrepresent internal anatomy or segmentation.
 - ToothMarking (/clinica/marcacao) paints per-triangle labels (gingiva, FDI) on the original STL via src/lib/scan-marking.ts; marks stay in the tab and export as JSON indices, never altering the file. Why: clinician-reviewed regions precede any per-tooth AI or coloring.
 - Hover on a reconstructed tooth previews it in the side panel; a normal click only selects it, and "Manter fora" performs the extraction. Implants are placed and removed only by double-click while the "Colocar implante" switch is on (no bulk buttons). Why: owner-specified handling.

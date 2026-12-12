@@ -98,7 +98,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 - Textos em tópicos curtos e alinhados, sem parágrafos longos.
 - Cores dos dentes: BL1, BL2, A1, A2. Gengivas: Rosa intenso e Rosa claro. Um único seletor de cor.
-- Dente isolado à direita: branco perolizado, raiz polida, canal vermelho translúcido, gira com o mouse.
+- Arcada e dente isolado: clique seleciona o painel; botão direito arrastado gira nos dois eixos; rodinha aproxima/afasta; setas giram o painel ativo. Sem giro automático, amortecimento ou inércia.
 - Arcada: 7 fotos pintadas pela IA (frente, direita e esquerda em 45° e 90°, oclusal superior e inferior).
 - Dente isolado: 10 vistas (8 ao redor a cada 45°, topo da coroa, ponta da raiz).
 - Implante: um só grupo. Com o modo ligado, dois cliques põem e dois cliques tiram. Sem "Tudo implante" nem "Recolocar todos".
@@ -147,3 +147,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-12 | Vistas de 90° corrigidas para qualquer STL: a captura vai centralizada no quadro 3:2 da IA (`src/lib/paint-frame.ts`, testado), sem esticar, e o prompt proíbe inventar, aumentar ou redesenhar dentes; base do escaneamento vira só gengiva. Vistas renomeadas `dir90b`/`esq90b` para repintar só as duas. |
 
 - 2026-12-12: arcada básica esconde a raiz natural do dente com implante (corte no colo); implante com acabamento metálico renderizado (roscas arredondadas, mais detalhe).
+| 2026-12-12 | Controles dos painéis 1 e 2 refeitos: clique ativa a moldura, botão direito segue o arraste nos dois eixos, setas mudam giro/inclinação e rodinha aproxima. Removidos giro automático, giro livre com botão esquerdo e toda inércia de rotação; regras em `src/lib/viewer-navigation.ts`, com testes. |

@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useThree } from "@react-three/fiber";
 import { useServerFn } from "@tanstack/react-start";
 import { DoubleSide, MathUtils } from "three";
 import type { Group } from "three";
@@ -10,16 +10,16 @@ import { Implant3D } from "./Implant3D";
 import type { PlacedImplant } from "@/lib/implants";
 import { extractScanCrown } from "@/lib/scan-crown";
 import type { JawScan } from "./real-tooth";
-import { Finish, StudioLights } from "./scene-parts";
+import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
 
-type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined };
+type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
 
-function Spin({ scan, tooth, yaw, pitch, reducedMotion, implant, canal, frozen, capture }: Props & { canal: boolean; frozen: boolean; capture: { current: Capture | null } }): ReactNode {
+function Spin({ scan, tooth, yaw, pitch, implant, canal, capture }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
@@ -38,21 +38,12 @@ function Spin({ scan, tooth, yaw, pitch, reducedMotion, implant, canal, frozen, 
     };
     return () => { capture.current = null; };
   }, [gl, scene, camera, capture]);
-  useFrame((state, delta) => {
-    const g = group.current;
-    if (g === null) { return; }
-    const spin = reducedMotion || frozen ? 0 : state.clock.getElapsedTime() * 0.25;
-    const ty = MathUtils.degToRad(yaw) + spin;
-    const tx = MathUtils.degToRad(pitch);
-    g.rotation.y = reducedMotion ? ty : MathUtils.damp(g.rotation.y, ty, 7, delta);
-    g.rotation.x = reducedMotion ? tx : MathUtils.damp(g.rotation.x, tx, 7, delta);
-  });
   if (body === undefined || crown === null) { return null; }
   const { rootLength, cervicalRadius } = body.solid;
   const shownRoot = rootLength * 1.6;
   const scale = FIT / (crown.height + shownRoot);
   // Coroa para cima e face vestibular para a câmera; centro do dente inteiro no meio do quadro.
-  return <group ref={group}>
+  return <group ref={group} rotation={[MathUtils.degToRad(pitch), MathUtils.degToRad(yaw), 0]}>
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group position={[-crown.axis[0], -crown.axis[1], (shownRoot - crown.height) / 2]}>
@@ -106,8 +97,8 @@ export default function RealToothViewer(props: Props): ReactNode {
     setShow3d(false);
   };
   return <div className="relative h-full w-full">
-    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><StudioLights /><Spin {...props} canal={canal} frozen={ready && !show3d} capture={capture} /><Finish /></Canvas>
-    {ready && !show3d && current !== null ? <img src={current} alt={`Dente ${props.tooth} renderizado`} className="pointer-events-none absolute inset-0 h-full w-full object-contain" /> : null}
+    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><ZoomCamera zoom={props.zoom} /><StudioLights /><Spin {...props} canal={canal} capture={capture} /><Finish /></Canvas>
+    {ready && !show3d && current !== null ? <img src={current} alt={`Dente ${props.tooth} renderizado`} className="pointer-events-none absolute inset-0 h-full w-full object-contain" style={{ transform: `scale(${String(props.zoom)})` }} /> : null}
     {token === null ? null : <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-2">
       <button type="button" className={canal ? "pax-well" : "pax-key"} aria-pressed={canal} disabled={busy !== null} onClick={() => { setCanal(!canal); }}>Canal</button>
       {busy === null ? <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" onClick={() => { void generate(); }}>{ready ? "Renderizar de novo" : `Renderizar ${String(total)} vistas`}</button> : <span className="pax-key" role="status">Renderizando {busy}/{total}…</span>}

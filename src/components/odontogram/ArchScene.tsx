@@ -26,7 +26,6 @@ export type ArchProps = {
   /** Giro do modelo em graus: yaw horizontal, pitch vertical. */
   yaw: number;
   pitch: number;
-  freeOrbit: boolean;
   resetKey: number;
   structures: Structures;
   landmarks: boolean;
@@ -252,28 +251,18 @@ function Markers({ rig, jaw, onHover }: { rig: Rig; jaw: Landmark["jaw"]; onHove
   ) : null));
 }
 
-// Gira o modelo inteiro com amortecimento até o yaw/pitch pedidos.
-function Turntable({ yaw, pitch, reducedMotion, children }: { yaw: number; pitch: number; reducedMotion: boolean; children: ReactNode }): ReactNode {
-  const ref = useRef<Group>(null);
-  useFrame((_, delta) => {
-    const g = ref.current;
-    if (g === null) { return; }
-    const ty = MathUtils.degToRad(yaw);
-    const tx = MathUtils.degToRad(pitch);
-    g.rotation.y = reducedMotion ? ty : MathUtils.damp(g.rotation.y, ty, 8, delta);
-    g.rotation.x = reducedMotion ? tx : MathUtils.damp(g.rotation.x, tx, 8, delta);
-  });
-  return <group ref={ref}>{children}</group>;
+// A pose acompanha imediatamente o mouse ou a seta, sem velocidade residual.
+function Turntable({ yaw, pitch, children }: { yaw: number; pitch: number; children: ReactNode }): ReactNode {
+  return <group rotation={[MathUtils.degToRad(pitch), MathUtils.degToRad(yaw), 0]}>{children}</group>;
 }
 
 function Lifted({ id, onClose, reducedMotion }: { id: number; onClose: () => void; reducedMotion: boolean }): ReactNode {
   const group = useRef<Group>(null);
   const lift = extractionOf(id);
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const g = group.current;
     if (g === null) { return; }
-    g.scale.setScalar(MathUtils.damp(g.scale.x, 1, 4, delta));
-    if (!reducedMotion) { g.rotation.y = state.clock.getElapsedTime() * 0.7; }
+    g.scale.setScalar(reducedMotion ? 1 : MathUtils.damp(g.scale.x, 1, 4, delta));
   });
   return (
     <group position={[4.6, 4.4 + lift.distance * 0.1, 2]}>
@@ -289,10 +278,10 @@ export default function ArchScene(props: ArchProps): ReactNode {
     <Canvas camera={{ position: [0, 1, 26], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }} onContextMenu={(e) => { e.preventDefault(); }}>
       <StudioLights />
       <Suspense fallback={null}>
-        <Turntable yaw={props.yaw} pitch={props.pitch} reducedMotion={props.reducedMotion}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>
+        <Turntable yaw={props.yaw} pitch={props.pitch}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>
         {props.selected === null || props.implants[props.selected]?.crown === true ? null : <Lifted key={props.selected} id={props.selected} onClose={() => { props.onSelect(null); }} reducedMotion={props.reducedMotion} />}
       </Suspense>
-      <OrbitControls key={props.resetKey} enablePan={false} enableRotate={props.freeOrbit} minDistance={10} maxDistance={45} enableDamping dampingFactor={0.06} rotateSpeed={0.8} />
+      <OrbitControls key={props.resetKey} enablePan={false} enableRotate={false} enableDamping={false} minDistance={10} maxDistance={45} zoomSpeed={0.8} />
       <Finish />
     </Canvas>
   );
