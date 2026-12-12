@@ -28,6 +28,7 @@
 | `06-NOVA-PROPOSTA-DO-CAIO.md` | Preencher antes de cortar, vizinhos esq./dir., dente terminal, cor da cervical |
 | `07-MAPA-DA-TELA.md` | A tela nos mínimos detalhes (básica, real, simulada) |
 | `08-PROMPTS-GEMINI-E-CHATGPT.md` | Textos prontos para colar no Gemini, ChatGPT e Replit |
+| `09-ORQUESTRACAO-CHATGPT.md` | Dor, solução, papéis das LLMs e onde está cada coisa no código |
 | `codigo-atual/` | Arquivos-fonte completos, como estão hoje |
 | `prints/` | Prints enviados pelo Caio (só no ZIP) |
 

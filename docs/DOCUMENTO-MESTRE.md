@@ -177,3 +177,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-12 | Requisito do Caio: a IA precisa receber a definição de cervical (faixa entre o fim da gengiva e o início do dente, onde a superfície muda e o escaneamento borra). Ordem: aprimorar → identificar dentes → delimitar cervical/gengiva/dente → extrair dente inteiro preenchido com inserção simulada → lentes fina/média/grossa e implante. Registro de requisito, sem código nesta rodada. |
 | 2026-12-12 | Pacote para o Gemini em `docs/gemini-stl-cervical/`: últimos 5 pedidos com as palavras do Caio, o que foi feito, erros, conceitos-base e solução final (STL aprimorado → 4 classes esmalte/cervical/gengiva/base → dente fechado → lentes cobrindo a cervical). Cervical redefinida pelo Caio: raiz exposta por retração da gengiva; a lente cobre coroa + cervical. Sem código nesta rodada. |
 | 2026-12-12 | Pacote v2 (Gemini + ChatGPT): nova proposta do Caio (preencher antes de cortar, vizinhos esquerdo/direito, dente terminal, cervical acastanhada/coroa perolizada), mapa detalhado da tela e prompts prontos. Sem código. |
+
+## 12/12/2026 · Pacote para o ChatGPT
+- Criado docs/gemini-stl-cervical/09-ORQUESTRACAO-CHATGPT.md (dor, solução, papéis das LLMs, mapa do código).
+- Site publicado em drbrunoesteves.com.br.
