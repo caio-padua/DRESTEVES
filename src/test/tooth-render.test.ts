@@ -34,4 +34,10 @@ describe("isolated tooth views chosen by the owner", () => {
     expect(toothRenderPrompt(16, false)).not.toContain("red root canals");
     expect(toothRenderPrompt(16, true)).toContain("red root canals");
   });
+  it("limpa falhas do STL sem trocar a coroa real por um dente genérico", async () => {
+    const { toothRenderPrompt } = await import("@/lib/tooth-render");
+    const prompt = toothRenderPrompt(16, false);
+    expect(prompt).toContain("remove only STL scan holes");
+    expect(prompt).toContain("Do not substitute a generic stock crown");
+  });
 });

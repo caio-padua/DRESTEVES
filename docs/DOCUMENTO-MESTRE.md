@@ -74,7 +74,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | Arcada real (escaneamento) | `ScannedArch.tsx`, `RealToothViewer.tsx`, `ScanStructures.tsx`, `src/lib/arch-teeth.ts`, `src/lib/tooth-reconstruction.ts` |
 | Raiz do atlas encaixada na coroa | `src/components/odontogram/AtlasRoot.tsx`, `anatomy-assets.ts` |
 | Pintura por IA (7 fotos) | `ArchPaint.tsx`, `src/lib/clinical-views.ts`, `src/lib/scan-simulation*.ts`, `src/lib/arch-view-store.ts`. As fotos prontas ficam no armazenamento privado do exame (pasta `clinical-exams`, uma subpasta por combinação de gengiva, cor e dentes faltando) e são lidas por `loadPaintedViews`; o navegador guarda uma cópia rápida. |
-| Dente isolado (vistas) | `src/lib/tooth-render.ts`, `src/lib/tooth-render.functions.ts` |
+| Dente isolado (vistas) | `src/lib/scan-crown.ts` copia a coroa original do STL, sem reconstrução procedural; `src/lib/tooth-render.ts`, `src/lib/tooth-render.functions.ts` fazem o acabamento das 10 vistas. Raiz e canais vêm do atlas anatômico. |
 | Implantes | `src/lib/implants.ts`, `Implant3D.tsx` |
 | Marcação manual | `ToothMarking.tsx`, `src/lib/scan-marking.ts` |
 | Periograma | `src/components/PeriodontalMeasures.tsx`, `src/lib/periodontal-measures.ts` |
@@ -138,3 +138,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-11 | Criado o documento mestre: cockpit por especialidade, ferramentas comuns mantidas (prescrição, exames, atestado, laudo), nomes odontológicos do topo (Periograma, Análise do sorriso, Escaneamento intraoral, Fotografias). |
 | 2026-12-11 | Telas concluídas: 7 fotos completas, seletor único, duas gengivas, dente perolizado com Canal e 10 vistas. |
 | 2026-12-11 | Fotos pintadas da arcada passam a ficar guardadas no exame privado (pasta `clinical-exams`), com cópia rápida no navegador. |
+| 2026-12-12 | Dente isolado corrigido: coroa copiada do STL original, sem coroa/polpa procedural; raiz e canais anatômicos; acabamento pago limpa falhas do escaneamento sem trocar a anatomia real. Selecionar um dente não o oculta mais da arcada, e os botões do painel não são mais bloqueados pelo gesto de giro. |

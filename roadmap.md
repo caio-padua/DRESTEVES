@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Corrigir o dente isolado para usar a coroa original do STL, raiz/canais anatômicos e acabamento pago das falhas do escaneamento; testar o dente 16 na arcada real
 - [x] Auditar no GitHub os cockpits e botões reais do Protocolo-Manager, sem inferências
 - [x] Mapear a substituição por especialidade, mantendo design/layout e ligando os botões às telas odontológicas
 - [x] Entregar ZIP em Files com MD completo, PDF, organogramas e comparativo DRESTEVES × Protocolo-Manager

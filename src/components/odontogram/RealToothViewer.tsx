@@ -1,11 +1,11 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useServerFn } from "@tanstack/react-start";
-import { MathUtils } from "three";
+import { DoubleSide, MathUtils } from "three";
 import type { Group } from "three";
-import { SolidTooth } from "./real-tooth";
 import { AtlasRoot } from "./AtlasRoot";
+import { extractScanCrown } from "@/lib/scan-crown";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
@@ -20,6 +20,8 @@ function Spin({ scan, tooth, yaw, pitch, reducedMotion, canal, frozen, capture }
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
+  const crown = useMemo(() => body === undefined ? null : extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, body.solid.frame), [body, scan.geometry, scan.seg.faceTooth, tooth]);
+  useEffect(() => () => { crown?.geometry.dispose(); }, [crown]);
   useEffect(() => {
     capture.current = {
       run: () => {
@@ -42,17 +44,19 @@ function Spin({ scan, tooth, yaw, pitch, reducedMotion, canal, frozen, capture }
     g.rotation.y = reducedMotion ? ty : MathUtils.damp(g.rotation.y, ty, 7, delta);
     g.rotation.x = reducedMotion ? tx : MathUtils.damp(g.rotation.x, tx, 7, delta);
   });
-  if (body === undefined) { return null; }
-  const { crownHeight, rootLength, axis, cervicalRadius } = body.solid;
+  if (body === undefined || crown === null) { return null; }
+  const { rootLength, cervicalRadius } = body.solid;
   const shownRoot = rootLength * 1.6;
-  const scale = FIT / (crownHeight + shownRoot);
+  const scale = FIT / (crown.height + shownRoot);
   // Coroa para cima e face vestibular para a câmera; centro do dente inteiro no meio do quadro.
   return <group ref={group}>
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
-        <group position={[-axis[0], -axis[1], (shownRoot - crownHeight) / 2]}>
-          <SolidTooth body={body} color={PEARL} root={false} pulp={canal} placed={false} />
-          <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={axis} /></Suspense>
+        <group position={[-crown.axis[0], -crown.axis[1], (shownRoot - crown.height) / 2]}>
+          <mesh geometry={crown.geometry} renderOrder={2}>
+            <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal} opacity={canal ? 0.42 : 1} depthWrite={!canal} />
+          </mesh>
+          <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>
         </group>
       </group>
     </group>
