@@ -32,8 +32,8 @@ function fixtureProfile(form: string, diameter: number, length: number): Array<V
 
 /**
  * Only the fixture and its internal connection are drawn. The patient's/atlas crown is rendered
- * separately and is never replaced or scaled here. All materials use normal depth testing, so the
- * connection cannot appear in front of the crown or gingiva when the model rotates.
+ * separately and is never replaced or scaled here. Only the bone fixture has x-ray visibility;
+ * the connection uses normal depth testing and cannot appear in front of the crown or gingiva.
  * @param props - Chosen implant, FDI tooth and side for tilted fixtures.
  * @returns The fixture and its internal connection, without a generated crown.
  */

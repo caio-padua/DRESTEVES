@@ -75,7 +75,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | Raiz do atlas encaixada na coroa | `src/components/odontogram/AtlasRoot.tsx`, `anatomy-assets.ts` |
 | Pintura por IA (7 fotos) | `ArchPaint.tsx`, `src/lib/clinical-views.ts`, `src/lib/scan-simulation*.ts`, `src/lib/arch-view-store.ts`. As fotos prontas ficam no armazenamento privado do exame (pasta `clinical-exams`, uma subpasta por combinação de gengiva, cor e dentes faltando) e são lidas por `loadPaintedViews`; o navegador guarda uma cópia rápida. |
 | Dente isolado (vistas) | `src/lib/scan-crown.ts` copia a coroa original do STL, sem reconstrução procedural; `src/lib/tooth-render.ts`, `src/lib/tooth-render.functions.ts` fazem o acabamento das 10 vistas. Raiz e canais vêm do atlas anatômico. |
-| Implantes | `src/lib/implants.ts`, `Implant3D.tsx` |
+| Implantes | `src/lib/implants.ts`, `src/lib/implant-placement.ts`, `Implant3D.tsx`; a coroa original não é substituída nem deformada, a conexão termina dentro da coroa e a transparência é limitada à arcada implantada |
 | Marcação manual | `ToothMarking.tsx`, `src/lib/scan-marking.ts` |
 | Periograma | `src/components/PeriodontalMeasures.tsx`, `src/lib/periodontal-measures.ts` |
 | Consulta e CPF | `src/components/ClinicalConsultation.tsx`, `src/lib/cpf.ts` |
@@ -86,6 +86,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 ## 5. Documentos de apoio (mesma pasta `docs/`)
 
+- `paxmed-replit-arcada-implantes-codigo.md` · código completo da arcada, inspetor, implantes e encaixe da raiz
 - `paxmed-replit-handoff.md` · arquitetura de telas, login e prontuário
 - `paxmed-replit-ia-3d.md` · pipeline de IA 3D (segmentação, reconstrução, validação, auditoria)
 - `paxmed-evaluation.md` · contrato do formulário de avaliação e envio de fotos
@@ -119,6 +120,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Fotos pintadas guardadas no exame privado do paciente, abre pintado em qualquer dispositivo.
 - Um único seletor de cor (BL1, BL2, A1, A2) e duas gengivas (Rosa intenso, Rosa claro), no quadro da arcada.
 - Dente isolado perolizado com raiz, botão Canal e 10 vistas.
+- Implante refeito na arcada básica e real: coroa original preservada, conexão interna, duplo clique para pôr/tirar e arcada oposta imóvel; versão anterior preservada em `public.implant_version_backups`.
 
 ### Falta (depende do PaxMed/Replit)
 - Login real e escolha da especialidade por clínica.
@@ -139,3 +141,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-11 | Telas concluídas: 7 fotos completas, seletor único, duas gengivas, dente perolizado com Canal e 10 vistas. |
 | 2026-12-11 | Fotos pintadas da arcada passam a ficar guardadas no exame privado (pasta `clinical-exams`), com cópia rápida no navegador. |
 | 2026-12-12 | Dente isolado corrigido: coroa copiada do STL original, sem coroa/polpa procedural; raiz e canais anatômicos; acabamento pago limpa falhas do escaneamento sem trocar a anatomia real. Selecionar um dente não o oculta mais da arcada, e os botões do painel não são mais bloqueados pelo gesto de giro. |
+| 2026-12-12 | Implante reescrito após backup integral no banco: sem coroa procedural, conexão ocluída dentro da coroa, corpo na base óssea e transparência apenas na arcada implantada. Testado antes/depois, giro, tipos/materiais, com/sem coroa, duplo clique e celular. Código completo reunido em `paxmed-replit-arcada-implantes-codigo.md`. |

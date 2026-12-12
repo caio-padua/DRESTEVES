@@ -181,9 +181,10 @@ function Jaws(props: ArchProps): ReactNode {
 
   const click = (event: ThreeEvent<MouseEvent>): void => {
     event.stopPropagation();
-    const id = toothIdOf(event.object);
+    const toothHit = event.intersections.find((intersection) => toothIdOf(intersection.object) !== null);
+    const id = toothHit === undefined ? null : toothIdOf(toothHit.object);
     if (id === null) { props.onToggleMouth(); return; }
-    props.onSelect(props.selected === id ? null : id);
+    props.onSelect(id);
   };
   return (
     <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]} onClick={click} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = toothIdOf(e.object) === null ? "" : "pointer"; }} onPointerOut={() => { document.body.style.cursor = ""; }}>

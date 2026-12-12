@@ -1,5 +1,6 @@
 # Roadmap
-- [ ] Refazer o implante do zero, com backup da versão anterior no banco, coroa original preservada, conexão interna e arcadas independentes; comparar antes/depois no computador e celular
+- [x] Entregar ao Replit um documento com os caminhos e o código completo da arcada 3D, inspetor do dente, implantes e encaixe da raiz, depois da validação final
+- [x] Refazer o implante do zero, com backup da versão anterior no banco, coroa original preservada, conexão interna e arcadas independentes; comparar antes/depois no computador e celular
 - [x] Corrigir o dente isolado para usar a coroa original do STL, raiz/canais anatômicos e acabamento pago das falhas do escaneamento; testar o dente 16 na arcada real
 - [x] Auditar no GitHub os cockpits e botões reais do Protocolo-Manager, sem inferências
 - [x] Mapear a substituição por especialidade, mantendo design/layout e ligando os botões às telas odontológicas
