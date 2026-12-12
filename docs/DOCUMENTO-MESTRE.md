@@ -123,6 +123,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Um único seletor de cor (BL1, BL2, A1, A2) e duas gengivas (Rosa intenso, Rosa claro), no quadro da arcada.
 - Dente isolado perolizado com raiz, botão Canal e 10 vistas.
 - Implante refeito na arcada básica e real: coroa original preservada, conexão interna, duplo clique para pôr/tirar e arcada oposta imóvel; versão anterior preservada em `public.implant_version_backups`.
+- Painel 2 da arcada real com acabamento 3D: solda vértices coincidentes, fecha contornos abertos usando somente coordenadas originais e suaviza a raiz do atlas; ângulos arredondados nos mostradores.
 
 ### Falta (depende do PaxMed/Replit)
 - Login real e escolha da especialidade por clínica.
@@ -151,3 +152,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - 2026-12-12: arcada básica esconde a raiz natural do dente com implante (corte no colo); implante com acabamento metálico renderizado (roscas arredondadas, mais detalhe).
 | 2026-12-12 | Controles dos painéis 1 e 2 refeitos: clique ativa a moldura, botão direito segue o arraste nos dois eixos, setas mudam giro/inclinação e rodinha aproxima. Removidos giro automático, giro livre com botão esquerdo e toda inércia de rotação; regras em `src/lib/viewer-navigation.ts`, com testes. |
 | 2026-12-12 | Arcada básica atualizada para Dental Scope/BodyParts3D v2: raízes lisas, gengiva aprimorada e nervos orais âmbar de referência (Z-Anatomy). Implante sem corte plano: ImplantCrown preserva esmalte/dentina e a margem curva; gengiva opaca; botões Coroa fechada/vazada e parafuso interno. Referências clínicas e licenças em `anatomy-credits.md`; inspeção visual nos dois painéis. |
+| 2026-12-12 | Painel 2: corrigidas coroa oca/rasgada e raiz facetada no 3D gratuito da arcada real. `scan-surface-finish.ts` preserva os triângulos e coordenadas originais, fecha apenas contornos abertos com vértices existentes e pule a raiz anatômica. Testes de base aberta, furo interno, triângulo isolado e suavização; inspeção de dente 33 de teste em três ângulos. O acesso antigo usado pelo agente não existe no banco atual, portanto o exame pessoal não foi reaberto nesta validação. |

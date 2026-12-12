@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Corrigir no painel 2 da arcada real as coroas ocas/rasgadas, o facetamento da raiz e as dízimas dos controles, preservando os triângulos originais do STL; testado em dente 33 aberto, com furo lateral e três ângulos
 - [x] Melhorar a arcada básica com superfícies lisas, gengiva e estruturas nervosas de referência, sem aparência quadriculada
 - [x] Refazer o encontro coroa–implante pela margem gengival e perfil de emergência, com botão Coroa fechada/Coroa vazada; validar clinicamente e testar nos dois painéis
 - [x] Fazer arcada e dente isolado responderem somente ao botão direito, rodinha e setas do painel ativo, sem giro automático nem inércia; testar na arcada básica e real

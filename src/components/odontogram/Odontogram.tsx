@@ -380,8 +380,8 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
             )}
           </div>
           <dl className="pax-grid">
-            <dt>Giro</dt><dd className="pax-well pax-num">{normalizeAngle(yaw)}°</dd>
-            <dt>Inclinação</dt><dd className="pax-well pax-num">{pitch}°</dd>
+            <dt>Giro</dt><dd className="pax-well pax-num">{Math.round(normalizeAngle(yaw))}°</dd>
+            <dt>Inclinação</dt><dd className="pax-well pax-num">{Math.round(pitch)}°</dd>
             <dt>Voltada</dt><dd className="pax-well">{region?.label ?? "—"}</dd>
           </dl>
           <ul className="pax-hints">

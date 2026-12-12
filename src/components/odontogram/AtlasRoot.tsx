@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Plane, Vector3 } from "three";
-import type { Group, MeshPhysicalMaterial } from "three";
+import type { BufferGeometry, Group, MeshPhysicalMaterial } from "three";
+import { smoothAtlasSurface } from "@/lib/scan-surface-finish";
 import { toothModelUrl, toothPose } from "./anatomy-assets";
 import { isMesh, layer } from "./anatomy-materials";
 
@@ -56,12 +57,17 @@ export function AtlasRoot(props: Props): ReactNode {
     const atlasNeck = count > 0 ? sum / count : 0.4;
     const cut = new Plane(new Vector3(0, -1, 0), cej + 0.04);
     const mats: Array<MeshPhysicalMaterial> = [];
+    const geometries: Array<BufferGeometry> = [];
     object.traverse((node) => {
       if (!isMesh(node)) { return; }
       const name = node.name === "" ? node.parent?.name ?? "" : node.name;
       const material = layer(name);
       const internal = name.startsWith("pulp") || name.startsWith("canal");
       if (material === null || (!isSurface(name) && !(canal && internal))) { node.visible = false; return; }
+      if (isSurface(name)) {
+        node.geometry = smoothAtlasSurface(node.geometry);
+        geometries.push(node.geometry);
+      }
       if (internal) {
         node.renderOrder = 3;
       } else {
@@ -80,7 +86,7 @@ export function AtlasRoot(props: Props): ReactNode {
       node.material = material;
       mats.push(material);
     });
-    return { object, scale: (neckRadius * 1.1) / atlasNeck, cej, mats, cut, local: cut.clone() };
+    return { object, scale: (neckRadius * 1.1) / atlasNeck, cej, mats, geometries, cut, local: cut.clone() };
   }, [gltf, tooth, neckRadius, canal]);
   const holder = useRef<Group>(null);
   useEffect(() => { gl.localClippingEnabled = true; }, [gl]);
@@ -91,7 +97,10 @@ export function AtlasRoot(props: Props): ReactNode {
     g.updateMatrixWorld(true);
     fitted.cut.copy(fitted.local).applyMatrix4(g.matrixWorld);
   });
-  useEffect(() => () => { for (const m of fitted.mats) { m.dispose(); } }, [fitted]);
+  useEffect(() => () => {
+    for (const m of fitted.mats) { m.dispose(); }
+    for (const geometry of fitted.geometries) { geometry.dispose(); }
+  }, [fitted]);
   // Atlas tem coroa em +Y; o referencial do dente tem coroa em +Z.
   return <group position={[axis[0], axis[1], 0.15]} rotation={[Math.PI / 2, 0, 0]} scale={fitted.scale}>
     <group position={[0, -fitted.cej, 0]}><group ref={holder}><primitive object={fitted.object} /></group></group>

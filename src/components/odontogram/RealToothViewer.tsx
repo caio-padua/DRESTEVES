@@ -9,6 +9,7 @@ import { AtlasRoot } from "./AtlasRoot";
 import { Implant3D } from "./Implant3D";
 import type { PlacedImplant } from "@/lib/implants";
 import { extractScanCrown } from "@/lib/scan-crown";
+import { finishScanSurface } from "@/lib/scan-surface-finish";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
@@ -24,7 +25,9 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture }: P
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
   const crown = useMemo(() => body === undefined ? null : extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, body.solid.frame), [body, scan.geometry, scan.seg.faceTooth, tooth]);
+  const finish = useMemo(() => crown === null ? null : finishScanSurface(crown.geometry), [crown]);
   useEffect(() => () => { crown?.geometry.dispose(); }, [crown]);
+  useEffect(() => () => { finish?.geometry.dispose(); }, [finish]);
   useEffect(() => {
     capture.current = {
       run: () => {
@@ -38,7 +41,7 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture }: P
     };
     return () => { capture.current = null; };
   }, [gl, scene, camera, capture]);
-  if (body === undefined || crown === null) { return null; }
+  if (body === undefined || crown === null || finish === null) { return null; }
   const { rootLength, cervicalRadius } = body.solid;
   const shownRoot = rootLength * 1.6;
   const scale = FIT / (crown.height + shownRoot);
@@ -47,7 +50,7 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture }: P
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group position={[-crown.axis[0], -crown.axis[1], (shownRoot - crown.height) / 2]}>
-          <mesh geometry={crown.geometry} renderOrder={2}>
+          <mesh geometry={finish.geometry} renderOrder={2}>
             <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal || crownOpen} opacity={canal ? 0.42 : implantCrownOpacity(crownOpen)} depthWrite={!canal && !crownOpen} />
           </mesh>
           {implant === undefined
