@@ -13,7 +13,7 @@ export const simulateScanGingiva = createServerFn({ method: "POST" })
     try {
       const result = await editImage({
         model: "openai/gpt-image-2.5-sunburst",
-        image: data.photo,
+        image: [data.photo, data.segmentation],
         prompt: scanSimulationPrompt(data),
         size: "1536x1024",
         quality: "high",
@@ -26,7 +26,7 @@ export const simulateScanGingiva = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const upload = await supabaseAdmin.storage.from("clinical-exams").upload(path, bytes, { contentType: "image/webp", upsert: true });
       if (upload.error !== null) { return { image: null, error: "A imagem foi gerada, mas não pôde ser salva." }; }
-      const record = await supabaseAdmin.from("clinical_exams").insert({
+      const record = await supabaseAdmin.from("clinical_exams").upsert({
         workspace_id: workspaceId,
         category: "photo",
         title: "Arcada pintada com IA",
@@ -35,7 +35,7 @@ export const simulateScanGingiva = createServerFn({ method: "POST" })
         byte_size: bytes.byteLength,
         status: "received",
         notes: "Imagem estática de apresentação · cobrança aguarda PaxMed",
-      });
+      }, { onConflict: "storage_path" });
       if (record.error !== null) { return { image: null, error: "A imagem foi salva, mas não pôde ser registrada." }; }
       return { image: `data:image/webp;base64,${b64}`, error: null };
     } catch (error) {

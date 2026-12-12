@@ -14,13 +14,15 @@ import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
+import { createVeneerMesh, meshGeometry, veneerProfile } from "@/lib/scan-restorations";
+import type { VeneerProfileId } from "@/lib/scan-restorations";
 
-type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; crownOpen: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined };
+type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; crownOpen: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined; veneer?: VeneerProfileId | undefined };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
 
-function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
+function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, veneer: veneerId }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
   const { gl, scene, camera } = useThree();
   const body = scan.bodies.get(tooth);
@@ -28,6 +30,12 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture }: P
   const finish = useMemo(() => crown === null ? null : finishScanSurface(crown.geometry), [crown]);
   useEffect(() => () => { crown?.geometry.dispose(); }, [crown]);
   useEffect(() => () => { finish?.geometry.dispose(); }, [finish]);
+  const veneer = useMemo(() => {
+    if (veneerId === undefined) { return null; }
+    const mesh = createVeneerMesh(scan, tooth, veneerProfile(veneerId).thicknessMm);
+    return mesh === null ? null : meshGeometry(mesh);
+  }, [scan, tooth, veneerId]);
+  useEffect(() => () => { veneer?.dispose(); }, [veneer]);
   useEffect(() => {
     capture.current = {
       run: () => {
@@ -53,6 +61,7 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture }: P
           <mesh geometry={finish.geometry} renderOrder={2}>
             <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal || crownOpen} opacity={canal ? 0.42 : implantCrownOpacity(crownOpen)} depthWrite={!canal && !crownOpen} />
           </mesh>
+          {veneer === null ? null : <mesh geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
           {implant === undefined
             ? <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>
             : <group position={[crown.axis[0], crown.axis[1], 0]} rotation={[Math.PI / 2, 0, 0]}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} /></group>}

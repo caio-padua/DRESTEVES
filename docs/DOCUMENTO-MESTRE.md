@@ -72,6 +72,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | Rotas (telas) | `src/routes/*.tsx` (nomes iguais aos endereços da seção 2) |
 | Odontograma 3D | `src/components/odontogram/Odontogram.tsx`, `ArchScene.tsx`, `ToothViewer.tsx`, regras em `src/lib/odontogram.ts`, guia em `src/components/odontogram/AGENTS.md` |
 | Arcada real (escaneamento) | `ScannedArch.tsx`, `RealToothViewer.tsx`, `ScanStructures.tsx`, `src/lib/arch-teeth.ts`, `src/lib/tooth-reconstruction.ts` |
+| Gengiva, recorte e lentes no STL | `ClinicalDesignPanels.tsx`, `src/lib/scan-restorations.ts`, `src/lib/scan-capture.ts`; detalhes em `docs/scan-restorations.md` |
 | Raiz do atlas encaixada na coroa | `src/components/odontogram/AtlasRoot.tsx`, `anatomy-assets.ts` |
 | Pintura por IA (7 fotos) | `ArchPaint.tsx`, `src/lib/clinical-views.ts`, `src/lib/scan-simulation*.ts`, `src/lib/arch-view-store.ts`. As fotos prontas ficam no armazenamento privado do exame (pasta `clinical-exams`, uma subpasta por combinação de gengiva, cor e dentes faltando) e são lidas por `loadPaintedViews`; o navegador guarda uma cópia rápida. |
 | Dente isolado (vistas) | `src/lib/scan-crown.ts` copia a coroa original do STL, sem reconstrução procedural; `src/lib/tooth-render.ts`, `src/lib/tooth-render.functions.ts` fazem o acabamento das 10 vistas. Raiz e canais vêm do atlas anatômico. |
@@ -109,6 +110,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Recursos pagos não usam a palavra "IA" na tela: "Recursos simples" e "Recursos adicionais". Pagador: Paciente (PIX) ou Clínica (PIX ou crédito). Recebedor: PaxMed Odonto.
 - Preços só em `/clinica/configuracao`, arredondados para cima. Nada de promoção falsa (CDC).
 - A simulação não precisa de aviso de "simulação". Defeitos reais do escaneamento são sinalizados para o dentista, não apagados.
+- Antes da pintura, a arcada envia também a máscara automática por dente. Gengiva pode ser isolada; lentes têm Resina 0,6 mm, Porcelana 0,4 mm e Ultrafina 0,2 mm, medidas por FDI e STL individual. Recorte estético é revisto pelo dentista; sondagem define o limite cirúrgico.
 
 ## 7. O que está pronto e o que falta
 
@@ -124,6 +126,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Dente isolado perolizado com raiz, botão Canal e 10 vistas.
 - Implante refeito na arcada básica e real: coroa original preservada, conexão interna, duplo clique para pôr/tirar e arcada oposta imóvel; versão anterior preservada em `public.implant_version_backups`.
 - Painel 2 da arcada real com acabamento 3D: solda vértices coincidentes, fecha contornos abertos usando somente coordenadas originais e suaviza a raiz do atlas; ângulos arredondados nos mostradores.
+- Gengiva isolada, proposta de gengivoplastia por dente, lentes em três espessuras na arcada e no dente isolado, download de STL da gengiva e de cada lente; detalhes em `scan-restorations.md`.
 
 ### Falta (depende do PaxMed/Replit)
 - Login real e escolha da especialidade por clínica.
@@ -134,7 +137,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Pipeline de IA 3D (ver `paxmed-replit-ia-3d.md`).
 
 ### Falta (ainda em construção aqui)
-- Pontes e lentes direto na arcada real; comparação antes e depois sincronizada.
+- Pontes direto na arcada real; comparação antes e depois sincronizada.
 
 ## 8. Histórico
 
@@ -152,4 +155,5 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - 2026-12-12: arcada básica esconde a raiz natural do dente com implante (corte no colo); implante com acabamento metálico renderizado (roscas arredondadas, mais detalhe).
 | 2026-12-12 | Controles dos painéis 1 e 2 refeitos: clique ativa a moldura, botão direito segue o arraste nos dois eixos, setas mudam giro/inclinação e rodinha aproxima. Removidos giro automático, giro livre com botão esquerdo e toda inércia de rotação; regras em `src/lib/viewer-navigation.ts`, com testes. |
 | 2026-12-12 | Arcada básica atualizada para Dental Scope/BodyParts3D v2: raízes lisas, gengiva aprimorada e nervos orais âmbar de referência (Z-Anatomy). Implante sem corte plano: ImplantCrown preserva esmalte/dentina e a margem curva; gengiva opaca; botões Coroa fechada/vazada e parafuso interno. Referências clínicas e licenças em `anatomy-credits.md`; inspeção visual nos dois painéis. |
+| 2026-12-12 | Gengiva e lentes no STL: isolamento dos tecidos, recorte estético por FDI, três espessuras, máscara por dente obrigatória antes da pintura e STL individual fechado. No escaneamento fornecido, lente 11 validada com 12.040 triângulos e zero arestas irregulares; gengiva superior com 101.127 triângulos; celular sem overflow. Nenhuma foto paga foi gerada na validação. |
 | 2026-12-12 | Painel 2: corrigidas coroa oca/rasgada e raiz facetada no 3D gratuito da arcada real. `scan-surface-finish.ts` preserva os triângulos e coordenadas originais, fecha apenas contornos abertos com vértices existentes e pule a raiz anatômica. Testes de base aberta, furo interno, triângulo isolado e suavização; inspeção de dente 33 de teste em três ângulos. O acesso antigo usado pelo agente não existe no banco atual, portanto o exame pessoal não foi reaberto nesta validação. |

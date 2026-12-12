@@ -16,6 +16,9 @@ import type { PlacedImplant } from "@/lib/implants";
 import { extractionAfterImplant } from "@/lib/implant-placement";
 import type { JawScan } from "./real-tooth";
 import { arrowAngles, draggedAngles, wheelZoom } from "@/lib/viewer-navigation";
+import { GingivaPlanner, VeneerPlanner } from "./ClinicalDesignPanels";
+import type { TissueView, VeneerProfileId } from "@/lib/scan-restorations";
+import type { ScanMaskCaptureRef } from "@/lib/scan-capture";
 
 const DOUBLE_CLICK_MS = 450;
 function visitSummary(list: Array<Finding>, id: number): string {
@@ -88,6 +91,13 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
   const [implants, setImplants] = useState<Record<number, PlacedImplant>>({});
   const [implantMode, setImplantMode] = useState(false);
   const [implantMenu, setImplantMenu] = useState(false);
+  const [gumMenu, setGumMenu] = useState(false);
+  const [veneerMenu, setVeneerMenu] = useState(false);
+  const [tissueView, setTissueView] = useState<TissueView>("arcada");
+  const [gumCuts, setGumCuts] = useState<Record<number, number>>({});
+  const [veneerProfile, setVeneerProfile] = useState<VeneerProfileId>("porcelana");
+  const [veneers, setVeneers] = useState<Record<number, VeneerProfileId>>({});
+  const maskCapture = useRef<ScanMaskCaptureRef>({ current: null, sources: new Map() });
   const [implantType, setImplantType] = useState("conico");
   const [implantMaterial, setImplantMaterial] = useState("ti4");
   const [withCrown, setWithCrown] = useState(true);
@@ -147,6 +157,19 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
       setImplants((all) => ({ ...all, [selected]: implant }));
       setExtracted((all) => extractionAfterImplant(all, selected, implant.crown));
     }
+  }
+
+  function planVisibleVeneers(): void {
+    const planned: Record<number, VeneerProfileId> = {};
+    for (const scan of Object.values(scans)) {
+      if (scan === undefined) { continue; }
+      for (const site of scan.seg.sites) { planned[site.tooth] = veneerProfile; }
+    }
+    setVeneers(planned);
+    setVeneerMenu(true);
+    setImplantMenu(false);
+    setGumMenu(false);
+    setTissueView("arcada");
   }
 
   function select(id: number | null): void {
@@ -314,9 +337,11 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
             </div>
             <button type="button" disabled={realScan} aria-pressed={landmarks} onClick={() => { setLandmarks(!landmarks); setHovered(null); }} className={`${landmarks ? "pax-well" : "pax-key"} pax-fixed-sm`}><MapPin size={14} />Acidentes</button>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" aria-expanded={implantMenu} aria-controls="implant-menu" onClick={() => { setImplantMenu(!implantMenu); }} className={implantMenu ? "pax-well" : "pax-key"}>Implante<ChevronDown size={14} /></button>
-            <button type="button" role="switch" aria-checked={implantMode} onClick={() => { setImplantMode(!implantMode); lastClick.current = null; }} className={implantMode ? "pax-well" : "pax-key"}>{implantMode ? "Colocar implante · ligado" : "Colocar implante"}</button>
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <button type="button" aria-expanded={implantMenu} aria-controls="implant-menu" onClick={() => { setImplantMenu(!implantMenu); setGumMenu(false); setVeneerMenu(false); }} className={implantMenu ? "pax-well" : "pax-key"}>Implante<ChevronDown size={14} /></button>
+            <button type="button" disabled={!realScan} aria-expanded={gumMenu} aria-controls="gum-menu" onClick={() => { setGumMenu(!gumMenu); setImplantMenu(false); setVeneerMenu(false); }} className={gumMenu ? "pax-well" : "pax-key"}>Gengiva<ChevronDown size={14} /></button>
+            <button type="button" disabled={!realScan} aria-expanded={veneerMenu} aria-controls="veneer-menu" onClick={() => { setVeneerMenu(!veneerMenu); setImplantMenu(false); setGumMenu(false); setTissueView("arcada"); }} className={veneerMenu ? "pax-well" : "pax-key"}>Lentes<ChevronDown size={14} /></button>
+            <button type="button" role="switch" aria-checked={implantMode} onClick={() => { setImplantMode(!implantMode); lastClick.current = null; }} className={implantMode ? "pax-well" : "pax-key"}>{implantMode ? "Implante · ligado" : "Colocar implante"}</button>
           </div>
           {implantMode ? <p className="pax-hint mt-2" aria-live="polite">Dois cliques no dente · põe · dois cliques de novo · tira</p> : null}
           {implantMenu ? <div id="implant-menu" className="pax-well mt-3 block p-3"><div className="w-full">
@@ -341,12 +366,14 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
               <li>Opções fora da posição ficam apagadas</li>
             </ul>
           </div></div> : null}
+          {gumMenu && realScan ? <GingivaPlanner scans={scans} selected={selected} onSelect={select} cuts={gumCuts} onCuts={setGumCuts} view={tissueView} onView={setTissueView} /> : null}
+          {veneerMenu && realScan ? <VeneerPlanner scans={scans} selected={selected} onSelect={select} profile={veneerProfile} onProfile={setVeneerProfile} veneers={veneers} onVeneers={setVeneers} /> : null}
           {structuresMenu && realScan ? <div id="arch-structures" className="pax-well mt-3 block p-3" onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); setStructuresMenu(false); } }}><ScanStructures token={access.token} selected={selected} layers={layers} surface={scanSurface} kind={kind} simulation={simulation} onSelect={(id) => { select(id); setPresentation(false); }} onLayers={setLayers} onSurface={setScanSurface} onPlan={(value) => { setKind(value); setPresentation(false); }} onSimulation={setSimulation} reports={reports} /></div> : null}
           <div data-testid="arch-stage" className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e) => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={() => { archDrag.current = null; }} onPointerCancel={() => { archDrag.current = null; }} aria-label="Arcada: botão direito arrasta, rodinha aproxima e setas giram">
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
-              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} simulation={simulation} onReady={setScanReady} hidden={extracted} implants={implants} onPickTooth={select} onHoverTooth={setHover} hovered={hover} onScan={onScan} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} extracted={extracted} implants={implants} crownOpen={crownOpen} />}
+              {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch token={access.token} yaw={archYaw} pitch={archPitch} open={open} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} simulation={simulation} onReady={setScanReady} hidden={extracted} implants={implants} onPickTooth={select} onHoverTooth={setHover} hovered={hover} onScan={onScan} tissueView={tissueView} gumCuts={gumCuts} veneers={veneers} captureRef={maskCapture.current} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={() => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} extracted={extracted} implants={implants} crownOpen={crownOpen} />}
             </Suspense></ClientOnly>
-            {realScan && access.token !== null && scanReady ? <ArchPaint token={access.token} pose={{ yaw: archYaw, pitch: archPitch, jaw: scanJaw }} missing={extracted} toothColor={simulation.toothColor} onToothColor={(color) => { setSimulation({ ...simulation, toothColor: color }); }} onPose={(p) => { setArchYaw(p.yaw); setArchPitch(p.pitch); setScanJaw(p.jaw); setResetKey((k) => k + 1); }} /> : null}
+            {realScan && access.token !== null && scanReady ? <ArchPaint token={access.token} pose={{ yaw: archYaw, pitch: archPitch, jaw: scanJaw }} missing={extracted} toothColor={simulation.toothColor} onToothColor={(color) => { setSimulation({ ...simulation, toothColor: color }); }} onPose={(p) => { setArchYaw(p.yaw); setArchPitch(p.pitch); setScanJaw(p.jaw); setTissueView("arcada"); setResetKey((k) => k + 1); }} captureMask={() => maskCapture.current.current?.() ?? null} onPlanVeneers={planVisibleVeneers} /> : null}
           </div>
           {realScan ? <p role="status" className="pax-hint mt-2">{scanReady ? (simulation.enabled ? `Arcada reconstruída · ${String(Object.values(scans).reduce((a, sc) => a + sc.bodies.size, 0))} dentes sólidos${simulation.pulp ? " · raiz e polpa" : simulation.roots ? " · raízes" : ""}` : "Escaneamento original") : "Selecione um escaneamento recebido na central"}</p> : null}
           {realScan ? <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Vistas do escaneamento">
@@ -376,7 +403,7 @@ export function Odontogram({ initialSimulation, initialTooth }: { initialSimulat
           {realScan ? <p className="pax-hint mt-3">{realFound ? `Coroa do escaneamento · raiz ${realJaw.bodies.get(shownId)?.solid.rootModel ?? ""} encaixada` : "Atlas de referência"}</p> : null}
           <div ref={toothStage} data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
             {tooth === null ? <span className="pax-hint">{realScan ? "Passe o mouse ou clique num dente" : "Escolha um dente na arcada"}</span> : (
-              <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realFound ? <RealToothViewer scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} crownOpen={crownOpen && implants[tooth.id] !== undefined} reducedMotion={reducedMotion} token={access.token} implant={implants[tooth.id]} /> : <ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} crownOpen={crownOpen && implants[tooth.id] !== undefined} reducedMotion={reducedMotion} implant={implants[tooth.id]} />}</Suspense></ClientOnly>
+              <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realFound ? <RealToothViewer scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} crownOpen={crownOpen && implants[tooth.id] !== undefined} reducedMotion={reducedMotion} token={access.token} implant={implants[tooth.id]} veneer={veneers[tooth.id]} /> : <ToothViewer tooth={tooth} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} crownOpen={crownOpen && implants[tooth.id] !== undefined} reducedMotion={reducedMotion} implant={implants[tooth.id]} />}</Suspense></ClientOnly>
             )}
           </div>
           <dl className="pax-grid">

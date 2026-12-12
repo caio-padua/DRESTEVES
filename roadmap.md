@@ -14,7 +14,8 @@
 - [x] Organizar opções internas em Estruturas e abrir dente anatômico de referência ao lado do escaneamento
 - [x] Separar cada dente da arcada real, tirar dente, raiz e polpa, implantes por tipo/material com ou sem coroa nas duas arcadas
 - [x] Identificar cada dente em três etapas, reconstruir coroas sólidas com raiz e polpa encaixadas, cores ao vivo, passar o mouse, Tudo implante; testado com arcada completa, dente ausente e dente quebrado
-- [ ] Pontes e lentes direto na arcada real
+- [x] Extrair gengiva e dentes do STL, planejar recorte gengival por dente, criar lentes em três espessuras e exportar STL individual; integrar segmentação à pintura e validar no computador/celular
+- [ ] Pontes direto na arcada real
 - [ ] Comparativo sincronizado e transição na arcada real — depende de dentes delimitados e proposta revisada
 - [x] Central privada de fotos, exames segmentados e pedidos com upload/download
 - [x] Importar escaneamento real superior/inferior e vincular ao visualizador 3D
@@ -79,4 +80,4 @@
 - [x] Detalhar o repositório no GitHub: README completo, descrição e tópicos
 - [x] Adicionar crédito discreto PAXMED/PAXMKT no rodapé, com links próprios e texto natural de busca
 - [x] Aprimorar assinatura PAXMED/PAXMKT em duas linhas e acrescentar perguntas úteis de SEO sem publicar
-- [ ] Manter docs/DOCUMENTO-MESTRE.md atualizado a cada pedido
+- [x] Manter docs/DOCUMENTO-MESTRE.md atualizado a cada pedido

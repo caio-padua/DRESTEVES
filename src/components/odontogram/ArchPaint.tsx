@@ -8,20 +8,19 @@ import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
 import { CLINICAL_VIEWS, paintKey } from "@/lib/clinical-views";
 import type { ClinicalView } from "@/lib/clinical-views";
 import { fitBox, PAINT_SIZE } from "@/lib/paint-frame";
+import type { ScanMaskCapture } from "@/lib/scan-capture";
 
 type Views = Array<string | null>;
 type Swatch = { color: string; label: string };
 type Pose = { yaw: number; pitch: number; jaw: string };
-type Props = { token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void };
+type Props = { token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture; onPlanVeneers: () => void };
 type Simulate = (input: { data: FormData }) => Promise<SimulationResult>;
 
 const FALLBACK: Swatch = { color: "#e8a9b2", label: "Rosa claro" };
 const TOOTH_FALLBACK: Swatch = { color: "#f7f4ec", label: "BL1" };
 
-function captureCanvas(): Promise<Blob | null> {
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="arch-stage"] canvas');
-  if (canvas === null) { return Promise.resolve(null); }
-  // A IA trabalha em 3:2: a captura vai centralizada nesse quadro, sem esticar, para a IA não reenquadrar a arcada.
+function frameBlob(source: HTMLCanvasElement | HTMLImageElement): Promise<Blob | null> {
+  // A IA trabalha em 3:2: foto e segmentação usam exatamente o mesmo enquadramento.
   const frame = document.createElement("canvas");
   frame.width = PAINT_SIZE.width;
   frame.height = PAINT_SIZE.height;
@@ -29,18 +28,35 @@ function captureCanvas(): Promise<Blob | null> {
   if (ctx === null) { return Promise.resolve(null); }
   ctx.fillStyle = "#0b1630";
   ctx.fillRect(0, 0, frame.width, frame.height);
-  const box = fitBox(canvas.width, canvas.height);
-  ctx.drawImage(canvas, box.x, box.y, box.width, box.height);
+  const box = fitBox(source.width, source.height);
+  ctx.drawImage(source, box.x, box.y, box.width, box.height);
   return new Promise<Blob | null>((resolve) => { frame.toBlob(resolve, "image/png"); });
 }
 
-type Job = { simulate: Simulate; token: string; view: ClinicalView; gum: Swatch; tooth: Swatch; missing: string; onPose: (pose: Pose) => void };
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener("load", () => { resolve(image); }, { once: true });
+    image.addEventListener("error", () => { reject(new Error("Não foi possível ler a delimitação.")); }, { once: true });
+    image.src = url;
+  });
+}
+
+async function capturePair(mask: string | null): Promise<{ photo: Blob; segmentation: Blob } | null> {
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="arch-stage"] canvas');
+  if (canvas === null || mask === null) { return null; }
+  const photo = await frameBlob(canvas);
+  const segmentation = await frameBlob(await loadImage(mask));
+  return photo === null || segmentation === null ? null : { photo, segmentation };
+}
+
+type Job = { simulate: Simulate; token: string; view: ClinicalView; gum: Swatch; tooth: Swatch; missing: string; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture };
 
 async function paintView(job: Job): Promise<string> {
   job.onPose({ yaw: job.view.yaw, pitch: job.view.pitch, jaw: job.view.jaw });
   await new Promise((resolve) => { window.setTimeout(resolve, 1400); });
-  const blob = await captureCanvas();
-  if (blob === null) { throw new Error("Não foi possível capturar a arcada."); }
+  const pair = await capturePair(job.captureMask());
+  if (pair === null) { throw new Error("Não foi possível delimitar os dentes antes da pintura."); }
   const form = new FormData();
   form.set("token", job.token);
   form.set("gumColor", job.gum.color);
@@ -50,7 +66,8 @@ async function paintView(job: Job): Promise<string> {
   form.set("view", job.view.prompt);
   form.set("missing", job.missing);
   form.set("viewId", job.view.id);
-  form.set("photo", new File([blob], `arcada-${job.view.id}.png`, { type: "image/png" }));
+  form.set("photo", new File([pair.photo], `arcada-${job.view.id}.png`, { type: "image/png" }));
+  form.set("segmentation", new File([pair.segmentation], `segmentacao-${job.view.id}.png`, { type: "image/png" }));
   const result = await job.simulate({ data: form });
   if (result.image === null) { throw new Error(result.error); }
   return result.image;
@@ -96,7 +113,7 @@ export function ArchPaint(props: Props): ReactNode {
     if (acc[i] !== null && acc[i] !== undefined) { return step(i + 1, acc); }
     setProgress(i + 1);
     setCurrent(i);
-    const image = await paintView({ simulate, token, view, gum, tooth, missing: missingText, onPose });
+    const image = await paintView({ simulate, token, view, gum, tooth, missing: missingText, onPose, captureMask: props.captureMask });
     const next = acc.map((v, k) => (k === i ? image : v));
     setViews(next);
     await saveArchViews(storeKey, next);
@@ -134,6 +151,7 @@ export function ArchPaint(props: Props): ReactNode {
       </div>
       <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" disabled={progress !== null || done === total} onClick={() => { void generate(); }}>{progress === null ? (done === total ? "Fotos prontas" : ready ? `Continuar · faltam ${String(total - done)}` : `Pintar ${String(total)} fotos`) : `Pintando ${String(progress)}/${String(total)}…`}</button>
       {ready ? <button type="button" className="pax-key" aria-pressed={show3d} onClick={() => { setShow3d(!show3d); }}>{show3d ? "Ver fotos" : "Ver 3D"}</button> : null}
+      {ready ? <button type="button" className="pax-key" onClick={() => { setShow3d(true); props.onPlanVeneers(); }}>Criar lentes</button> : null}
     </div>
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-20 grid gap-1" onPointerDown={(e) => { e.stopPropagation(); }}>
       {ready && !show3d ? <div className="flex flex-wrap justify-center gap-1" role="radiogroup" aria-label="Vista clínica">
