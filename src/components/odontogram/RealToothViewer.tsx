@@ -7,77 +7,20 @@ import type { Group } from "three";
 import { implantCrownOpacity, implantSide } from "@/lib/implant-placement";
 import { AtlasRoot } from "./AtlasRoot";
 import { AtlasCrownFill } from "./AtlasCrownFill";
+import { preparedTooth, windowFor } from "./filled-tooth";
 import { Implant3D } from "./Implant3D";
 import type { PlacedImplant } from "@/lib/implants";
-import { extractScanCrown } from "@/lib/scan-crown";
-import type { ScanCrown } from "@/lib/scan-crown";
-import type { ToothFrame } from "@/lib/tooth-reconstruction";
-import { finishScanSurface } from "@/lib/scan-surface-finish";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
 import { createVeneerMesh, meshGeometry, veneerProfile } from "@/lib/scan-restorations";
-import { cutPlan } from "@/lib/tooth-contact";
-import { moldWindow, robustExtent } from "@/lib/tooth-fill";
-import type { MoldWindow } from "@/lib/tooth-fill";
-import { toLocal } from "@/lib/tooth-reconstruction";
 import type { VeneerProfileId } from "@/lib/scan-restorations";
 
 type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; crownOpen: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined; veneer?: VeneerProfileId | undefined };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
-
-type Prepared = { crown: ScanCrown; finish: ReturnType<typeof finishScanSurface> };
-/** Per-scan cache: a tooth is extracted and finished once, so later clicks show it at once. */
-const preparedCache = new WeakMap<JawScan, Map<number, Prepared | null>>();
-
-function preparedTooth(scan: JawScan, tooth: number, frame: ToothFrame): Prepared | null {
-  let teeth = preparedCache.get(scan);
-  if (teeth === undefined) { teeth = new Map(); preparedCache.set(scan, teeth); }
-  const cached = teeth.get(tooth);
-  if (cached !== undefined) { return cached; }
-  const crown = extractScanCrown(scan.geometry.getAttribute("position").array, scan.seg.faceTooth, tooth, frame);
-  const result = crown === null ? null : { crown, finish: finishScanSurface(crown.geometry) };
-  teeth.set(tooth, result);
-  return result;
-}
-
-/**
- * Scan points allowed to shape the crown: tight towards a touching neighbour, free on a terminal side.
- * @param scan - Segmented jaw.
- * @param tooth - FDI tooth.
- * @param frame - Tooth frame.
- * @param crownGeometry - Scan crown in the tooth frame.
- * @returns Mesiodistal window in the tooth frame.
- */
-function windowFor(scan: JawScan, tooth: number, frame: ToothFrame, crownGeometry: ReturnType<typeof finishScanSurface>["geometry"]): MoldWindow {
-  const plan = cutPlan(tooth, new Set(scan.bodies.keys()));
-  const positions = crownGeometry.getAttribute("position").array;
-  const rough = robustExtent(positions, 0);
-  const centre = (rough[0] + rough[1]) / 2;
-  const side = (neighbour: number | null): number | null => {
-    const site = scan.seg.sites.find((entry) => entry.tooth === neighbour);
-    if (site === undefined) { return null; }
-    return (toLocal(site.position, frame)[0] ?? 0) - centre;
-  };
-  const mesialOffset = side(plan.mesial.tooth);
-  const distalOffset = side(plan.distal.tooth);
-  let mesialSign: 1 | -1 = 1;
-  if (mesialOffset !== null) { mesialSign = mesialOffset >= 0 ? 1 : -1; }
-  else if (distalOffset !== null) { mesialSign = distalOffset >= 0 ? -1 : 1; }
-  const mesialTouching = plan.mesial.contact === "touching";
-  const distalTouching = plan.distal.contact === "touching";
-  // Do lado com vizinho, os últimos pontos costumam ser a casca do dente ao lado: corte mais justo.
-  const plusTouching = mesialSign === 1 ? mesialTouching : distalTouching;
-  const minusTouching = mesialSign === 1 ? distalTouching : mesialTouching;
-  const extent: [number, number] = [
-    robustExtent(positions, 0, minusTouching ? 0.07 : 0.02, 0.5)[0],
-    robustExtent(positions, 0, 0.5, plusTouching ? 0.93 : 0.98)[1],
-  ];
-  return moldWindow(extent, mesialSign, mesialTouching, distalTouching);
-}
 
 function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, veneer: veneerId }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);

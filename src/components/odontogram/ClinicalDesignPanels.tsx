@@ -5,6 +5,22 @@ import type { JawScan } from "./real-tooth";
 import { aestheticCutMm, downloadGingiva, downloadVeneer, measureScanCrown, veneerProfile, veneerProfiles } from "@/lib/scan-restorations";
 import type { CrownMeasurement, TissueView, VeneerProfileId } from "@/lib/scan-restorations";
 
+/**
+ * Lens STL for the prosthetist, grown from the same filled tooth the isolated panel shows;
+ * falls back to the original scan surface when the tooth model is unavailable.
+ * @param scan - Segmented patient jaw.
+ * @param tooth - FDI tooth number.
+ * @param profile - Veneer profile.
+ */
+async function exportVeneer(scan: JawScan, tooth: number, profile: VeneerProfileId): Promise<void> {
+  try {
+    const { loadFilledCrown } = await import("./filled-tooth");
+    downloadVeneer(scan, tooth, profile, await loadFilledCrown(scan, tooth));
+  } catch {
+    downloadVeneer(scan, tooth, profile);
+  }
+}
+
 type Scans = Partial<Record<"upper" | "lower", JawScan>>;
 type SharedProps = { scans: Scans; selected: number | null; onSelect: (tooth: number) => void };
 
@@ -106,7 +122,7 @@ export function VeneerPlanner(props: VeneerProps): ReactNode {
             <th className="py-1 pax-num">{row.tooth}</th>
             <td className="py-1 pax-num">{mm(row.heightMm)} × {mm(row.widthMm)}</td>
             <td className="py-1 pax-num">{mm(veneerProfile(id).thicknessMm)}</td>
-            <td className="py-1"><button type="button" className="pax-key pax-mini" aria-label={`Baixar STL da lente ${String(row.tooth)}`} disabled={scan === undefined} onClick={() => { if (scan !== undefined) { downloadVeneer(scan, row.tooth, id); } }}><Download size={13} /></button></td>
+            <td className="py-1"><button type="button" className="pax-key pax-mini" aria-label={`Baixar STL da lente ${String(row.tooth)}`} disabled={scan === undefined} onClick={() => { if (scan !== undefined) { void exportVeneer(scan, row.tooth, id); } }}><Download size={13} /></button></td>
           </tr>;
         })}</tbody>
       </table>

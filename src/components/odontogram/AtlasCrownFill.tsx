@@ -246,6 +246,23 @@ export function buildAtlasTooth(scene: Object3D, tooth: number, scanGeometry: Bu
 }
 
 /**
+ * Builds the molded tooth once per finished scan surface; later calls (panel or STL export) reuse it.
+ * @param scene - Atlas tooth scene.
+ * @param tooth - FDI number.
+ * @param scanGeometry - Finished scan crown surface.
+ * @param crownHeight - Scanned crown height in mm.
+ * @param window - Mesiodistal window of scan points that may shape the crown.
+ * @returns Crown, root and canal geometries, or null.
+ */
+export function cachedAtlasTooth(scene: Object3D, tooth: number, scanGeometry: BufferGeometry, crownHeight: number, window: MoldWindow): Built | null {
+  const cached = builtCache.get(scanGeometry);
+  if (cached !== undefined) { return cached; }
+  const result = buildAtlasTooth(scene, tooth, scanGeometry, crownHeight, window);
+  builtCache.set(scanGeometry, result);
+  return result;
+}
+
+/**
  * Whole tooth of the same FDI number completed from anatomy: the crown follows the patient's scan
  * where it was captured, the rest (proximal walls, cervical, root, canals) continues the same atlas
  * tooth without a seam. Cervical shows a slightly brown tone; enamel and veneer stay pearl.
@@ -262,13 +279,7 @@ export function buildAtlasTooth(scene: Object3D, tooth: number, scanGeometry: Bu
  */
 export function AtlasCrownFill({ scan, tooth, scanGeometry, crownHeight, window, canal, showRoot, veneerMm }: Props): ReactNode {
   const gltf = useGLTF(toothModelUrl(tooth) ?? "");
-  const built = useMemo(() => {
-    const cached = builtCache.get(scanGeometry);
-    if (cached !== undefined) { return cached; }
-    const result = buildAtlasTooth(gltf.scene, tooth, scanGeometry, crownHeight, window);
-    builtCache.set(scanGeometry, result);
-    return result;
-  }, [gltf, tooth, scanGeometry, crownHeight, window]);
+  const built = useMemo(() => cachedAtlasTooth(gltf.scene, tooth, scanGeometry, crownHeight, window), [gltf, tooth, scanGeometry, crownHeight, window]);
   const materials = useMemo(() => {
     const see = { transparent: canal, opacity: canal ? 0.34 : 1, depthWrite: !canal };
     return {

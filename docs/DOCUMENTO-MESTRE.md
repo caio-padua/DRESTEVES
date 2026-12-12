@@ -207,4 +207,6 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Lente do painel do dente nasce do dente preenchido (`createVeneerMesh(..., filledCrown)`).
 - Correção do Gemini: o mapeamento vestibular do atlas estava espelhado; agora vestibular do modelo = vestibular do scan.
 - Testado no escaneamento do Caio: 47, 23 e 11, frente, lado, baixo e Canal; 170 testes.
-- Falta: o STL baixado da lente ainda sai da casca original; aleta lingual no 11 visto de lado.
+- STL da lente para o protético (botão Baixar STL) também nasce do dente preenchido (`loadFilledCrown` em `filled-tooth.ts`); conferido baixando a lente do 11.
+- As lentes desenhadas sobre a arcada continuam na casca original, porque a arcada mostra o escaneamento original.
+- Falta: aleta lingual no 11 visto de lado.

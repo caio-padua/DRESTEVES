@@ -130,7 +130,7 @@ export function moldToScan(
     target[v * 3 + 1] = grid.points[found + 1] ?? py;
     target[v * 3 + 2] = grid.points[found + 2] ?? pz;
   }
-  let shift = new Float32Array(positions.length);
+  let shift: Float32Array = new Float32Array(positions.length);
   for (let v = 0; v < count; v += 1) {
     const w = weights[v] ?? 0;
     if (w <= 0) { continue; }

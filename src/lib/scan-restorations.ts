@@ -394,8 +394,8 @@ export function downloadStl(fileName: string, positions: ArrayLike<number>, inde
   URL.revokeObjectURL(url);
 }
 
-export function downloadVeneer(scan: JawScan, tooth: number, profile: VeneerProfileId): void {
-  const mesh = createVeneerMesh(scan, tooth, veneerProfile(profile).thicknessMm);
+export function downloadVeneer(scan: JawScan, tooth: number, profile: VeneerProfileId, filledCrown?: BufferGeometry | null): void {
+  const mesh = createVeneerMesh(scan, tooth, veneerProfile(profile).thicknessMm, filledCrown);
   if (mesh === null) { return; }
   downloadStl(`lente-${String(tooth)}-${profile}.stl`, mesh.positions, mesh.index);
 }
