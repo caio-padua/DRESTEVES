@@ -25,6 +25,9 @@
 | `03-DIAGNOSTICO-DO-CODIGO.md` | Trechos reais do código e por que a lente e a gengiva ficaram tortas |
 | `04-SOLUCAO-FINAL-PROPOSTA.md` | Pipeline novo: STL aprimorado → 4 classes → dente fechado → lentes |
 | `05-PERGUNTAS-PARA-O-GEMINI.md` | Pontos em que queremos sua orientação |
+| `06-NOVA-PROPOSTA-DO-CAIO.md` | Preencher antes de cortar, vizinhos esq./dir., dente terminal, cor da cervical |
+| `07-MAPA-DA-TELA.md` | A tela nos mínimos detalhes (básica, real, simulada) |
+| `08-PROMPTS-GEMINI-E-CHATGPT.md` | Textos prontos para colar no Gemini, ChatGPT e Replit |
 | `codigo-atual/` | Arquivos-fonte completos, como estão hoje |
 | `prints/` | Prints enviados pelo Caio (só no ZIP) |
 
