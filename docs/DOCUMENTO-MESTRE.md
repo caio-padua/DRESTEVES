@@ -111,6 +111,8 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Preços só em `/clinica/configuracao`, arredondados para cima. Nada de promoção falsa (CDC).
 - A simulação não precisa de aviso de "simulação". Defeitos reais do escaneamento são sinalizados para o dentista, não apagados.
 - Antes da pintura, a arcada envia também a máscara automática por dente. Gengiva pode ser isolada; lentes têm Resina 0,6 mm, Porcelana 0,4 mm e Ultrafina 0,2 mm, medidas por FDI e STL individual. Recorte estético é revisto pelo dentista; sondagem define o limite cirúrgico.
+- Próxima evolução aprovada: uma única etapa paga de IA aprimora o escaneamento e gera um modelo 3D derivado, colorido, girável e selecionável, com dentes e gengiva segmentados, espaços de dentes ausentes medidos e base para lentes individuais. O original permanece intacto; o formato colorido deve suportar cor (GLB/3MF), com STL para geometria e impressão. O tom de gengiva atual está aprovado e não deve mudar.
+- Durante os testes, todos os custos de processamento e IA são autorizados por conta do Caio. A divisão entre paciente e clínica será decidida antes da produção.
 
 ### Benefício clínico e receita honesta
 - Um STL reúne revisão da arcada, dentes isolados, medidas, gengiva, lentes, implantes e exportações.
@@ -166,3 +168,4 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-12 | Gengiva e lentes no STL: isolamento dos tecidos, recorte estético por FDI, três espessuras, máscara por dente obrigatória antes da pintura e STL individual fechado. No escaneamento fornecido, lente 11 validada com 12.040 triângulos e zero arestas irregulares; gengiva superior com 101.127 triângulos; celular sem overflow. Nenhuma foto paga foi gerada na validação. |
 | 2026-12-12 | Painel 2: `scan-surface-finish.ts` solda pela posição, remove fragmentos minúsculos apenas quando há superfície principal, fecha somente contornos quase planos com vértices existentes e suaviza a raiz anatômica. Dobras permanecem abertas para não criar remendos deformados. |
 | 2026-12-12 | Validação completa no STL fornecido: 31 dentes, gengiva, lentes, implantes, movimentos, downloads e celular. Lente 11 final com 9.696 triângulos e zero arestas irregulares; máscara oclusal sem a arcada oculta. Auditoria superior 84, com 10% sem dono para revisão. 155 testes, lint e compilação aprovados; nenhuma imagem paga gerada. |
+| 2026-12-12 | Direção confirmada para aprimorar o STL em uma única etapa paga de IA: segmentar dentes/gengiva, gerar modelo 3D colorido e girável, medir espaços e preparar lentes, preservando o original e o tom de gengiva aprovado. Custos dos testes autorizados ao Caio. Registro de decisão; nenhum processamento pago executado nesta rodada. |
