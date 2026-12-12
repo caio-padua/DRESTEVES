@@ -8,7 +8,7 @@ import type { PlacedImplant } from "@/lib/implants";
 import { AnatomicTooth } from "./AnatomicTooth";
 import { Finish, StudioLights } from "./scene-parts";
 
-type Props = { tooth: Tooth; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; implant?: PlacedImplant };
+type Props = { tooth: Tooth; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; implant?: PlacedImplant | undefined };
 
 function Turntable({ tooth, yaw, pitch, layers, reducedMotion, implant }: Props): ReactNode {
   const group = useRef<Group>(null);

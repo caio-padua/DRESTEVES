@@ -13,7 +13,7 @@ import { implantSide } from "@/lib/implant-placement";
 const isRootPart = (name: string): boolean => name.startsWith("cementum") || name.startsWith("dentin-radicular") || name.startsWith("pulp") || name.startsWith("canal");
 
 // Dente anatômico real (esmalte, dentina, cemento, polpa e canais) em pose de atlas.
-export function AnatomicTooth({ id, layers, scale, implant }: { id: number; layers: boolean; scale: number; implant?: PlacedImplant }): ReactNode {
+export function AnatomicTooth({ id, layers, scale, implant }: { id: number; layers: boolean; scale: number; implant?: PlacedImplant | undefined }): ReactNode {
   const url = toothModelUrl(id) ?? "";
   const gltf = useGLTF(url);
   const withImplant = implant !== undefined;

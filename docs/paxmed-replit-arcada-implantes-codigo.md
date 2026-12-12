@@ -1021,7 +1021,7 @@ import type { PlacedImplant } from "@/lib/implants";
 import { AnatomicTooth } from "./AnatomicTooth";
 import { Finish, StudioLights } from "./scene-parts";
 
-type Props = { tooth: Tooth; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; implant?: PlacedImplant };
+type Props = { tooth: Tooth; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; implant?: PlacedImplant | undefined };
 
 function Turntable({ tooth, yaw, pitch, layers, reducedMotion, implant }: Props): ReactNode {
   const group = useRef<Group>(null);
@@ -1066,7 +1066,7 @@ import { Finish, StudioLights } from "./scene-parts";
 import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
 
-type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant };
+type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; layers: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
@@ -1367,7 +1367,7 @@ import { implantSide } from "@/lib/implant-placement";
 const isRootPart = (name: string): boolean => name.startsWith("cementum") || name.startsWith("dentin-radicular") || name.startsWith("pulp") || name.startsWith("canal");
 
 // Dente anatômico real (esmalte, dentina, cemento, polpa e canais) em pose de atlas.
-export function AnatomicTooth({ id, layers, scale, implant }: { id: number; layers: boolean; scale: number; implant?: PlacedImplant }): ReactNode {
+export function AnatomicTooth({ id, layers, scale, implant }: { id: number; layers: boolean; scale: number; implant?: PlacedImplant | undefined }): ReactNode {
   const url = toothModelUrl(id) ?? "";
   const gltf = useGLTF(url);
   const withImplant = implant !== undefined;
