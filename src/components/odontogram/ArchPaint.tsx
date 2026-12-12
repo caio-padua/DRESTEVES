@@ -7,6 +7,7 @@ import { loadArchViews, saveArchViews } from "@/lib/arch-view-store";
 import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
 import { CLINICAL_VIEWS, paintKey } from "@/lib/clinical-views";
 import type { ClinicalView } from "@/lib/clinical-views";
+import { fitBox, PAINT_SIZE } from "@/lib/paint-frame";
 
 type Views = Array<string | null>;
 type Swatch = { color: string; label: string };
@@ -20,7 +21,17 @@ const TOOTH_FALLBACK: Swatch = { color: "#f7f4ec", label: "BL1" };
 function captureCanvas(): Promise<Blob | null> {
   const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="arch-stage"] canvas');
   if (canvas === null) { return Promise.resolve(null); }
-  return new Promise<Blob | null>((resolve) => { canvas.toBlob(resolve, "image/png"); });
+  // A IA trabalha em 3:2: a captura vai centralizada nesse quadro, sem esticar, para a IA não reenquadrar a arcada.
+  const frame = document.createElement("canvas");
+  frame.width = PAINT_SIZE.width;
+  frame.height = PAINT_SIZE.height;
+  const ctx = frame.getContext("2d");
+  if (ctx === null) { return Promise.resolve(null); }
+  ctx.fillStyle = "#0b1630";
+  ctx.fillRect(0, 0, frame.width, frame.height);
+  const box = fitBox(canvas.width, canvas.height);
+  ctx.drawImage(canvas, box.x, box.y, box.width, box.height);
+  return new Promise<Blob | null>((resolve) => { frame.toBlob(resolve, "image/png"); });
 }
 
 type Job = { simulate: Simulate; token: string; view: ClinicalView; gum: Swatch; tooth: Swatch; missing: string; onPose: (pose: Pose) => void };
@@ -63,7 +74,7 @@ export function ArchPaint(props: Props): ReactNode {
   const [show3d, setShow3d] = useState(false);
   const [payer, setPayer] = useState<"Paciente" | "Clínica">("Paciente");
   const missingText = missing.toSorted((a, b) => a - b).join(",");
-  const storeKey = paintKey(token.slice(0, 16), gum.label, tooth.label, missing);
+  const storeKey = `${paintKey(token.slice(0, 16), gum.label, tooth.label, missing)}|v2`;
   useEffect(() => {
     let live = true;
     setViews(null);

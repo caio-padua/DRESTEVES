@@ -5,9 +5,9 @@ export type ClinicalView = { id: string; label: string; prompt: string; yaw: num
 export const CLINICAL_VIEWS: ReadonlyArray<ClinicalView> = [
   { id: "frente", label: "Frente", prompt: "frontal, teeth in occlusion", yaw: 0, pitch: 0, jaw: "both" },
   { id: "dir45", label: "Direita 45°", prompt: "right 45 degree oblique, teeth in occlusion", yaw: -45, pitch: 0, jaw: "both" },
-  { id: "dir90", label: "Direita 90°", prompt: "right buccal lateral, teeth in occlusion", yaw: -90, pitch: 0, jaw: "both" },
+  { id: "dir90b", label: "Direita 90°", prompt: "right buccal lateral (pure side profile), teeth in occlusion", yaw: -90, pitch: 0, jaw: "both" },
   { id: "esq45", label: "Esquerda 45°", prompt: "left 45 degree oblique, teeth in occlusion", yaw: 45, pitch: 0, jaw: "both" },
-  { id: "esq90", label: "Esquerda 90°", prompt: "left buccal lateral, teeth in occlusion", yaw: 90, pitch: 0, jaw: "both" },
+  { id: "esq90b", label: "Esquerda 90°", prompt: "left buccal lateral (pure side profile), teeth in occlusion", yaw: 90, pitch: 0, jaw: "both" },
   { id: "sup", label: "Superior oclusal", prompt: "maxillary occlusal, upper arch seen from below", yaw: 0, pitch: 85, jaw: "upper" },
   { id: "inf", label: "Inferior oclusal", prompt: "mandibular occlusal, lower arch seen from above", yaw: 0, pitch: -85, jaw: "lower" },
 ];

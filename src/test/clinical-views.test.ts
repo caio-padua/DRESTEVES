@@ -3,7 +3,7 @@ import { CLINICAL_VIEWS, paintKey } from "@/lib/clinical-views";
 
 describe("clinical views", () => {
   it("has the 7 views the owner chose: front, two 45°, two 90°, both occlusals", () => {
-    expect(CLINICAL_VIEWS.map((v) => v.id)).toEqual(["frente", "dir45", "dir90", "esq45", "esq90", "sup", "inf"]);
+    expect(CLINICAL_VIEWS.map((v) => v.id)).toEqual(["frente", "dir45", "dir90b", "esq45", "esq90b", "sup", "inf"]);
   });
   it("shows the upper occlusal from below and the lower from above, one jaw each", () => {
     const sup = CLINICAL_VIEWS.find((v) => v.id === "sup");
