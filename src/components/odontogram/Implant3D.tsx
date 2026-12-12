@@ -7,7 +7,23 @@ import type { PlacedImplant } from "@/lib/implants";
 
 const PITCH = 0.6;
 
-type ImplantProps = { implant: PlacedImplant; tooth: number; side: number };
+export type Emergence = { heightMm: number; radiusMm: number };
+
+type ImplantProps = { implant: PlacedImplant; tooth: number; side: number; emergence?: Emergence | null };
+
+// Transmucosal emergence: concave flare from the implant platform to the CEJ outline, so the crown
+// margin meets the gingiva instead of a narrow post standing under a wide crown.
+function emergenceProfile(platform: number, emergence: Emergence): Array<Vector2> {
+  const points: Array<Vector2> = [new Vector2(0, 0)];
+  const steps = 16;
+  for (let i = 0; i <= steps; i += 1) {
+    const t = i / steps;
+    const flare = t * t * (3 - 2 * t) * 0.35 + t * t * 0.65;
+    points.push(new Vector2(platform + (emergence.radiusMm - platform) * flare, t * emergence.heightMm));
+  }
+  points.push(new Vector2(0, emergence.heightMm));
+  return points;
+}
 
 // External surface of the osseous fixture, from its apical end to the cervical platform.
 function fixtureProfile(form: string, diameter: number, length: number): Array<Vector2> {
@@ -40,12 +56,17 @@ function fixtureProfile(form: string, diameter: number, length: number): Array<V
  */
 export function Implant3D(props: ImplantProps): ReactNode {
   const { implant, tooth, side } = props;
+  const emergence = props.emergence ?? null;
   const type = implantTypes.find((candidate) => candidate.id === implant.type);
   const material = implantMaterials.find((candidate) => candidate.id === implant.material);
   const connection = implantConnection(tooth, implant.type);
   const fixture = useMemo(
     () => type === undefined ? null : new LatheGeometry(fixtureProfile(type.form, type.diameter, type.length), 128),
     [type],
+  );
+  const collar = useMemo(
+    () => (type === undefined || emergence === null ? null : new LatheGeometry(emergenceProfile(type.diameter * 0.46, { heightMm: emergence.heightMm, radiusMm: emergence.radiusMm }), 96)),
+    [type, emergence?.heightMm, emergence?.radiusMm],
   );
   if (type === undefined || material === undefined || connection === null || fixture === null) { return null; }
   const surface = {
@@ -57,7 +78,8 @@ export function Implant3D(props: ImplantProps): ReactNode {
     envMapIntensity: 1.4,
   };
   const tilt = MathUtils.degToRad(type.tilt) * side;
-  const abutmentHeight = connection.abutmentTop;
+  const base = emergence?.heightMm ?? 0;
+  const abutmentHeight = connection.abutmentTop + base;
   return (
     <group name={`implant-${String(tooth)}`}>
       <group name="implant-fixture" rotation={[0, 0, tilt]}>
@@ -73,6 +95,7 @@ export function Implant3D(props: ImplantProps): ReactNode {
         <cylinderGeometry args={[type.diameter * 0.28, type.diameter * 0.4, abutmentHeight, 64]} />
         <meshPhysicalMaterial {...surface} />
       </mesh>
+      {collar === null ? null : <mesh name="implant-emergence" geometry={collar}><meshPhysicalMaterial color="#efe9dc" roughness={0.3} clearcoat={1} clearcoatRoughness={0.2} /></mesh>}
       {implant.crown ? <group name="implant-retention-screw">
         <mesh position={[0, abutmentHeight - 0.2, 0]}><cylinderGeometry args={[0.42, 0.42, 1.25, 48]} /><meshPhysicalMaterial {...surface} /></mesh>
         <mesh position={[0, abutmentHeight + 0.45, 0]}><cylinderGeometry args={[0.62, 0.62, 0.34, 6]} /><meshPhysicalMaterial {...surface} roughness={0.16} /></mesh>

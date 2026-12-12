@@ -210,3 +210,5 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - STL da lente para o protético (botão Baixar STL) também nasce do dente preenchido (`loadFilledCrown` em `filled-tooth.ts`); conferido baixando a lente do 11.
 - As lentes desenhadas sobre a arcada continuam na casca original, porque a arcada mostra o escaneamento original.
 - Falta: aleta lingual no 11 visto de lado.
+
+- 12/12/2026 · Implantes posteriores na arcada básica refeitos: assentamento pela junção cemento-esmalte do próprio dente, plataforma 2 mm abaixo, perfil de emergência até o contorno da gengiva.

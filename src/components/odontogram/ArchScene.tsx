@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
-import { Box3, Color, Group, MathUtils, Quaternion, Vector3 } from "three";
+import { Box3, Color, Group, MathUtils, Vector3 } from "three";
 import type { MeshPhysicalMaterial, Object3D } from "three";
 import { coreModelUrl, extractionOf, toothSite } from "./anatomy-assets";
 import { implantGingivaXray, implantXray } from "@/lib/implant-placement";
 import { crownSize } from "@/lib/implants";
 import type { PlacedImplant } from "@/lib/implants";
-import { Implant3D } from "./Implant3D";
+import { SeatedImplant } from "./SeatedImplant";
 import { bone, enamel, gingiva, isMesh, makeSeeThrough } from "./anatomy-materials";
 import { AnatomicTooth } from "./AnatomicTooth";
 import { ArchNerves } from "./ArchNerves";
@@ -201,7 +201,6 @@ function Jaws(props: ArchProps): ReactNode {
   );
 }
 
-const UP = new Vector3(0, 1, 0);
 
 function Implants({ rig, upper, implants, extracted, crownOpen }: { rig: Rig; upper: boolean; implants: Readonly<Record<number, PlacedImplant>>; extracted: ReadonlyArray<number>; crownOpen: boolean }): ReactNode {
   return Object.entries(implants).map(([key, implant]) => {
@@ -210,12 +209,10 @@ function Implants({ rig, upper, implants, extracted, crownOpen }: { rig: Rig; up
     const site = toothSite(id);
     const entry = rig.teeth.get(id);
     if (site === null || entry === undefined) { return null; }
-    const cervical = entry.cervical.clone().sub(rig.hinge);
-    const turn = new Quaternion().setFromUnitVectors(UP, entry.axis);
     const side = site.origin.x > rig.hinge.x ? 1 : -1;
     return <group key={id}>
       {implant.crown && !extracted.includes(id) ? <group position={[-rig.hinge.x, -rig.hinge.y, -rig.hinge.z]}><ImplantCrown id={id} open={crownOpen} /></group> : null}
-      <group name={`tooth-${String(id)}`} position={cervical} quaternion={turn} scale={entry.unitsPerMm}><Implant3D implant={implant} tooth={id} side={side} /></group>
+      <SeatedImplant id={id} implant={implant} offset={rig.hinge.clone().negate()} guessAxis={entry.axis} unitsPerMm={entry.unitsPerMm} side={side} showCrown={implant.crown && !extracted.includes(id)} />
     </group>;
   });
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractionAfterImplant, implantConnection, implantCrownOpacity, implantGingivaXray, implantJaw, implantSide, implantXray } from "@/lib/implant-placement";
+import { extractionAfterImplant, implantConnection, implantCrownOpacity, implantGingivaXray, implantJaw, implantSide, implantXray, cervicalSeat } from "@/lib/implant-placement";
 
 const implant = { type: "conico", material: "ti4", crown: true };
 
@@ -63,5 +63,29 @@ describe("implantSide", () => {
     expect(implantSide(46)).toBe(-1);
     expect(implantSide(26)).toBe(1);
     expect(implantSide(36)).toBe(1);
+  });
+});
+
+describe("cervicalSeat", () => {
+  // Crown shaped like a tilted molar: a ring at the CEJ (radius 5) and a wider dome above it.
+  const crown: Array<[number, number, number]> = [];
+  for (let k = 0; k <= 10; k += 1) {
+    for (let a = 0; a < 24; a += 1) {
+      const t = (a / 24) * Math.PI * 2;
+      const r = 5 + Math.sin((k / 10) * Math.PI) * 0.8;
+      crown.push([r * Math.cos(t) + 3, 10 + k * 0.7, r * Math.sin(t)]);
+    }
+  }
+  it("seats on the CEJ rim of the real crown, not on a fixed root length", () => {
+    const seat = cervicalSeat(crown, [0.2, 1, 0]);
+    expect(seat).not.toBeNull();
+    expect(seat?.center[0]).toBeCloseTo(3, 0);
+    expect(seat?.center[1]).toBeLessThan(11);
+    expect(seat?.axis[1]).toBeGreaterThan(0.95);
+    expect(seat?.radius).toBeGreaterThan(4.5);
+    expect(seat?.radius).toBeLessThan(5.8);
+  });
+  it("refuses too few vertices", () => {
+    expect(cervicalSeat([[0, 0, 0]], [0, 1, 0])).toBeNull();
   });
 });
