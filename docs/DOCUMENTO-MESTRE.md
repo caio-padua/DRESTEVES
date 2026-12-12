@@ -145,3 +145,5 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | 2026-12-12 | Correções do Gemini: implante obedece à profundidade (sem `depthTest=false`), painel "2 · Dente" mostra o implante no lugar da raiz (arcada básica e real) e a raiz do atlas entra 0,15 mm na coroa escaneada, sem vão. Arquivo de código atualizado. Aguardando a última correção do Gemini. |
 | 2026-12-12 | Painel do meio renomeado para "2 · Identificação isolada do dente". Testado na arcada real: dois cliques põem o implante, que aparece na arcada (Ver 3D) e no painel isolado, sob a coroa do STL. As 7 fotos pintadas são imagens e não mostram o implante. |
 | 2026-12-12 | Vistas de 90° corrigidas para qualquer STL: a captura vai centralizada no quadro 3:2 da IA (`src/lib/paint-frame.ts`, testado), sem esticar, e o prompt proíbe inventar, aumentar ou redesenhar dentes; base do escaneamento vira só gengiva. Vistas renomeadas `dir90b`/`esq90b` para repintar só as duas. |
+
+- 2026-12-12: arcada básica esconde a raiz natural do dente com implante (corte no colo); implante com acabamento metálico renderizado (roscas arredondadas, mais detalhe).

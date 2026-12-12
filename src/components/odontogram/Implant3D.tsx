@@ -5,7 +5,7 @@ import { implantConnection } from "@/lib/implant-placement";
 import { implantMaterials, implantTypes } from "@/lib/implants";
 import type { PlacedImplant } from "@/lib/implants";
 
-const PITCH = 0.8;
+const PITCH = 0.6;
 
 type ImplantProps = { implant: PlacedImplant; tooth: number; side: number };
 
@@ -23,10 +23,11 @@ function fixtureProfile(form: string, diameter: number, length: number): Array<V
       const progress = (y + length) / length;
       const core = form === "conico" ? radius * (0.58 + 0.28 * progress) : radius * 0.8;
       const thread = form === "conico" ? radius * (0.7 + 0.3 * progress) : radius;
-      points.push(new Vector2(core, y), new Vector2(thread, y + PITCH / 4));
+      // Rounded thread crest and root so the fixture reads as a machined part, not a sawtooth drawing.
+      points.push(new Vector2(core, y), new Vector2(core + (thread - core) * 0.7, y + PITCH * 0.15), new Vector2(thread, y + PITCH * 0.25), new Vector2(core + (thread - core) * 0.7, y + PITCH * 0.35));
     }
   }
-  points.push(new Vector2(radius * 0.94, 0), new Vector2(0, 0));
+  points.push(new Vector2(radius * 0.9, -0.3), new Vector2(radius * 0.96, -0.12), new Vector2(radius * 0.92, 0), new Vector2(0, 0));
   return points;
 }
 
@@ -43,11 +44,18 @@ export function Implant3D(props: ImplantProps): ReactNode {
   const material = implantMaterials.find((candidate) => candidate.id === implant.material);
   const connection = implantConnection(tooth, implant.type);
   const fixture = useMemo(
-    () => type === undefined ? null : new LatheGeometry(fixtureProfile(type.form, type.diameter, type.length), 40),
+    () => type === undefined ? null : new LatheGeometry(fixtureProfile(type.form, type.diameter, type.length), 128),
     [type],
   );
   if (type === undefined || material === undefined || connection === null || fixture === null) { return null; }
-  const surface = { color: material.color, metalness: material.metal ? 1 : 0, roughness: material.metal ? 0.32 : 0.25 };
+  const surface = {
+    color: material.color,
+    metalness: material.metal ? 0.95 : 0,
+    roughness: material.metal ? 0.22 : 0.18,
+    clearcoat: material.metal ? 0.6 : 1,
+    clearcoatRoughness: 0.15,
+    envMapIntensity: 1.4,
+  };
   const tilt = MathUtils.degToRad(type.tilt) * side;
   const abutmentHeight = connection.abutmentTop;
   return (
@@ -55,15 +63,15 @@ export function Implant3D(props: ImplantProps): ReactNode {
       <group name="implant-fixture" rotation={[0, 0, tilt]}>
         {type.form === "subperiosteo" ? (
           <>
-            <mesh position={[0, -1.5, 0]}><cylinderGeometry args={[1.2, 1.5, 3, 24]} /><meshStandardMaterial {...surface} /></mesh>
-            {[-2.5, 2.5].map((x) => <group key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}><mesh rotation={[0, 0, Math.PI]}><torusGeometry args={[4, 0.4, 12, 32, Math.PI]} /><meshStandardMaterial {...surface} /></mesh></group>)}
-            <mesh position={[0, -0.2, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.4, 0.4, 5.8, 12]} /><meshStandardMaterial {...surface} /></mesh>
+            <mesh position={[0, -1.5, 0]}><cylinderGeometry args={[1.2, 1.5, 3, 64]} /><meshPhysicalMaterial {...surface} /></mesh>
+            {[-2.5, 2.5].map((x) => <group key={x} position={[x, 0, 0]} rotation={[0, Math.PI / 2, 0]}><mesh rotation={[0, 0, Math.PI]}><torusGeometry args={[4, 0.4, 24, 64, Math.PI]} /><meshPhysicalMaterial {...surface} /></mesh></group>)}
+            <mesh position={[0, -0.2, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.4, 0.4, 5.8, 32]} /><meshPhysicalMaterial {...surface} /></mesh>
           </>
-        ) : <mesh geometry={fixture}><meshStandardMaterial {...surface} /></mesh>}
+        ) : <mesh geometry={fixture}><meshPhysicalMaterial {...surface} /></mesh>}
       </group>
       <mesh name="implant-connection" position={[0, abutmentHeight / 2, 0]}>
-        <cylinderGeometry args={[type.diameter * 0.28, type.diameter * 0.4, abutmentHeight, 32]} />
-        <meshStandardMaterial color={material.color} metalness={material.metal ? 1 : 0} roughness={0.3} />
+        <cylinderGeometry args={[type.diameter * 0.28, type.diameter * 0.4, abutmentHeight, 64]} />
+        <meshPhysicalMaterial {...surface} />
       </mesh>
     </group>
   );

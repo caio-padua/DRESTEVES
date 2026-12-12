@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
-import { Box3, Color, Group, MathUtils, Quaternion, Vector3 } from "three";
+import { Box3, Color, Group, MathUtils, Matrix4, Quaternion, Vector3 } from "three";
 import type { MeshPhysicalMaterial, Object3D } from "three";
 import { coreModelUrl, extractionOf, toothSite } from "./anatomy-assets";
 import { implantXray } from "@/lib/implant-placement";
@@ -38,13 +38,15 @@ export type ArchProps = {
 
 export type Structures = { gingiva: boolean; bone: boolean; sinus: boolean };
 
+type RootCut = { value: number };
+
 type Landmark = { name: string; jaw: "upper" | "lower"; at: Vector3 };
 
 type Rig = {
   upper: Group;
   lower: Group;
   hinge: Vector3;
-  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; cervical: Vector3; axis: Vector3; unitsPerMm: number }>;
+  teeth: Map<number, { node: Object3D; material: MeshPhysicalMaterial; rest: Vector3; cervical: Vector3; axis: Vector3; unitsPerMm: number; cut: RootCut }>;
   tissue: Array<{ material: MeshPhysicalMaterial; jaw: "upper" | "lower" }>;
   gingiva: Array<Object3D>;
   bone: Array<Object3D>;
@@ -96,6 +98,36 @@ function toothIdOf(object: Object3D | null): number | null {
   return null;
 }
 
+/**
+ * Hides the natural root of an implanted tooth in the shader: fragments apical to the cervical plane
+ * (in model space) are discarded, so the crown stays intact and the fixture takes the root's place.
+ * @param node - Tooth node from the core model.
+ * @param material - The tooth's own enamel material.
+ * @param cervical - Cervical point in model space.
+ * @param axis - Tooth long axis pointing to the crown.
+ * @returns Uniform switch: 1 hides the root, 0 shows the whole tooth.
+ */
+function rootCut(node: Object3D, material: MeshPhysicalMaterial, cervical: Vector3, axis: Vector3): RootCut {
+  const cut: RootCut = { value: 0 };
+  let matrix = new Matrix4();
+  let found = false;
+  node.traverse((child) => { if (!found && isMesh(child)) { matrix = child.matrixWorld.clone(); found = true; } });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms["uCut"] = cut;
+    shader.uniforms["uRigMatrix"] = { value: matrix };
+    shader.uniforms["uCervical"] = { value: cervical };
+    shader.uniforms["uAxis"] = { value: axis };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nuniform mat4 uRigMatrix;\nvarying vec3 vRig;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvRig = (uRigMatrix * vec4(position, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform float uCut;\nuniform vec3 uCervical;\nuniform vec3 uAxis;\nvarying vec3 vRig;")
+      .replace("void main() {", "void main() {\n  if (uCut > 0.5 && dot(vRig - uCervical, uAxis) < 0.0) { discard; }");
+  };
+  material.customProgramCacheKey = (): string => "root-cut";
+  return cut;
+}
+
 function buildRig(scene: Object3D): Rig {
   const root = scene.clone(true);
   root.updateMatrixWorld(true);
@@ -130,7 +162,8 @@ function buildRig(scene: Object3D): Rig {
       const cervical = apex !== null && site !== null
         ? apex.clone().addScaledVector(axis, site.rootMm * unitsPerMm)
         : site?.origin.clone() ?? new Vector3();
-      teeth.set(id, { node, material, rest: node.position.clone(), cervical, axis, unitsPerMm });
+      const cut = rootCut(node, material, cervical, axis);
+      teeth.set(id, { node, material, rest: node.position.clone(), cervical, axis, unitsPerMm, cut });
     }
   }
   // Dobradiça no plano oclusal atrás dos molares: as arcadas abrem como um livro.
@@ -159,6 +192,7 @@ function Jaws(props: ArchProps): ReactNode {
       entry.material.color = new Color(props.dimmed(id) ? "#77767c" : "#f7f3ea");
       entry.material.emissive = new Color(tint ?? "#000000");
       entry.material.emissiveIntensity = tint === null ? 0 : 0.45;
+      entry.cut.value = props.implants[id] === undefined ? 0 : 1;
       entry.node.visible = (props.selected !== id || props.implants[id]?.crown === true) && !props.extracted.includes(id);
     }
   });
