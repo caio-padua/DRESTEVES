@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from "three";
 import { GINGIVA } from "@/lib/scan-marking";
 import { extractScanCrown } from "@/lib/scan-crown";
 import type { JawScan } from "@/components/odontogram/real-tooth";
@@ -296,6 +296,20 @@ function nonIndexed(geometry: BufferGeometry): BufferGeometry {
  * @returns Closed veneer mesh in the tooth frame, or null when unavailable.
  */
 export function createVeneerMesh(scan: JawScan, tooth: number, thicknessMm: number, filledCrown?: BufferGeometry | null): SolidMesh | null {
+  const source = filledCrown ?? scan;
+  let meshes = veneerCache.get(source);
+  if (meshes === undefined) { meshes = new Map(); veneerCache.set(source, meshes); }
+  const key = `${String(tooth)}:${String(thicknessMm)}`;
+  const cached = meshes.get(key);
+  if (cached !== undefined) { return cached; }
+  const mesh = buildVeneerMesh(scan, tooth, thicknessMm, filledCrown);
+  meshes.set(key, mesh);
+  return mesh;
+}
+
+const veneerCache = new WeakMap<object, Map<string, SolidMesh | null>>();
+
+function buildVeneerMesh(scan: JawScan, tooth: number, thicknessMm: number, filledCrown?: BufferGeometry | null): SolidMesh | null {
   if (!Number.isFinite(thicknessMm) || thicknessMm <= 0 || thicknessMm > 2) { return null; }
   const body = scan.bodies.get(tooth);
   if (body === undefined) { return null; }
@@ -440,6 +454,17 @@ export function createVeneerMesh(scan: JawScan, tooth: number, thicknessMm: numb
     indices.push(entry.a, entry.b, entry.b + count, entry.a, entry.b + count, entry.a + count);
   }
   return { positions, index: Uint32Array.from(indices) };
+}
+
+/**
+ * Reverses extractScanCrown's cervical normalization before returning a veneer to the arch.
+ * The individual STL stays in millimetres in the normalized tooth frame, exactly like the panel.
+ * @param toothMatrix - Original tooth-local to scan transform.
+ * @param baseZ - Height removed from the scanned crown.
+ * @returns Placement matrix; neither mesh vertices nor source matrix are changed.
+ */
+export function veneerArchMatrix(toothMatrix: Matrix4, baseZ: number): Matrix4 {
+  return toothMatrix.clone().multiply(new Matrix4().makeTranslation(0, 0, baseZ));
 }
 
 export function meshGeometry(mesh: SolidMesh): BufferGeometry {

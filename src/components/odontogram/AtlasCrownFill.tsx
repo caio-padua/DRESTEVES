@@ -1,15 +1,13 @@
 import { useEffect, useMemo } from "react";
 import type { ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, MeshPhysicalMaterial, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color, MeshPhysicalMaterial, Vector3 } from "three";
 import type { Object3D } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { PEARL } from "@/lib/tooth-render";
 import { cervicalWeight, distanceIndex, robustExtent, moldToScan, rimDistances, seamToRoot, surfaceRoughness } from "@/lib/tooth-fill";
 import { smoothAtlasSurface } from "@/lib/scan-surface-finish";
 import type { MoldWindow } from "@/lib/tooth-fill";
-import { createVeneerMesh, meshGeometry } from "@/lib/scan-restorations";
-import type { JawScan } from "./real-tooth";
 import { toothModelUrl, toothPose } from "./anatomy-assets";
 import { isMesh } from "./anatomy-materials";
 
@@ -19,7 +17,6 @@ export const CERVICAL_TONE = "#c9a273";
 type Built = { crown: BufferGeometry; root: BufferGeometry | null; canal: BufferGeometry | null };
 
 type Props = {
-  scan: JawScan;
   tooth: number;
   /** Finished scan crown surface in the tooth frame. */
   scanGeometry: BufferGeometry;
@@ -27,7 +24,6 @@ type Props = {
   window: MoldWindow;
   canal: boolean;
   showRoot: boolean;
-  veneerMm?: number | undefined;
 };
 
 /** One molded tooth per finished scan surface: later clicks reuse it at once. */
@@ -204,6 +200,8 @@ export function buildAtlasTooth(scene: Object3D, tooth: number, scanGeometry: Bu
   const neighbours = adjacency(crown);
   const positions = Float32Array.from(crown.getAttribute("position").array);
   const count = positions.length / 3;
+  // moldToScan pins the cervical <= 0.15 mm and palatal ny < -0.25 throughout
+  // smoothing/relaxation; seamToRoot below remains the explicit anatomical seal.
   moldToScan(positions, normals, neighbours, new Uint8Array(count).fill(1), scanPos, {
     full: 0.35,
     reach: 1.6,
@@ -267,17 +265,15 @@ export function cachedAtlasTooth(scene: Object3D, tooth: number, scanGeometry: B
  * where it was captured, the rest (proximal walls, cervical, root, canals) continues the same atlas
  * tooth without a seam. Cervical shows a slightly brown tone; enamel and veneer stay pearl.
  * @param props - Scan, tooth, finished scan surface, crown height, mold window and view flags.
- * @param props.scan - Segmented patient jaw.
  * @param props.tooth - FDI tooth number.
  * @param props.scanGeometry - Finished scan crown surface in the tooth frame.
  * @param props.crownHeight - Scanned crown height in mm.
  * @param props.window - Scan points allowed to shape the crown.
  * @param props.canal - Whether the canal view is on.
  * @param props.showRoot - False when an implant replaces the root.
- * @param props.veneerMm - Veneer thickness to show, if any.
  * @returns The molded tooth meshes.
  */
-export function AtlasCrownFill({ scan, tooth, scanGeometry, crownHeight, window, canal, showRoot, veneerMm }: Props): ReactNode {
+export function AtlasCrownFill({ tooth, scanGeometry, crownHeight, window, canal, showRoot }: Props): ReactNode {
   const gltf = useGLTF(toothModelUrl(tooth) ?? "");
   const built = useMemo(() => cachedAtlasTooth(gltf.scene, tooth, scanGeometry, crownHeight, window), [gltf, tooth, scanGeometry, crownHeight, window]);
   const materials = useMemo(() => {
@@ -286,21 +282,13 @@ export function AtlasCrownFill({ scan, tooth, scanGeometry, crownHeight, window,
       crown: new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.26, clearcoat: 0.7, clearcoatRoughness: 0.14, sheen: 0.3, ...see }),
       root: new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, ...see }),
       canal: new MeshPhysicalMaterial({ color: new Color("#c23b48"), roughness: 0.35, emissive: new Color("#5a0d14"), emissiveIntensity: 0.4, transparent: true, opacity: 0.9 }),
-      veneer: new MeshPhysicalMaterial({ color: PEARL, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, side: DoubleSide }),
     };
   }, [canal]);
-  const veneer = useMemo(() => {
-    if (veneerMm === undefined || built === null) { return null; }
-    const mesh = createVeneerMesh(scan, tooth, veneerMm, built.crown);
-    return mesh === null ? null : meshGeometry(mesh);
-  }, [scan, tooth, veneerMm, built]);
-  useEffect(() => () => { veneer?.dispose(); }, [veneer]);
   useEffect(() => () => { for (const material of Object.values(materials)) { material.dispose(); } }, [materials]);
   if (built === null) { return null; }
   return <group>
-    <mesh geometry={built.crown} material={materials.crown} renderOrder={2} />
+    <mesh name={`filled-crown-${String(tooth)}`} geometry={built.crown} material={materials.crown} renderOrder={2} />
     {showRoot && built.root !== null ? <mesh geometry={built.root} material={materials.root} renderOrder={1} /> : null}
     {showRoot && canal && built.canal !== null ? <mesh geometry={built.canal} material={materials.canal} renderOrder={3} /> : null}
-    {veneer === null ? null : <mesh geometry={veneer} material={materials.veneer} renderOrder={4} />}
   </group>;
 }

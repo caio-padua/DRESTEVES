@@ -55,7 +55,7 @@ export function SeatedImplant(props: SeatProps): ReactNode {
   const axis = new Vector3(...seat.axis);
   const platform = new Vector3(...seat.platform).add(offset);
   const turn = new Quaternion().setFromUnitVectors(UP, axis);
-  const emergence = showCrown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm } : null;
+  const emergence = showCrown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm, radiiMm: seat.emergenceRadiiMm } : null;
   return (
     <group name={`tooth-${String(id)}`} position={platform} quaternion={turn} scale={unitsPerMm}>
       <Implant3D implant={implant} tooth={id} side={side} emergence={emergence} />

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PlacedImplant } from "@/lib/implants";
 
 /** Yaw angles (degrees) of the realistic render set: one subdivision every 90°, i.e. every 45°. */
 export const RENDER_YAWS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
@@ -17,6 +18,19 @@ export const TOOTH_VIEWS: ReadonlyArray<ToothView> = [
 
 /** Pearl white of the isolated tooth panel. */
 export const PEARL = "#f6f3ee";
+
+/**
+ * A rendered image must belong to the current tooth plan, not hide a changed implant or veneer.
+ * @param tooth - FDI tooth.
+ * @param canal - Canal visibility.
+ * @param crownOpen - Open crown visibility.
+ * @param implant - Current implant, when present.
+ * @param veneer - Current veneer profile, when present.
+ * @returns Stable key for exactly this presentation state.
+ */
+export function toothViewPlanKey(tooth: number, canal: boolean, crownOpen: boolean, implant: PlacedImplant | null = null, veneer: string | null = null): string {
+  return JSON.stringify([tooth, canal, crownOpen, implant?.type ?? null, implant?.material ?? null, implant?.crown ?? null, veneer ?? null]);
+}
 
 /**
  * Picks the rendered view closest to the current rotation, including top and root tip.

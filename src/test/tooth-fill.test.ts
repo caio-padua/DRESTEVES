@@ -57,6 +57,20 @@ describe("dente-modelo moldado ao escaneamento", () => {
     expect(high).toBeLessThan(4.1);
     expect(low).toBeGreaterThan(-4);
   });
+  it("trava a margem cervical inclusive quando vizinhos difundem deslocamento e relaxam", () => {
+    const positions = Float32Array.from([0, 3, 2.1, 0, 3, 4, 0, 3, 2]);
+    const original = positions.slice();
+    const neighbours = [new Set([1]), new Set([0, 2]), new Set([1])];
+    moldToScan(positions, [0, 1, 0, 0, 1, 0, 0, 1, 0], neighbours, new Uint8Array([1, 1, 1]), [0, 3.3, 4], { ...options, baseZ: 2 });
+    expect(Array.from(positions.slice(0, 3))).toEqual(Array.from(original.slice(0, 3)));
+    expect(Array.from(positions.slice(6, 9))).toEqual(Array.from(original.slice(6, 9)));
+    expect(positions[4]).toBeGreaterThan(3);
+  });
+  it("não atrai nem difunde abas do scan sobre a face palatina do 11", () => {
+    const positions = Float32Array.from([0, -3, 4, 0, 3, 4]);
+    moldToScan(positions, [0, -1, 0, 0, 1, 0], [new Set([1]), new Set([0])], new Uint8Array([1, 1]), [0, -3.3, 4, 0, 3.3, 4], options);
+    expect(Array.from(positions.slice(0, 3))).toEqual([0, -3, 4]);
+  });
 });
 
 describe("cervical acastanhada", () => {

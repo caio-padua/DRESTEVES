@@ -102,6 +102,8 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - `paxmind/RELATORIO-TECNICO.md` · anatomia, implantes, STL, lentes, tomografia e fluxo protético no mesmo dia
 - `paxmind/VALIDACAO.md` · testes e limites das verificações desta rodada
 - `paxmind/PAXMIND-PACOTE-AUDITORIA.zip` · fontes e documentos selecionados, sem dados privados
+- `paxmind/ETAPAS-2-3-FECHAMENTO.md` · fechamento técnico de giro, cervical/palatina, implante/colar elíptico e lente única
+- `paxmind/PAXMIND-ETAPAS-2-3-CODIGO-COMPLETO.md` · 20 arquivos completos de fontes e testes; giro incluído como referência inalterada, sem ZIP
 - `paxmind/PAXMIND-CODIGO-COMPLETO-5-ARQUIVOS.md` · código integral atual de implant-placement, Implant3D, tooth-fill, AtlasCrownFill e RealToothViewer, em um único Markdown sem ZIP
 
 ## 6. Decisões do Caio (valem para tudo)
@@ -134,6 +136,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 ## 7. O que está pronto e o que falta
 
 ### Pronto (neste repositório)
+- Etapas 2 e 3 no escopo técnico solicitado: cervical/palatina protegidas, rosca óssea e colar elíptico da coroa preenchida, lente única e retorno de baseZ à arcada; 201 testes, lint, compilação e navegador aprovados. Selamento cervical festonado perfeito não foi concluído.
 - Todas as telas da seção 2, funcionando no computador e no celular.
 - Odontograma 3D com arcadas, seleção, implantes e achados por data (na página).
 - Central privada de exames com envio e download.
@@ -164,6 +167,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 | Data | Mudança |
 |---|---|
+| 2026-12-13 | Fechamento técnico das Etapas 2 e 3 autorizado: giro mantido em 1,25°/pixel; cervical e face palatina protegidas na difusão/relaxamento; rosca inclinada limitada ao lado ósseo, colar com largura e profundidade independentes; lente única da coroa preenchida e retorno de baseZ à arcada. 201 testes aprovados em 37 arquivos; análise estrita sem erros. Colar refinado pelo centro/semieixos da própria coroa preenchida e imagens renderizadas vinculadas ao plano/scan atual. Navegador aprovado no exame existente: frente/lateral do 11, rosca óssea e colar elíptico nas duas cenas, lente com os mesmos vértices/triângulos nos dois painéis e STL (10.724 triângulos, zero arestas irregulares), giro/reset, 390/768 sem transbordamento e sem exceções na rodada final. Capturas em 3D revisadas; compilação aprovada. A junção cervical ainda apresenta irregularidades visíveis; não se declara selamento festonado perfeito. Detalhes em `docs/paxmind/ETAPAS-2-3-FECHAMENTO.md`. |
 | 2026-12-13 | Entrega para auditoria em um único Markdown: cinco arquivos completos pedidos pelo Caio, conferidos contra as fontes atuais, sem modificar o código. Protocolo de segmentação anexado lido, mas não aplicado; precisão universal, isolamento perfeito e processamento em 3–5 segundos não foram verificados. Nenhuma nova validação clínica ou visual nesta rodada. |
 | 2026-12-11 | Criado o documento mestre: cockpit por especialidade, ferramentas comuns mantidas (prescrição, exames, atestado, laudo), nomes odontológicos do topo (Periograma, Análise do sorriso, Escaneamento intraoral, Fotografias). |
 | 2026-12-13 | Etapa 1 PaxMind autorizada: cabeçalho fixo genérico, painéis 62/38 com expansão reversível, foco único, giro direto 1,25°/pixel, setas padrão 10°, reset por clique central, indicadores do dente e gavetas de implantes/estética/patologias. Contexto de apresentação por clínica/atendimento preparado; nenhuma alteração na geometria, login, cobrança ou arquivos privados. Validação: 192 testes, lint e compilação aprovados; navegador com foco, setas, arraste, zoom/reset, expansão, implantes/coroa, polpa, gavetas e apresentação; 390/768 sem excesso e sem erros de execução. Visualizadores sob demanda para não redesenhar continuamente parados. Detalhes em `docs/paxmind/ETAPA-1-INTERFACE.md`. |

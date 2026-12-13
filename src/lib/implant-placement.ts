@@ -1,5 +1,7 @@
 import { crownSize, implantTypes } from "@/lib/implants";
 import type { PlacedImplant } from "@/lib/implants";
+import { Quaternion, Vector3 } from "three";
+import { robustExtent } from "@/lib/tooth-fill";
 
 export type ImplantJaw = "upper" | "lower";
 
@@ -92,6 +94,7 @@ export function implantSide(tooth: number): number {
 }
 
 export type Point3 = readonly [number, number, number];
+export type CrownEmergenceOutline = { center: Point3; radii: readonly [number, number] };
 
 export type CervicalSeat = {
   /** Centre of the curved cemento-enamel junction (CEJ), in model units. */
@@ -112,6 +115,8 @@ export type AnatomicalImplantSeat = {
   axis: Point3;
   /** Emergence radius in millimetres, matched to the crown's cervical outline. */
   emergenceRadiusMm: number;
+  /** Half-width and half-depth in the implant's local X/Z plane. */
+  emergenceRadiiMm: readonly [number, number];
 };
 
 /**
@@ -135,6 +140,7 @@ export function implantSeatFromCervical(center: Point3, direction: Point3, cervi
     ],
     axis,
     emergenceRadiusMm: (cervicalRadius / unitsPerMm) * 0.94,
+    emergenceRadiiMm: [(cervicalRadius / unitsPerMm) * 0.94, (cervicalRadius / unitsPerMm) * 0.94],
   };
 }
 
@@ -156,7 +162,43 @@ export function implantSeatFromCrown(positions: ArrayLike<number>, guess: Point3
     if (point.every((value) => Number.isFinite(value))) { points.push(point); }
   }
   const seat = cervicalSeat(points, guess);
-  return seat === null ? null : implantSeatFromCervical(seat.center, seat.axis, seat.radius, unitsPerMm);
+  if (seat === null) { return null; }
+  const result = implantSeatFromCervical(seat.center, seat.axis, seat.radius, unitsPerMm);
+  if (result === null) { return null; }
+  const turn = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(...seat.axis)).invert();
+  const local: Array<number> = [];
+  for (const point of cervicalRim(points, mean(points), seat.axis)) {
+    const p = new Vector3(...point).sub(new Vector3(...seat.center)).applyQuaternion(turn);
+    local.push(p.x / unitsPerMm, p.z / unitsPerMm, 0);
+  }
+  return { ...result, emergenceRadiiMm: crownEmergenceRadii(local, 0) };
+}
+
+/**
+ * Uses robust cervical-band extents, not a circular average of crown width and depth.
+ * @param positions - Crown triples with X mesiodistal, Y buccal and Z towards the crown.
+ * @param height - Crown height above normalized cervical zero, in millimetres.
+ * @returns Cervical half-width and half-depth, with a small inset into the crown.
+ */
+export function crownEmergenceRadii(positions: ArrayLike<number>, height: number): readonly [number, number] {
+  return crownEmergenceOutline(positions, height).radii;
+}
+
+/**
+ * Keeps the emergence centred on the same cervical band that supplies its two radii.
+ * @param positions - Normalized crown positions in the tooth frame.
+ * @param height - Crown height in millimetres.
+ * @returns Cervical centre and independent half-width/half-depth.
+ */
+export function crownEmergenceOutline(positions: ArrayLike<number>, height: number): CrownEmergenceOutline {
+  const band: Array<number> = [];
+  for (let i = 0; i < positions.length; i += 3) {
+    if ((positions[i + 2] ?? 0) <= Math.max(0.15, height * 0.25)) { band.push(positions[i] ?? 0, positions[i + 1] ?? 0, positions[i + 2] ?? 0); }
+  }
+  const source = band.length >= 9 ? band : positions;
+  const x = robustExtent(source, 0, 0.02, 0.98);
+  const y = robustExtent(source, 1, 0.02, 0.98);
+  return { center: [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2, 0], radii: [Math.max(0.1, (x[1] - x[0]) * 0.47), Math.max(0.1, (y[1] - y[0]) * 0.47)] };
 }
 
 const dot = (a: Point3, b: Point3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

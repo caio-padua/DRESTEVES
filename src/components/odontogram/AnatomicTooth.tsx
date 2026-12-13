@@ -62,6 +62,6 @@ export function AnatomicTooth({ id, layers, scale, implant, crownOpen = false }:
   const axis = seat === null ? null : new Vector3(...seat.axis);
   return <group scale={scale}>
     <primitive object={object} />
-    {implant === undefined || seat === null || axis === null ? null : <group name={`isolated-atlas-implant-${String(id)}`} position={seat.platform} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), axis)} scale={unitsPerMm}><Implant3D implant={implant} tooth={id} side={implantSide(id)} emergence={implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm } : null} /></group>}
+    {implant === undefined || seat === null || axis === null ? null : <group name={`isolated-atlas-implant-${String(id)}`} position={seat.platform} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), axis)} scale={unitsPerMm}><Implant3D implant={implant} tooth={id} side={implantSide(id)} emergence={implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm, radiiMm: seat.emergenceRadiiMm } : null} /></group>}
   </group>;
 }

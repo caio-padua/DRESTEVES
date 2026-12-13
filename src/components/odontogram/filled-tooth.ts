@@ -1,9 +1,10 @@
 import type { BufferGeometry } from "three";
+import { useEffect, useMemo, useState } from "react";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { extractScanCrown } from "@/lib/scan-crown";
 import type { ScanCrown } from "@/lib/scan-crown";
-import type { ToothFrame } from "@/lib/tooth-reconstruction";
+import type { SolidMesh, ToothFrame } from "@/lib/tooth-reconstruction";
 import { toLocal } from "@/lib/tooth-reconstruction";
 import { finishScanSurface } from "@/lib/scan-surface-finish";
 import { cutPlan } from "@/lib/tooth-contact";
@@ -12,10 +13,31 @@ import type { MoldWindow } from "@/lib/tooth-fill";
 import { cachedAtlasTooth } from "./AtlasCrownFill";
 import { toothModelUrl } from "./anatomy-assets";
 import type { JawScan } from "./real-tooth";
+import { crownEmergenceOutline, implantSeatFromCervical } from "@/lib/implant-placement";
+import type { AnatomicalImplantSeat } from "@/lib/implant-placement";
+import { createVeneerMesh, meshGeometry } from "@/lib/scan-restorations";
 
 export type Prepared = { crown: ScanCrown; finish: ReturnType<typeof finishScanSurface> };
 /** Per-scan cache: a tooth is extracted and finished once, so later clicks show it at once. */
 const preparedCache = new WeakMap<JawScan, Map<number, Prepared | null>>();
+const filledCache = new WeakMap<JawScan, Map<number, Promise<BufferGeometry | null>>>();
+
+/**
+ * Shared normalized scan seat; arch placement restores the crown's baseZ separately.
+ * @param scan - Segmented jaw.
+ * @param tooth - FDI tooth.
+ * @param filledCrown - Same filled crown used by the panel, never a different scan shell.
+ * @returns Cervical implant seat in the same frame as the filled crown, or null.
+ */
+export function scanImplantSeat(scan: JawScan, tooth: number, filledCrown: BufferGeometry): AnatomicalImplantSeat | null {
+  const body = scan.bodies.get(tooth);
+  if (body === undefined) { return null; }
+  const prepared = preparedTooth(scan, tooth, body.solid.frame);
+  if (prepared === null) { return null; }
+  const outline = crownEmergenceOutline(filledCrown.getAttribute("position").array, prepared.crown.height);
+  const seat = implantSeatFromCervical(outline.center, [0, 0, 1], body.solid.cervicalRadius);
+  return seat === null ? null : { ...seat, emergenceRadiiMm: outline.radii };
+}
 
 export function preparedTooth(scan: JawScan, tooth: number, frame: ToothFrame): Prepared | null {
   let teeth = preparedCache.get(scan);
@@ -70,7 +92,7 @@ export function windowFor(scan: JawScan, tooth: number, frame: ToothFrame, crown
  * @param tooth - FDI tooth number.
  * @returns Filled crown in the tooth frame, or null when the tooth or its model is missing.
  */
-export async function loadFilledCrown(scan: JawScan, tooth: number): Promise<BufferGeometry | null> {
+async function buildFilledCrown(scan: JawScan, tooth: number): Promise<BufferGeometry | null> {
   const body = scan.bodies.get(tooth);
   const url = toothModelUrl(tooth);
   if (body === undefined || url === null) { return null; }
@@ -81,4 +103,75 @@ export async function loadFilledCrown(scan: JawScan, tooth: number): Promise<Buf
   const gltf = await loader.loadAsync(url);
   const built = cachedAtlasTooth(gltf.scene, tooth, prepared.finish.geometry, prepared.crown.height, windowFor(scan, tooth, body.solid.frame, prepared.finish.geometry));
   return built?.crown ?? null;
+}
+
+/**
+ * One pending/completed filled crown per scan and FDI for preview and export.
+ * @param scan - Segmented patient jaw.
+ * @param tooth - FDI number.
+ * @returns Cached normalized filled crown, or null when unavailable.
+ */
+export function loadFilledCrown(scan: JawScan, tooth: number): Promise<BufferGeometry | null> {
+  let teeth = filledCache.get(scan);
+  if (teeth === undefined) { teeth = new Map(); filledCache.set(scan, teeth); }
+  const existing = teeth.get(tooth);
+  if (existing !== undefined) { return existing; }
+  const pending = buildFilledCrown(scan, tooth).catch(() => { teeth.delete(tooth); throw new Error("Não foi possível carregar o dente preenchido."); });
+  teeth.set(tooth, pending);
+  return pending;
+}
+
+/**
+ * Waits for the same filled cervical surface in both implant views instead of fitting a scan fragment.
+ * @param scan - Segmented jaw.
+ * @param tooth - FDI number.
+ * @returns Shared normalized implant seat, or null while its tooth is unavailable.
+ */
+export function useScanImplantSeat(scan: JawScan, tooth: number): AnatomicalImplantSeat | null {
+  const [result, setResult] = useState<{ scan: JawScan; tooth: number; crown: BufferGeometry } | null>(null);
+  useEffect(() => {
+    let active = true;
+    void loadFilledCrown(scan, tooth).then((crown) => {
+      if (active && crown !== null) { setResult({ scan, tooth, crown }); }
+      return null;
+    }).catch(() => { if (active) { setResult(null); } });
+    return () => { active = false; };
+  }, [scan, tooth]);
+  return useMemo(() => result === null || result.scan !== scan || result.tooth !== tooth ? null : scanImplantSeat(scan, tooth, result.crown), [result, scan, tooth]);
+}
+
+/**
+ * All three veneer paths use the filled crown; a failure never silently substitutes a scan shell.
+ * @param scan - Segmented jaw.
+ * @param tooth - FDI number.
+ * @param thickness - Thickness in millimetres.
+ * @returns Shared veneer mesh in normalized tooth coordinates, or null.
+ */
+export async function loadScanVeneer(scan: JawScan, tooth: number, thickness: number): Promise<SolidMesh | null> {
+  const crown = await loadFilledCrown(scan, tooth);
+  return crown === null ? null : createVeneerMesh(scan, tooth, thickness, crown);
+}
+
+/**
+ * Loads the identical veneer for either 3D panel, with no stale tooth after selection changes.
+ * @param scan - Segmented jaw.
+ * @param tooth - FDI number.
+ * @param thickness - Optional thickness; undefined hides the veneer.
+ * @returns View-owned geometry of the shared normalized mesh, or null.
+ */
+export function useScanVeneer(scan: JawScan, tooth: number, thickness: number | undefined): BufferGeometry | null {
+  const [result, setResult] = useState<{ scan: JawScan; tooth: number; thickness: number; mesh: SolidMesh } | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (thickness !== undefined) {
+      void loadScanVeneer(scan, tooth, thickness).then((mesh) => {
+        if (active && mesh !== null) { setResult({ scan, tooth, thickness, mesh }); }
+        return null;
+      }).catch(() => { if (active) { setResult(null); } });
+    }
+    return () => { active = false; };
+  }, [scan, tooth, thickness]);
+  const geometry = useMemo(() => result === null || result.scan !== scan || result.tooth !== tooth || result.thickness !== thickness ? null : meshGeometry(result.mesh), [result, scan, tooth, thickness]);
+  useEffect(() => () => { geometry?.dispose(); }, [geometry]);
+  return geometry;
 }

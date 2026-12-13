@@ -1,23 +1,27 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { Download, Minus, Plus } from "lucide-react";
 import type { JawScan } from "./real-tooth";
-import { aestheticCutMm, downloadGingiva, downloadVeneer, measureScanCrown, veneerProfile, veneerProfiles } from "@/lib/scan-restorations";
+import { aestheticCutMm, downloadGingiva, downloadStl, measureScanCrown, veneerProfile, veneerProfiles } from "@/lib/scan-restorations";
 import type { CrownMeasurement, TissueView, VeneerProfileId } from "@/lib/scan-restorations";
 
 /**
  * Lens STL for the prosthetist, grown from the same filled tooth the isolated panel shows;
- * falls back to the original scan surface when the tooth model is unavailable.
+ * never substitutes a different source when loading fails.
  * @param scan - Segmented patient jaw.
  * @param tooth - FDI tooth number.
  * @param profile - Veneer profile.
+ * @returns Null after delivery or the error message to display beside the download.
  */
-async function exportVeneer(scan: JawScan, tooth: number, profile: VeneerProfileId): Promise<void> {
+async function exportVeneer(scan: JawScan, tooth: number, profile: VeneerProfileId): Promise<string | null> {
   try {
-    const { loadFilledCrown } = await import("./filled-tooth");
-    downloadVeneer(scan, tooth, profile, await loadFilledCrown(scan, tooth));
+    const { loadScanVeneer } = await import("./filled-tooth");
+    const mesh = await loadScanVeneer(scan, tooth, veneerProfile(profile).thicknessMm);
+    if (mesh === null) { return "Não foi possível preparar a lente deste dente."; }
+    downloadStl(`lente-${String(tooth)}-${profile}.stl`, mesh.positions, mesh.index);
+    return null;
   } catch {
-    downloadVeneer(scan, tooth, profile);
+    return "Não foi possível preparar a lente. Tente novamente.";
   }
 }
 
@@ -92,6 +96,7 @@ type VeneerProps = SharedProps & {
 };
 
 export function VeneerPlanner(props: VeneerProps): ReactNode {
+  const [exportError, setExportError] = useState<string | null>(null);
   const rows = useMemo(() => measurements(props.scans), [props.scans]);
   const chosen = rows.filter((row) => props.veneers[row.tooth] !== undefined);
   const toggle = (tooth: number): void => {
@@ -122,11 +127,12 @@ export function VeneerPlanner(props: VeneerProps): ReactNode {
             <th className="py-1 pax-num">{row.tooth}</th>
             <td className="py-1 pax-num">{mm(row.heightMm)} × {mm(row.widthMm)}</td>
             <td className="py-1 pax-num">{mm(veneerProfile(id).thicknessMm)}</td>
-            <td className="py-1"><button type="button" className="pax-key pax-mini" aria-label={`Baixar STL da lente ${String(row.tooth)}`} disabled={scan === undefined} onClick={() => { if (scan !== undefined) { void exportVeneer(scan, row.tooth, id); } }}><Download size={13} /></button></td>
+            <td className="py-1"><button type="button" className="pax-key pax-mini" aria-label={`Baixar STL da lente ${String(row.tooth)}`} disabled={scan === undefined} onClick={() => { if (scan !== undefined) { setExportError(null); void exportVeneer(scan, row.tooth, id).then((message) => { setExportError(message); return null; }); } }}><Download size={13} /></button></td>
           </tr>;
         })}</tbody>
       </table>
     </div>}
+    {exportError === null ? null : <p role="alert" className="pax-hint mt-2">{exportError}</p>}
     <ul className="pax-hints mt-2">
       <li>Coroa original</li>
       <li>Casca fechada</li>

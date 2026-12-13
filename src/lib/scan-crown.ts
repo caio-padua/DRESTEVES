@@ -6,6 +6,8 @@ import type { ToothFrame } from "@/lib/tooth-reconstruction";
 export type ScanCrown = {
   geometry: BufferGeometry;
   height: number;
+  /** Height removed to put the cervical margin at local z = 0; restore before arch placement. */
+  baseZ: number;
   axis: [number, number];
 };
 
@@ -68,5 +70,5 @@ export function extractScanCrown(positions: ArrayLike<number>, faceTooth: Uint8A
   geometry.setAttribute("position", new BufferAttribute(local, 3));
   geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
-  return { geometry, height, axis: [middle(neckX), middle(neckY)] };
+  return { geometry, height, baseZ: base, axis: [middle(neckX), middle(neckY)] };
 }

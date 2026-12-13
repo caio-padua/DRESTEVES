@@ -4,17 +4,17 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { useServerFn } from "@tanstack/react-start";
 import { DoubleSide, MathUtils, Quaternion, Vector3 } from "three";
 import type { Group } from "three";
-import { implantCrownOpacity, implantSeatFromCervical, implantSide, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
+import { implantCrownOpacity, implantSide, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
 import { AtlasRoot } from "./AtlasRoot";
 import { AtlasCrownFill } from "./AtlasCrownFill";
-import { preparedTooth, windowFor } from "./filled-tooth";
+import { preparedTooth, useScanImplantSeat, useScanVeneer, windowFor } from "./filled-tooth";
 import { Implant3D } from "./Implant3D";
 import type { PlacedImplant } from "@/lib/implants";
 import type { JawScan } from "./real-tooth";
 import { Finish, StudioLights, ZoomCamera } from "./scene-parts";
-import { nearestToothView, PEARL, TOOTH_VIEWS } from "@/lib/tooth-render";
+import { nearestToothView, PEARL, TOOTH_VIEWS, toothViewPlanKey } from "@/lib/tooth-render";
 import { renderToothView } from "@/lib/tooth-render.functions";
-import { createVeneerMesh, meshGeometry, veneerProfile } from "@/lib/scan-restorations";
+import { veneerProfile } from "@/lib/scan-restorations";
 import type { VeneerProfileId } from "@/lib/scan-restorations";
 
 type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; onLayers: (layers: boolean) => void; crownOpen: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined; veneer?: VeneerProfileId | undefined };
@@ -29,15 +29,10 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
   const prepared = useMemo(() => body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame), [body, scan, tooth]);
   const crown = prepared?.crown ?? null;
   const finish = prepared?.finish ?? null;
-  const seat = useMemo(() => body === undefined || crown === null ? null : implantSeatFromCervical([crown.axis[0], crown.axis[1], 0], [0, 0, 1], body.solid.cervicalRadius), [body, crown]);
+  const seat = useScanImplantSeat(scan, tooth);
   const moldArea = useMemo(() => (body === undefined || finish === null ? null : windowFor(scan, tooth, body.solid.frame, finish.geometry)), [body, finish, scan, tooth]);
   const filled = !crownOpen && moldArea !== null;
-  const veneer = useMemo(() => {
-    if (veneerId === undefined || filled) { return null; }
-    const mesh = createVeneerMesh(scan, tooth, veneerProfile(veneerId).thicknessMm);
-    return mesh === null ? null : meshGeometry(mesh);
-  }, [scan, tooth, veneerId, filled]);
-  useEffect(() => () => { veneer?.dispose(); }, [veneer]);
+  const veneer = useScanVeneer(scan, tooth, veneerId === undefined ? undefined : veneerProfile(veneerId).thicknessMm);
   useEffect(() => {
     capture.current = {
       run: () => {
@@ -63,17 +58,17 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
         <group position={[-crown.axis[0], -crown.axis[1], (shownRoot - crown.height) / 2]}>
           {implant?.crown === false ? null : filled && moldArea !== null ? (
             <Suspense fallback={<mesh geometry={finish.geometry}><meshPhysicalMaterial color={PEARL} roughness={0.3} side={DoubleSide} /></mesh>}>
-              <AtlasCrownFill scan={scan} tooth={tooth} scanGeometry={finish.geometry} crownHeight={crown.height} window={moldArea} canal={canal} showRoot={implant === undefined} veneerMm={veneerId === undefined ? undefined : veneerProfile(veneerId).thicknessMm} />
+              <AtlasCrownFill tooth={tooth} scanGeometry={finish.geometry} crownHeight={crown.height} window={moldArea} canal={canal} showRoot={implant === undefined} />
             </Suspense>
           ) : (
             <mesh geometry={finish.geometry} renderOrder={2}>
               <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal || crownOpen} opacity={canal ? 0.42 : implantCrownOpacity(crownOpen)} depthWrite={!canal && !crownOpen} />
             </mesh>
           )}
-          {veneer === null || implant?.crown === false ? null : <mesh geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
+          {veneer === null || implant?.crown === false ? null : <mesh name={`lente-isolada-${String(tooth)}`} geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
           {implant === undefined
             ? (filled ? null : <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>)
-            : seat === null ? null : <group name={`isolated-scan-implant-${String(tooth)}`} position={seat.platform} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(...seat.axis))}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm } : null} /></group>}
+            : seat === null ? null : <group name={`isolated-scan-implant-${String(tooth)}`} position={seat.platform} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(...seat.axis))}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm, radiiMm: seat.emergenceRadiiMm } : null} /></group>}
         </group>
       </group>
     </group>
@@ -83,14 +78,15 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
 export default function RealToothViewer(props: Props): ReactNode {
   const capture = useRef<Capture | null>(null);
   const render = useServerFn(renderToothView);
-  const [views, setViews] = useState<Map<string, Array<string | null>>>(new Map());
+  const [views, setViews] = useState<Map<string, { scan: JawScan; images: Array<string | null> }>>(new Map());
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [show3d, setShow3d] = useState(false);
   const canal = props.layers;
   const total = TOOTH_VIEWS.length;
-  const key = `${String(props.tooth)}:${String(canal)}`;
-  const set = views.get(key);
+  const key = toothViewPlanKey(props.tooth, canal, props.crownOpen, props.implant ?? null, props.veneer ?? null);
+  const cached = views.get(key);
+  const set = cached?.scan === props.scan ? cached.images : undefined;
   const ready = set !== undefined && set.some((v) => v !== null);
   const current = set === undefined ? null : (set[nearestToothView(props.yaw, props.pitch)] ?? null);
   const token = props.token ?? null;
@@ -112,7 +108,7 @@ export default function RealToothViewer(props: Props): ReactNode {
         setBusy(done);
       }
     }));
-    setViews((prev) => new Map(prev).set(key, results));
+    setViews((prev) => new Map(prev).set(key, { scan: props.scan, images: results }));
     if (results.some((r) => r === null)) { setError(`${String(results.filter((r) => r === null).length)} de ${String(total)} vistas falharam. Renderize de novo.`); }
     setBusy(null);
     setShow3d(false);

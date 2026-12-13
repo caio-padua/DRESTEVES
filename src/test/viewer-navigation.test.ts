@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { archCameraDistance, arrowAngles, draggedAngles, MAX_TOOTH_ZOOM, MIN_TOOTH_ZOOM, wheelZoom } from "@/lib/viewer-navigation";
+import { archCameraDistance, arrowAngles, draggedAngles, DRAG_DEGREES_PER_PIXEL, MAX_TOOTH_ZOOM, MIN_TOOTH_ZOOM, wheelZoom } from "@/lib/viewer-navigation";
 
 describe("movimento direto do visualizador", () => {
+  it("mantém a sensibilidade mínima autorizada de 1,25 grau por pixel", () => {
+    expect(DRAG_DEGREES_PER_PIXEL).toBeGreaterThanOrEqual(1.25);
+  });
   it("segue todo o arraste nos dois eixos, sem guardar velocidade", () => {
     expect(draggedAngles({ yaw: 10, pitch: 5 }, 40, -20)).toEqual({ yaw: 60, pitch: -20 });
     expect(draggedAngles({ yaw: 30, pitch: -5 }, 0, 0)).toEqual({ yaw: 30, pitch: -5 });

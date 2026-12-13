@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Aplicar os quatro ajustes técnicos das Etapas 2 e 3: giro confirmado, cervical protegida e palatina restrita, implante ósseo com colar elíptico e lente única alinhada; 201 testes, lint, compilação e navegador. Junção cervical ainda com irregularidades, sem selamento festonado perfeito.
 - [x] Aplicar Etapa 1 PaxMind: dois painéis 62/38, expansão e foco, giro direto 1,25°/px e setas 10°, gavetas e estados clínicos reutilizáveis; verificar desktop/celular
 - [ ] Conectar identidade/licenças por clínica e venda de protocolos ao PaxMed — aguarda contrato autenticado do serviço
 - [ ] Módulo HOF com DICOM — etapa futura, não implementada nesta Etapa 1

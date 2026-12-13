@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BufferAttribute, BufferGeometry, Matrix4 } from "three";
-import { aestheticCutMm, binaryStl, createVeneerMesh, veneerThicknessAt, extractGingivaPositions, gingivaCutFaces, measureScanCrown, veneerProfile } from "@/lib/scan-restorations";
+import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from "three";
+import { aestheticCutMm, binaryStl, createVeneerMesh, veneerArchMatrix, veneerThicknessAt, extractGingivaPositions, gingivaCutFaces, measureScanCrown, veneerProfile } from "@/lib/scan-restorations";
+import { extractScanCrown } from "@/lib/scan-crown";
 import type { ToothFrame, ToothSolid } from "@/lib/tooth-reconstruction";
 import type { JawScan, ToothBody } from "@/components/odontogram/real-tooth";
 
@@ -210,6 +211,46 @@ describe("lentes e gengiva a partir do STL", () => {
 });
 
 describe("lente nascendo do dente preenchido", () => {
+  it("restaura a altura cervical ao voltar à arcada rotacionada sem mudar a lente do STL", () => {
+    const scan = syntheticScan();
+    const body = scan.bodies.get(11);
+    expect(body).toBeDefined();
+    if (body === undefined) { throw new Error("Fixture sem dente 11"); }
+    const matrix = new Matrix4().makeRotationY(Math.PI / 2).setPosition(12, -5, 7);
+    const source = scan.geometry.getAttribute("position");
+    for (let i = 0; i < source.count; i += 1) {
+      const p = new Vector3().fromBufferAttribute(source, i).applyMatrix4(matrix);
+      source.setXYZ(i, p.x, p.y, p.z);
+    }
+    body.matrix = matrix;
+    body.solid.frame = { origin: [12, -5, 7], x: [0, 0, -1], y: [0, 1, 0], z: [1, 0, 0] };
+    const crown = extractScanCrown(source.array, scan.seg.faceTooth, 11, body.solid.frame);
+    expect(crown).not.toBeNull();
+    if (crown === null) { throw new Error("Fixture sem coroa"); }
+    expect(crown.baseZ).toBeCloseTo(10);
+    const mesh = createVeneerMesh(scan, 11, 0.2, crown.geometry);
+    expect(mesh).not.toBeNull();
+    if (mesh === null) { throw new Error("Fixture sem lente"); }
+    expect(createVeneerMesh(scan, 11, 0.2, crown.geometry)).toBe(mesh);
+    const matrixBefore = [...matrix.elements];
+    const placement = veneerArchMatrix(matrix, crown.baseZ);
+    const before = mesh.positions.slice();
+    const count = mesh.positions.length / 6;
+    for (let i = 0; i < count; i += 1) {
+      const p = new Vector3(mesh.positions[i * 3], mesh.positions[i * 3 + 1], mesh.positions[i * 3 + 2]);
+      const actual = p.clone().applyMatrix4(placement);
+      const expected = p.clone().add(new Vector3(0, 0, 10)).applyMatrix4(matrix);
+      expect(actual.distanceTo(expected)).toBeLessThan(1e-5);
+    }
+    const stl = new DataView(binaryStl(mesh.positions, mesh.index).buffer);
+    for (let i = 0; i < mesh.index.length; i += 1) {
+      const vertex = mesh.index[i] ?? 0;
+      const offset = 84 + Math.floor(i / 3) * 50 + 12 + (i % 3) * 12;
+      for (let k = 0; k < 3; k += 1) { expect(stl.getFloat32(offset + k * 4, true)).toBe(mesh.positions[vertex * 3 + k]); }
+    }
+    expect(mesh.positions).toEqual(before);
+    expect(matrix.elements).toEqual(matrixBefore);
+  });
   it("cobre só a face da frente do dente fechado e fica por fora dela", async () => {
     const { BoxGeometry } = await import("three");
     const filled = new BoxGeometry(8, 6, 10, 4, 4, 4).translate(0, 0, 5);

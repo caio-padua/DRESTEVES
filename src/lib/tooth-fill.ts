@@ -106,11 +106,17 @@ export function moldToScan(
 ): Float32Array {
   const count = positions.length / 3;
   const weights = new Float32Array(count);
+  // Keep the original cervical seam and the atlas palate fixed in every pass, including
+  // displacement diffusion: zero attraction alone does not prevent neighbour drift.
+  const locked = new Uint8Array(count);
+  for (let v = 0; v < count; v += 1) {
+    locked[v] = moldable[v] !== 1 || (positions[v * 3 + 2] ?? 0) <= options.baseZ + 0.15 || (normals[v * 3 + 1] ?? 0) < -0.25 ? 1 : 0;
+  }
   const grid = buildGrid(scan, options.reach, options.window);
   const reachSq = options.reach * options.reach;
   const target = new Float32Array(positions.length);
   for (let v = 0; v < count; v += 1) {
-    if (moldable[v] !== 1) { continue; }
+    if (locked[v] === 1) { continue; }
     const px = positions[v * 3] ?? 0;
     const py = positions[v * 3 + 1] ?? 0;
     const pz = positions[v * 3 + 2] ?? 0;
@@ -140,18 +146,18 @@ export function moldToScan(
     }
   }
   // O deslocamento é suavizado entre vizinhos: um fragmento solto do scan não cria aletas na coroa.
-  for (let pass = 0; pass < SHIFT_SMOOTH_PASSES; pass += 1) { shift = smoothField(shift, neighbours); }
+  for (let pass = 0; pass < SHIFT_SMOOTH_PASSES; pass += 1) { shift = smoothField(shift, neighbours, locked); }
   for (let i = 0; i < positions.length; i += 1) { positions[i] = (positions[i] ?? 0) + (shift[i] ?? 0); }
-  relax(positions, neighbours, moldable, weights, 4);
+  relax(positions, neighbours, locked, weights, 4);
   return weights;
 }
 
 const SHIFT_SMOOTH_PASSES = 3;
 
-function smoothField(field: Float32Array, neighbours: ReadonlyArray<ReadonlySet<number>>): Float32Array {
+function smoothField(field: Float32Array, neighbours: ReadonlyArray<ReadonlySet<number>>, locked: Uint8Array): Float32Array {
   const out = Float32Array.from(field);
   neighbours.forEach((adj, v) => {
-    if (adj.size === 0) { return; }
+    if (locked[v] === 1 || adj.size === 0) { return; }
     for (let k = 0; k < 3; k += 1) {
       let sum = 0;
       for (const n of adj) { sum += field[n * 3 + k] ?? 0; }
@@ -165,17 +171,17 @@ function smoothField(field: Float32Array, neighbours: ReadonlyArray<ReadonlySet<
  * Laplacian relaxation of moldable vertices, strongest where the scan did not hold them.
  * @param positions - Vertex positions, mutated.
  * @param neighbours - Vertex adjacency.
- * @param moldable - Vertices allowed to move.
+ * @param locked - Vertices that must remain at their original coordinates.
  * @param weights - Scan hold per vertex.
  * @param passes - Number of passes.
  */
-function relax(positions: Float32Array, neighbours: ReadonlyArray<ReadonlySet<number>>, moldable: Uint8Array, weights: Float32Array, passes: number): void {
+function relax(positions: Float32Array, neighbours: ReadonlyArray<ReadonlySet<number>>, locked: Uint8Array, weights: Float32Array, passes: number): void {
   const count = positions.length / 3;
   for (let pass = 0; pass < passes; pass += 1) {
     const next = Float32Array.from(positions);
     for (let v = 0; v < count; v += 1) {
       const adj = neighbours[v];
-      if (moldable[v] !== 1 || adj === undefined || adj.size === 0) { continue; }
+      if (locked[v] === 1 || adj === undefined || adj.size === 0) { continue; }
       // Pontos vistos pelo scanner recebem só um polimento leve; o resto segue a superfície vizinha.
       const lambda = 0.15 + 0.45 * (1 - (weights[v] ?? 0));
       for (let k = 0; k < 3; k += 1) {

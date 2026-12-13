@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { nearestView, RENDER_YAWS, rootWording } from "@/lib/tooth-render";
+import { nearestView, RENDER_YAWS, rootWording, toothViewPlanKey } from "@/lib/tooth-render";
 
 describe("tooth render views", () => {
+  it("uma imagem antiga não cobre um implante ou uma lente diferente", () => {
+    const original = toothViewPlanKey(11, false, false);
+    const implant = { type: "conico", material: "ti4", crown: true };
+    const implanted = toothViewPlanKey(11, false, false, implant);
+    expect(implanted).not.toBe(original);
+    expect(toothViewPlanKey(11, false, false, null, "ultrafina")).not.toBe(original);
+    expect(toothViewPlanKey(11, false, true, implant)).not.toBe(implanted);
+    expect(toothViewPlanKey(11, false, false, { ...implant, crown: false })).not.toBe(implanted);
+    expect(toothViewPlanKey(11, false, false, { ...implant, material: "zirconia" })).not.toBe(implanted);
+    expect(toothViewPlanKey(11, false, false, { ...implant, type: "cilindrico" })).not.toBe(implanted);
+  });
   it("has one subdivision every 90 degrees (8 views)", () => { expect(RENDER_YAWS).toHaveLength(8); });
   it("picks the closest view, wrapping around", () => {
     expect(nearestView(20)).toBe(0);
