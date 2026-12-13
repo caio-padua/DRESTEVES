@@ -124,6 +124,9 @@ export function ScanLayer({
       updateWorldMatrix: mesh.updateWorldMatrix.bind(mesh),
       isVisible: (): boolean => hierarchyVisible(mesh),
       faceTooth: new Uint8Array(part.faces.length).fill(tooth ? part.label : 0),
+      jaw,
+      faces: part.faces,
+      positions: part.positions,
     };
     capture.sources.set(key, source);
     return (): void => {

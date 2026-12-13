@@ -1,4 +1,5 @@
 import type { Mesh, BufferGeometry, Matrix4, Object3D } from "three";
+import type { ViewCamera } from "./tissue-projection";
 
 /** True only when the mesh and every parent group are visible in the current clinical view.
  * @param object Mesh or group to inspect.
@@ -14,7 +15,7 @@ export function hierarchyVisible(object: Object3D | null): boolean {
 }
 
 /** Captures the exact per-tooth segmentation visible in the current arch camera. */
-export type ScanFrames = { photo: string; segmentation: string };
+export type ScanFrames = { photo: string; segmentation: string; camera: ViewCamera };
 export type ScanMaskCapture = () => ScanFrames | null;
 
 /** Captures the registered STL surfaces with their own lights and materials.
@@ -42,5 +43,12 @@ export type ScanMaskSource = {
   updateWorldMatrix: (updateParents: boolean, updateChildren: boolean) => void;
   isVisible: () => boolean;
   faceTooth: Uint8Array;
+  jaw: "upper" | "lower";
+  faces: Uint32Array;
+  positions: Float32Array;
 };
-export type ScanMaskCaptureRef = { current: ScanMaskCapture | null; sources: Map<string, ScanMaskSource> };
+/** One saved painted view to project back onto the mesh. */
+export type PaintedView = { image: HTMLImageElement; camera: ViewCamera };
+export type ProjectionResult = { faces: number; gum: number; tooth: number; cervical: number };
+export type TissueProjector = (views: ReadonlyArray<PaintedView>, toothColor: string) => ProjectionResult | null;
+export type ScanMaskCaptureRef = { current: ScanMaskCapture | null; sources: Map<string, ScanMaskSource>; project?: TissueProjector | null };

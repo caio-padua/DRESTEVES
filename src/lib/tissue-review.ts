@@ -46,3 +46,11 @@ export function applyReviewedFaces(labels: Uint8Array, teeth: Uint8Array, marks:
     teeth[i] = tooth === GINGIVA ? 0 : tooth;
   }
 }
+
+/** Replaces one scan's tissue marks, for example after projecting the painted photos onto it.
+ * @param key - Scan identity from scanReview.
+ * @param marks - Marks in original triangle order.
+ */
+export function setReviewedFaces(key: string, marks: Uint8Array): void {
+  reviews.set(key, marks);
+}

@@ -62,6 +62,42 @@ export type Database = {
           },
         ]
       }
+      exam_credit_ledger: {
+        Row: {
+          created_at: string
+          credits: number
+          description: string
+          id: string
+          kind: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credits: number
+          description?: string
+          id?: string
+          kind: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          description?: string
+          id?: string
+          kind?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_credit_ledger_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "exam_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_workspaces: {
         Row: {
           access_hash: string

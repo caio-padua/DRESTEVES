@@ -28,7 +28,7 @@ describe("segmentação obrigatória antes da pintura", () => {
 
   it("ordena preservar margem gengival e contatos de cada dente", () => {
     const prompt = scanSimulationPrompt({ gumColor: "#e8a9b2", toothColor: "#f7f4ec", gumName: "Rosa claro", toothName: "BL1", view: "frontal", missing: "" });
-    expect(prompt).toContain("second input image is the mandatory per-tooth segmentation map");
-    expect(prompt).toContain("gingival margin and mesial/distal contacts");
+    expect(prompt).toContain("Place the real gingival margin where the geometry");
+    expect(prompt).toContain("never paint enamel as gingiva");
   });
 });

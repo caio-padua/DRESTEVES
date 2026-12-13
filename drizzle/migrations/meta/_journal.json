@@ -15,6 +15,13 @@
       "when": 1797089914716,
       "tag": "0001_backup_implantes_antes_reescrita",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797199338338,
+      "tag": "0002_exam_credit_ledger",
+      "breakpoints": true
     }
   ]
 }

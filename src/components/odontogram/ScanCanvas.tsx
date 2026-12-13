@@ -6,12 +6,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { Box3, BufferAttribute, Color, DoubleSide, Float32BufferAttribute, MathUtils, Matrix4, Mesh, MeshBasicMaterial, Scene, TOUCH, SRGBColorSpace, Vector3 } from "three";
+import { Box3, BufferAttribute, BufferGeometry, Camera, Color, DoubleSide, WebGLRenderTarget, Float32BufferAttribute, MathUtils, Matrix4, Mesh, MeshBasicMaterial, Scene, TOUCH, SRGBColorSpace, Vector3 } from "three";
 import type { ThreeEvent } from "@react-three/fiber";
 import { GINGIVA, faceCentroids, labelColor, paintFaces } from "@/lib/scan-marking";
 import type { MarkJaw, MarkStore } from "@/lib/scan-marking";
 import { useArchCompilation } from "./use-arch-compilation";
-import { editableFaces, reviewedFaces, scanReview } from "@/lib/tissue-review";
+import { editableFaces, reviewedFaces, scanReview, setReviewedFaces } from "@/lib/tissue-review";
+import { addVotes, shadeSaturation, votesToMarks } from "@/lib/tissue-projection";
+import type { ViewCamera } from "@/lib/tissue-projection";
+import { fitBox, PAINT_SIZE } from "@/lib/paint-frame";
 import { ScanLayer } from "./ScanLayer";
 import { warmAnatomicalCrown, PlannedFixture, referenceSeat } from "./DesignCrown";
 import type { ArchCompilation } from "@/lib/arch-compiler";
@@ -21,11 +24,11 @@ import { implantXray } from "@/lib/implant-placement";
 import { toBodies, useDisposeBodies } from "./real-tooth";
 import type { JawScan, ToothBody } from "./real-tooth";
 import { toothFrame } from "@/lib/tooth-reconstruction";
-import type { BufferGeometry, Group } from "three";
+import type { Group } from "three";
 import { gingivaCutFaces, veneerArchMatrix, veneerProfile } from "@/lib/scan-restorations";
 import type { TissueView, VeneerProfileId } from "@/lib/scan-restorations";
 import { captureSurfaces } from "@/lib/scan-capture";
-import type { ScanFrames, ScanMaskCaptureRef } from "@/lib/scan-capture";
+import type { PaintedView, ProjectionResult, ScanFrames, ScanMaskCaptureRef, ScanMaskSource } from "@/lib/scan-capture";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
@@ -37,7 +40,7 @@ import { useDesignedLens, useLensGeometry } from "./reformed-lens";
 import { warmScan, useScanImplantSeat } from "./filled-tooth";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-export type Props = { drafts?: DraftBook; split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef };
+export type Props = { drafts?: DraftBook; split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef; tissueVersion?: number };
 const reviewKeys = new WeakMap<BufferGeometry, string>();
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
@@ -212,8 +215,126 @@ function ResponsiveCamera({ resetKey }: { resetKey: number }): ReactNode {
 }
 
 // Second image sent to the painter: one flat colour per delimited FDI tooth, grey gingiva.
-function MaskCapture({ captureRef }: { captureRef: ScanMaskCaptureRef | undefined }): ReactNode {
+const LOWER_BIT = 1 << 23;
+
+function viewCamera(sources: Iterable<ScanMaskSource>, camera: Camera, width: number, height: number): ViewCamera {
+  camera.updateMatrixWorld();
+  const meta: ViewCamera = { width, height };
+  for (const source of sources) {
+    if (!source.isVisible() || meta[source.jaw] !== undefined) { continue; }
+    source.updateWorldMatrix(true, false);
+    meta[source.jaw] = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(source.matrixWorld).toArray();
+  }
+  return meta;
+}
+
+function idGeometry(source: ScanMaskSource, offset: number): BufferGeometry {
+  const g = new BufferGeometry();
+  g.setAttribute("position", new BufferAttribute(source.positions, 3));
+  const colors = new Float32Array(source.positions.length);
+  for (let local = 0; local < source.faces.length; local++) {
+    const id = offset + (source.faces[local] ?? 0) + 1;
+    for (let k = 0; k < 3; k++) {
+      colors[local * 9 + k * 3] = ((id >> 16) & 255) / 255;
+      colors[local * 9 + k * 3 + 1] = ((id >> 8) & 255) / 255;
+      colors[local * 9 + k * 3 + 2] = (id & 255) / 255;
+    }
+  }
+  g.setAttribute("color", new BufferAttribute(colors, 3));
+  return g;
+}
+
+function paintedPixels(image: HTMLImageElement): Uint8ClampedArray | null {
+  const canvas = document.createElement("canvas");
+  canvas.width = PAINT_SIZE.width;
+  canvas.height = PAINT_SIZE.height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (ctx === null) { return null; }
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+}
+
+type DecodedJaw = { ids: Uint32Array; painted: Uint8ClampedArray };
+// Reads one jaw's face ids (bottom-up render target) next to the painted pixels they cover (top-down image).
+function decodeJaw(raw: Uint8Array, pixels: Uint8ClampedArray, box: { x: number; y: number; width: number; height: number }, lowerJaw: boolean): DecodedJaw {
+  const ids = new Uint32Array(box.width * box.height);
+  const painted = new Uint8ClampedArray(box.width * box.height * 4);
+  for (let p = 0; p < ids.length; p++) {
+    const id = ((raw[p * 4] ?? 0) << 16) | ((raw[p * 4 + 1] ?? 0) << 8) | (raw[p * 4 + 2] ?? 0);
+    if (id === 0 || ((id & LOWER_BIT) !== 0) !== lowerJaw) { continue; }
+    const x = p % box.width;
+    const row = box.height - 1 - Math.floor(p / box.width);
+    const q = row * box.width + x;
+    ids[q] = id & (LOWER_BIT - 1);
+    const src = ((box.y + row) * PAINT_SIZE.width + box.x + x) * 4;
+    painted[q * 4] = pixels[src] ?? 0; painted[q * 4 + 1] = pixels[src + 1] ?? 0; painted[q * 4 + 2] = pixels[src + 2] ?? 0;
+  }
+  return { ids, painted };
+}
+
+function MaskCapture({ captureRef, geometries }: { captureRef: ScanMaskCaptureRef | undefined; geometries: ScanGeometry }): ReactNode {
   const { gl, scene, camera, invalidate } = useThree();
+  useEffect((): () => void => {
+    if (captureRef === undefined) { return (): void => {}; }
+    // Back-projection: each painted pixel votes for the STL triangle the same camera saw there.
+    const project = (views: ReadonlyArray<PaintedView>, toothColor: string): ProjectionResult | null => {
+      const jaws = { upper: geometries.upper, lower: geometries.lower };
+      const counts = { upper: (jaws.upper?.getAttribute("position").count ?? 0) / 3, lower: (jaws.lower?.getAttribute("position").count ?? 0) / 3 };
+      const votes = { upper: new Uint16Array(counts.upper * 3), lower: new Uint16Array(counts.lower * 3) };
+      const sources = [...captureRef.sources.values()];
+      if (sources.length === 0) { return null; }
+      const enamelSat = shadeSaturation(toothColor);
+      const clear = new Color(); gl.getClearColor(clear); const alpha = gl.getClearAlpha();
+      for (const view of views) {
+        const pixels = paintedPixels(view.image);
+        if (pixels === null) { continue; }
+        const box = fitBox(view.camera.width, view.camera.height);
+        const target = new WebGLRenderTarget(box.width, box.height);
+        const idScene = new Scene();
+        const owned: Array<{ geometry: BufferGeometry; material: MeshBasicMaterial }> = [];
+        for (const source of sources) {
+          const mvp = view.camera[source.jaw];
+          if (mvp === undefined) { continue; }
+          const geometry = idGeometry(source, source.jaw === "lower" ? LOWER_BIT : 0);
+          const material = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, toneMapped: false });
+          const mesh = new Mesh(geometry, material);
+          mesh.matrixAutoUpdate = false; mesh.matrix.fromArray(mvp); mesh.matrixWorld.fromArray(mvp); mesh.frustumCulled = false;
+          idScene.add(mesh); owned.push({ geometry, material });
+        }
+        const flat = new Camera();
+        const raw = new Uint8Array(box.width * box.height * 4);
+        try {
+          gl.setRenderTarget(target); gl.setClearColor(new Color("#000000"), 1); gl.clear(); gl.render(idScene, flat);
+          gl.readRenderTargetPixels(target, 0, 0, box.width, box.height, raw);
+        } finally {
+          gl.setRenderTarget(null); gl.setClearColor(clear, alpha);
+          target.dispose(); for (const item of owned) { item.geometry.dispose(); item.material.dispose(); }
+        }
+        for (const jaw of ["upper", "lower"] as const) {
+          const { ids, painted } = decodeJaw(raw, pixels, box, jaw === "lower");
+          addVotes(votes[jaw], ids, painted, enamelSat);
+        }
+      }
+      const total: ProjectionResult = { faces: 0, gum: 0, tooth: 0, cervical: 0 };
+      for (const jaw of ["upper", "lower"] as const) {
+        const geometry = jaws[jaw];
+        const key = geometry === null ? undefined : reviewKeys.get(geometry);
+        if (geometry === null || key === undefined) { continue; }
+        const auto = new Uint8Array(counts[jaw]);
+        for (const source of sources) {
+          if (source.jaw !== jaw) { continue; }
+          source.faces.forEach((face, local): void => { auto[face] = source.faceTooth[local] ?? 0; });
+        }
+        const result = votesToMarks(votes[jaw], auto, faceCentroids(geometry.getAttribute("position").array));
+        setReviewedFaces(key, result.marks);
+        total.faces += counts[jaw]; total.gum += result.gum; total.tooth += result.tooth; total.cervical += result.cervical;
+      }
+      gl.render(scene, camera); invalidate();
+      return total;
+    };
+    captureRef.project = project;
+    return (): void => { if (captureRef.project === project) { captureRef.project = null; } };
+  }, [gl, scene, camera, captureRef, geometries, invalidate]);
   useEffect((): () => void => {
     const capture = (): ScanFrames | null => {
       if (captureRef === undefined) { return null; }
@@ -251,7 +372,8 @@ function MaskCapture({ captureRef }: { captureRef: ScanMaskCaptureRef | undefine
           return gl.domElement.toDataURL("image/png");
         });
         gl.render(temporaryScene, camera);
-        return { photo, segmentation: gl.domElement.toDataURL("image/png") };
+        const meta = viewCamera(captureRef.sources.values(), camera, gl.domElement.width, gl.domElement.height);
+        return { photo, segmentation: gl.domElement.toDataURL("image/png"), camera: meta };
       } finally {
         for (const item of disposables) { item.geometry.dispose(); item.material.dispose(); }
         gl.render(scene, camera);
@@ -284,5 +406,5 @@ export function ScanCanvas({ props, buffers }: { props: Props; buffers: { upper:
     return { upper, lower, center: box.getCenter(new Vector3()), scale: 13 / Math.max(size.x, size.y, size.z, 1) };
   }, [buffers]);
   useEffect((): () => void => (): void => { geometries.upper?.dispose(); geometries.lower?.dispose(); }, [geometries]);
-  return <Canvas frameloop="demand" camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} onContextMenu={(e): void => { e.preventDefault(); }}><ResponsiveCamera resetKey={props.resetKey} /><StudioLights /><Meshes geometries={geometries} props={props} /><MaskCapture captureRef={props.captureRef} /><OrbitControls key={props.resetKey} touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }} enablePan={false} enableRotate={false} enableDamping={false} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
+  return <Canvas frameloop="demand" camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} onContextMenu={(e): void => { e.preventDefault(); }}><ResponsiveCamera resetKey={props.resetKey} /><StudioLights /><Meshes geometries={geometries} props={props} /><MaskCapture captureRef={props.captureRef} geometries={geometries} /><OrbitControls key={props.resetKey} touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }} enablePan={false} enableRotate={false} enableDamping={false} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
 }

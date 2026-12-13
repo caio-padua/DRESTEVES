@@ -36,3 +36,25 @@ export async function workspaceExams(id: string): Promise<{ patient: string; exa
   if (workspace.error !== null || rows.error !== null) { throw new Error("Não foi possível carregar os exames."); }
   return { patient: workspace.data.patient_label, exams: z.array(examSchema).parse(rows.data) };
 }
+
+/** Current prepaid credit balance of one exam workspace.
+ * @param id Authorized workspace ID.
+ * @returns Sum of grants minus charges.
+ */
+export async function creditBalance(id: string): Promise<number> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const rows = await supabaseAdmin.from("exam_credit_ledger").select("credits").eq("workspace_id", id).limit(10_000);
+  if (rows.error !== null) { throw new Error("Não foi possível ler o saldo de créditos."); }
+  return rows.data.reduce((sum, row) => sum + row.credits, 0);
+}
+
+/** Records one consumption on the workspace ledger.
+ * @param id Authorized workspace ID.
+ * @param credits Credits consumed (positive).
+ * @param description What was processed.
+ */
+export async function chargeCredits(id: string, credits: number, description: string): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const result = await supabaseAdmin.from("exam_credit_ledger").insert({ workspace_id: id, kind: "charge", credits: -credits, description });
+  if (result.error !== null) { throw new Error("Não foi possível registrar o consumo de créditos."); }
+}

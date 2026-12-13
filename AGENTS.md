@@ -71,7 +71,7 @@ them unused.
 - SEO metadata is owned by leaf routes; sitemap URLs derive from required staticData decisions and the router, and schema uses shared confirmed contact data. Why: prevent duplicate canonicals, private-page discovery and invented business claims.
 - Preserve SSR for public content and supply a no-JavaScript reveal fallback rather than claiming prerendering. Why: search crawlers must receive readable content without changing interactive presentation.
 - Footer credit links to PAXMED and PAXMKT come from src/lib/site-credit.ts and render through src/components/SiteCredit.tsx. Why: one source for both destinations and their accessible labels.
-- Footer lighting reuses PAXMED's original engines: the raster spark/sweep/breath for wordmarks (PaxmedRasterGlow) and the traced-outline symbol glint (PaxmedSymbolGlow, path in src/lib/paxter-symbol-path.ts), with keyframes in global CSS, a 900ms symbol-to-word cascade and a half-cycle offset for the second brand. Why: preserve the source effect without overlapping brand sweeps or changing accessible link names.
+- Footer lighting reuses PAXMED's raster glow (PaxmedRasterGlow) and traced symbol glint (PaxmedSymbolGlow, src/lib/paxter-symbol-path.ts), keyframes in global CSS, 900ms cascade, half-cycle offset per brand. Why: preserve the source effect.
 - The smile simulator sends one patient photo to the Lovable AI Gateway image edit via a server function in src/lib/smile-simulation.functions.ts, returns the image inline and stores nothing. Why: owner approved AI preview without a backend; evaluation uploads still wait for PaxMed.
 
 - SmileSimulator owns controls and preview, upload beside shades.
@@ -90,3 +90,5 @@ them unused.
 - docs/DOCUMENTO-MESTRE.md is the Replit entry point; update its status and history on every user request. Why: Replit pulls instructions from the repository instead of PDFs.
 
 - Tomography lazy-loads its DICOM parser on import, reads native single-frame CT in memory, validates series/physical grids, and renders measured intensities without atlas substitution; local GLB comparison is visual only. Why: patient acquisition must not be confused with premium anatomy.
+
+- AI views keep cameras; tissue-projection.ts maps them onto the 3D; credits: exam_credit_ledger. Why: pay-per-scan.

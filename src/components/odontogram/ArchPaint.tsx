@@ -2,21 +2,23 @@ import { useCountedProgress } from "./processing-activity";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { loadPaintedViews, simulateScanGingiva } from "@/lib/scan-simulation.functions";
+import { loadCreditBalance, loadPaintCameras, loadPaintedViews, simulateScanGingiva } from "@/lib/scan-simulation.functions";
+import { examCredits } from "@/lib/exam-credits";
+import type { ViewCamera } from "@/lib/tissue-projection";
 import type { SimulationResult } from "@/lib/smile-simulation.functions";
 import { loadArchViews, saveArchViews } from "@/lib/arch-view-store";
 import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
 import { CLINICAL_VIEWS, paintKey } from "@/lib/clinical-views";
 import type { ClinicalView } from "@/lib/clinical-views";
 import { fitBox, PAINT_SIZE } from "@/lib/paint-frame";
-import type { ScanFrames, ScanMaskCapture } from "@/lib/scan-capture";
+import type { ProjectionResult, ScanFrames, ScanMaskCapture, TissueProjector } from "@/lib/scan-capture";
 
 type Payer = "Paciente" | "Clínica";
 const payers: ReadonlyArray<Payer> = ["Paciente", "Clínica"];
 type Views = Array<string | null>;
 type Swatch = { color: string; label: string };
 type Pose = { yaw: number; pitch: number; jaw: string };
-type Props = { photosOpen: boolean; onPhotosOpen: (open: boolean) => void; hasFixtures: boolean; inspectingTissue?: boolean; comparing: boolean; implantMode: boolean; gumColor: string; onGumColor: (color: string) => void; token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture; onPlanVeneers: () => void };
+type Props = { photosOpen: boolean; onPhotosOpen: (open: boolean) => void; hasFixtures: boolean; inspectingTissue?: boolean; comparing: boolean; implantMode: boolean; gumColor: string; onGumColor: (color: string) => void; token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture; onPlanVeneers: () => void; projector?: () => TissueProjector | null | undefined; onProjected?: (result: ProjectionResult) => void };
 type Simulate = (input: { data: FormData }) => Promise<SimulationResult>;
 
 const TOOTH_FALLBACK: Swatch = { color: "#f7f4ec", label: "BL1" };
@@ -44,12 +46,12 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-async function capturePair(frames: ScanFrames | null): Promise<{ photo: Blob; segmentation: Blob } | null> {
+async function capturePair(frames: ScanFrames | null): Promise<{ photo: Blob; segmentation: Blob; camera: ViewCamera } | null> {
   if (frames === null) { return null; }
   const [photo, segmentation] = await Promise.all([
     loadImage(frames.photo).then(frameBlob), loadImage(frames.segmentation).then(frameBlob),
   ]);
-  return photo === null || segmentation === null ? null : { photo, segmentation };
+  return photo === null || segmentation === null ? null : { photo, segmentation, camera: frames.camera };
 }
 
 type Job = { allowed: () => boolean; simulate: Simulate; token: string; view: ClinicalView; gum: Swatch; tooth: Swatch; missing: string; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture };
@@ -70,6 +72,7 @@ async function paintView(job: Job): Promise<string> {
   form.set("view", job.view.prompt);
   form.set("missing", job.missing);
   form.set("viewId", job.view.id);
+  form.set("camera", JSON.stringify(pair.camera));
   form.set("photo", new File([pair.photo], `arcada-${job.view.id}.png`, { type: "image/png" }));
   form.set("segmentation", new File([pair.segmentation], `segmentacao-${job.view.id}.png`, { type: "image/png" }));
   if (!job.allowed()) { throw new Error("Pintura interrompida."); }
@@ -90,10 +93,13 @@ export function paintedPhotoVisible(implantMode: boolean, show3d: boolean, progr
 export function ArchPaint(props: Props): ReactNode {
   const simulate = useServerFn(simulateScanGingiva);
   const loadSaved = useServerFn(loadPaintedViews);
-  return <ArchPhotoSeries {...props} simulate={simulate} loadSaved={loadSaved} />;
+  const loadCameras = useServerFn(loadPaintCameras);
+  const loadBalance = useServerFn(loadCreditBalance);
+  return <ArchPhotoSeries {...props} simulate={simulate} loadSaved={loadSaved} loadCameras={loadCameras} loadBalance={loadBalance} />;
 }
 
-type PhotoSeriesProps = Props & { simulate: Simulate; loadSaved: (input: { data: { token: string; gumName: string; toothName: string; missing: string; viewIds: Array<string> } }) => Promise<Array<string | null> | null> };
+type ViewsQuery = { data: { token: string; gumName: string; toothName: string; missing: string; viewIds: Array<string>; projected?: boolean } };
+type PhotoSeriesProps = Props & { simulate: Simulate; loadSaved: (input: ViewsQuery) => Promise<Array<string | null> | null>; loadCameras?: (input: ViewsQuery) => Promise<Array<ViewCamera | null>>; loadBalance?: (input: { data: { token: string } }) => Promise<{ balance: number; perView: number }> };
 
 /** Renders one exam's stored series and the controls for explicit painting.
  * @param props - Case, selected pose, colour palette and photo services.
@@ -119,7 +125,43 @@ export function ArchPhotoSeries(props: PhotoSeriesProps): ReactNode {
   }, []);
   const [payer, setPayer] = useState<Payer>("Paciente");
   const missingText = missing.toSorted((a, b): number => a - b).join(",");
-  const storeKey = `${paintKey(token.slice(0, 16), gum.label, tooth.label, missing)}|v2`;
+  const storeKey = `${paintKey(token.slice(0, 16), gum.label, tooth.label, missing)}|v3`;
+  const [balance, setBalance] = useState<number | null>(null);
+  const [projection, setProjection] = useState<ProjectionResult | "running" | null>(null);
+  const projectedFor = useRef<string | null>(null);
+  const query = (): ViewsQuery => ({ data: { token, gumName: gum.label, toothName: tooth.label, missing: missingText, viewIds: CLINICAL_VIEWS.map((v): string => v.id), projected: true } });
+  function refreshBalance(): void {
+    if (props.loadBalance === undefined) { return; }
+    const load = props.loadBalance;
+    void (async (): Promise<void> => {
+      try {
+        const r = await load({ data: { token } });
+        if (active.current) { setBalance(r.balance); }
+      } catch {
+        setBalance((previous): number | null => previous);
+      }
+    })();
+  }
+  async function projectViews(painted: Views, signature: string): Promise<void> {
+    const project = props.projector?.();
+    if (project === null || project === undefined || props.loadCameras === undefined || projectedFor.current === signature) { return; }
+    projectedFor.current = signature;
+    setProjection("running");
+    try {
+      const cameras = await props.loadCameras(query());
+      const inputs = await Promise.all(painted.map(async (url, k): Promise<{ image: HTMLImageElement; camera: ViewCamera } | null> => {
+        const camera = cameras[k] ?? null;
+        return url === null || camera === null ? null : { image: await loadImage(url), camera };
+      }));
+      const ready = inputs.filter((v): v is { image: HTMLImageElement; camera: ViewCamera } => v !== null);
+      const result = ready.length === 0 ? null : project(ready, tooth.color);
+      if (!active.current) { return; }
+      setProjection(result);
+      if (result !== null) { props.onProjected?.(result); }
+    } catch {
+      if (active.current) { setProjection(null); setError("Não foi possível levar as cores das fotos para o 3D."); }
+    }
+  }
   useEffect((): () => void => {
     let live = true;
     setViews(null);
@@ -130,13 +172,17 @@ export function ArchPhotoSeries(props: PhotoSeriesProps): ReactNode {
     setHidden(new Set(savedHidden.map((view): string => view.id)));
     async function load(): Promise<void> {
       const local = await loadArchViews(storeKey);
-      if (local !== null && local.length === CLINICAL_VIEWS.length && local.every((v): boolean => v !== null)) { if (live) { setViews(local); } return; }
-      const remote = await loadSaved({ data: { token, gumName: gum.label, toothName: tooth.label, missing: missingText, viewIds: CLINICAL_VIEWS.map((v): string => v.id) } }).catch((): null => null);
+      if (local !== null && local.length === CLINICAL_VIEWS.length && local.every((v): boolean => v !== null)) { if (live) { setViews(local); void projectViews(local, storeKey + ":7"); } return; }
+      const remote = await loadSaved(query()).catch((): null => null);
       const merged = CLINICAL_VIEWS.map((_, k): string | null => local?.[k] ?? remote?.[k] ?? null);
       if (!live) { return; }
       setViews(merged.some((v): boolean => v !== null) ? merged : null);
-      if (merged.some((v): boolean => v !== null)) { await saveArchViews(storeKey, merged).catch((): void => {}); }
+      if (merged.some((v): boolean => v !== null)) {
+        await saveArchViews(storeKey, merged).catch((): void => {});
+        void projectViews(merged, storeKey + ":" + String(merged.filter((v): boolean => v !== null).length));
+      }
     }
+    refreshBalance();
     void load();
     return (): void => { live = false; };
   }, [storeKey]);
@@ -161,11 +207,12 @@ export function ArchPhotoSeries(props: PhotoSeriesProps): ReactNode {
     props.onPhotosOpen(false);
     const start = views ?? CLINICAL_VIEWS.map((): null => null);
     try {
-      await step(0, start);
-      if (active.current) { setCurrent(0); }
+      const painted = await step(0, start);
+      if (active.current) { setCurrent(0); refreshBalance(); await projectViews(painted, storeKey + ":" + String(painted.filter((v): boolean => v !== null).length)); }
     } catch {
       if (!active.current) { return; }
       setError("Uma foto não foi pintada. Toque em Continuar para terminar as que faltam.");
+      refreshBalance();
       const saved = await loadArchViews(storeKey);
       setViews(saved);
       const last = saved === null ? 0 : Math.max(0, saved.findIndex((v): boolean => v !== null));
@@ -219,6 +266,11 @@ export function ArchPhotoSeries(props: PhotoSeriesProps): ReactNode {
       {ready ? <button type="button" className="pax-key" aria-pressed={photoVisible} disabled={force3d || progress !== null} title={force3d ? "Feche a inspeção de tecidos ou o modo de implante para abrir as fotos salvas" : undefined} onClick={togglePhoto}>{photoVisible ? "Voltar ao 3D" : "Fotos salvas"}</button> : null}
       {ready ? <button type="button" className="pax-key" onClick={(): void => { props.onPhotosOpen(false); props.onPlanVeneers(); }}>Criar lentes</button> : null}
       </div>
+      <p className="m-0 flex flex-wrap justify-end gap-1 text-xs">
+        <span className="pax-well pax-mini" data-testid="saldo-creditos">{balance === null ? "Créditos · …" : `Créditos · ${String(balance)}`}</span>
+        <span className="pax-well pax-mini">Exame completo · {String(examCredits(total))} créditos</span>
+        {projection === "running" ? <span className="pax-well pax-mini">Levando as cores ao 3D…</span> : projection === null ? null : <span className="pax-well pax-mini" data-testid="projecao-3d">3D pintado pelas fotos · {String(projection.tooth + projection.cervical)} triângulos de dente · {String(projection.cervical)} cervicais</span>}
+      </p>
       {error === null ? null : <p role="alert" className="m-0 max-w-full rounded-md bg-[#f7f5f0]/95 px-3 py-2 text-center text-xs">{error}</p>}
     </div>
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-20 grid gap-1" onPointerDown={(e): void => { e.stopPropagation(); }}>
