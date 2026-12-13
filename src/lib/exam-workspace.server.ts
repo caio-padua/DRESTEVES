@@ -48,6 +48,18 @@ export async function creditBalance(id: string): Promise<number> {
   return rows.data.reduce((sum, row) => sum + row.credits, 0);
 }
 
+/** Whether this workspace already paid for the given exam label.
+ * @param id Authorized workspace ID.
+ * @param description Charge label.
+ * @returns True when charged.
+ */
+export async function alreadyCharged(id: string, description: string): Promise<boolean> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const rows = await supabaseAdmin.from("exam_credit_ledger").select("id").eq("workspace_id", id).eq("description", description).limit(1);
+  if (rows.error !== null) { throw new Error("Não foi possível ler o saldo de créditos."); }
+  return rows.data.length > 0;
+}
+
 /** Records one consumption on the workspace ledger.
  * @param id Authorized workspace ID.
  * @param credits Credits consumed (positive).

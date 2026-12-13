@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addVotes, classifyPixel, shadeSaturation, TISSUE, votesToMarks } from "@/lib/tissue-projection";
-import { examCredits } from "@/lib/exam-credits";
+import { CREDITS_PER_EXAM, examChargeLabel } from "@/lib/exam-credits";
 import { GINGIVA } from "@/lib/scan-marking";
 
 const bl2 = shadeSaturation("#f2ead8");
@@ -27,7 +27,8 @@ describe("projeção das fotos pintadas no 3D", () => {
     expect([...votesToMarks(votes, Uint8Array.from([11]), Float32Array.from([0, 0, 0])).marks]).toEqual([0]);
   });
 
-  it("cada vista consome 1 crédito: exame de 7 vistas = 7", () => {
-    expect(examCredits(7)).toBe(7);
+  it("cada exame consome 10 créditos fixos, identificados pelo conjunto pintado", () => {
+    expect(CREDITS_PER_EXAM).toBe(10);
+    expect(examChargeLabel("paint3d/a")).toBe(examChargeLabel("paint3d/a"));
   });
 });

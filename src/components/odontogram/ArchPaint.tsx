@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { loadCreditBalance, loadPaintCameras, loadPaintedViews, simulateScanGingiva } from "@/lib/scan-simulation.functions";
-import { examCredits } from "@/lib/exam-credits";
+import { CREDITS_PER_EXAM } from "@/lib/exam-credits";
 import type { ViewCamera } from "@/lib/tissue-projection";
 import type { SimulationResult } from "@/lib/smile-simulation.functions";
 import { loadArchViews, saveArchViews } from "@/lib/arch-view-store";
@@ -99,7 +99,7 @@ export function ArchPaint(props: Props): ReactNode {
 }
 
 type ViewsQuery = { data: { token: string; gumName: string; toothName: string; missing: string; viewIds: Array<string>; projected?: boolean } };
-type PhotoSeriesProps = Props & { simulate: Simulate; loadSaved: (input: ViewsQuery) => Promise<Array<string | null> | null>; loadCameras?: (input: ViewsQuery) => Promise<Array<ViewCamera | null>>; loadBalance?: (input: { data: { token: string } }) => Promise<{ balance: number; perView: number }> };
+type PhotoSeriesProps = Props & { simulate: Simulate; loadSaved: (input: ViewsQuery) => Promise<Array<string | null> | null>; loadCameras?: (input: ViewsQuery) => Promise<Array<ViewCamera | null>>; loadBalance?: (input: { data: { token: string } }) => Promise<{ balance: number; perExam: number }> };
 
 /** Renders one exam's stored series and the controls for explicit painting.
  * @param props - Case, selected pose, colour palette and photo services.
@@ -268,7 +268,7 @@ export function ArchPhotoSeries(props: PhotoSeriesProps): ReactNode {
       </div>
       <p className="m-0 flex flex-wrap justify-end gap-1 text-xs">
         <span className="pax-well pax-mini" data-testid="saldo-creditos">{balance === null ? "Créditos · …" : `Créditos · ${String(balance)}`}</span>
-        <span className="pax-well pax-mini">Exame completo · {String(examCredits(total))} créditos</span>
+        <span className="pax-well pax-mini">Exame completo · {String(CREDITS_PER_EXAM)} créditos</span>
         {projection === "running" ? <span className="pax-well pax-mini">Levando as cores ao 3D…</span> : projection === null ? null : <span className="pax-well pax-mini" data-testid="projecao-3d">3D pintado pelas fotos · {String(projection.tooth + projection.cervical)} triângulos de dente · {String(projection.cervical)} cervicais</span>}
       </p>
       {error === null ? null : <p role="alert" className="m-0 max-w-full rounded-md bg-[#f7f5f0]/95 px-3 py-2 text-center text-xs">{error}</p>}

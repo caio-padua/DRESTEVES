@@ -1,10 +1,10 @@
-/** Credits consumed for each clinical view painted and projected onto the 3D arch. */
-export const CREDITS_PER_VIEW = 1;
+/** Fixed credits one complete exam (STL painted in every view and projected onto the 3D) consumes. */
+export const CREDITS_PER_EXAM = 10;
 
-/** Credits a complete exam consumes for the given number of views.
- * @param views - Views to paint.
- * @returns Credits required.
+/** Ledger description that identifies one charged exam, so later views of the same set are not charged again.
+ * @param folder - Painted set folder.
+ * @returns Description stored on the charge.
  */
-export function examCredits(views: number): number {
-  return views * CREDITS_PER_VIEW;
+export function examChargeLabel(folder: string): string {
+  return `Exame 3D · ${folder}`;
 }

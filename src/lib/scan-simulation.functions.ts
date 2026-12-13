@@ -3,7 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { editImage, GatewayError } from "@lovable.dev/ai-gateway";
 import { accessSchema } from "@/lib/exam-catalog";
 import { paintedViewsInput, paintFolder, projectedPaintFolder, scanSimulationForm, scanSimulationPrompt } from "./scan-simulation-form";
-import { CREDITS_PER_VIEW } from "./exam-credits";
+import { CREDITS_PER_EXAM, examChargeLabel } from "./exam-credits";
 import { viewCameraSchema } from "./tissue-projection";
 import type { ViewCamera } from "./tissue-projection";
 import type { SimulationResult } from "./smile-simulation.functions";
@@ -12,9 +12,11 @@ export const simulateScanGingiva = createServerFn({ method: "POST" })
   .validator(scanSimulationForm)
   .handler(async ({ data }): Promise<SimulationResult> => {
     setResponseHeader("Cache-Control", "no-store");
-    const { authorizedWorkspace, chargeCredits, creditBalance } = await import("./exam-workspace.server");
+    const { alreadyCharged, authorizedWorkspace, chargeCredits, creditBalance } = await import("./exam-workspace.server");
     const workspaceId = await authorizedWorkspace(data.token);
-    if (await creditBalance(workspaceId) < CREDITS_PER_VIEW) { return { image: null, error: "Saldo de créditos insuficiente para pintar esta vista." }; }
+    const label = examChargeLabel(data.camera === null ? paintFolder(data.gumName, data.toothName, data.missing) : projectedPaintFolder(data.gumName, data.toothName, data.missing));
+    const paid = await alreadyCharged(workspaceId, label);
+    if (!paid && await creditBalance(workspaceId) < CREDITS_PER_EXAM) { return { image: null, error: "Saldo de créditos insuficiente para processar este exame." }; }
     try {
       const result = await editImage({
         model: "openai/gpt-image-2.5-sunburst",
@@ -36,7 +38,7 @@ export const simulateScanGingiva = createServerFn({ method: "POST" })
         const meta = await supabaseAdmin.storage.from("clinical-exams").upload(`${workspaceId}/${folder}/${data.viewId}.json`, new TextEncoder().encode(JSON.stringify(data.camera)), { contentType: "application/octet-stream", upsert: true });
         if (meta.error !== null) { return { image: null, error: "A câmera da vista não pôde ser salva." }; }
       }
-      await chargeCredits(workspaceId, CREDITS_PER_VIEW, `Pintura e projeção 3D · ${data.viewId === "" ? "prévia" : data.viewId}`);
+      if (!paid) { await chargeCredits(workspaceId, CREDITS_PER_EXAM, label); }
 
       const record = await supabaseAdmin.from("clinical_exams").upsert({
         workspace_id: workspaceId,
@@ -95,9 +97,9 @@ export const loadPaintCameras = createServerFn({ method: "POST" })
 /** Prepaid credit balance of the exam workspace. */
 export const loadCreditBalance = createServerFn({ method: "POST" })
   .validator(accessSchema)
-  .handler(async ({ data }): Promise<{ balance: number; perView: number }> => {
+  .handler(async ({ data }): Promise<{ balance: number; perExam: number }> => {
     setResponseHeader("Cache-Control", "no-store");
     const { authorizedWorkspace, creditBalance } = await import("./exam-workspace.server");
     const workspaceId = await authorizedWorkspace(data.token);
-    return { balance: await creditBalance(workspaceId), perView: CREDITS_PER_VIEW };
+    return { balance: await creditBalance(workspaceId), perExam: CREDITS_PER_EXAM };
   });
