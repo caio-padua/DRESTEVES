@@ -8,7 +8,7 @@ import type { Group, Mesh } from "three";
 import type { ScanPart } from "@/lib/arch-compiler";
 import type { ArchSite } from "@/lib/arch-teeth";
 import { crownSize } from "@/lib/implants";
-import { enamelColor, enamelCoordinates, pearlMaterial, toothTip } from "@/lib/enamel-finish";
+import { enamelColor, enamelCoordinates, heightAboveOwnCervix, pearlMaterial, toothTip } from "@/lib/enamel-finish";
 import { hierarchyVisible } from "@/lib/scan-capture";
 import type { ScanMaskCaptureRef } from "@/lib/scan-capture";
 import { GINGIVA } from "@/lib/scan-marking";
@@ -33,7 +33,6 @@ type Props = {
 
 // One pickable STL region; edits to visibility or opacity keep its GPU geometry intact.
 export function ScanLayer({
-  margin,
   part,
   jaw,
   site,
@@ -82,33 +81,10 @@ export function ScanLayer({
     const peak = toothTip(part.positions, sign);
     const colors = attribute.array;
     const height = crownSize(site.tooth).height;
-    const levels = new Map<number, Array<number>>();
-    const c = Math.cos(site.theta);
-    const s = Math.sin(site.theta);
-    const slot = (x: number, y: number): number =>
-      Math.round((-s * (x - site.position[0]) + c * (y - site.position[1])) / 0.5);
-    for (const p of margin ?? []) {
-      const k = slot(p[0], p[1]);
-      const heights = levels.get(k);
-      if (heights === undefined) {
-        levels.set(k, [p[2]]);
-      } else {
-        heights.push(p[2]);
-      }
-    }
-    const reference = new Map<number, number>();
-    for (const [k, heights] of levels) {
-      heights.sort((a, b): number => a - b);
-      reference.set(k, heights[Math.floor(heights.length / 2)] ?? site.position[2]);
-    }
+    const above = heightAboveOwnCervix(part.positions, sign, [site.position[0], site.position[1]], site.theta);
     for (let i = 0; i < colors.length; i += 3) {
-      const x = part.positions[i] ?? 0;
-      const y = part.positions[i + 1] ?? 0;
-      const front = c * (x - site.position[0]) + s * (y - site.position[1]) > 0;
-      const observed = front ? reference.get(slot(x, y)) : undefined;
       const z = part.positions[i + 2] ?? 0;
-      const h = (z - (observed ?? site.position[2])) * sign;
-      enamelColor(mix, shade, peak - sign * z, h, height, 0.08, observed !== undefined).toArray(
+      enamelColor(mix, shade, peak - sign * z, above[i / 3] ?? height, height, 0.08, false).toArray(
         colors,
         i,
       );
@@ -117,7 +93,7 @@ export function ScanLayer({
     geometry.setAttribute("color", attribute);
     enamelCoordinates(geometry, sign);
     invalidate();
-  }, [part, geometry, attribute, site, natural, color, jaw, invalidate, margin]);
+  }, [part, geometry, attribute, site, natural, color, jaw, invalidate]);
   useEffect((): void => {
     if (part.label !== GINGIVA) {
       return;

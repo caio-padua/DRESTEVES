@@ -56,6 +56,48 @@ export function toothTip(positions: ArrayLike<number>, sign: number): number {
   return peak;
 }
 
+/**
+ * Height of every vertex above the cervical end of its own crown slice.
+ * The reference is the gum-side extreme of the displayed tooth part, so the
+ * cervical tint always meets the gingiva and never lands mid-crown.
+ * @param positions - xyz per vertex of one tooth part.
+ * @param sign - -1 for upper arches, 1 for lower arches.
+ * @param origin - Tooth site centre (x, y).
+ * @param theta - Tooth site rotation.
+ * @returns Non-negative millimetres above the local cervical edge.
+ */
+export function heightAboveOwnCervix(
+  positions: ArrayLike<number>,
+  sign: number,
+  origin: readonly [number, number],
+  theta: number,
+): Float32Array {
+  const c = Math.cos(theta);
+  const s = Math.sin(theta);
+  const count = Math.floor(positions.length / 3);
+  const keys = new Int32Array(count);
+  const bottom = new Map<number, number>();
+  for (let i = 0; i < count; i++) {
+    const dx = (positions[i * 3] ?? 0) - origin[0];
+    const dy = (positions[i * 3 + 1] ?? 0) - origin[1];
+    const along = Math.round((-s * dx + c * dy) / 0.75);
+    const front = c * dx + s * dy > 0 ? 1 : 0;
+    const key = along * 2 + front;
+    keys[i] = key;
+    const z = sign * (positions[i * 3 + 2] ?? 0);
+    const current = bottom.get(key);
+    if (current === undefined || z < current) {
+      bottom.set(key, z);
+    }
+  }
+  const out = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const z = sign * (positions[i * 3 + 2] ?? 0);
+    out[i] = Math.max(0, z - (bottom.get(keys[i] ?? 0) ?? z));
+  }
+  return out;
+}
+
 // A missing margin only supports a gentle cervical tint. This is a display
 // material, independent of tooth classification and the fabrication geometry.
 export function enamelColor(
