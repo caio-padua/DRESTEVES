@@ -411,17 +411,32 @@ export function veneerFromTriangles(
   let cx = 0;
   let cy = 0;
   let cz = 0;
-  for (let i = 0; i < source.length; i += 3) {
-    minZ = Math.min(minZ, source[i + 2] ?? 0);
-    maxZ = Math.max(maxZ, source[i + 2] ?? 0);
-    cx += source[i] ?? 0;
-    cy += source[i + 1] ?? 0;
-    cz += source[i + 2] ?? 0;
+  // Surface area is invariant when only one side gets extra triangles.
+  let mass = 0;
+  const areaEdge = new Vector3();
+  const areaA = new Vector3();
+  const areaB = new Vector3();
+  const areaC = new Vector3();
+  const areaNormal = new Vector3();
+  for (let offset = 0; offset < source.length; offset += 9) {
+    areaA.fromArray(source, offset);
+    areaB.fromArray(source, offset + 3);
+    areaC.fromArray(source, offset + 6);
+    minZ = Math.min(minZ, areaA.z, areaB.z, areaC.z);
+    maxZ = Math.max(maxZ, areaA.z, areaB.z, areaC.z);
+    areaNormal.subVectors(areaB, areaA).cross(areaEdge.subVectors(areaC,areaA));
+    const weight = areaNormal.length();
+    cx += (areaA.x + areaB.x + areaC.x) * weight;
+    cy += (areaA.y + areaB.y + areaC.y) * weight;
+    cz += (areaA.z + areaB.z + areaC.z) * weight;
+    mass += weight;
   }
-  const vertexTotal = Math.max(1, source.length / 3);
-  cx /= vertexTotal;
-  cy /= vertexTotal;
-  cz /= vertexTotal;
+  if (!Number.isFinite(mass) || mass <= 0) {
+    return null;
+  }
+  cx /= 3 * mass;
+  cy /= 3 * mass;
+  cz /= 3 * mass;
   const selected: Array<[number, number, number]> = [];
   for (let i = 0; i < source.length; i += 9) {
     const ax = source[i] ?? 0;

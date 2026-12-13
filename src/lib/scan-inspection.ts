@@ -1,23 +1,39 @@
+import { suspectIslands } from "./tooth-islands";
 import { GINGIVA, jawLabels } from "./scan-marking";
 import type { ScanPart } from "./arch-compiler";
 import type { SimJaw, ToothSegmentation } from "./scan-simulation";
 
 type Point = [number, number, number];
 export type Marker = { name: string; point: Point };
-export type Inspection = { markers: Array<Marker>; signals: Array<string>; margin: Array<Point> };
+export type Inspection = {
+  markers: Array<Marker>;
+  signals: Array<string>;
+  reviewLabel?: boolean;
+  margin: Array<Point>;
+  marginBreaks?: Array<number>;
+};
 
 function vertex(a: Float32Array, i: number): Point {
   return [a[i] ?? 0, a[i + 1] ?? 0, a[i + 2] ?? 0];
 }
-function key(p: Point): string {
-  return p.map((v): number => Math.round(v * 1000)).join("/");
+// Represent the existing 1 µm grid in 51 exact bits within ±65.536 mm.
+// Translated or larger scans keep the string key, without truncation or clamping.
+type VertexKey = number | string;
+function key(p: Point): VertexKey {
+  const x = Math.round(p[0] * 1000);
+  const y = Math.round(p[1] * 1000);
+  const z = Math.round(p[2] * 1000);
+  if (x >= -65_536 && x < 65_536 && y >= -65_536 && y < 65_536 && z >= -65_536 && z < 65_536) {
+    return ((x + 65_536) * 131_072 + y + 65_536) * 131_072 + z + 65_536;
+  }
+  return String(x) + "/" + String(y) + "/" + String(z);
 }
 
 // Weld coincident STL corners at 1 µm. Keep detached teeth and separate jaw sections.
 export function cleanFaceIndices(a: Float32Array): Uint32Array {
   const n = a.length / 9;
   const parent = Uint32Array.from({ length: n }, (_, i): number => i);
-  const owner = new Map<string, number>();
+  const owner = new Map<VertexKey, number>();
   function root(start: number): number {
     let i = start;
     while (parent[i] !== i) {
@@ -158,21 +174,129 @@ export function surfaceSignals(points: ReadonlyArray<Point>): Array<string> {
   return out;
 }
 
+function edgeKey(first: VertexKey, second: VertexKey): string {
+  const a = String(first);
+  const b = String(second);
+  return a < b ? a + "|" + b : b + "|" + a;
+}
+
+// Only walk edges shared by two triangles of different labels. Sorting all
+// facial vertices by x would invent a bridge across a missing part of the scan.
+type Trace = { margin: Array<Point>; marginBreaks: Array<number> };
+function marginTrace(ordered: Array<Point>, pairs: Array<[VertexKey, VertexKey]>): Trace {
+  const nodes = new Map<VertexKey, number>();
+  const adjacent = ordered.map((p, i): Set<number> => {
+    nodes.set(key(p), i);
+    return new Set<number>();
+  });
+  for (const [a, b] of pairs) {
+    const u = nodes.get(a),
+      v = nodes.get(b);
+    if (u !== undefined && v !== undefined && u !== v) {
+      adjacent[u]?.add(v);
+      adjacent[v]?.add(u);
+    }
+  }
+  const paths: Array<Array<number>> = [];
+  const degrees = adjacent.map((neighbors): number => neighbors.size);
+  function walk(start: number): void {
+    const path = [start];
+    let current = start;
+    do {
+      const next = adjacent[current]?.values().next().value;
+      if (next === undefined) {
+        break;
+      }
+      adjacent[current]?.delete(next);
+      adjacent[next]?.delete(current);
+      path.push(next);
+      current = next;
+    } while (degrees[current] === 2 && current !== start);
+    if (current < start) {
+      path.reverse();
+    }
+    paths.push(path);
+  }
+  for (const [i, neighbors] of adjacent.entries()) {
+    if (degrees[i] === 2) {
+      continue;
+    }
+    if (degrees[i] === 0) {
+      paths.push([i]);
+    }
+    while (neighbors.size > 0) {
+      walk(i);
+    }
+  }
+  for (const [i, neighbors] of adjacent.entries()) {
+    // A cycle cannot be a single open facial arc. Record the closing edge
+    // separately so that the measurement stays flagged until review.
+    if (neighbors.size > 0) {
+      walk(i);
+      paths.push([i]);
+    }
+  }
+  const margin: Array<Point> = [],
+    marginBreaks: Array<number> = [];
+  paths.sort((a, b): number => (a[0] ?? 0) - (b[0] ?? 0));
+  for (const path of paths) {
+    if (margin.length > 0) {
+      marginBreaks.push(margin.length);
+    }
+    for (const index of path) {
+      const p = ordered[index];
+      if (p !== undefined) {
+        margin.push(p);
+      }
+    }
+  }
+  return { margin, marginBreaks };
+}
+
 export function inspectParts(
   parts: ReadonlyArray<ScanPart>,
   seg: ToothSegmentation,
   jaw: SimJaw,
 ): Map<number, Inspection> {
   const result = new Map<number, Inspection>();
-  const labels = new Map<string, Set<number>>();
+  // Most vertices belong to a single region. Allocate a Set only at a seam.
+  const labels = new Map<VertexKey, number>();
+  const seams = new Map<VertexKey, Set<number>>();
+  function hasLabel(k: VertexKey, id: number): boolean {
+    return labels.get(k) === id || seams.get(k)?.has(id) === true;
+  }
   for (const part of parts) {
     for (let i = 0; i < part.positions.length; i += 3) {
       const k = key(vertex(part.positions, i));
-      const set = labels.get(k);
-      if (set === undefined) {
-        labels.set(k, new Set([part.label]));
-      } else {
-        set.add(part.label);
+      const first = labels.get(k);
+      if (first === undefined) {
+        labels.set(k,part.label);
+      } else if (first !== part.label) {
+        const extra = seams.get(k);
+        if (extra === undefined) {
+          seams.set(k, new Set([part.label]));
+        } else {
+          extra.add(part.label);
+        }
+      }
+    }
+  }
+  const gumEdges = new Set<string>();
+  for (const part of parts) {
+    if (part.label !== GINGIVA) {
+      continue;
+    }
+    const corners: Array<VertexKey> = [];
+    for (let i = 0; i < part.positions.length; i += 3) {
+      const k = key(vertex(part.positions, i));
+      if (seams.has(k)) {
+        for (const prev of corners) {
+          gumEdges.add(edgeKey(prev, k));
+        }
+        corners.push(k);
+      }
+      if (i % 9 === 6) {
+        corners.length = 0;
       }
     }
   }
@@ -183,10 +307,24 @@ export function inspectParts(
     if (site === undefined) {
       continue;
     }
-    const unique = new Map<string, Point>();
+    const unique = new Map<VertexKey, Point>();
+    const pairs: Array<[VertexKey, VertexKey]> = [];
+    const corners: Array<VertexKey> = [];
     for (let i = 0; i < part.positions.length; i += 3) {
       const p = vertex(part.positions, i);
-      unique.set(key(p), p);
+      const k = key(p);
+      unique.set(k, p);
+      if (hasLabel(k, GINGIVA)) {
+        corners.forEach((prev): void => {
+          if (gumEdges.has(edgeKey(prev, k))) {
+            pairs.push([prev, k]);
+          }
+        });
+        corners.push(k);
+      }
+      if (i % 9 === 6) {
+        corners.length = 0;
+      }
     }
     const points = Array.from(unique.values());
     const margin: Array<Point> = [];
@@ -196,7 +334,7 @@ export function inspectParts(
     const radial = (p: Point): number =>
       (p[0] - site.position[0]) * c + (p[1] - site.position[1]) * s;
     for (const [k, p] of unique) {
-      if (labels.get(k)?.has(GINGIVA) === true && radial(p) > 0) {
+      if (hasLabel(k, GINGIVA) && radial(p) > 0) {
         margin.push(p);
       }
     }
@@ -206,7 +344,9 @@ export function inspectParts(
       markers.push({ name: "Zênite gengival estimado", point: zenith });
     }
     const side = (p: Point): number => -s * p[0] + c * p[1];
-    const ordered = margin.toSorted((a, b): number => side(a) - side(b));
+    const ordered = margin.toSorted(
+      (a, b): number => side(a) - side(b) || a[2] - b[2] || radial(a) - radial(b),
+    );
     for (const fraction of [0.2, 0.8]) {
       const p = ordered[Math.floor(ordered.length * fraction)];
       if (p !== undefined) {
@@ -218,7 +358,7 @@ export function inspectParts(
       if (id === undefined) {
         continue;
       }
-      const contact = points.filter((p): boolean => labels.get(key(p))?.has(id) === true);
+      const contact = points.filter((p): boolean => hasLabel(key(p), id));
       if (contact.length === 0) {
         continue;
       }
@@ -275,10 +415,16 @@ export function inspectParts(
       peaks.push(p);
       markers.push({ name: incisor ? "Borda incisal estimada" : "Cúspide estimada", point: p });
     }
+    const reviewLabel = suspectIslands(part.positions);
+    const signals = surfaceSignals(points.map((p): Point => [side(p), radial(p), sign * p[2]]));
+    if (reviewLabel) {
+      signals.unshift("Conferir FDI e separação das superfícies antes da entrega");
+    }
     result.set(site.tooth, {
       markers,
-      margin: ordered,
-      signals: surfaceSignals(points.map((p): Point => [side(p), radial(p), sign * p[2]])),
+      reviewLabel,
+      ...marginTrace(ordered, pairs),
+      signals,
     });
   }
   return result;

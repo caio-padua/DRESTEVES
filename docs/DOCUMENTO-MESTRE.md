@@ -108,6 +108,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - `paxmind/IMPLANTE-EIXO-VISTAS-INTEGRACAO.md` · integração, verificação e limites do eixo protético, vistas sincronizadas e exportação booleana
 - `paxmind/PAXMIND-IMPLANTE-EIXO-VISTAS-ORIGEM.md` · documento integral recebido, com os 21 arquivos de origem e o contrato de API proposto para o Replit; os refinamentos posteriores estão descritos no relatório de integração
 - `paxmind/COROA-FECHADA-INTEGRACAO.md` · mesclagem dos 49 arquivos, verificação na arcada privada e limite medido da margem da lente 11
+- `paxmind/RECUPERACAO-COROA-LENTES-INTEGRACAO.md` · integração dos 42 arquivos, coroa anatômica, reforma, entrega local e verificação técnica; evidências privadas ficam fora do Git
 
 ## 6. Decisões do Caio (valem para tudo)
 
@@ -139,6 +140,16 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 ## 7. O que está pronto e o que falta
 
+### Recuperação local sobre 9cbed11 · 13/12/2026
+
+Em Minha arcada, os dois painéis compartilham a coroa anatômica e exibem a origem da proposta no painel isolado. A escolha prioriza o contralateral aproveitável, a reconstrução do próprio dente e a referência do catálogo FDI, nessa ordem. A estimativa de espaço exige conferência dos contatos e da altura. Sem fonte ou espaço aceitável, a proposta fica indisponível.
+
+- O seletor de peças respeita o contexto. O estúdio separa o encaixe da forma externa, oferece perfis de correção, ajuste de quinas e extensão incisal condicionada à geometria. As versões permanecem em memória durante a sessão.
+- A inspeção compara a borda da lente e a referência cervical estimada em milímetros, sinaliza trechos pendentes e destaca o maior desvio. O STL de revisão é separado do pacote local para o protético. A liberação exige validação, versão salva e confirmação. Um arquivo fechado ainda pode conter interseções.
+- A preparação reutiliza cálculos da arcada e distribui tarefas de lentes em trabalhadores do navegador. A detecção de componentes separados sinaliza possíveis misturas de dentes e impede autorização automática. Uma bancada construída com 16 dentes superiores resultou em 14 identificações, com mistura de 26 e 27. A segmentação, a altura incisal e a adaptação no exame original seguem em revisão.
+- A entrega é local. O teste com catálogo usa PAXMIND_ATLAS_DIR e PAXMIND_ATLAS_11. Integração com prontuário, persistência externa de versões, envio e publicação continuam pendentes.
+- Colocar implante abre o 3D automaticamente, sem a foto pintada na frente. A revalidação privada foi concluída; relatórios e imagens ficam nos Files, fora do Git. A restauração V1 foi idêntica byte a byte, mas margem e interseções continuam bloqueando a liberação privada ao protético. Detalhes técnicos em `paxmind/RECUPERACAO-COROA-LENTES-INTEGRACAO.md`.
+
 ### Revisão local da arcada · 13/12/2026
 
 Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado descrito abaixo nos pontos em que os fluxos diferem. O escaneamento original é preservado para comparação.
@@ -151,6 +162,7 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 - O gabarito do 11 e os 32 modelos paramétricos fazem parte da verificação técnica. A cobertura da margem no exame individual permanece por medir.
 
 ### Pronto (neste repositório)
+- Recuperação da coroa anatômica e reforma de lentes sobre `9cbed11`: 42 arquivos, seletor de sete peças, V1/V2, inspeção cervical, entrega local bloqueada por revisão e abertura automática do 3D no modo implante. 338 testes sem pulos com os 32 GLBs, lint e compilação aprovados; navegador privado sem erros nem transbordamento em 390/768/1.440 px. Não publicado nem enviado ao laboratório.
 - Pacote de coroa fechada, contatos, lentes, comparador e voz integrado sobre `997d49f`, preservando a organização posterior dos painéis e a correção do giro. 257 testes sem pulos, análise estrita, compilação e navegador aprovados. No exame privado, a lente 11 gerou STL com 4.888 triângulos; a margem teve 26/32 amostras a até 0,25 mm e maior distância de 2,73 mm, portanto cobertura contínua e precisão clínica não foram comprovadas. Detalhes em `paxmind/COROA-FECHADA-INTEGRACAO.md`.
 - Eixo protético estimado na coroa preenchida, seis vistas sincronizadas, ajustes compartilhados de 0,1 mm/1°, guia/ponto de saída e exportação booleana local da coroa sobre implante; 217 testes, análise estrita, compilação e navegador aprovados. O download de ensaio usou sólidos sintéticos fechados e gerou 656 triângulos; não houve ensaio de impressão nem validação clínica de precisão.
 - Etapas 2 e 3 no escopo técnico solicitado: cervical/palatina protegidas, rosca óssea e colar elíptico da coroa preenchida, lente única e retorno de baseZ à arcada; 201 testes, lint, compilação e navegador aprovados. Selamento cervical festonado perfeito não foi concluído.
@@ -185,6 +197,7 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 
 | Data | Mudança |
 |---|---|
+| 2026-12-13 | Recuperação local da regressão de e75cc9d sobre 9cbed11. Quarenta e dois arquivos conferidos por hash; coroa anatômica compartilhada, sete peças, reforma externa, inspeção cervical, entrega local e duplo clique de 700 ms condicionado ao mesmo exame/dente. Modo implante abre 3D automaticamente. 338 testes sem pulos, lint e build aprovados. Prévia privada revalidada em 11/23/26, V1 restaurada byte a byte e 390/768/1.440 px sem erros; liberação privada bloqueada por margem/interseções. Evidências privadas fora do Git; sem publicação ou conexões externas. |
 | 2026-12-13 | Integração dos 49 arquivos de coroa fechada/contatos/lentes sobre `997d49f`, mesclada sem perder a reorganização dos painéis nem a correção do giro. Pseudocódigo decorativo ganhou pausa visível. 257 testes sem pulos, lint sem erros e compilação OK. Navegador no exame privado: 31 dentes, comparador, cor gengival, comando textual e lente 11 com STL íntegro de 4.888 triângulos; 390/768 sem transbordamento ou erros. Margem: 26/32 amostras a até 0,25 mm, máximo 2,73 mm; sem declarar cobertura contínua ou precisão clínica. Detalhes em `paxmind/COROA-FECHADA-INTEGRACAO.md`. |
 | 2026-12-13 | Reorganização dos painéis: planejamento no painel 1, vistas e ajustes no painel 2, registros e patologias sempre abertos no painel 3; removidas vistas duplicadas, Centralizar e Canal sobre a imagem. Último dente apontado permanece no painel 2 e a vista o seleciona. |
 | 2026-12-13 | Revisão da arcada sobre `997d49f`. Contato curvo, fechamento da coroa e do perímetro da lente, inspeção de arestas e do STL, nova pintura, terminal nos três painéis e correção do raio dos molares inferiores. Ensaio local com atlas do 11 e arcada sintética. |

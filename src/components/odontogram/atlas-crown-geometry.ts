@@ -1,3 +1,4 @@
+import { buccolingual } from "@/lib/arch-teeth";
 import { closeMoldedCrown } from "@/lib/basal-cap";
 import { BufferAttribute, BufferGeometry, Vector3 } from "three";
 import type { Object3D } from "three";
@@ -110,7 +111,7 @@ function welded(soup: Soup, map: (p: Vector3) => void): BufferGeometry | null {
  * Tooth frame: x mesiodistal, y buccal, z towards the biting surface, margin at z = 0.
  * @param scene - Atlas tooth scene.
  * @param tooth - FDI number.
- * @param scanGeometry - Finished scan crown surface.
+ * @param scanGeometry - Finished scan crown surface, or null to keep the catalog morphology.
  * @param crownHeight - Scanned crown height in mm.
  * @param window - Mesiodistal window of scan points that may shape the crown.
  * @returns Crown, root and canal geometries, or null when the atlas has no enamel.
@@ -118,7 +119,7 @@ function welded(soup: Soup, map: (p: Vector3) => void): BufferGeometry | null {
 export function buildAtlasTooth(
   scene: Object3D,
   tooth: number,
-  scanGeometry: BufferGeometry,
+  scanGeometry: BufferGeometry | null,
   crownHeight: number,
   window: MoldWindow,
 ): Built | null {
@@ -165,8 +166,8 @@ export function buildAtlasTooth(
   // Ponto interno da coroa: separa a superfície externa do esmalte da interna (lado da dentina).
   const inner = new Vector3(acx, cej + atlasHeight * 0.3, acz);
 
-  const scanPos = scanGeometry.getAttribute("position").array;
-  const [x0, x1] = robustExtent(scanPos, 0);
+  const scanPos = scanGeometry?.getAttribute("position").array ?? [];
+  const [x0, x1] = scanGeometry === null ? [window.minX, window.maxX] : robustExtent(scanPos, 0);
   // Vestíbulo-lingual pelo terço médio da coroa: restos de gengiva no colo não deslocam o dente.
   const middle: Array<number> = [];
   for (let i = 0; i < scanPos.length; i += 3) {
@@ -175,7 +176,9 @@ export function buildAtlasTooth(
       middle.push(scanPos[i] ?? 0, scanPos[i + 1] ?? 0, z);
     }
   }
-  const [y0, y1] = robustExtent(middle.length >= 30 ? middle : Array.from(scanPos), 1, 0.04, 0.96);
+  const [y0, y1] = scanGeometry === null
+    ? [-buccolingual(tooth) / 2, buccolingual(tooth) / 2]
+    : robustExtent(middle.length >= 30 ? middle : Array.from(scanPos), 1, 0.04, 0.96);
   const sx = (Math.min(x1, window.maxX) - Math.max(x0, window.minX)) / Math.max(maxX - minX, 1e-6);
   const sy = (y1 - y0) / Math.max(maxZ - minZ, 1e-6);
   const sz = crownHeight / atlasHeight;
@@ -218,9 +221,9 @@ export function buildAtlasTooth(
         }
         return normal.dot(mid.sub(inner)) > 0;
       });
-    } else if (hasRadicular ? name.startsWith("dentin-radicular") : name.startsWith("cementum")) {
+    } else if (scanGeometry !== null && (hasRadicular ? name.startsWith("dentin-radicular") : name.startsWith("cementum"))) {
       append(node, rootSoup, (a, b, c): boolean => Math.min(a.y, b.y, c.y) < rootTop);
-    } else if (name.startsWith("pulp") || name.startsWith("canal")) {
+    } else if (scanGeometry !== null && (name.startsWith("pulp") || name.startsWith("canal"))) {
       append(node, canalSoup, (): true => true);
     }
   });
@@ -228,6 +231,14 @@ export function buildAtlasTooth(
   const crown = welded(crownSoup, toFrame);
   if (crown === null) {
     return null;
+  }
+  if (scanGeometry === null) {
+    // A standalone proposal has no root seam to fit. Keep the GLB enamel
+    // intact, including the delicate proximal walls of the lower incisors.
+    paintLocalTooth(crown, crownHeight);
+    const reference = closeMoldedCrown(crown, tooth, crownHeight);
+    crown.dispose();
+    return reference === null ? null : { crown: reference, root: null, canal: null };
   }
   const normals = crown.getAttribute("normal").array;
   const neighbours = adjacency(crown);
@@ -247,7 +258,7 @@ export function buildAtlasTooth(
   for (let i = 1; i < rootSoup.positions.length; i += 3) {
     rootTopZ = Math.max(rootTopZ, ((rootSoup.positions[i] ?? 0) - cej) * sz);
   }
-  // A raiz entra um pouco na coroa: o colo nunca mostra um vão entre as duas.
+  // A raiz entra um pouco na coroa: o colo preserva a continuidade da união.
   const lift = Number.isFinite(rootTopZ) ? Math.max(0, 0.45 - rootTopZ) : 0;
   const weldedRoot = welded(rootSoup, (p): void => {
     toFrame(p);

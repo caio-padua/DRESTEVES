@@ -93,7 +93,7 @@ describe("inspeção da arcada", (): void => {
     ).toBe(observed);
     expect(chooseVeneerSource({ filled, observed, margin: [] })).toBe(filled);
   });
-  it("mede a face interna da lente no referencial da arcada", (): void => {
+  it("recusa uma lente com duas folhas sem paredes de fechamento", (): void => {
     const g = new BufferGeometry();
     g.setAttribute(
       "position",
@@ -108,8 +108,7 @@ describe("inspeção da arcada", (): void => {
       g,
       new Matrix4().makeTranslation(2, 3, 4),
     );
-    expect(m?.within).toBe(1);
-    expect(m?.worstMm).toBeCloseTo(1);
+    expect(m).toBeNull();
     g.dispose();
   });
 });

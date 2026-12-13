@@ -89,7 +89,7 @@ export function rehabilitationSites(
     distance += width;
     return distance - width / 2;
   });
-  return order.map((tooth, i): RehabSite => {
+  const proposals = order.map((tooth, i): RehabSite => {
     const current = known.get(tooth);
     if (current !== undefined) {
       return { tooth, source: "present", origin: current.position, theta: current.theta };
@@ -125,6 +125,9 @@ export function rehabilitationSites(
       if (seg.labels[face] !== GINGIVA) {
         continue;
       }
+      if (face * 3 + 2 >= centers.length) {
+        continue;
+      }
       const px = centers[face * 3] ?? 0;
       const py = centers[face * 3 + 1] ?? 0;
       const pz = centers[face * 3 + 2] ?? 0;
@@ -143,6 +146,22 @@ export function rehabilitationSites(
           origin,
           theta: left.theta + t * Math.atan2(Math.sin(delta), Math.cos(delta)),
         };
+  });
+  // Do not award a shared ridge sample to whichever FDI is traversed first.
+  // Apply the same lower spacing bound used for the interpolation span.
+  return proposals.map((site): RehabSite => {
+    const point = site.origin;
+    if (!point || site.source !== "gap") {
+      return site;
+    }
+    const conflict = proposals.some((other): boolean => {
+      if (other === site || !other.origin) {
+        return false;
+      }
+      const spacing = (crownSize(site.tooth).width + crownSize(other.tooth).width) / 2;
+      return Math.hypot(point[0] - other.origin[0], point[1] - other.origin[1]) < 0.55 * spacing;
+    });
+    return conflict ? { tooth: site.tooth, source: "unlocated", origin: null, theta: 0 } : site;
   });
 }
 
@@ -211,6 +230,7 @@ export function compileScan(
   const sites = rehabilitationSites(job.jaw, seg, centers);
   advance?.(5);
   const inspections = inspectParts(parts, seg, job.jaw);
+  seg.audit = inspectLabels(seg.audit, inspections);
   if (discarded > 0) {
     const labels = new Uint8Array(count);
     const faceTooth = new Uint8Array(count);
@@ -225,4 +245,25 @@ export function compileScan(
     }
   }
   return { inspections, discarded, seg, solids, parts, seats, sites };
+}
+
+// A high template score cannot approve a fragmented FDI.
+export function inspectLabels(
+  audit: ToothSegmentation["audit"],
+  inspections: ReadonlyMap<number, Inspection>,
+): ToothSegmentation["audit"] {
+  const labels = [...inspections].flatMap(([id, entry]): Array<number> =>
+    entry.reviewLabel === true ? [id] : [],
+  );
+  if (labels.length === 0) {
+    return audit;
+  }
+  return {
+    ...audit,
+    approved: false,
+    issues: [
+      ...audit.issues,
+      "Rever separação e numeração FDI · " + labels.toSorted((a, b): number => a - b).join(", "),
+    ],
+  };
 }

@@ -1,9 +1,10 @@
+import { setCrownAnchor, crownSite } from "./anatomical-proposal";
 import { RawComparison } from "./RawComparison";
 import { SeatPulse } from "./ScanFeedback";
 import type { SeatFeedback } from "./ScanFeedback";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { Canvas, createPortal, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { Box3, BufferAttribute, Color, DoubleSide, Float32BufferAttribute, MathUtils, Matrix4, Mesh, MeshBasicMaterial, Scene, TOUCH, SRGBColorSpace, Vector3 } from "three";
 import type { ThreeEvent } from "@react-three/fiber";
@@ -11,8 +12,8 @@ import { GINGIVA, faceCentroids, labelColor, paintFaces } from "@/lib/scan-marki
 import type { MarkJaw, MarkStore } from "@/lib/scan-marking";
 import { useArchCompilation } from "./use-arch-compilation";
 import { ScanLayer } from "./ScanLayer";
-import { designCrown, PlannedFixture, referenceSeat } from "./DesignCrown";
-import type { ArchCompilation, RehabSite } from "@/lib/arch-compiler";
+import { warmAnatomicalCrown, PlannedFixture, referenceSeat } from "./DesignCrown";
+import type { ArchCompilation } from "@/lib/arch-compiler";
 import type { SimJaw, Simulation } from "@/lib/scan-simulation";
 import type { PlacedImplant } from "@/lib/implants";
 import { implantXray } from "@/lib/implant-placement";
@@ -27,10 +28,14 @@ import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
 import { archCameraDistance } from "@/lib/viewer-navigation";
-import { preparedTooth, warmScan, useScanImplantSeat, useScanVeneer } from "./filled-tooth";
+import { readDraft } from "./piece-state";
+import type { DraftBook } from "./piece-state";
+import type { VeneerReform } from "@/lib/veneer-reform";
+import { useDesignedLens, useLensGeometry } from "./reformed-lens";
+import { warmScan, useScanImplantSeat } from "./filled-tooth";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-export type Props = { split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef };
+export type Props = { drafts?: DraftBook; split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef };
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
 function MarkingMesh({ geometry, jaw, marking, surface }: { geometry: BufferGeometry; jaw: MarkJaw; marking: Marking; surface: string }): ReactNode {
@@ -70,31 +75,20 @@ function ScanSeatedImplant({ scan, body, implant, open, onPick }: { scan: JawSca
   const seat = useScanImplantSeat(scan, tooth, implant.adjustment);
   const baseZ = scan.seats?.get(tooth)?.baseZ;
   return seat === null || baseZ === undefined ? null : <group matrixAutoUpdate={false} matrix={veneerArchMatrix(body.matrix, baseZ)}>
-    <PlannedFixture tooth={tooth} seat={seat} implant={implant} open={open} onPick={onPick} />
+    <PlannedFixture scan={scan} tooth={tooth} seat={seat} implant={implant} open={open} onPick={onPick} />
   </group>;
 }
 
-function VeneerShell({ scan, tooth, profile, color, onPick }: { scan: JawScan; tooth: number; profile: VeneerProfileId; color: string; onPick: ((tooth: number) => void) | undefined }): ReactNode {
-  const geometry = useScanVeneer(scan, tooth, veneerProfile(profile).thicknessMm);
-  const body = scan.bodies.get(tooth);
-  const prepared = body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame);
-  if (geometry === null || body === undefined || prepared === null) { return null; }
+function VeneerShell({ scan, tooth, profile, color, onPick, design }: { design: VeneerReform; scan: JawScan; tooth: number; profile: VeneerProfileId; color: string; onPick: ((tooth: number) => void) | undefined }): ReactNode {
+  const lens = useDesignedLens(scan, tooth, veneerProfile(profile).thicknessMm, design);
+  const geometry = useLensGeometry(lens);
+  if (geometry === null || !lens) { return null; }
   const pick = (event: ThreeEvent<MouseEvent>): void => {
     if (onPick === undefined || event.delta > 6) { return; }
     event.stopPropagation();
     onPick(tooth);
   };
-  return <group matrixAutoUpdate={false} matrix={veneerArchMatrix(body.matrix, prepared.crown.baseZ)}><mesh name={`lente-${String(tooth)}`} geometry={geometry} onClick={pick}><meshPhysicalMaterial color={color} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh></group>;
-}
-
-const DEFAULT_IMPLANT: PlacedImplant = { type: "conico", material: "ti4", crown: true };
-
-// Compile the common crown, collar and titanium materials in this WebGL context.
-function WarmImplantMaterials(): ReactNode {
-  const preview = useMemo((): Scene => new Scene(), []);
-  const { gl, camera, scene } = useThree();
-  useEffect((): void => { void gl.compileAsync(preview, camera, scene).catch((): null => null); }, [gl, preview, camera, scene]);
-  return createPortal(<PlannedFixture tooth={11} seat={referenceSeat(11, DEFAULT_IMPLANT)} implant={DEFAULT_IMPLANT} open={false} />, preview);
+  return <group matrixAutoUpdate={false} matrix={lens.toArch}><mesh name={`lente-${String(tooth)}`} geometry={geometry} onClick={pick}><meshPhysicalMaterial color={color} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh></group>;
 }
 
 const EMPTY_CUTS: Readonly<Record<number, number>> = {};
@@ -108,8 +102,13 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
     const stop = warmScan(scan);
     return (): void => { stop(); props.onReleaseScan?.(scan); };
   }, [scan, props.onScan, props.onReleaseScan]);
-  useEffect((): void => { for (const site of data.sites) { designCrown(site.tooth); } }, [data]);
-  const [anchors, setAnchors] = useState(new Map<number, RehabSite>());
+  const intent = props.implantMode === true ? props.hovered ?? props.selected : props.selected;
+  useEffect((): (()=>void) => {
+    if (intent === undefined || intent === null || (intent < 30) !== (jaw === "upper")) {return ():void=>{};}
+    const timer = setTimeout(():void=>{warmAnatomicalCrown(scan,intent);}, 100);
+    return ():void=>{clearTimeout(timer);};
+  },[intent,scan,jaw]);
+  const [, refreshAnchor] = useState(0);
   const cuts = props.gumCuts ?? EMPTY_CUTS;
   const removed = useMemo((): Set<number> => Object.values(cuts).some((v): boolean => v > 0) ? gingivaCutFaces(scan, cuts) : new Set<number>(), [scan, cuts]);
   const sim = props.simulation;
@@ -125,7 +124,8 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
     if (geometry.boundingBox === null) { geometry.computeBoundingBox(); }
     const center = geometry.boundingBox?.getCenter(new Vector3());
     const theta = Math.atan2(point[1] - (center?.y ?? 0), point[0] - (center?.x ?? 0));
-    setAnchors((old): Map<number, RehabSite> => new Map(old).set(anchor, { tooth: anchor, origin: point, theta, source: "gap" }));
+    setCrownAnchor(scan, { tooth: anchor, origin: point, theta, source: "gap" });
+    refreshAnchor((rev):number=>rev+1);
     props.onAnchor?.(anchor);
   };
   return <>
@@ -151,10 +151,10 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
     })}
     {view === "gengiva" ? null : Object.entries(props.veneers ?? {}).map(([id, profile]): ReactNode | null => {
       const tooth = Number(id);
-      return out.includes(tooth) || implants[tooth] !== undefined ? null : <VeneerShell key={tooth} scan={scan} tooth={tooth} profile={profile} color={sim?.toothColor ?? "#f8f6f0"} onPick={props.onPickTooth} />;
+      return !bodies.has(tooth) || out.includes(tooth) || implants[tooth] !== undefined ? null : <VeneerShell design={readDraft(props.drafts,scan,tooth,profile).design} key={tooth} scan={scan} tooth={tooth} profile={profile} color={sim?.toothColor ?? "#f8f6f0"} onPick={props.onPickTooth} />;
     })}
     {view === "gengiva" ? null : data.sites.map((s): ReactNode | null => {
-      const site = anchors.get(s.tooth) ?? s;
+      const site = crownSite(scan,s.tooth) ?? s;
       const implant = implants[s.tooth]; const body = bodies.get(s.tooth);
       if (body !== undefined) { return implant === undefined ? null : <SeatPulse key={s.tooth} feedback={props.feedback?.tooth === s.tooth ? props.feedback : undefined} direction={jaw === "upper" ? -1 : 1}><ScanSeatedImplant scan={scan} body={body} implant={implant} open={props.crownOpen ?? false} onPick={props.onPickTooth} /></SeatPulse>; }
       if (site.origin === null || (implant === undefined && props.implantMode !== true)) { return null; }
@@ -162,7 +162,7 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
       const matrix = new Matrix4().makeBasis(new Vector3(...frame.x), new Vector3(...frame.y), new Vector3(...frame.z)).setPosition(...site.origin);
       return <group key={s.tooth} matrixAutoUpdate={false} matrix={matrix}><SeatPulse feedback={props.feedback?.tooth === s.tooth ? props.feedback : undefined} direction={1}>
         {implant === undefined ? <mesh name={`sitio-${String(s.tooth)}`} onClick={(e): void => { if (e.delta <= 6) { e.stopPropagation(); props.onPickTooth?.(s.tooth); } }}><sphereGeometry args={[1.25, 16, 12]} /><meshStandardMaterial color="#bc9356" /></mesh> :
-          <PlannedFixture tooth={s.tooth} seat={referenceSeat(s.tooth, implant)} implant={implant} open={props.crownOpen ?? false} onPick={props.onPickTooth} />}
+          <PlannedFixture scan={scan} tooth={s.tooth} seat={referenceSeat(s.tooth, implant)} implant={implant} open={props.crownOpen ?? false} onPick={props.onPickTooth} />}
       </SeatPulse></group>;
     })}
   </>;
@@ -173,7 +173,7 @@ export function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry 
   if (geometry === null) { return null; }
   if (props.marking !== undefined) { return <MarkingMesh geometry={geometry} marking={props.marking} jaw={jaw} surface={props.surface} />; }
   if (compiled === null) { return null; }
-  return <><WarmImplantMaterials /><CompiledJaw geometry={geometry} jaw={jaw} data={compiled} props={props} /></>;
+  return <CompiledJaw geometry={geometry} jaw={jaw} data={compiled} props={props} />;
 }
 
 function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props }): ReactNode {

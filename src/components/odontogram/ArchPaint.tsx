@@ -16,7 +16,7 @@ const payers: ReadonlyArray<Payer> = ["Paciente", "Clínica"];
 type Views = Array<string | null>;
 type Swatch = { color: string; label: string };
 type Pose = { yaw: number; pitch: number; jaw: string };
-type Props = { comparing: boolean; gumColor: string; onGumColor: (color: string) => void; token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture; onPlanVeneers: () => void };
+type Props = { comparing: boolean; implantMode: boolean; gumColor: string; onGumColor: (color: string) => void; token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture; onPlanVeneers: () => void };
 type Simulate = (input: { data: FormData }) => Promise<SimulationResult>;
 
 const TOOTH_FALLBACK: Swatch = { color: "#f7f4ec", label: "BL1" };
@@ -73,6 +73,10 @@ async function paintView(job: Job): Promise<string> {
   const result = await job.simulate({ data: form });
   if (result.image === null) { throw new Error(result.error); }
   return result.image;
+}
+
+export function paintedPhotoVisible(implantMode: boolean, show3d: boolean, progress: number | null): boolean {
+  return !implantMode && !show3d && progress === null;
 }
 
 /**
@@ -143,7 +147,9 @@ export function ArchPaint(props: Props): ReactNode {
   }
   const done = views === null ? 0 : views.filter((v): boolean => v !== null).length;
   const ready = done > 0;
-  const image = show3d || progress !== null ? null : views?.[current] ?? null;
+  const viewing3d = props.implantMode || show3d;
+  const photoVisible = paintedPhotoVisible(props.implantMode, show3d, progress);
+  const image = photoVisible ? views?.[current] ?? null : null;
   const total = CLINICAL_VIEWS.length;
   useCountedProgress("paint", progress === null ? null : done, total);
   return <div hidden={props.comparing} className="pointer-events-none z-10">
@@ -154,13 +160,13 @@ export function ArchPaint(props: Props): ReactNode {
         {payers.map((p): ReactNode => <button key={p} type="button" role="radio" aria-checked={payer === p} className={payer === p ? "pax-well" : "pax-key"} onClick={(): void => { setPayer(p); }}>{p}</button>)}
       </div>
       <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" disabled={progress !== null || done === total} onClick={(): void => { void generate(); }}>{progress === null ? (done === total ? "Fotos prontas" : ready ? `Continuar · faltam ${String(total - done)}` : `Pintar ${String(total)} fotos`) : `Pintando ${String(progress)}/${String(total)}…`}</button>
-      {ready ? <button type="button" className="pax-key" aria-pressed={show3d} onClick={(): void => { setShow3d(!show3d); }}>{show3d ? "Ver fotos" : "Ver 3D"}</button> : null}
+      {ready ? <button type="button" className="pax-key" aria-pressed={viewing3d} disabled={props.implantMode} title={props.implantMode ? "Desligue Colocar implante para ver as fotos" : undefined} onClick={(): void => { setShow3d(!show3d); }}>{viewing3d ? "Ver fotos" : "Ver 3D"}</button> : null}
       {ready ? <button type="button" className="pax-key" onClick={(): void => { setShow3d(true); props.onPlanVeneers(); }}>Criar lentes</button> : null}
       </div>
       {error === null ? null : <p role="alert" className="m-0 max-w-full rounded-md bg-[#f7f5f0]/95 px-3 py-2 text-center text-xs">{error}</p>}
     </div>
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-20 grid gap-1" onPointerDown={(e): void => { e.stopPropagation(); }}>
-      {ready && !show3d ? <div className="flex flex-wrap justify-center gap-1" role="radiogroup" aria-label="Vista clínica">
+      {ready && photoVisible ? <div className="flex flex-wrap justify-center gap-1" role="radiogroup" aria-label="Vista clínica">
         {CLINICAL_VIEWS.map((v, k): ReactNode => <button key={v.id} type="button" role="radio" aria-checked={current === k} disabled={views?.[k] === null || views?.[k] === undefined} className={`${current === k ? "pax-well" : "pax-key"} pax-mini`} onClick={(): void => { setCurrent(k); }}>{v.label}</button>)}
       </div> : null}
       <div className="flex flex-wrap justify-center gap-1">

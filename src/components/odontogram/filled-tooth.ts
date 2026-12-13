@@ -1,4 +1,3 @@
-import { useProcessing } from "./processing-activity";
 import { chooseVeneerSource } from "@/lib/veneer-margin-fit";
 import type { VeneerSources } from "@/lib/veneer-margin-fit";
 import type { BufferGeometry } from "three";
@@ -25,7 +24,6 @@ import { implantAxisExit } from "@/lib/implant-exit";
 import type { ImplantAdjustment } from "@/lib/implants";
 import {
   enamelTriangles,
-  meshGeometry,
   veneerFromTriangles,
   veneerProfiles,
 } from "@/lib/scan-restorations";
@@ -48,7 +46,8 @@ const PROFILE_BUDGET = 32 * 1024 * 1024;
 function veneerSources(crown: BufferGeometry, scan: JawScan, tooth: number): VeneerSources {
   const filled = enamelTriangles(crown);
   const body = scan.bodies.get(tooth);
-  const seam = scan.inspections?.get(tooth)?.margin;
+  const inspection = scan.inspections?.get(tooth);
+  const seam = inspection?.margin;
   const prepared = body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame);
   if (body === undefined || prepared === null || seam === undefined || seam.length === 0) {
     return { filled, observed: null, margin: [] };
@@ -63,6 +62,7 @@ function veneerSources(crown: BufferGeometry, scan: JawScan, tooth: number): Ven
     filled,
     observed: Float32Array.from(prepared.crown.geometry.getAttribute("position").array),
     margin,
+    marginBreaks: inspection?.marginBreaks,
   };
 }
 function buildProfiles(input: VeneerSources): Promise<Profiles> {
@@ -473,77 +473,6 @@ export async function loadScanVeneer(
     cache.entries.delete(tooth);
     throw error;
   }
-}
-
-/**
- * Loads the identical veneer for either 3D panel, with no stale tooth after selection changes.
- * @param scan - Segmented jaw.
- * @param tooth - FDI number.
- * @param thickness - Optional thickness; undefined hides the veneer.
- * @param onStatus - Receives the state of the current profile only.
- * @returns View-owned geometry of the shared normalized mesh, or null.
- */
-export function useScanVeneer(
-  scan: JawScan,
-  tooth: number,
-  thickness: number | undefined,
-  onStatus?: (status: "loading" | "ready" | "unavailable") => void,
-): BufferGeometry | null {
-  const begin = useProcessing();
-  const [result, setResult] = useState<{
-    scan: JawScan;
-    tooth: number;
-    thickness: number;
-    mesh: SolidMesh;
-  } | null>(null);
-  useEffect((): (() => void) => {
-    let active = true;
-    if (thickness === undefined) {
-      return (): void => {};
-    }
-    onStatus?.("loading");
-    const report = begin("lens", 2);
-    void loadScanVeneer(scan, tooth, thickness, (): void => {
-      if (active) {
-        report(1);
-      }
-    })
-      .then((mesh): null => {
-        if (active) {
-          setResult(mesh === null ? null : { scan, tooth, thickness, mesh });
-          onStatus?.(mesh === null ? "unavailable" : "ready");
-        }
-        return null;
-      })
-      .catch((): void => {
-        if (active) {
-          setResult(null);
-          onStatus?.("unavailable");
-        }
-      })
-      .finally(report);
-    return (): void => {
-      active = false;
-      report();
-    };
-  }, [scan, tooth, thickness, begin, onStatus]);
-  const geometry = useMemo(
-    (): BufferGeometry | null =>
-      result === null ||
-      result.scan !== scan ||
-      result.tooth !== tooth ||
-      result.thickness !== thickness
-        ? null
-        : meshGeometry(result.mesh),
-    [result, scan, tooth, thickness],
-  );
-  useEffect(
-    (): (() => void) => (): void => {
-      geometry?.dispose();
-    },
-    [geometry],
-  );
-  return geometry;
 }
 
 // Warm one tooth at a time and yield between teeth. Failed models can be retried on demand.

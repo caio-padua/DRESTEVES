@@ -196,6 +196,9 @@ function walkSide(line: ArchLine, dir: 1 | -1, jaw: ArchJaw, scale: number, midl
   const at = (c: number): number => midline + dir * c * CELL;
   const ref = Math.max(reference, 1e-6);
   const toothCells = 28;
+  // Wall cost depends only on the destination cell within this walk.
+  const wall = new Float64Array(cells);
+  for (let c = 0; c < cells; c++) { wall[c] = wallCost(line, at(c), ref); }
   const tail = new Float64Array(cells + 1);
   for (let c = cells - 1; c >= 0; c--) { tail[c] = (tail[c + 1] ?? 0) + densityAt(line, at(c)); }
   let prev = new Float64Array(cells).fill(Number.POSITIVE_INFINITY);
@@ -206,14 +209,18 @@ function walkSide(line: ArchLine, dir: 1 | -1, jaw: ArchJaw, scale: number, midl
     const w = crownSize(base + pos).width * scale;
     const lo = Math.max(1, Math.floor((w * 0.6) / CELL));
     const hi = Math.ceil((w * 1.5) / CELL);
+    const penalty = new Float64Array(hi + 1);
+    for (let d = lo; d <= hi; d++) {
+      const rel = (d * CELL - w) / w;
+      penalty[d] = 8 * rel * rel;
+    }
     const next = new Float64Array(cells).fill(Number.POSITIVE_INFINITY);
     const from = new Int32Array(cells).fill(-1);
     for (let c = 0; c < cells; c++) {
       const start = prev[c] ?? Number.POSITIVE_INFINITY;
       if (!Number.isFinite(start)) { continue; }
       for (let d = lo; d <= hi && c + d < cells; d++) {
-        const rel = (d * CELL - w) / w;
-        const cost = start + 8 * rel * rel + wallCost(line, at(c + d), ref);
+        const cost = start + (penalty[d] ?? 0) + (wall[c + d] ?? 0);
         if (cost < (next[c + d] ?? Number.POSITIVE_INFINITY)) { next[c + d] = cost; from[c + d] = c; }
       }
     }
@@ -346,10 +353,10 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
     }
     return best ?? { sides: [], cost: Number.POSITIVE_INFINITY };
   };
-  const first = run(1).sides;
+  let chosen = run(1);
+  const first = chosen.sides;
   const firstPresent = presentTeeth(first);
   let scale = 1;
-  let chosen = run(1);
   for (const k of [0.86, 0.92, 0.97, 1.03, 1.08, 1.14]) {
     const trial = run(k);
     if (trial.cost < chosen.cost) { chosen = trial; scale = k; }
