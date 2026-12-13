@@ -15,7 +15,7 @@ function Turntable({ tooth, yaw, pitch, layers, crownOpen, implant }: Props): Re
 
 export default function ToothViewer(props: Props): ReactNode {
   return (
-    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }}>
+    <Canvas frameloop="demand" camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }}>
       <ZoomCamera zoom={props.zoom} />
       <StudioLights />
       <Suspense fallback={null}><Turntable {...props} /></Suspense>

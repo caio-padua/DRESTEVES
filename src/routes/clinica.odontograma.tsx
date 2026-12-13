@@ -34,9 +34,9 @@ export const Route = createFileRoute("/clinica/odontograma")({
   validateSearch: (search) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "Odontograma 3D | Dr. Bruno Esteves" },
+      { title: "Odontograma 3D | Área clínica" },
       { name: "description", content: "Área clínica com arcadas em 3D, anatomia de cada dente e plano por prioridade." },
-      { property: "og:title", content: "Odontograma 3D | Dr. Bruno Esteves" },
+      { property: "og:title", content: "Odontograma 3D | Área clínica" },
       { property: "og:description", content: "Arcadas 3D, ficha do dente e orçamento por prioridade." },
       { property: "og:type", content: "website" },
       { property: "og:url", content: canonicalURL("/clinica/odontograma") },

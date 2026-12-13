@@ -1,9 +1,22 @@
 export type ViewerAngles = { yaw: number; pitch: number };
 
-export const DRAG_DEGREES_PER_PIXEL = 0.5;
-export const ARROW_STEP_DEGREES = 15;
+export const DRAG_DEGREES_PER_PIXEL = 1.25;
+export const ARROW_STEP_DEGREES = 10;
 export const MIN_TOOTH_ZOOM = 0.55;
 export const MAX_TOOTH_ZOOM = 2.5;
+
+/**
+ * Frames an arch in portrait or landscape without changing its geometry.
+ * @param width - Viewport width.
+ * @param height - Viewport height.
+ * @param minimum - Default camera distance.
+ * @param fieldOfView - Vertical camera angle in degrees.
+ * @returns Initial camera distance, also used on reset.
+ */
+export function archCameraDistance(width: number, height: number, minimum: number, fieldOfView: number): number {
+  const aspect = Math.max(width, 1) / Math.max(height, 1);
+  return Math.max(minimum, 9 / (Math.tan(fieldOfView * Math.PI / 360) * aspect));
+}
 
 /**
  * Applies the whole pointer delta immediately, without velocity or inertia.

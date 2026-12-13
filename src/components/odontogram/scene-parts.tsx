@@ -5,12 +5,13 @@ import { Environment, Lightformer } from "@react-three/drei";
 import { EffectComposer, N8AO, SMAA, Vignette } from "@react-three/postprocessing";
 
 export function ZoomCamera({ zoom, distance = 9 }: { zoom: number; distance?: number }): ReactNode {
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
   useEffect(() => {
     camera.position.z = distance / zoom;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
-  }, [camera, distance, zoom]);
+    invalidate();
+  }, [camera, distance, zoom, invalidate]);
   return null;
 }
 

@@ -1,4 +1,4 @@
-# Documento mestre · Odontologia no PaxMed (Dr. Bruno Esteves)
+# Documento mestre · Área clínica odontológica no PaxMed
 
 Repositório: **https://github.com/caio-padua/DRESTEVES** (ramo `main`). Este arquivo: https://github.com/caio-padua/DRESTEVES/blob/main/docs/DOCUMENTO-MESTRE.md
 
@@ -10,6 +10,8 @@ Ele é atualizado a cada pedido do Caio. Antes de cada rodada, **puxe a versão 
 ## 1. Regra principal
 
 - O PaxMed é multi-tenant B2B: cada clínica tem uma especialidade.
+- O odontograma é reutilizável por clínica: identidade e rótulos vêm do contexto do host, sem marca exclusiva; o site público continua separado. Protocolos comercializáveis e HOF/DICOM são extensões futuras, não serviços ativados.
+- `src/lib/clinical-workspace.ts` define o contexto de apresentação por clínica e atendimento. Sua chave reinicia os planos transitórios ao mudar o escopo; NÃO autentica usuários, valida licenças ou isola dados de servidor. O host PaxMed deve fornecer identidade verificada e acesso aos exames, sem usar parâmetros de URL como autorização.
 - **Mantenha o design e o layout do cockpit do Protocolo-Manager.** Só as ações mudam com a especialidade.
 - Login, paciente, prontuário, financeiro e Telegram continuam sendo os do PaxMed.
 - Ao clicar num botão odontológico, abre a tela correspondente deste repositório, importada como skill do PaxMed.
@@ -162,6 +164,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | Data | Mudança |
 |---|---|
 | 2026-12-11 | Criado o documento mestre: cockpit por especialidade, ferramentas comuns mantidas (prescrição, exames, atestado, laudo), nomes odontológicos do topo (Periograma, Análise do sorriso, Escaneamento intraoral, Fotografias). |
+| 2026-12-13 | Etapa 1 PaxMind autorizada: cabeçalho fixo genérico, painéis 62/38 com expansão reversível, foco único, giro direto 1,25°/pixel, setas padrão 10°, reset por clique central, indicadores do dente e gavetas de implantes/estética/patologias. Contexto de apresentação por clínica/atendimento preparado; nenhuma alteração na geometria, login, cobrança ou arquivos privados. Validação: 192 testes, lint e compilação aprovados; navegador com foco, setas, arraste, zoom/reset, expansão, implantes/coroa, polpa, gavetas e apresentação; 390/768 sem excesso e sem erros de execução. Visualizadores sob demanda para não redesenhar continuamente parados. Detalhes em `docs/paxmind/ETAPA-1-INTERFACE.md`. |
 | 2026-12-11 | Telas concluídas: 7 fotos completas, seletor único, duas gengivas, dente perolizado com Canal e 10 vistas. |
 | 2026-12-11 | Fotos pintadas da arcada passam a ficar guardadas no exame privado (pasta `clinical-exams`), com cópia rápida no navegador. |
 | 2026-12-12 | Dente isolado corrigido: coroa copiada do STL original, sem coroa/polpa procedural; raiz e canais anatômicos; acabamento pago limpa falhas do escaneamento sem trocar a anatomia real. Selecionar um dente não o oculta mais da arcada, e os botões do painel não são mais bloqueados pelo gesto de giro. |

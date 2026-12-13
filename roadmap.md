@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Aplicar Etapa 1 PaxMind: dois painéis 62/38, expansão e foco, giro direto 1,25°/px e setas 10°, gavetas e estados clínicos reutilizáveis; verificar desktop/celular
+- [ ] Conectar identidade/licenças por clínica e venda de protocolos ao PaxMed — aguarda contrato autenticado do serviço
+- [ ] Módulo HOF com DICOM — etapa futura, não implementada nesta Etapa 1
 - [x] Entregar PaxMind no GitHub e em ZIP: corrigir e testar implantes posteriores na arcada real, revisar lentes e documentar o fluxo de fabricação no mesmo dia para ChatGPT, Gemini e Replit
 - [x] Criar tela de tomografia com cortes DICOM, superfície 3D e importação GLB para comparação; validar ZIP sintético, três planos, limpeza de sessão e celular
 - [ ] Validar o formato DICOM do aparelho do Caio — aguarda série anonimizada

@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import type { ReactNode } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Html, OrbitControls, useGLTF } from "@react-three/drei";
 import { Box3, Color, Group, MathUtils, Vector3 } from "three";
@@ -15,6 +15,7 @@ import { AnatomicTooth } from "./AnatomicTooth";
 import { ArchNerves } from "./ArchNerves";
 import { ImplantCrown } from "./ImplantCrown";
 import { Finish, StudioLights } from "./scene-parts";
+import { archCameraDistance } from "@/lib/viewer-navigation";
 
 export type ArchProps = {
   open: boolean;
@@ -177,9 +178,10 @@ function Jaws(props: ArchProps): ReactNode {
     for (const n of rig.sinus) { n.visible = props.structures.sinus; }
   }, [rig, props.structures]);
 
-  useFrame((_, delta) => {
+  useFrame(({ invalidate }, delta) => {
     const target = props.open ? 1 : 0;
     anim.current = props.reducedMotion ? target : MathUtils.damp(anim.current, target, 3.5, delta);
+    if (Math.abs(anim.current - target) > 0.001) { invalidate(); } else { anim.current = target; }
     rig.upper.rotation.x = -1.32 * anim.current;
     rig.lower.rotation.x = 1.32 * anim.current;
     rig.upper.position.y = rig.hinge.y + 0.5 * anim.current;
@@ -233,10 +235,11 @@ function Turntable({ yaw, pitch, children }: { yaw: number; pitch: number; child
 function Lifted({ id, onClose, reducedMotion }: { id: number; onClose: () => void; reducedMotion: boolean }): ReactNode {
   const group = useRef<Group>(null);
   const lift = extractionOf(id);
-  useFrame((_, delta) => {
+  useFrame(({ invalidate }, delta) => {
     const g = group.current;
     if (g === null) { return; }
     g.scale.setScalar(reducedMotion ? 1 : MathUtils.damp(g.scale.x, 1, 4, delta));
+    if (Math.abs(g.scale.x - 1) > 0.001) { invalidate(); } else { g.scale.setScalar(1); }
   });
   return (
     <group position={[4.6, 4.4 + lift.distance * 0.1, 2]}>
@@ -247,9 +250,22 @@ function Lifted({ id, onClose, reducedMotion }: { id: number; onClose: () => voi
   );
 }
 
+function ArchCamera({ resetKey }: { resetKey: number }): ReactNode {
+  const { camera, size, invalidate } = useThree();
+  useEffect(() => {
+    camera.position.set(0, 1, archCameraDistance(size.width, size.height, 26, 34));
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, resetKey, invalidate]);
+  useFrame(({ gl }) => { gl.domElement.dataset["cameraZ"] = String(camera.position.z); });
+  return null;
+}
+
 export default function ArchScene(props: ArchProps): ReactNode {
   return (
-    <Canvas camera={{ position: [0, 1, 26], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }} onContextMenu={(e) => { e.preventDefault(); }}>
+    <Canvas frameloop="demand" camera={{ position: [0, 1, 26], fov: 34 }} dpr={[1, 2]} gl={{ antialias: false, alpha: true }} onContextMenu={(e) => { e.preventDefault(); }}>
+      <ArchCamera resetKey={props.resetKey} />
       <StudioLights />
       <Suspense fallback={null}>
         <Turntable yaw={props.yaw} pitch={props.pitch}><group position={[0, -1.2, -3]}><Jaws {...props} /></group></Turntable>

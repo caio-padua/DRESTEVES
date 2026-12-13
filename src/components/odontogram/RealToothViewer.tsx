@@ -24,7 +24,7 @@ const FIT = 4.6;
 
 function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, veneer: veneerId }: Props & { canal: boolean; capture: { current: Capture | null } }): ReactNode {
   const group = useRef<Group>(null);
-  const { gl, scene, camera } = useThree();
+  const { gl, scene, camera, invalidate } = useThree();
   const body = scan.bodies.get(tooth);
   const prepared = useMemo(() => body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame), [body, scan, tooth]);
   const crown = prepared?.crown ?? null;
@@ -46,11 +46,12 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
         const saved = [g.rotation.x, g.rotation.y];
         const shots = TOOTH_VIEWS.map((v) => { g.rotation.set(MathUtils.degToRad(v.pitch), MathUtils.degToRad(v.yaw), 0); gl.render(scene, camera); return gl.domElement.toDataURL("image/png"); });
         g.rotation.set(saved[0] ?? 0, saved[1] ?? 0, 0);
+        invalidate();
         return shots;
       },
     };
     return () => { capture.current = null; };
-  }, [gl, scene, camera, capture]);
+  }, [gl, scene, camera, capture, invalidate]);
   if (body === undefined || crown === null || finish === null) { return null; }
   const { rootLength, cervicalRadius } = body.solid;
   const shownRoot = rootLength * 1.6;
@@ -117,7 +118,7 @@ export default function RealToothViewer(props: Props): ReactNode {
     setShow3d(false);
   };
   return <div className="relative h-full w-full">
-    <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><ZoomCamera zoom={props.zoom} /><StudioLights /><Spin {...props} canal={canal} capture={capture} /><Finish /></Canvas>
+    <Canvas frameloop="demand" camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><ZoomCamera zoom={props.zoom} /><StudioLights /><Spin {...props} canal={canal} capture={capture} /><Finish /></Canvas>
     {ready && !show3d && current !== null ? <img src={current} alt={`Dente ${props.tooth} renderizado`} className="pointer-events-none absolute inset-0 h-full w-full object-contain" style={{ transform: `scale(${String(props.zoom)})` }} /> : null}
     {token === null ? null : <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-2">
       <button type="button" className={canal ? "pax-well" : "pax-key"} aria-pressed={canal} disabled={busy !== null} onClick={() => { props.onLayers(!canal); }}>Canal</button>

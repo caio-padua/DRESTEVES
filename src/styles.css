@@ -577,6 +577,7 @@
 /* Gemini-inspired light clinical skin for the 3D odontogram: screen chrome only, 3D materials untouched. */
 .pax-console.pax-light {
   --pax-navy: #2f3a4a; --pax-navy-deep: #1f2733; --pax-gold: #5f9e8f; --pax-gold-soft: #e3f0ec; --pax-ink: #1f2733; --pax-muted: #6b7280;
+  --pax-focus-arch: #b48b40; --pax-focus-tooth: #4c83ae;
   --pax-line: #e6e1d8; --pax-card: #ffffff; --pax-soft: #f4f1ea;
   color: var(--pax-ink);
   background: #f7f5f0;
@@ -599,3 +600,13 @@
 .pax-light .pax-label { color: #3f6f63; }
 .pax-light .pax-landmark { color: #fff; border-color: #fff; box-shadow: 0 2px 6px rgb(31 39 51 / .3); }
 .pax-light .pax-swatch { border-color: var(--pax-line); }
+
+/* Reusable clinical workspace: two visual panels, tools below. */
+.pax-workspace-header { position: sticky; top: 0; z-index: 50; display: grid; gap: .7rem; padding: .8rem; border: 1px solid var(--pax-line); border-radius: 10px; background: var(--pax-card); box-shadow: 0 4px 18px -12px var(--pax-ink); }
+.pax-viewer-grid { align-items: start; }
+@media (min-width: 1024px) {
+  .pax-viewer-grid { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); }
+}
+
+.pax-light [data-testid="arch-panel"].pax-panel-active { border-color: var(--pax-focus-arch); box-shadow: 0 0 0 2px var(--pax-focus-arch); }
+.pax-light [data-testid="tooth-panel"].pax-panel-active { border-color: var(--pax-focus-tooth); box-shadow: 0 0 0 2px var(--pax-focus-tooth); }
