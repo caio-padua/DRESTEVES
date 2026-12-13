@@ -104,6 +104,7 @@ Nesta rodada, unificamos a profundidade e o perfil de emergência, respeitando a
 - Arcada real e painel isolado: centro, eixo e raio do referencial cervical reconstruído do dente.
 - No STL aberto, não inferimos uma margem de esmalte completa que o arquivo não contém.
 - A coroa original do STL permanece intacta sobre essa referência.
+- A imagem anotada pelo Caio reforça que o contorno coroa–gengiva é curvo e individual. A coroa preserva essa CEJ; o colar atual ainda usa revolução com raio representativo. Pedimos uma proposta para transportar altura e largura por setor ao colar, sem planar nem cortar a base da coroa. A imagem não entra no pacote público por precaução de privacidade.
 
 Também corrigimos:
 

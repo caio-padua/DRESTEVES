@@ -188,6 +188,12 @@ O cálculo usa a coroa visível. Ele não mede osso, nervo, seio maxilar ou volu
 - Não substitui CBCT, exame, planejamento e decisão do implantodontista.
 - Casos quebrados ou mal segmentados precisam de revisão ou recusa de estimativa.
 
+### Referência visual do contorno cervical
+
+A imagem anotada enviada pelo Caio nesta rodada destaca, em vermelho na arcada superior e em verde na inferior, que a transição coroa–gengiva é curva e específica de cada dente. A coroa atual preserva a CEJ original, e o assentamento usa setores do contorno para encontrar centro, eixo e raio. O colar de emergência, porém, é uma superfície de revolução com raio cervical representativo: ele não reproduz ainda cada altura e cada recorte festonado da gengiva.
+
+A evolução recomendada é transportar altura e largura por setor para o colar, formando uma transição não planar que acompanhe a margem revisada, sem cortar a base da coroa. A imagem não foi incluída no pacote público porque sua origem clínica não foi confirmada; o requisito geométrico fica descrito sem expor a imagem.
+
 ## 5. Arcada real baseada no STL
 
 ### Fidelidade do original
