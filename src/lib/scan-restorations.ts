@@ -111,6 +111,114 @@ function largestFaceComponent(faces: Array<OrientedFace>): Array<OrientedFace> {
   });
 }
 
+/**
+ * Removes thin overlapping fins from a reconstructed surface before closing a veneer.
+ * A closed source can still be non-manifold when three or more triangles share one edge;
+ * mirroring that defect would multiply it in the exported shell.
+ * @param input - Candidate facial triangles.
+ * @param base - Source vertex coordinates.
+ * @returns Faces with at most two triangles per edge.
+ */
+function dropNonManifoldFins(input: Array<OrientedFace>, base: ReadonlyArray<number>): Array<OrientedFace> {
+  const score = (face: OrientedFace): number => {
+    const a = new Vector3(base[face.a * 3] ?? 0, base[face.a * 3 + 1] ?? 0, base[face.a * 3 + 2] ?? 0);
+    const b = new Vector3(base[face.b * 3] ?? 0, base[face.b * 3 + 1] ?? 0, base[face.b * 3 + 2] ?? 0);
+    const c = new Vector3(base[face.c * 3] ?? 0, base[face.c * 3 + 1] ?? 0, base[face.c * 3 + 2] ?? 0);
+    return new Vector3().subVectors(b, a).cross(new Vector3().subVectors(c, a)).length();
+  };
+  const scores = input.map((face) => score(face));
+  let faces = input.map((face, index) => ({ face, index }));
+  const rank = (left: number, right: number): number => {
+    const leftEntry = faces[left];
+    const rightEntry = faces[right];
+    const difference = (scores[rightEntry?.index ?? 0] ?? 0) - (scores[leftEntry?.index ?? 0] ?? 0);
+    return difference || (leftEntry?.index ?? 0) - (rightEntry?.index ?? 0);
+  };
+  for (let pass = 0; pass < input.length; pass += 1) {
+    const edgeFaces = new Map<string, Array<number>>();
+    faces.forEach((entry, localIndex) => {
+      const { a, b, c } = entry.face;
+      for (const [left, right] of [[a, b], [b, c], [c, a]] as const) {
+        const key = left < right ? `${String(left)}:${String(right)}` : `${String(right)}:${String(left)}`;
+        const list = edgeFaces.get(key) ?? [];
+        list.push(localIndex);
+        edgeFaces.set(key, list);
+      }
+    });
+    const remove = new Set<number>();
+    for (const list of edgeFaces.values()) {
+      if (list.length <= 2) { continue; }
+      const ranked = list.toSorted((left, right) => rank(left, right));
+      for (const index of ranked.slice(2)) { remove.add(index); }
+    }
+    if (remove.size === 0) { return faces.map((entry) => entry.face); }
+    faces = faces.filter((_, index) => !remove.has(index));
+  }
+  return faces.map((entry) => entry.face);
+}
+
+/**
+ * Splits distinct triangle fans that meet at one vertex. Edge counts alone miss this bow-tie:
+ * after thickening, its side walls would share edges four or six times in the exported STL.
+ * @param input - Candidate facial triangles.
+ * @param base - Mutable coordinates; additional fans receive their own coincident vertex.
+ * @param normals - Mutable normals copied with each duplicated vertex.
+ * @returns Faces with one continuous triangle fan per vertex.
+ */
+function splitNonManifoldVertices(input: Array<OrientedFace>, base: Array<number>, normals: Array<[number, number, number]>): Array<OrientedFace> {
+  const faces = input.map((face) => ({ ...face }));
+  const incident = new Map<number, Array<number>>();
+  faces.forEach((face, index) => {
+    for (const vertex of [face.a, face.b, face.c]) {
+      const list = incident.get(vertex) ?? [];
+      list.push(index);
+      incident.set(vertex, list);
+    }
+  });
+  for (const [vertex, list] of incident) {
+    const parent = list.map((_, index) => index);
+    const root = (index: number): number => {
+      let current = index;
+      while (parent[current] !== current) { current = parent[current] ?? current; }
+      return current;
+    };
+    const join = (left: number, right: number): void => { parent[root(left)] = root(right); };
+    const edgeOwner = new Map<number, number>();
+    list.forEach((faceIndex, localIndex) => {
+      const face = faces[faceIndex];
+      if (face === undefined) { return; }
+      const others = [face.a, face.b, face.c].filter((item) => item !== vertex);
+      for (const other of others) {
+        const previous = edgeOwner.get(other);
+        if (previous === undefined) { edgeOwner.set(other, localIndex); } else { join(previous, localIndex); }
+      }
+    });
+    const fans = new Map<number, Array<number>>();
+    list.forEach((_, localIndex) => {
+      const key = root(localIndex);
+      const fan = fans.get(key) ?? [];
+      fan.push(localIndex);
+      fans.set(key, fan);
+    });
+    if (fans.size < 2) { continue; }
+    const ordered = [...fans.values()].toSorted((left, right) => (left[0] ?? 0) - (right[0] ?? 0));
+    for (const fan of ordered.slice(1)) {
+      const duplicate = base.length / 3;
+      base.push(base[vertex * 3] ?? 0, base[vertex * 3 + 1] ?? 0, base[vertex * 3 + 2] ?? 0);
+      normals.push([...(normals[vertex] ?? [0, 1, 0])]);
+      for (const localIndex of fan) {
+        const faceIndex = list[localIndex];
+        const face = faceIndex === undefined ? undefined : faces[faceIndex];
+        if (face === undefined) { continue; }
+        if (face.a === vertex) { face.a = duplicate; }
+        if (face.b === vertex) { face.b = duplicate; }
+        if (face.c === vertex) { face.c = duplicate; }
+      }
+    }
+  }
+  return faces;
+}
+
 /** Facial faces: outward normal pointing to the buccal side of the tooth frame. */
 const FACIAL_NORMAL_MIN = 0.15;
 const NORMAL_SMOOTH_PASSES = 3;
@@ -260,6 +368,7 @@ export function createVeneerMesh(scan: JawScan, tooth: number, thicknessMm: numb
     faces.push(oriented);
   }
   if (faces.length === 0) { return null; }
+  faces = splitNonManifoldVertices(dropNonManifoldFins(faces, base), base, normalSums);
   const surface = largestFaceComponent(faces);
   const compactBase: Array<number> = [];
   const compactNormals: Array<[number, number, number]> = [];

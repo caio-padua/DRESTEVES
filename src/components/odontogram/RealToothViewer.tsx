@@ -2,9 +2,9 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { useServerFn } from "@tanstack/react-start";
-import { DoubleSide, MathUtils } from "three";
+import { DoubleSide, MathUtils, Quaternion, Vector3 } from "three";
 import type { Group } from "three";
-import { implantCrownOpacity, implantSide } from "@/lib/implant-placement";
+import { implantCrownOpacity, implantSeatFromCervical, implantSide, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
 import { AtlasRoot } from "./AtlasRoot";
 import { AtlasCrownFill } from "./AtlasCrownFill";
 import { preparedTooth, windowFor } from "./filled-tooth";
@@ -17,7 +17,7 @@ import { renderToothView } from "@/lib/tooth-render.functions";
 import { createVeneerMesh, meshGeometry, veneerProfile } from "@/lib/scan-restorations";
 import type { VeneerProfileId } from "@/lib/scan-restorations";
 
-type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; crownOpen: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined; veneer?: VeneerProfileId | undefined };
+type Props = { scan: JawScan; tooth: number; yaw: number; pitch: number; zoom: number; layers: boolean; onLayers: (layers: boolean) => void; crownOpen: boolean; reducedMotion: boolean; token?: string | null; implant?: PlacedImplant | undefined; veneer?: VeneerProfileId | undefined };
 type Capture = { run: () => Array<string> };
 
 const FIT = 4.6;
@@ -29,6 +29,7 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
   const prepared = useMemo(() => body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame), [body, scan, tooth]);
   const crown = prepared?.crown ?? null;
   const finish = prepared?.finish ?? null;
+  const seat = useMemo(() => body === undefined || crown === null ? null : implantSeatFromCervical([crown.axis[0], crown.axis[1], 0], [0, 0, 1], body.solid.cervicalRadius), [body, crown]);
   const moldArea = useMemo(() => (body === undefined || finish === null ? null : windowFor(scan, tooth, body.solid.frame, finish.geometry)), [body, finish, scan, tooth]);
   const filled = !crownOpen && moldArea !== null;
   const veneer = useMemo(() => {
@@ -59,7 +60,7 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
     <group scale={scale} rotation={[0, Math.PI, 0]}>
       <group rotation={[-Math.PI / 2, 0, 0]}>
         <group position={[-crown.axis[0], -crown.axis[1], (shownRoot - crown.height) / 2]}>
-          {filled && moldArea !== null ? (
+          {implant?.crown === false ? null : filled && moldArea !== null ? (
             <Suspense fallback={<mesh geometry={finish.geometry}><meshPhysicalMaterial color={PEARL} roughness={0.3} side={DoubleSide} /></mesh>}>
               <AtlasCrownFill scan={scan} tooth={tooth} scanGeometry={finish.geometry} crownHeight={crown.height} window={moldArea} canal={canal} showRoot={implant === undefined} veneerMm={veneerId === undefined ? undefined : veneerProfile(veneerId).thicknessMm} />
             </Suspense>
@@ -68,10 +69,10 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
               <meshPhysicalMaterial color={PEARL} roughness={0.3} clearcoat={0.6} clearcoatRoughness={0.18} sheen={0.3} side={DoubleSide} transparent={canal || crownOpen} opacity={canal ? 0.42 : implantCrownOpacity(crownOpen)} depthWrite={!canal && !crownOpen} />
             </mesh>
           )}
-          {veneer === null ? null : <mesh geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
+          {veneer === null || implant?.crown === false ? null : <mesh geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
           {implant === undefined
             ? (filled ? null : <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>)
-            : <group position={[crown.axis[0], crown.axis[1], 0]} rotation={[Math.PI / 2, 0, 0]}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} /></group>}
+            : seat === null ? null : <group name={`isolated-scan-implant-${String(tooth)}`} position={seat.platform} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(...seat.axis))}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm } : null} /></group>}
         </group>
       </group>
     </group>
@@ -85,7 +86,7 @@ export default function RealToothViewer(props: Props): ReactNode {
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [show3d, setShow3d] = useState(false);
-  const [canal, setCanal] = useState(false);
+  const canal = props.layers;
   const total = TOOTH_VIEWS.length;
   const key = `${String(props.tooth)}:${String(canal)}`;
   const set = views.get(key);
@@ -119,7 +120,7 @@ export default function RealToothViewer(props: Props): ReactNode {
     <Canvas camera={{ position: [0, 0, 9], fov: 34 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}><ZoomCamera zoom={props.zoom} /><StudioLights /><Spin {...props} canal={canal} capture={capture} /><Finish /></Canvas>
     {ready && !show3d && current !== null ? <img src={current} alt={`Dente ${props.tooth} renderizado`} className="pointer-events-none absolute inset-0 h-full w-full object-contain" style={{ transform: `scale(${String(props.zoom)})` }} /> : null}
     {token === null ? null : <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-2">
-      <button type="button" className={canal ? "pax-well" : "pax-key"} aria-pressed={canal} disabled={busy !== null} onClick={() => { setCanal(!canal); }}>Canal</button>
+      <button type="button" className={canal ? "pax-well" : "pax-key"} aria-pressed={canal} disabled={busy !== null} onClick={() => { props.onLayers(!canal); }}>Canal</button>
       {busy === null ? <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" onClick={() => { void generate(); }}>{ready ? "Renderizar de novo" : `Renderizar ${String(total)} vistas`}</button> : <span className="pax-key" role="status">Renderizando {busy}/{total}…</span>}
       {ready ? <button type="button" className="pax-key" aria-pressed={show3d} onClick={() => { setShow3d(!show3d); }}>{show3d ? "Ver renderizado" : "Ver 3D"}</button> : null}
     </div>}

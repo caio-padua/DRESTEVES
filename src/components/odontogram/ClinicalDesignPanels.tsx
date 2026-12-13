@@ -97,7 +97,7 @@ export function VeneerPlanner(props: VeneerProps): ReactNode {
   const toggle = (tooth: number): void => {
     if (props.veneers[tooth] === undefined) {
       props.onVeneers({ ...props.veneers, [tooth]: props.profile });
-      props.onSelect(tooth);
+      if (props.selected !== tooth) { props.onSelect(tooth); }
       return;
     }
     props.onVeneers(Object.fromEntries(Object.entries(props.veneers).filter(([id]) => Number(id) !== tooth)));

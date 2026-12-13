@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Entregar PaxMind no GitHub e em ZIP: corrigir e testar implantes posteriores na arcada real, revisar lentes e documentar o fluxo de fabricação no mesmo dia para ChatGPT, Gemini e Replit
 - [x] Criar tela de tomografia com cortes DICOM, superfície 3D e importação GLB para comparação; validar ZIP sintético, três planos, limpeza de sessão e celular
 - [ ] Validar o formato DICOM do aparelho do Caio — aguarda série anonimizada
 - [ ] Comparar com a arcada premium comprada — aguarda pacote licenciado

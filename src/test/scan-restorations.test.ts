@@ -153,6 +153,55 @@ describe("lentes e gengiva a partir do STL", () => {
     expect(gingivaCutFaces(syntheticScan(), { 11: 0 }).size).toBe(0);
   });
 
+  it("remove aleta não manifold antes de fechar a lente", () => {
+    const filled = new BufferGeometry();
+    filled.setAttribute("position", new BufferAttribute(Float32Array.from([
+      0, 2, 0, 1, 2, 1, 1, 2, 0,
+      0, 2, 0, 0, 2, 1, 1, 2, 1,
+      0, 2, 0, 0, 2, 2, 1, 2, 1,
+    ]), 3));
+    const mesh = createVeneerMesh(syntheticScan(), 11, 0.2, filled);
+    expect(mesh).not.toBeNull();
+    if (mesh === null) { return; }
+    const edgeUses = new Map<string, number>();
+    for (let i = 0; i < mesh.index.length; i += 3) {
+      const face = [mesh.index[i] ?? 0, mesh.index[i + 1] ?? 0, mesh.index[i + 2] ?? 0];
+      for (let e = 0; e < 3; e += 1) {
+        const a = face[e] ?? 0;
+        const b = face[(e + 1) % 3] ?? 0;
+        const key = [Math.min(a, b), Math.max(a, b)].join(":");
+        edgeUses.set(key, (edgeUses.get(key) ?? 0) + 1);
+      }
+    }
+    expect([...edgeUses.values()].every((uses) => uses === 2)).toBe(true);
+  });
+
+  it("separa leques ligados por um vértice não manifold sem perder a ponte entre eles", () => {
+    const filled = new BufferGeometry();
+    filled.setAttribute("position", new BufferAttribute(Float32Array.from([
+      0, 2, 0, 0.5, 2, 0.866, 1, 2, 0,
+      0, 2, 0, -0.5, 2, 0.866, 0.5, 2, 0.866,
+      0, 2, 0, -0.5, 2, -0.866, -1, 2, 0,
+      0, 2, 0, 0.5, 2, -0.866, -0.5, 2, -0.866,
+      0.5, 2, 0.866, -1, 2, 0, -0.5, 2, 0.866,
+      0.5, 2, 0.866, -0.5, 2, -0.866, -1, 2, 0,
+    ]), 3));
+    const mesh = createVeneerMesh(syntheticScan(), 11, 0.2, filled);
+    expect(mesh).not.toBeNull();
+    if (mesh === null) { return; }
+    const edgeUses = new Map<string, number>();
+    for (let i = 0; i < mesh.index.length; i += 3) {
+      const face = [mesh.index[i] ?? 0, mesh.index[i + 1] ?? 0, mesh.index[i + 2] ?? 0];
+      for (let e = 0; e < 3; e += 1) {
+        const a = face[e] ?? 0;
+        const b = face[(e + 1) % 3] ?? 0;
+        const key = [Math.min(a, b), Math.max(a, b)].join(":");
+        edgeUses.set(key, (edgeUses.get(key) ?? 0) + 1);
+      }
+    }
+    expect([...edgeUses.values()].every((uses) => uses === 2)).toBe(true);
+  });
+
   it("exporta STL binário com o número correto de triângulos", () => {
     const bytes = binaryStl(Float32Array.from([0, 0, 0, 1, 0, 0, 0, 1, 0]), Uint32Array.from([0, 1, 2]));
     expect(bytes.byteLength).toBe(134);

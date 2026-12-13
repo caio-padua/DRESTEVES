@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 import { useGLTF } from "@react-three/drei";
 import { Quaternion, Vector3 } from "three";
 import type { BufferAttribute, InterleavedBufferAttribute } from "three";
-import { cervicalSeat, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
-import type { Point3 } from "@/lib/implant-placement";
+import { implantSeatFromCrown, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
 import type { PlacedImplant } from "@/lib/implants";
 import { toothModelUrl } from "./anatomy-assets";
 import { isMesh } from "./anatomy-materials";
@@ -23,12 +22,12 @@ type SeatProps = {
   showCrown: boolean;
 };
 
-function readPoints(position: BufferAttribute | InterleavedBufferAttribute, out: Array<Point3>, apply: (v: Vector3) => Vector3): void {
+function readPoints(position: BufferAttribute | InterleavedBufferAttribute, out: Array<number>, apply: (v: Vector3) => Vector3): void {
   const v = new Vector3();
   const step = Math.max(1, Math.floor(position.count / 4000));
   for (let i = 0; i < position.count; i += step) {
     const p = apply(v.fromBufferAttribute(position, i));
-    out.push([p.x, p.y, p.z]);
+    out.push(p.x, p.y, p.z);
   }
 }
 
@@ -42,7 +41,7 @@ export function SeatedImplant(props: SeatProps): ReactNode {
   const { id, implant, offset, guessAxis, unitsPerMm, side, showCrown } = props;
   const gltf = useGLTF(toothModelUrl(id) ?? "");
   const seat = useMemo(() => {
-    const points: Array<Point3> = [];
+    const points: Array<number> = [];
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((node) => {
       if (!isMesh(node)) { return; }
@@ -50,13 +49,13 @@ export function SeatedImplant(props: SeatProps): ReactNode {
       if (!name.startsWith("enamel")) { return; }
       readPoints(node.geometry.getAttribute("position"), points, (v) => v.applyMatrix4(node.matrixWorld));
     });
-    return cervicalSeat(points, [guessAxis.x, guessAxis.y, guessAxis.z]);
-  }, [gltf, guessAxis]);
+    return implantSeatFromCrown(points, [guessAxis.x, guessAxis.y, guessAxis.z], unitsPerMm);
+  }, [gltf, guessAxis, unitsPerMm]);
   if (seat === null) { return null; }
   const axis = new Vector3(...seat.axis);
-  const platform = new Vector3(...seat.center).add(offset).addScaledVector(axis, -PLATFORM_BELOW_CEJ_MM * unitsPerMm);
+  const platform = new Vector3(...seat.platform).add(offset);
   const turn = new Quaternion().setFromUnitVectors(UP, axis);
-  const emergence = showCrown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: (seat.radius / unitsPerMm) * 0.94 } : null;
+  const emergence = showCrown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm } : null;
   return (
     <group name={`tooth-${String(id)}`} position={platform} quaternion={turn} scale={unitsPerMm}>
       <Implant3D implant={implant} tooth={id} side={side} emergence={emergence} />

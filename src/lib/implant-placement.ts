@@ -105,6 +105,60 @@ export type CervicalSeat = {
 /** Bone-level platform depth below the CEJ: biologic width keeps the crown margin at the gingiva. */
 export const PLATFORM_BELOW_CEJ_MM = 2;
 
+export type AnatomicalImplantSeat = {
+  /** Bone-level platform in the crown's coordinate system. */
+  platform: Point3;
+  /** Unit axis from the CEJ towards the crown. */
+  axis: Point3;
+  /** Emergence radius in millimetres, matched to the crown's cervical outline. */
+  emergenceRadiusMm: number;
+};
+
+/**
+ * Seats an implant from a reviewed cervical frame. Used directly when a surface scan has been
+ * reconstructed, because an open STL shell does not contain a complete enamel CEJ to sample.
+ * @param center - Cervical centre in the destination coordinate system.
+ * @param direction - Unit or non-unit axis from the gingiva towards the crown.
+ * @param cervicalRadius - Reviewed cervical radius in the same units as the centre.
+ * @param unitsPerMm - Coordinate units per millimetre; STL scans normally use 1.
+ * @returns Platform, axis and emergence size, or null for invalid dimensions.
+ */
+export function implantSeatFromCervical(center: Point3, direction: Point3, cervicalRadius: number, unitsPerMm = 1): AnatomicalImplantSeat | null {
+  const valid = [...center, ...direction, cervicalRadius, unitsPerMm].every((value) => Number.isFinite(value));
+  if (!valid || cervicalRadius <= 0 || unitsPerMm <= 0 || Math.hypot(...direction) < 1e-9) { return null; }
+  const axis = unit(direction);
+  return {
+    platform: [
+      center[0] - axis[0] * PLATFORM_BELOW_CEJ_MM * unitsPerMm,
+      center[1] - axis[1] * PLATFORM_BELOW_CEJ_MM * unitsPerMm,
+      center[2] - axis[2] * PLATFORM_BELOW_CEJ_MM * unitsPerMm,
+    ],
+    axis,
+    emergenceRadiusMm: (cervicalRadius / unitsPerMm) * 0.94,
+  };
+}
+
+/**
+ * Seats a complete atlas crown by its own cervical rim, in the same coordinate system as the input.
+ * @param positions - Crown xyz triples; original coordinates remain unchanged.
+ * @param guess - Approximate axis from the gingiva towards the biting surface.
+ * @param unitsPerMm - Coordinate units per millimetre; STL scans normally use 1.
+ * @returns Platform, axis and emergence size, or null for an insufficient crown.
+ */
+export function implantSeatFromCrown(positions: ArrayLike<number>, guess: Point3, unitsPerMm = 1): AnatomicalImplantSeat | null {
+  if (positions.length < 36 || positions.length % 3 !== 0 || !Number.isFinite(unitsPerMm) || unitsPerMm <= 0) { return null; }
+  const points: Array<Point3> = [];
+  const vertexCount = positions.length / 3;
+  const step = Math.max(1, Math.floor(vertexCount / 4000));
+  for (let vertex = 0; vertex < vertexCount; vertex += step) {
+    const offset = vertex * 3;
+    const point: Point3 = [positions[offset] ?? 0, positions[offset + 1] ?? 0, positions[offset + 2] ?? 0];
+    if (point.every((value) => Number.isFinite(value))) { points.push(point); }
+  }
+  const seat = cervicalSeat(points, guess);
+  return seat === null ? null : implantSeatFromCervical(seat.center, seat.axis, seat.radius, unitsPerMm);
+}
+
 const dot = (a: Point3, b: Point3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 function unit(v: Point3): Point3 {

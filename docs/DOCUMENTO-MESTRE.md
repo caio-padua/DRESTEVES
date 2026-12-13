@@ -96,6 +96,10 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - `paxmed-treatment-plan.md` · plano de tratamento, preços e pagamentos
 - `paxmed-smile-payment.md` · cobrança das simulações (recebedor PaxMed Odonto)
 - `gemini-stl-cervical/` · pacote para o Gemini: histórico dos pedidos, conceitos (cervical), diagnóstico e solução final do STL aprimorado
+- `paxmind/CARTA-CHATGPT-GEMINI-REPLIT.md` · carta de colaboração e perguntas para auditoria externa
+- `paxmind/RELATORIO-TECNICO.md` · anatomia, implantes, STL, lentes, tomografia e fluxo protético no mesmo dia
+- `paxmind/VALIDACAO.md` · testes e limites das verificações desta rodada
+- `paxmind/PAXMIND-PACOTE-AUDITORIA.zip` · fontes e documentos selecionados, sem dados privados
 
 ## 6. Decisões do Caio (valem para tudo)
 
@@ -219,3 +223,5 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - 12/12/2026 · Tela /clinica/tomografia: leitura local DICOM Part 10 CT nativo de 16 bits (cortes individuais), ZIP com limite de 256 MB/600 cortes, organização por série e validação espacial, cortes axial/coronal/sagital e superfície por limiar via MarchingCubes (48/64/96). Não separa dentes, vasos ou nervos automaticamente nem acrescenta detalhes do atlas ao paciente. Comparação visual lado a lado com GLB licenciado incorporado, sem alinhamento clínico automático. Sem armazenamento, envio ou mudanças no login PaxMed. DICOM comprimido, multiframe, séries inclinadas/deslocadas e espaçamento irregular exigem processamento especializado. Aguardando série anonimizada do Caio e pacote premium comprado; o nível de detalhe é limitado pela aquisição e pela grade da prévia. Arquivos: src/lib/tomography.ts, src/lib/tomography-import.ts e src/components/Tomography*.tsx.
 
 - Validação da tomografia: 178 testes passaram; lint sem erros. Navegador validou ZIP DICOM sintético com 24 cortes, três planos, superfície 3D, limpeza da sessão e celular sem transbordamento. Aguardando série do aparelho do Caio; não foi validado nível premium em paciente real.
+
+- 13/12/2026 · PaxMind: pacote para ChatGPT, Gemini e Replit em `docs/paxmind/`, com carta, relatório técnico, fontes selecionadas e ZIP sem dados privados. O implante passa a usar assentamento cervical na arcada básica e em seu painel isolado; na arcada real e em seu painel, usa o centro, eixo e raio do referencial cervical reconstruído, sem inferir uma margem completa do STL aberto; Coroa vazada alcança a coroa original do STL, Só implante remove a coroa no painel e Canal/Polpa e canais usam o mesmo estado. O relatório descreve o fluxo desejado do STL remoto à fabricação, prova e correção de lentes no mesmo dia como objetivo condicionado à revisão clínica, ao protético e ao equipamento, sem promessa universal nem impressora conectada. A inspeção real da lente 11 encontrou 33 arestas irregulares; a correção final separa leques em vértices não manifold e o novo STL apresentou 10.812 triângulos e zero arestas irregulares. Selecionar a lente do dente já aberto não fecha mais seu painel, Canal/Polpa e canais compartilham estado e o cabeçalho quebra de linha no celular. Validação final: 35 arquivos e 185 testes aprovados, lint sem erros e capturas revisadas dos implantes 16/46 na anatomia básica e no STL privado, sem incluir dados privados no pacote.

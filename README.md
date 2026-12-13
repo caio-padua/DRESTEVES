@@ -9,6 +9,17 @@ Todo o motor do produto (autenticação, cadastros, histórico clínico e agenda
 camada de apresentação: páginas, formulários, ilustrações e o contrato de envio da avaliação
 estética. Não há banco de dados, sessão ou login próprio neste projeto.
 
+## PaxMind · auditoria técnica colaborativa
+
+Material preparado para ChatGPT, Gemini e Replit, com fatos verificados, limites e perguntas de engenharia:
+
+- [Carta aberta aos colaboradores](docs/paxmind/CARTA-CHATGPT-GEMINI-REPLIT.md)
+- [Relatório técnico completo](docs/paxmind/RELATORIO-TECNICO.md)
+- [Validação desta rodada](docs/paxmind/VALIDACAO.md)
+- [Pacote ZIP de auditoria](docs/paxmind/PAXMIND-PACOTE-AUDITORIA.zip)
+
+O pacote não contém STL, fotografias, links ou credenciais privadas de pacientes. Para executar o sistema e os testes, use o repositório completo.
+
 ## Rotas
 
 | Rota         | Conteúdo                                                            |

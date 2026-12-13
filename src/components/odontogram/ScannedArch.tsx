@@ -11,7 +11,7 @@ import type { MarkJaw, MarkStore } from "@/lib/scan-marking";
 import { toothSegmentation } from "@/lib/scan-simulation";
 import type { SimJaw, Simulation, ToothSegmentation } from "@/lib/scan-simulation";
 import type { PlacedImplant } from "@/lib/implants";
-import { implantXray } from "@/lib/implant-placement";
+import { implantCrownOpacity, implantSeatFromCervical, implantSide, implantXray, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
 import { extractArchCrownPositions } from "@/lib/scan-crown";
 import { Implant3D } from "./Implant3D";
 import { SolidTooth, toBodies, useDisposeBodies } from "./real-tooth";
@@ -28,7 +28,7 @@ import { scanPair, validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef };
+type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef };
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
 function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, xray, onPick, tissueView, gumCuts, captureRef }: { geometry: BufferGeometry | null; jaw: MarkJaw; surface: string; marking: Marking | undefined; simulation: Simulation | undefined; seg: ToothSegmentation | null; hidden: ReadonlyArray<number>; xray: boolean; onPick: ((tooth: number) => void) | undefined; tissueView: TissueView; gumCuts: Readonly<Record<number, number>>; captureRef: ScanMaskCaptureRef | undefined }): ReactNode {
@@ -141,7 +141,7 @@ function ScanMesh({ geometry, jaw, surface, marking, simulation, seg, hidden, xr
 const UP = new Vector3(0, 1, 0);
 
 // Opaque original crown over the transparent jaw, preserving every scanned triangle.
-function OriginalImplantCrown({ geometry, seg, tooth, color, onPick }: { geometry: BufferGeometry; seg: ToothSegmentation; tooth: number; color: string; onPick: ((tooth: number) => void) | undefined }): ReactNode {
+function OriginalImplantCrown({ geometry, seg, tooth, color, open, onPick }: { geometry: BufferGeometry; seg: ToothSegmentation; tooth: number; color: string; open: boolean; onPick: ((tooth: number) => void) | undefined }): ReactNode {
   const crown = useMemo(() => {
     const positions = extractArchCrownPositions(geometry.getAttribute("position").array, seg.faceTooth, tooth);
     if (positions === null) { return null; }
@@ -157,7 +157,18 @@ function OriginalImplantCrown({ geometry, seg, tooth, color, onPick }: { geometr
     event.stopPropagation();
     onPick(tooth);
   };
-  return <mesh name={`implant-crown-${String(tooth)}`} geometry={crown} onClick={pick}><meshPhysicalMaterial color={color} roughness={0.2} clearcoat={0.8} clearcoatRoughness={0.14} depthWrite /></mesh>;
+  return <mesh name={`implant-crown-${String(tooth)}`} geometry={crown} onClick={pick}><meshPhysicalMaterial color={color} roughness={0.2} clearcoat={0.8} clearcoatRoughness={0.14} side={DoubleSide} transparent={open} opacity={implantCrownOpacity(open)} depthWrite={!open} /></mesh>;
+}
+
+// An open STL has no complete enamel CEJ: use the reconstructed tooth's reviewed cervical frame.
+function ScanSeatedImplant({ body, implant }: { body: ToothBody; implant: PlacedImplant }): ReactNode {
+  const { frame, cervicalRadius, tooth } = body.solid;
+  const seat = implantSeatFromCervical(frame.origin, frame.z, cervicalRadius);
+  if (seat === null) { return null; }
+  const axis = new Vector3(...seat.axis);
+  const turn = new Quaternion().setFromUnitVectors(UP, axis);
+  const emergence = implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm } : null;
+  return <group name={`scan-implant-seat-${String(tooth)}`} position={seat.platform} quaternion={turn}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={emergence} /></group>;
 }
 
 function VeneerShell({ scan, tooth, profile, color, onPick }: { scan: JawScan; tooth: number; profile: VeneerProfileId; color: string; onPick: ((tooth: number) => void) | undefined }): ReactNode {
@@ -197,7 +208,6 @@ function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry | null;
   const implantIds = Object.keys(implants).map(Number);
   const rebuilt = sim !== undefined && sim.enabled && seg !== null;
   const hiddenFaces = rebuilt ? seg.sites.map((s) => s.tooth) : [...new Set([...out, ...implantIds])];
-  const down = new Vector3(0, 0, jaw === "upper" ? -1 : 1);
   const tissueView = props.tissueView ?? "arcada";
   const scan = geometry === null || seg === null ? null : { jaw, geometry, seg, bodies };
   return <>
@@ -210,10 +220,11 @@ function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry | null;
     })}
     {seg === null || geometry === null || tissueView === "gengiva" ? null : seg.sites.map((site) => {
       const implant = implants[site.tooth];
-      if (implant === undefined) { return null; }
+      const body = bodies.get(site.tooth);
+      if (implant === undefined || body === undefined) { return null; }
       return <group key={site.tooth}>
-        {implant.crown ? <OriginalImplantCrown geometry={geometry} seg={seg} tooth={site.tooth} color={sim?.toothColor ?? props.surface} onPick={props.onPickTooth} /> : null}
-        <group position={site.position} quaternion={new Quaternion().setFromUnitVectors(UP, down)}><Implant3D implant={implant} tooth={site.tooth} side={Math.cos(site.theta) > 0 ? 1 : -1} /></group>
+        {implant.crown ? <OriginalImplantCrown geometry={geometry} seg={seg} tooth={site.tooth} color={sim?.toothColor ?? props.surface} open={props.crownOpen ?? false} onPick={props.onPickTooth} /> : null}
+        <ScanSeatedImplant body={body} implant={implant} />
       </group>;
     })}
   </>;

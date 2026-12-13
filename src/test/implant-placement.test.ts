@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractionAfterImplant, implantConnection, implantCrownOpacity, implantGingivaXray, implantJaw, implantSide, implantXray, cervicalSeat } from "@/lib/implant-placement";
+import { extractionAfterImplant, implantConnection, implantCrownOpacity, implantGingivaXray, implantJaw, implantSeatFromCervical, implantSeatFromCrown, implantSide, implantXray, cervicalSeat, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
 
 const implant = { type: "conico", material: "ti4", crown: true };
 
@@ -87,5 +87,52 @@ describe("cervicalSeat", () => {
   });
   it("refuses too few vertices", () => {
     expect(cervicalSeat([[0, 0, 0]], [0, 1, 0])).toBeNull();
+  });
+});
+
+const crownPositions = (direction: 1 | -1): Float32Array => {
+  const values: Array<number> = [];
+  for (let row = 0; row <= 10; row += 1) {
+    for (let sector = 0; sector < 24; sector += 1) {
+      // Half-sector offset avoids ambiguous floating-point sector boundaries in this symmetric fixture.
+      const angle = ((sector + 0.5) / 24) * Math.PI * 2;
+      const radius = 5 + Math.sin((row / 10) * Math.PI) * 0.8;
+      values.push(radius * Math.cos(angle) + 3, radius * Math.sin(angle) - 2, direction * (10 + row * 0.7));
+    }
+  }
+  return Float32Array.from(values);
+};
+
+describe("assentamento anatômico de qualquer coroa", () => {
+  it.each([
+    { tooth: 16, direction: 1 as const, expectedZ: 10 - PLATFORM_BELOW_CEJ_MM },
+    { tooth: 46, direction: -1 as const, expectedZ: -10 + PLATFORM_BELOW_CEJ_MM },
+  ])("assenta o posterior $tooth dois milímetros abaixo do próprio contorno cervical", ({ direction, expectedZ }) => {
+    const seat = implantSeatFromCrown(crownPositions(direction), [0, 0, direction]);
+    expect(seat).not.toBeNull();
+    expect(seat?.platform[0]).toBeCloseTo(3, 0);
+    expect(seat?.platform[1]).toBeCloseTo(-2, 0);
+    expect(seat?.platform[2]).toBeCloseTo(expectedZ, 0);
+    expect((seat?.axis[2] ?? 0) * direction).toBeGreaterThan(0.95);
+    expect(seat?.emergenceRadiusMm).toBeGreaterThan(4.5);
+    expect(seat?.emergenceRadiusMm).toBeLessThan(5.5);
+  });
+
+  it("converte a profundidade quando o atlas não usa uma unidade por milímetro", () => {
+    const seat = implantSeatFromCrown(crownPositions(1), [0, 0, 1], 0.1);
+    expect(seat?.platform[2]).toBeCloseTo(9.8, 1);
+    expect(seat?.emergenceRadiusMm).toBeGreaterThan(45);
+  });
+
+  it("não inventa assentamento para uma coroa insuficiente", () => {
+    expect(implantSeatFromCrown(Float32Array.from([0, 0, 0]), [0, 0, 1])).toBeNull();
+  });
+
+  it("usa o referencial cervical reconstruído quando o STL aberto não tem esmalte completo", () => {
+    const seat = implantSeatFromCervical([10, 20, -4], [0, 0, -1], 3.5);
+    expect(seat?.platform).toEqual([10, 20, -2]);
+    expect(seat?.axis).toEqual([0, 0, -1]);
+    expect(seat?.emergenceRadiusMm).toBeCloseTo(3.29, 5);
+    expect(implantSeatFromCervical([0, 0, 0], [0, 0, 0], 3.5)).toBeNull();
   });
 });
