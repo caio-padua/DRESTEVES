@@ -25,3 +25,4 @@
 - ToothFaceButtons and tooth-view-presets.ts share Odontogram.selectFace for six quadrant-aware views. Why: controls and pose stay synchronized.
 - implant-fit.ts estimates the shared adjustable seat from filled-crown sections with cervical fallback; guides do not prove clinical accuracy. ImplantCrownExport uses local manifold-3d booleans on closed arch-frame crown and platform/+Z interface STLs, rejects invalid results and persists nothing. Why: shared browser CAD with honest limits and a Replit boundary.
 - Block forms using .pax-well also use .pax-stack to override its inline-flex control display. Why: vertical alignment at every width.
+- Panels: 1 arch + aesthetic planning (lentes, implante, gengiva); 2 tooth views/implant adjust; 3 findings grouped by priority. Face buttons only in panel 2; panels 1-2 equal height. Why: no duplicate controls.
