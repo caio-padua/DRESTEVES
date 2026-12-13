@@ -203,6 +203,7 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 
 | Data | Mudança |
 |---|---|
+| 2026-12-13 | Pedido de atualização do GitHub e entrega do código completo em ZIP. Exportação da versão atual com fontes, testes, documentação, configurações e referências de assets; sem `.git`, dependências instaladas, resultados de compilação, `.env`, credenciais ou exames privados. O commit é encaminhado pelo Git sync do Lovable; a confirmação remota deve ser conferida em Project settings → Git. Nenhuma publicação do site solicitada nesta rodada. |
 | 2026-12-13 | Auditoria após 1857451. Revisão manual de tecidos, separação das fotografias do giro da malha e isolamento do STL para a pintura. |
 | 2026-12-13 | Correção local sobre bcd12ef para cor por tecido, revisão do recorte e retorno da marcação ao 3D. |
 | 2026-12-13 | Recuperação local da regressão de e75cc9d sobre 9cbed11. Quarenta e dois arquivos conferidos por hash; coroa anatômica compartilhada, sete peças, reforma externa, inspeção cervical, entrega local e duplo clique de 700 ms condicionado ao mesmo exame/dente. Modo implante abre 3D automaticamente. 338 testes sem pulos, lint e build aprovados. Prévia privada revalidada em 11/23/26, V1 restaurada byte a byte e 390/768/1.440 px sem erros; liberação privada bloqueada por margem/interseções. Evidências privadas fora do Git; sem publicação ou conexões externas. |
