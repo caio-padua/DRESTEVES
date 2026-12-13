@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Integrar pacote de coroa fechada, contatos, lentes, comparador e voz sobre `997d49f`, preservando painéis e giro; 257 testes, análise estrita, compilação e navegador privado aprovados. Lente 11 com 4.888 triângulos; margem 26/32 amostras a até 0,25 mm e máximo 2,73 mm, ainda sujeita a revisão clínica
 - [x] Integrar eixo protético por coroa, seis vistas sincronizadas, ajustes de 0,1 mm/1° e exportação booleana da coroa sobre implante; 217 testes, análise estrita, compilação e navegador aprovados, sem perder controles
 - [x] Aplicar os quatro ajustes técnicos das Etapas 2 e 3: giro confirmado, cervical protegida e palatina restrita, implante ósseo com colar elíptico e lente única alinhada; 201 testes, lint, compilação e navegador. Junção cervical ainda com irregularidades, sem selamento festonado perfeito.
 - [x] Aplicar Etapa 1 PaxMind: dois painéis 62/38, expansão e foco, giro direto 1,25°/px e setas 10°, gavetas e estados clínicos reutilizáveis; verificar desktop/celular

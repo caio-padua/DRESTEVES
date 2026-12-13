@@ -107,6 +107,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - `paxmind/PAXMIND-CODIGO-COMPLETO-5-ARQUIVOS.md` · código integral atual de implant-placement, Implant3D, tooth-fill, AtlasCrownFill e RealToothViewer, em um único Markdown sem ZIP
 - `paxmind/IMPLANTE-EIXO-VISTAS-INTEGRACAO.md` · integração, verificação e limites do eixo protético, vistas sincronizadas e exportação booleana
 - `paxmind/PAXMIND-IMPLANTE-EIXO-VISTAS-ORIGEM.md` · documento integral recebido, com os 21 arquivos de origem e o contrato de API proposto para o Replit; os refinamentos posteriores estão descritos no relatório de integração
+- `paxmind/COROA-FECHADA-INTEGRACAO.md` · mesclagem dos 49 arquivos, verificação na arcada privada e limite medido da margem da lente 11
 
 ## 6. Decisões do Caio (valem para tudo)
 
@@ -138,7 +139,19 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 ## 7. O que está pronto e o que falta
 
+### Revisão local da arcada · 13/12/2026
+
+Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado descrito abaixo nos pontos em que os fluxos diferem. O escaneamento original é preservado para comparação.
+
+- A gengiva tem opacidade independente. O esmalte perolizado e a faixa cervical pertencem ao dente. O modo Canal usa uma referência anatômica.
+- O limite entre vizinhos segue o sulco em faixas de altura com suporte geométrico. Sem esse suporte, o algoritmo conserva o limite anterior.
+- A coroa moldada recebe fechamento orientado e verificação de cruzamentos. Se o reparo falhar, o painel identifica a reconstrução alternativa. A raiz e os canais são objetos separados.
+- As lentes partem de uma superfície vestibular conectada. A tampa basal fica fora da seleção. O painel e a arcada compartilham as coordenadas locais usadas para baixar a lente.
+- O progresso mede etapas concluídas. O texto verde é decorativo. Os atalhos de vista, o comparador, os comandos em português e os gestos permanecem disponíveis.
+- O gabarito do 11 e os 32 modelos paramétricos fazem parte da verificação técnica. A cobertura da margem no exame individual permanece por medir.
+
 ### Pronto (neste repositório)
+- Pacote de coroa fechada, contatos, lentes, comparador e voz integrado sobre `997d49f`, preservando a organização posterior dos painéis e a correção do giro. 257 testes sem pulos, análise estrita, compilação e navegador aprovados. No exame privado, a lente 11 gerou STL com 4.888 triângulos; a margem teve 26/32 amostras a até 0,25 mm e maior distância de 2,73 mm, portanto cobertura contínua e precisão clínica não foram comprovadas. Detalhes em `paxmind/COROA-FECHADA-INTEGRACAO.md`.
 - Eixo protético estimado na coroa preenchida, seis vistas sincronizadas, ajustes compartilhados de 0,1 mm/1°, guia/ponto de saída e exportação booleana local da coroa sobre implante; 217 testes, análise estrita, compilação e navegador aprovados. O download de ensaio usou sólidos sintéticos fechados e gerou 656 triângulos; não houve ensaio de impressão nem validação clínica de precisão.
 - Etapas 2 e 3 no escopo técnico solicitado: cervical/palatina protegidas, rosca óssea e colar elíptico da coroa preenchida, lente única e retorno de baseZ à arcada; 201 testes, lint, compilação e navegador aprovados. Selamento cervical festonado perfeito não foi concluído.
 - Todas as telas da seção 2, funcionando no computador e no celular.
@@ -165,13 +178,16 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Persistência de casos, envios retomáveis, versões de lentes, séries DICOM e registros de alinhamento; contrato proposto no anexo de `paxmind/PAXMIND-IMPLANTE-EIXO-VISTAS-ORIGEM.md`, ainda não implementado nem conectado.
 
 ### Falta (ainda em construção aqui)
-- Pontes direto na arcada real; comparação antes e depois sincronizada.
+- Pontes direto na arcada real; revisão da cobertura marginal das lentes no exame individual.
 - Substituir a arcada básica por anatomia premium comprada: aguarda pacote licenciado com dentes individualizados, raízes, gengiva, ossos, nervos, artérias e veias. Pesquisa de 12/12 encontrou Zygote 3D Teeth and Nerves como candidato profissional, não como compra aprovada: US$ 1.625 anunciados, vasos/inervação descritos apenas para quatro dentes inferiores, separação dos 32 dentes e licença de distribuição no aplicativo ainda não confirmadas.
 
 ## 8. Histórico
 
 | Data | Mudança |
 |---|---|
+| 2026-12-13 | Integração dos 49 arquivos de coroa fechada/contatos/lentes sobre `997d49f`, mesclada sem perder a reorganização dos painéis nem a correção do giro. Pseudocódigo decorativo ganhou pausa visível. 257 testes sem pulos, lint sem erros e compilação OK. Navegador no exame privado: 31 dentes, comparador, cor gengival, comando textual e lente 11 com STL íntegro de 4.888 triângulos; 390/768 sem transbordamento ou erros. Margem: 26/32 amostras a até 0,25 mm, máximo 2,73 mm; sem declarar cobertura contínua ou precisão clínica. Detalhes em `paxmind/COROA-FECHADA-INTEGRACAO.md`. |
+| 2026-12-13 | Reorganização dos painéis: planejamento no painel 1, vistas e ajustes no painel 2, registros e patologias sempre abertos no painel 3; removidas vistas duplicadas, Centralizar e Canal sobre a imagem. Último dente apontado permanece no painel 2 e a vista o seleciona. |
+| 2026-12-13 | Revisão da arcada sobre `997d49f`. Contato curvo, fechamento da coroa e do perímetro da lente, inspeção de arestas e do STL, nova pintura, terminal nos três painéis e correção do raio dos molares inferiores. Ensaio local com atlas do 11 e arcada sintética. |
 | 2026-12-13 | Integral da proposta de eixo/vistas/exportação sobre `7f8edd7`: 21 arquivos e `manifold-3d@4.0.0`; eixo estimado por faixas da coroa, seis vistas sincronizadas, ajustes de 0,1 mm/1° compartilhados, guia/saída e exportação booleana local no referencial original. Refinamentos após inspeção: formulários novos empilhados com `.pax-stack` e erro compreensível para malha aberta. 216 testes na suíte + atlas 11 executado separadamente = 217 aprovados; lint sem erros e compilação OK. Navegador validou vistas, ajustes, guia/saída no exame privado 11, download de coroa sintética fechada com 656 triângulos e 390/768 sem transbordamento. Não se declara precisão clínica de 0,1 mm, registro de scanbody, biblioteca de componente, impressão ou coroa clínica exportada. Nenhum backend/storage novo; contrato Replit preservado como proposta. Detalhes em `docs/paxmind/IMPLANTE-EIXO-VISTAS-INTEGRACAO.md`. |
 | 2026-12-13 | Fechamento técnico das Etapas 2 e 3 autorizado: giro mantido em 1,25°/pixel; cervical e face palatina protegidas na difusão/relaxamento; rosca inclinada limitada ao lado ósseo, colar com largura e profundidade independentes; lente única da coroa preenchida e retorno de baseZ à arcada. 201 testes aprovados em 37 arquivos; análise estrita sem erros. Colar refinado pelo centro/semieixos da própria coroa preenchida e imagens renderizadas vinculadas ao plano/scan atual. Navegador aprovado no exame existente: frente/lateral do 11, rosca óssea e colar elíptico nas duas cenas, lente com os mesmos vértices/triângulos nos dois painéis e STL (10.724 triângulos, zero arestas irregulares), giro/reset, 390/768 sem transbordamento e sem exceções na rodada final. Capturas em 3D revisadas; compilação aprovada. A junção cervical ainda apresenta irregularidades visíveis; não se declara selamento festonado perfeito. Detalhes em `docs/paxmind/ETAPAS-2-3-FECHAMENTO.md`. |
 | 2026-12-13 | Entrega para auditoria em um único Markdown: cinco arquivos completos pedidos pelo Caio, conferidos contra as fontes atuais, sem modificar o código. Protocolo de segmentação anexado lido, mas não aplicado; precisão universal, isolamento perfeito e processamento em 3–5 segundos não foram verificados. Nenhuma nova validação clínica ou visual nesta rodada. |
@@ -240,3 +256,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Validação da tomografia: 178 testes passaram; lint sem erros. Navegador validou ZIP DICOM sintético com 24 cortes, três planos, superfície 3D, limpeza da sessão e celular sem transbordamento. Aguardando série do aparelho do Caio; não foi validado nível premium em paciente real.
 
 - 13/12/2026 · PaxMind: pacote para ChatGPT, Gemini e Replit em `docs/paxmind/`, com carta, relatório técnico, fontes selecionadas e ZIP sem dados privados. O implante passa a usar assentamento cervical na arcada básica e em seu painel isolado; na arcada real e em seu painel, usa o centro, eixo e raio do referencial cervical reconstruído, sem inferir uma margem completa do STL aberto; Coroa vazada alcança a coroa original do STL, Só implante remove a coroa no painel e Canal/Polpa e canais usam o mesmo estado. O relatório descreve o fluxo desejado do STL remoto à fabricação, prova e correção de lentes no mesmo dia como objetivo condicionado à revisão clínica, ao protético e ao equipamento, sem promessa universal nem impressora conectada. A inspeção real da lente 11 encontrou 33 arestas irregulares; a correção final separa leques em vértices não manifold e o novo STL apresentou 10.812 triângulos e zero arestas irregulares. Selecionar a lente do dente já aberto não fecha mais seu painel, Canal/Polpa e canais compartilham estado e o cabeçalho quebra de linha no celular. Validação final: 35 arquivos e 185 testes aprovados, lint sem erros e capturas revisadas dos implantes 16/46 na anatomia básica e no STL privado, sem incluir dados privados no pacote.
+
+- 13/12/2026 · Proposta sobre `997d49f`. Minha arcada particiona o STL por gengiva, FDI e região sem identificação com um worker por arcada. Os assentos do volume reconstruído são compartilhados entre arcada, painel e exportação. Inclui coroa de planejamento, sítios com apoio no rebordo ou marcação manual, guia de seleção e lentes com espaçador interno graduado de 0 a 0,04 mm. O teste em navegador usa uma arcada controlada, mede separadamente primeiro acionamento e acionamentos seguintes e preserva os vizinhos opacos.
+
+- 13/12/2026 · Revisão de visualização sobre `997d49f`. O compilador conserva os índices de origem, remove micro-ilhas e identifica referências e sinais geométricos por FDI. O rosa da paleta e a cervical vestibular têm materiais independentes. O comparador usa o STL original e a mesma câmera. O assentamento tem duração nominal de 180 ms e respeita movimento reduzido. O Ouvinte Clínico aceita ações encadeadas em pt-BR. As lentes comparam a superfície interna com até 32 amostras da margem vestibular estimada, em milímetros.

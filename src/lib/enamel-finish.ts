@@ -1,0 +1,137 @@
+import { BufferAttribute, Color, DataTexture, LinearFilter, RepeatWrapping } from "three";
+import type { BufferGeometry } from "three";
+import { cervicalWeight, smoothstep } from "./tooth-fill";
+
+export const PEARL_BASE = "#f8f6f0";
+export const CERVICAL_TONE = "#b88c56";
+const INCISAL_DEPTH_MM = 1.2;
+const STRIA_PITCH_MM = 0.24;
+const cervical = new Color(CERVICAL_TONE);
+const groove = new Color("#9e7342");
+const opal = new Color("#dce6f2");
+
+// The three columns encode cervical, middle and incisal response. The second
+// coordinate is axial distance, so striae remain horizontal as the tooth turns.
+function finishMap(transmission: boolean): DataTexture {
+  const rows = transmission ? 1 : 32;
+  const pixels = new Uint8Array(3 * rows * 4).fill(255);
+  for (let row = 0; row < rows; row++) {
+    const offset = row * 12;
+    if (transmission) {
+      pixels[offset] = 0;
+      pixels[offset + 4] = 0;
+      continue;
+    }
+    const stria = Math.cos((Math.PI * row) / rows) ** 8;
+    pixels[offset] = Math.round(255 * (1 - stria * (1 - groove.r / cervical.r)));
+    pixels[offset + 1] = Math.round(255 * (1 - stria * (1 - groove.g / cervical.g)));
+    pixels[offset + 2] = Math.round(255 * (1 - stria * (1 - groove.b / cervical.b)));
+  }
+  const texture = new DataTexture(pixels, 3, rows);
+  texture.minFilter = LinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.wrapT = RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export const pearlMaterial = {
+  clearcoat: 0.85,
+  clearcoatRoughness: 0.14,
+  sheen: 0.45,
+  sheenColor: new Color("#fffbf4"),
+  sheenRoughness: 0.38,
+  map: finishMap(false),
+  transmission: 0.075,
+  transmissionMap: finishMap(true),
+  thickness: 0.32,
+  ior: 1.5,
+};
+
+export function toothTip(positions: ArrayLike<number>, sign: number): number {
+  let peak = -Infinity;
+  for (let i = 2; i < positions.length; i += 3) {
+    peak = Math.max(peak, sign * (positions[i] ?? 0));
+  }
+  return peak;
+}
+
+// A missing margin only supports a gentle cervical tint. This is a display
+// material, independent of tooth classification and the fabrication geometry.
+export function enamelColor(
+  output: Color,
+  shade: Color,
+  edgeDistance: number,
+  marginDistance: number,
+  height: number,
+  roughness: number,
+  supported: boolean,
+): Color {
+  const incisal = 1 - smoothstep(0, INCISAL_DEPTH_MM, edgeDistance);
+  const weight = cervicalWeight(marginDistance, height, roughness);
+  const band = supported ? weight : 0.2 * weight;
+  return output.copy(shade).lerp(cervical, band).lerp(opal, incisal);
+}
+
+// Reconstruct the display UVs from the transferred vertex colours and axial
+// positions. Atlas worker buffers and saved STL coordinates remain untouched.
+export function enamelCoordinates(geometry: BufferGeometry, sign: number): void {
+  const positions = geometry.getAttribute("position");
+  const colors = geometry.getAttribute("color");
+  if (positions === undefined || colors === undefined || positions.count === 0) {
+    return;
+  }
+  const tip = toothTip(positions.array, sign);
+  const previous = geometry.getAttribute("uv");
+  const uv =
+    previous === undefined || previous.count !== positions.count || previous.itemSize !== 2
+      ? new BufferAttribute(new Float32Array(positions.count * 2), 2)
+      : previous;
+  for (let i = 0; i < positions.count; i++) {
+    const z = positions.getZ(i) * sign;
+    const incisal = 1 - smoothstep(0, INCISAL_DEPTH_MM, tip - z);
+    const warmth = 1 - colors.getZ(i) / Math.max(0.001, colors.getX(i));
+    const striae = smoothstep(0.53, 0.8, warmth);
+    uv.setXY(i, 0.5 + (incisal - striae) / 3, z / STRIA_PITCH_MM);
+  }
+  uv.needsUpdate = true;
+  if (uv !== previous) {
+    geometry.setAttribute("uv", uv);
+  }
+}
+
+export function paintLocalTooth(
+  geometry: BufferGeometry,
+  crownHeight: number,
+  roughness: Float32Array | null = null,
+  heights: Float32Array | null = null,
+  root = false,
+): void {
+  const pos = geometry.getAttribute("position");
+  const colors = new Float32Array(pos.count * 3);
+  const shade = new Color(PEARL_BASE);
+  const mixed = new Color();
+  const peak = toothTip(pos.array, 1);
+  for (let i = 0; i < pos.count; i++) {
+    const z = pos.getZ(i);
+    if (root) {
+      const stria = Math.cos((Math.PI * z) / STRIA_PITCH_MM) ** 8;
+      mixed.copy(cervical).lerp(groove, stria * (1 - smoothstep(0.4, 2, Math.abs(z))));
+    } else {
+      enamelColor(
+        mixed,
+        shade,
+        peak - z,
+        heights?.[i] ?? z,
+        crownHeight,
+        roughness?.[i] ?? 0.08,
+        true,
+      );
+    }
+    mixed.toArray(colors, i * 3);
+  }
+  geometry.setAttribute("color", new BufferAttribute(colors, 3));
+  if (!root) {
+    enamelCoordinates(geometry, 1);
+  }
+}

@@ -45,10 +45,14 @@ export function extractScanCrown(positions: ArrayLike<number>, faceTooth: Uint8A
   const source = extractArchCrownPositions(positions, faceTooth, tooth);
   if (source === null) { return null; }
 
+  return crownFromSurface(source, frame);
+}
+
+export function crownFromSurface(source: Float32Array, frame: ToothFrame): ScanCrown {
   const local = toLocal(source, frame);
   const heights: Array<number> = [];
   for (let index = 2; index < local.length; index += 3) { heights.push(local[index] ?? 0); }
-  heights.sort((a, b) => a - b);
+  heights.sort((a, b): number => a - b);
   const base = heights[Math.floor(heights.length * 0.02)] ?? 0;
   let height = Number.NEGATIVE_INFINITY;
   const neckX: Array<number> = [];
@@ -63,8 +67,8 @@ export function extractScanCrown(positions: ArrayLike<number>, faceTooth: Uint8A
     neckX.push(local[index] ?? 0);
     neckY.push(local[index + 1] ?? 0);
   }
-  neckX.sort((a, b) => a - b);
-  neckY.sort((a, b) => a - b);
+  neckX.sort((a, b): number => a - b);
+  neckY.sort((a, b): number => a - b);
 
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(local, 3));

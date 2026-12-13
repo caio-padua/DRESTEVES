@@ -1,4 +1,6 @@
-import { GINGIVA } from "@/lib/scan-marking";
+import { contactBoundary } from "./curved-contact";
+import type { ContactObservation } from "./curved-contact";
+import { GINGIVA, jawLabels } from "@/lib/scan-marking";
 import { crownSize } from "@/lib/implants";
 import { anteriorContactCut, keepAnteriorSide } from "@/lib/tooth-contact";
 
@@ -45,13 +47,13 @@ function quadrants(jaw: ArchJaw): [number, number] {
 
 function median(values: Array<number>): number {
   if (values.length === 0) { return 0; }
-  const sorted = values.toSorted((a, b) => a - b);
+  const sorted = values.toSorted((a, b): number => a - b);
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }
 
 function percentile(values: Array<number>, p: number): number {
   if (values.length === 0) { return 0; }
-  const sorted = values.toSorted((a, b) => a - b);
+  const sorted = values.toSorted((a, b): number => a - b);
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(p * (sorted.length - 1))))] ?? 0;
 }
 
@@ -145,7 +147,7 @@ function archLine(centroids: Float32Array, labels: Uint8Array, center: [number, 
   for (let c = 0; c < cells; c++) { if (!Number.isFinite(top[c] ?? Number.NaN)) { top[c] = lowest; } }
   const height = new Float64Array(cells);
   for (let c = 0; c < cells; c++) {
-    const w = [top[Math.max(0, c - 1)] ?? 0, top[c] ?? 0, top[Math.min(cells - 1, c + 1)] ?? 0].toSorted((a, b) => a - b);
+    const w = [top[Math.max(0, c - 1)] ?? 0, top[c] ?? 0, top[Math.min(cells - 1, c + 1)] ?? 0].toSorted((a, b): number => a - b);
     height[c] = w[1] ?? 0;
   }
   const notch = new Float64Array(cells);
@@ -232,7 +234,7 @@ function walkSide(line: ArchLine, dir: 1 | -1, jaw: ArchJaw, scale: number, midl
     const c = from?.[cellsPath[0] ?? 0] ?? 0;
     cellsPath.unshift(Math.max(0, c));
   }
-  const boundaries = cellsPath.map((c) => at(c));
+  const boundaries = cellsPath.map((c): number => at(c));
   const density: Array<number> = [];
   const snapped: Array<boolean> = [];
   for (let i = 0; i < boundaries.length - 1; i++) {
@@ -244,16 +246,76 @@ function walkSide(line: ArchLine, dir: 1 | -1, jaw: ArchJaw, scale: number, midl
 }
 
 function presentTeeth(sides: Array<Side>): Map<number, { side: Side; index: number }> {
-  const reference = median(sides.flatMap((s) => s.walk.density.slice(0, 7)).filter((d) => d > 0));
+  const reference = median(sides.flatMap((s): Array<number> => s.walk.density.slice(0, 7)).filter((d): boolean => d > 0));
   const out = new Map<number, { side: Side; index: number }>();
   for (const side of sides) {
-    side.walk.density.forEach((d, index) => {
+    side.walk.density.forEach((d, index): void => {
       const pos = index + 1;
       const threshold = pos === 8 ? reference * 0.45 : reference * PRESENT;
       if (d >= threshold && reference > 0) { out.set(side.quadrant * 10 + pos, { side, index }); }
     });
   }
   return out;
+}
+
+type ToothInterval = { tooth: number; lo: number; hi: number };
+type ContactRefinement = { protectedFaces: Uint8Array; accepted: number; reassigned: number };
+
+// Estimate one border per adjacent pair. Never fit across a missing site or move
+// faces to gingiva. The narrow search strips of successive pairs cannot overlap.
+function refineContacts(
+  intervals: ReadonlyMap<number, ToothInterval>,
+  faces: Map<number, Array<number>>,
+  line: ArchLine,
+  centroids: Float32Array,
+  center: [number, number],
+  jaw: ArchJaw,
+  faceTooth: Uint8Array,
+): ContactRefinement {
+  const protectedFaces = new Uint8Array(faceTooth.length);
+  const ordered = jawLabels(jaw).slice(1);
+  const height = (f: number): number => (jaw === "upper" ? -1 : 1) * (centroids[3 * f + 2] ?? 0);
+  let accepted = 0; let reassigned = 0;
+  for (let i = 1; i < ordered.length; i++) {
+    const left = intervals.get(ordered[i - 1] ?? 0); const right = intervals.get(ordered[i] ?? 0);
+    if (left === undefined || right === undefined || Math.abs(left.hi - right.lo) > 1e-6) { continue; }
+    const a = faces.get(left.tooth); const b = faces.get(right.tooth);
+    if (a === undefined || b === undefined) { continue; }
+    const limit = Math.min(1, 0.2 * (left.hi - left.lo), 0.2 * (right.hi - right.lo));
+    const boundary = left.hi;
+    const strip: Array<ContactObservation> = [];
+    for (const list of [a, b]) {
+      for (const f of list) {
+        const s = (line.faceS[f] ?? 0) - boundary;
+        if (Math.abs(s) > limit + 1.3) { continue; }
+        const radius = Math.hypot((centroids[3 * f] ?? 0) - center[0], (centroids[3 * f + 1] ?? 0) - center[1]);
+        strip.push({ s, h: height(f), radius });
+      }
+    }
+    const border = contactBoundary(strip, limit);
+    if (border === null) { continue; }
+    const measured: Array<number> = [];
+    const move = (list: ReadonlyArray<number>, direction: -1 | 1): Array<number> => list.filter((f): boolean => {
+      const delta = (line.faceS[f] ?? 0) - boundary;
+      if (Math.abs(delta) > limit + 0.3) { return false; }
+      const target = border(height(f));
+      if (target === null) { return false; }
+      measured.push(f);
+      return direction === -1 ? delta >= target : delta < target;
+    });
+    const toRight = move(a, -1); const toLeft = move(b, 1);
+    if (toRight.length > a.length * 0.25 || toLeft.length > b.length * 0.25) { continue; }
+    for (const f of measured) { protectedFaces[f] = 1; }
+    for (const f of toRight) { faceTooth[f] = right.tooth; }
+    for (const f of toLeft) { faceTooth[f] = left.tooth; }
+    reassigned += toLeft.length + toRight.length;
+    accepted++;
+  }
+  if (reassigned > 0) {
+    for (const list of faces.values()) { list.length = 0; }
+    faceTooth.forEach((owner, f): void => { faces.get(owner)?.push(f); });
+  }
+  return { protectedFaces, accepted, reassigned };
 }
 
 /**
@@ -273,7 +335,7 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
     return { labels, faceTooth, sites: [], missing: [], stages: [{ name: "Proposta", detail: "Sem coroas suficientes" }], audit: { score: 0, approved: false, issues: ["Escaneamento sem dentes reconhecíveis"] } };
   }
   const [qa, qb] = quadrants(jaw);
-  const reference = median(Array.from(line.density).filter((d) => d > 0)) * 1.1;
+  const reference = median(Array.from(line.density).filter((d): boolean => d > 0)) * 1.1;
   const run = (scale: number): { sides: Array<Side>; cost: number } => {
     let best: { sides: Array<Side>; cost: number } | null = null;
     for (let m = line.midline - 4; m <= line.midline + 4; m += CELL) {
@@ -296,8 +358,8 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
   const present = presentTeeth(sides);
   let moved = 0;
   for (const side of sides) {
-    const before = first.find((s) => s.quadrant === side.quadrant)?.walk.boundaries ?? [];
-    moved += side.walk.boundaries.filter((b, i) => Math.abs(b - (before[i] ?? b)) > 0.5).length;
+    const before = first.find((s): boolean => s.quadrant === side.quadrant)?.walk.boundaries ?? [];
+    moved += side.walk.boundaries.filter((b, i): boolean => Math.abs(b - (before[i] ?? b)) > 0.5).length;
   }
 
   const faces = new Map<number, Array<number>>();
@@ -327,47 +389,48 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
   // Palato e mucosa lingual entram no recorte angular: corta tudo além da espessura da coroa.
   const refined = Uint8Array.from(labels);
   for (const [tooth, list] of faces) {
-    const rho = list.map((f) => Math.hypot((centroids[f * 3] ?? 0) - center[0], (centroids[f * 3 + 1] ?? 0) - center[1]));
+    const rho = list.map((f): number => Math.hypot((centroids[f * 3] ?? 0) - center[0], (centroids[f * 3 + 1] ?? 0) - center[1]));
     const buccal = percentile(rho, 0.97);
     const inner = buccal - buccolingual(tooth) * 1.12;
-    const kept = list.filter((_, i) => (rho[i] ?? 0) >= inner);
+    const kept = list.filter((_, i): boolean => (rho[i] ?? 0) >= inner);
     for (let i = 0; i < list.length; i++) {
       if ((rho[i] ?? 0) < inner) { const f = list[i] ?? 0; faceTooth[f] = 0; refined[f] = GINGIVA; }
     }
     faces.set(tooth, kept);
   }
-  // Volume relativo: altura medida da coroa contra a altura típica, comparada à mediana do paciente.
-  const elevation = (f: number): number => (jaw === "upper" ? -(centroids[f * 3 + 2] ?? 0) : (centroids[f * 3 + 2] ?? 0));
-  const heightRatio = new Map<number, number>();
-  for (const [tooth, list] of faces) {
-    const e = list.map((f) => elevation(f));
-    heightRatio.set(tooth, (percentile(e, 0.97) - percentile(e, 0.03)) / crownSize(tooth).height);
+  const intervals = new Map<number, ToothInterval>();
+  for (const [tooth, entry] of present) {
+    const bs = entry.side.walk.boundaries;
+    const start = bs[entry.index] ?? 0; const end = bs[entry.index + 1] ?? 0;
+    intervals.set(tooth, { tooth, lo: Math.min(start, end), hi: Math.max(start, end) });
   }
-  const volumeRef = median([...heightRatio.values()]);
-  const sites: Array<ArchSite> = [];
-  for (const [tooth, list] of [...faces].toSorted((a, b) => a[0] - b[0])) {
-    let x = 0;
-    let y = 0;
+  const contacts = refineContacts(intervals, faces, line, centroids, center, jaw, faceTooth);
+  const elevation = (f: number): number => (jaw === "upper" ? -1 : 1) * (centroids[f * 3 + 2] ?? 0);
+  const measure = (tooth: number, list: ReadonlyArray<number>): ArchSite => {
+    let x = 0; let y = 0;
     const zs: Array<number> = [];
-    for (const f of list) { x += centroids[f * 3] ?? 0; y += centroids[f * 3 + 1] ?? 0; zs.push(centroids[f * 3 + 2] ?? 0); }
-    x /= list.length;
-    y /= list.length;
-    const entry = present.get(tooth);
-    const bs = entry?.side.walk.boundaries ?? [];
-    const width = Math.abs((bs[(entry?.index ?? 0) + 1] ?? 0) - (bs[entry?.index ?? 0] ?? 0));
-    sites.push({
+    for (const f of list) {
+      x += centroids[f * 3] ?? 0; y += centroids[f * 3 + 1] ?? 0; zs.push(centroids[f * 3 + 2] ?? 0);
+    }
+    x /= list.length; y /= list.length;
+    const range = intervals.get(tooth);
+    return {
       tooth,
       position: [x, y, percentile(zs, jaw === "upper" ? 0.92 : 0.08)],
       theta: Math.atan2(y - center[1], x - center[0]),
-      width,
-      volume: volumeRef === 0 ? 0 : (heightRatio.get(tooth) ?? 0) / volumeRef,
-    });
-  }
+      width: range === undefined ? 0 : range.hi - range.lo,
+      volume: 0,
+    };
+  };
+  const sites: Array<ArchSite> = [];
   // Nos anteriores, um rebaixo incisal profundo fecha o contato sem impor largura ao paciente.
+  type LocalContact = { face: number; x: number; z: number };
   let contactCuts = 0;
   let widthCuts = 0;
-  for (const site of sites) {
-    const local = (faces.get(site.tooth) ?? []).map((face) => {
+  for (const [tooth, list] of [...faces].toSorted((a, b): number => a[0] - b[0])) {
+    if (list.length === 0) { faces.delete(tooth); continue; }
+    const site = measure(tooth, list);
+    const local = list.map((face): LocalContact => {
       const dx = (centroids[face * 3] ?? 0) - site.position[0];
       const dy = (centroids[face * 3 + 1] ?? 0) - site.position[1];
       const dz = (centroids[face * 3 + 2] ?? 0) - site.position[2];
@@ -380,32 +443,43 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
       };
     });
     const cut = anteriorContactCut(local, site.tooth);
-    let rejected = cut === null ? [] : local.filter((point) => !keepAnteriorSide(point.x, cut, site.tooth));
+    let rejected = cut === null ? [] : local.filter((point): boolean => !keepAnteriorSide(point.x, cut, site.tooth));
     if (cut === null && site.width > 0) {
-      const xs = local.map((point) => point.x);
+      const xs = local.map((point): number => point.x);
       const measuredSpan = Math.max(...xs) - Math.min(...xs);
       if (measuredSpan > site.width * 1.12) {
         const half = site.width / 2;
-        const outside = local.filter((point) => Math.abs(point.x) > half);
+        const outside = local.filter((point): boolean => Math.abs(point.x) > half);
         if (outside.length <= local.length * 0.45) { rejected = outside; }
       }
     }
-    if (rejected.length === 0) { continue; }
-    for (const point of rejected) { faceTooth[point.face] = 0; }
-    unassigned += rejected.length;
+    const toRemove = rejected.filter((p): boolean => contacts.protectedFaces[p.face] !== 1);
+    if (toRemove.length === 0) { sites.push(site); continue; }
+    for (const point of toRemove) { faceTooth[point.face] = 0; }
+    const retained = list.filter((f): boolean => faceTooth[f] === tooth);
+    faces.set(tooth, retained);
+    sites.push(measure(tooth, retained));
+    unassigned += toRemove.length;
     if (cut === null) { widthCuts += 1; } else { contactCuts += 1; }
   }
+  // Sítio, direção e volume devem refletir a mesma distribuição final de faces.
+  const ratios = sites.map((site): number => {
+    const heights = (faces.get(site.tooth) ?? []).map((f): number => elevation(f));
+    return (percentile(heights, 0.97) - percentile(heights, 0.03)) / crownSize(site.tooth).height;
+  });
+  const volumeRef = median(ratios);
+  sites.forEach((site, i): void => { site.volume = volumeRef === 0 ? 0 : (ratios[i] ?? 0) / volumeRef; });
 
-  const expected = [qa, qb].flatMap((q) => [1, 2, 3, 4, 5, 6, 7].map((p) => q * 10 + p));
-  const missing = expected.filter((t) => !faces.has(t));
+  const expected = [qa, qb].flatMap((q): Array<number> => [1, 2, 3, 4, 5, 6, 7].map((p): number => q * 10 + p));
+  const missing = expected.filter((t): boolean => !faces.has(t));
 
   const issues: Array<string> = [];
-  const countA = sites.filter((s) => Math.floor(s.tooth / 10) === qa).length;
-  const countB = sites.filter((s) => Math.floor(s.tooth / 10) === qb).length;
+  const countA = sites.filter((s): boolean => Math.floor(s.tooth / 10) === qa).length;
+  const countB = sites.filter((s): boolean => Math.floor(s.tooth / 10) === qb).length;
   if (missing.length > 0) { issues.push(`Ausentes · ${missing.join(" · ")}`); }
-  const low = sites.flatMap((s) => (s.volume < LOW_VOLUME ? [s.tooth] : []));
+  const low = sites.flatMap((s): Array<number> => (s.volume < LOW_VOLUME ? [s.tooth] : []));
   if (low.length > 0) { issues.push(`Volume reduzido · ${low.join(" · ")}`); }
-  const odd = sites.flatMap((s) => (Math.abs(s.width / (crownSize(s.tooth).width * scale) - 1) > 0.35 ? [s.tooth] : []));
+  const odd = sites.flatMap((s): Array<number> => (Math.abs(s.width / (crownSize(s.tooth).width * scale) - 1) > 0.35 ? [s.tooth] : []));
   if (odd.length > 0) { issues.push(`Largura fora do padrão · ${odd.join(" · ")}`); }
   const loose = crownTotal === 0 ? 0 : unassigned / crownTotal;
   if (loose > 0.08) { issues.push(`Superfície sem dono · ${String(Math.round(loose * 100))}%`); }
@@ -418,7 +492,7 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
     missing,
     stages: [
       { name: "Proposta", detail: `${String(firstPresent.size)} dentes pelos vãos entre coroas` },
-      { name: "Validação", detail: `Escala ${scale.toFixed(2)} · ${String(moved)} limites corrigidos · ${String(contactCuts)} contatos · ${String(widthCuts)} larguras` },
+      { name: "Validação", detail: `Escala ${scale.toFixed(2)} · ${String(moved)} limites corrigidos · ${String(contactCuts)} contatos · ${String(widthCuts)} larguras · ${contacts.accepted} curvas · ${contacts.reassigned} faces redistribuídas` },
       { name: "Auditoria", detail: `${String(sites.length)} dentes · nota ${String(score)}` },
     ],
     audit: { score, approved, issues },

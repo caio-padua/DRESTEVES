@@ -15,7 +15,7 @@ export type Simulation = {
   pulp: boolean;
 };
 
-export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gumColor: "#d9828f", toothColor: "#f2ead8", roots: false, pulp: false };
+export const defaultSimulation: Simulation = { enabled: false, gumLine: 0.45, gumColor: "#d9828f", toothColor: "#f8f6f0", roots: false, pulp: false };
 
 export const gumSwatches: ReadonlyArray<{ color: string; label: string }> = [
   { color: "#d06b7c", label: "Rosa intenso" },
@@ -259,7 +259,9 @@ export function anatomicalRootCount(tooth: number): number {
   return 1;
 }
 
-function rootDimensions(tooth: number) {
+type RootDimensions = { length: number; radius: number };
+
+function rootDimensions(tooth: number): RootDimensions {
   const upper = Math.floor(tooth / 10) <= 2;
   const position = tooth % 10;
   const lengths = upper ? [0, 13, 13, 16, 14, 14, 13, 13, 12] : [0, 12, 13, 15, 14, 14, 13, 13, 12];
@@ -285,7 +287,7 @@ function orderedArchBins(analysis: ArchAnalysis): Array<number> {
       counts[bin] = (counts[bin] ?? 0) + 1;
     }
   }
-  const occupied = Array.from(counts.keys()).filter((bin) => (counts[bin] ?? 0) > MIN_TOOTH_FACES);
+  const occupied = Array.from(counts.keys()).filter((bin): boolean => (counts[bin] ?? 0) > MIN_TOOTH_FACES);
   if (occupied.length < TOOTH_COUNT) { return []; }
   let largestGap = -1;
   let start = 0;
