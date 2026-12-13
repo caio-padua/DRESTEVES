@@ -8,7 +8,7 @@ import type { PlacedImplant } from "@/lib/implants";
 
 export type Emergence = { heightMm: number; radiusMm: number; radiiMm?: readonly [number, number] };
 
-type ImplantProps = { implant: PlacedImplant; tooth: number; side: number; emergence?: Emergence | null };
+type ImplantProps = { implant: PlacedImplant; tooth: number; side: number; emergence?: Emergence | null; guideHeightMm?: number };
 
 /**
  * Only the fixture and its internal connection are drawn. The patient's/atlas crown is rendered
@@ -44,6 +44,7 @@ export function Implant3D(props: ImplantProps): ReactNode {
   const tilt = MathUtils.degToRad(type.tilt) * side;
   const base = emergence?.heightMm ?? 0;
   const abutmentHeight = connection.abutmentTop + base;
+  const channelRadius = implant.channelDiameterMm !== undefined && implant.channelDiameterMm !== null && implant.channelDiameterMm > 0 ? implant.channelDiameterMm / 2 : 0.08;
   return (
     <group name={`implant-${String(tooth)}`}>
       <group name="implant-fixture">
@@ -60,6 +61,10 @@ export function Implant3D(props: ImplantProps): ReactNode {
         <meshPhysicalMaterial {...surface} />
       </mesh>
       {collar === null ? null : <mesh name="implant-emergence" geometry={collar}><meshPhysicalMaterial color="#efe9dc" roughness={0.3} clearcoat={1} clearcoatRoughness={0.2} /></mesh>}
+      {props.guideHeightMm === undefined || props.guideHeightMm <= 0 ? null : <mesh name="implant-access-axis-guide" position={[0, props.guideHeightMm / 2, 0]}>
+        <cylinderGeometry args={[channelRadius, channelRadius, props.guideHeightMm, 32, 1, true]} />
+        <meshBasicMaterial color="#20b6b0" wireframe transparent opacity={0.45} depthWrite={false} />
+      </mesh>}
       {implant.crown ? <group name="implant-retention-screw">
         <mesh position={[0, abutmentHeight - 0.2, 0]}><cylinderGeometry args={[0.42, 0.42, 1.25, 48]} /><meshPhysicalMaterial {...surface} /></mesh>
         <mesh position={[0, abutmentHeight + 0.45, 0]}><cylinderGeometry args={[0.62, 0.62, 0.34, 6]} /><meshPhysicalMaterial {...surface} roughness={0.16} /></mesh>

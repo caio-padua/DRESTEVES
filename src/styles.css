@@ -539,6 +539,7 @@
 .pax-key:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 4px rgb(0 0 0 / .5); }
 .pax-key:disabled { cursor: not-allowed; color: var(--pax-muted); }
 .pax-well { background: #0b1629; box-shadow: inset 0 2px 5px rgb(0 0 0 / .65), inset 0 -1px 0 rgb(255 255 255 / .07); color: var(--pax-gold-soft); }
+.pax-well.pax-stack { display: block; }
 .pax-key:focus-visible, .pax-well:focus-visible, .pax-field:focus-visible { outline: 2px solid var(--pax-gold); outline-offset: 2px; }
 .pax-chip { justify-content: flex-start; }
 .pax-mini { min-height: 2rem; padding: 0 .45rem; font-size: .64rem; text-transform: capitalize; }

@@ -7,7 +7,7 @@ import type { Group } from "three";
 import { implantCrownOpacity, implantSide, PLATFORM_BELOW_CEJ_MM } from "@/lib/implant-placement";
 import { AtlasRoot } from "./AtlasRoot";
 import { AtlasCrownFill } from "./AtlasCrownFill";
-import { preparedTooth, useScanImplantSeat, useScanVeneer, windowFor } from "./filled-tooth";
+import { preparedTooth, useScanImplantExit, useScanImplantSeat, useScanVeneer, windowFor } from "./filled-tooth";
 import { Implant3D } from "./Implant3D";
 import type { PlacedImplant } from "@/lib/implants";
 import type { JawScan } from "./real-tooth";
@@ -29,7 +29,8 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
   const prepared = useMemo(() => body === undefined ? null : preparedTooth(scan, tooth, body.solid.frame), [body, scan, tooth]);
   const crown = prepared?.crown ?? null;
   const finish = prepared?.finish ?? null;
-  const seat = useScanImplantSeat(scan, tooth);
+  const seat = useScanImplantSeat(scan, tooth, implant?.adjustment);
+  const exit = useScanImplantExit(scan, tooth, implant !== undefined && implant.crown && crownOpen ? seat : null);
   const moldArea = useMemo(() => (body === undefined || finish === null ? null : windowFor(scan, tooth, body.solid.frame, finish.geometry)), [body, finish, scan, tooth]);
   const filled = !crownOpen && moldArea !== null;
   const veneer = useScanVeneer(scan, tooth, veneerId === undefined ? undefined : veneerProfile(veneerId).thicknessMm);
@@ -66,9 +67,10 @@ function Spin({ scan, tooth, yaw, pitch, implant, canal, crownOpen, capture, ven
             </mesh>
           )}
           {veneer === null || implant?.crown === false ? null : <mesh name={`lente-isolada-${String(tooth)}`} geometry={veneer}><meshPhysicalMaterial color={PEARL} roughness={0.18} clearcoat={1} clearcoatRoughness={0.1} side={DoubleSide} /></mesh>}
+          {implant === undefined || !implant.crown || !crownOpen || exit === null ? null : <mesh name="implant-access-exit" position={exit}><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#20b6b0" /></mesh>}
           {implant === undefined
             ? (filled ? null : <Suspense fallback={null}><AtlasRoot tooth={tooth} neckRadius={cervicalRadius} axis={crown.axis} canal={canal} /></Suspense>)
-            : seat === null ? null : <group name={`isolated-scan-implant-${String(tooth)}`} position={seat.platform} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(...seat.axis))}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm, radiiMm: seat.emergenceRadiiMm } : null} /></group>}
+            : seat === null ? null : <group name={`isolated-scan-implant-${String(tooth)}`} position={seat.platform} quaternion={new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(...seat.axis))}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm, radiiMm: seat.emergenceRadiiMm } : null} {...(crownOpen && implant.crown ? { guideHeightMm: crown.height + PLATFORM_BELOW_CEJ_MM } : {})} /></group>}
         </group>
       </group>
     </group>

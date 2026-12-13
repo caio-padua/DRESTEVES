@@ -12,12 +12,15 @@ import { ScanStructures } from "./ScanStructures";
 import { ArchPaint } from "./ArchPaint";
 import type { JawReport } from "./ScanStructures";
 import { fitsMaterial, fitsTooth, implantMaterials, implantTypes, recommendedImplant } from "@/lib/implants";
-import type { PlacedImplant } from "@/lib/implants";
+import type { ImplantAdjustment, PlacedImplant } from "@/lib/implants";
 import { extractionAfterImplant } from "@/lib/implant-placement";
 import type { JawScan } from "./real-tooth";
 import { clinicalWorkspaceKey, unconnectedWorkspace } from "@/lib/clinical-workspace";
 import type { ClinicalWorkspace } from "@/lib/clinical-workspace";
 import { arrowAngles, draggedAngles, wheelZoom } from "@/lib/viewer-navigation";
+import { toothFaceAngles } from "@/lib/tooth-view-presets";
+import { ToothFaceButtons } from "./ToothFaceButtons";
+import { ImplantCrownExport } from "./ImplantCrownExport";
 import { GingivaPlanner, VeneerPlanner } from "./ClinicalDesignPanels";
 import type { TissueView, VeneerProfileId } from "@/lib/scan-restorations";
 import type { ScanMaskCaptureRef } from "@/lib/scan-capture";
@@ -35,6 +38,15 @@ const RealToothViewer = lazy(() => import("./RealToothViewer"));
 export const priorityColor: Record<Priority, string> = { 1: "#e5484d", 2: "#f08c2b", 3: "#e7c43a", 4: "#3b82f6", 5: "#a855f7", 6: "#22a06b" };
 const faces: ReadonlyArray<Face> = ["vestibular", "mesial", "distal", "palatina", "lingual", "incisal", "oclusal", "apical"];
 const steps: ReadonlyArray<5 | 10 | 15> = [5, 10, 15];
+const jaws: ReadonlyArray<"upper" | "lower"> = ["upper", "lower"];
+const emptyAdjustment: ImplantAdjustment = { xMm: 0, yMm: 0, zMm: 0, tiltXDeg: 0, tiltYDeg: 0 };
+const adjustments: ReadonlyArray<{ key: keyof ImplantAdjustment; label: string; step: number; unit: string }> = [
+  { key: "xMm", label: "Mesiodistal", step: 0.1, unit: "mm" },
+  { key: "yMm", label: "Vestíbulo-lingual", step: 0.1, unit: "mm" },
+  { key: "zMm", label: "Altura", step: 0.1, unit: "mm" },
+  { key: "tiltXDeg", label: "Inclinação X", step: 1, unit: "°" },
+  { key: "tiltYDeg", label: "Inclinação Y", step: 1, unit: "°" },
+];
 const loading = <span className="pax-hint">Preparando 3D…</span>;
 
 function usePrefersReducedMotion(): boolean {
@@ -114,7 +126,7 @@ function ClinicalOdontogram({ initialSimulation, initialTooth, workspace = uncon
   const [scans, setScans] = useState<Partial<Record<"upper" | "lower", JawScan>>>({});
   const onScan = useCallback((scan: JawScan): void => { setScans((all) => (all[scan.jaw] === scan ? all : { ...all, [scan.jaw]: scan })); }, []);
   const [hover, setHover] = useState<number | null>(null);
-  const reports: Array<JawReport> = (["upper", "lower"] as const).flatMap((j) => { const sc = scans[j]; return sc === undefined ? [] : [{ label: j === "upper" ? "Superior" : "Inferior", stages: sc.seg.stages, audit: sc.seg.audit, missing: sc.seg.missing }]; });
+  const reports: Array<JawReport> = jaws.flatMap((j) => { const sc = scans[j]; return sc === undefined ? [] : [{ label: j === "upper" ? "Superior" : "Inferior", stages: sc.seg.stages, audit: sc.seg.audit, missing: sc.seg.missing }]; });
   const archDrag = useRef<{ x: number; y: number } | null>(null);
   const drag = useRef<{ x: number; y: number } | null>(null);
   const toothStage = useRef<HTMLDivElement>(null);
@@ -163,7 +175,14 @@ function ClinicalOdontogram({ initialSimulation, initialTooth, workspace = uncon
     setWithCrown(crown);
     if (selected !== null && implants[selected] !== undefined) {
       const implant = implantFor(selected, type, material, crown);
-      setImplants((all) => ({ ...all, [selected]: implant }));
+      setImplants((all) => {
+        const current = all[selected];
+        if (current === undefined) { return { ...all, [selected]: implant }; }
+        const nextImplant: PlacedImplant = { ...implant };
+        if (current.adjustment !== undefined) { nextImplant.adjustment = current.adjustment; }
+        if (current.channelDiameterMm !== undefined) { nextImplant.channelDiameterMm = current.channelDiameterMm; }
+        return { ...all, [selected]: nextImplant };
+      });
       setExtracted((all) => extractionAfterImplant(all, selected, implant.crown));
     }
   }
@@ -202,6 +221,41 @@ function ClinicalOdontogram({ initialSimulation, initialTooth, workspace = uncon
     setFaceChoice(null);
     setConfirming(null);
     if (next !== null && !realScan) { setOpen(true); }
+  }
+
+  function selectFace(next: Face): void {
+    if (tooth === null) { return; }
+    const angles = toothFaceAngles(tooth, next);
+    setYaw(angles.yaw);
+    setPitch(angles.pitch);
+    setFaceChoice(next);
+    setActivePanel("tooth");
+  }
+
+  function adjustImplant(key: keyof ImplantAdjustment, delta: number): void {
+    if (selected === null) { return; }
+    setImplants((all) => {
+      const current = all[selected];
+      if (current === undefined) { return all; }
+      const adjustment = current.adjustment ?? emptyAdjustment;
+      return { ...all, [selected]: { ...current, adjustment: { ...adjustment, [key]: Math.round((adjustment[key] + delta) * 10) / 10 } } };
+    });
+  }
+
+  function resetImplantAdjustment(): void {
+    if (selected === null) { return; }
+    setImplants((all) => {
+      const current = all[selected];
+      return current === undefined ? all : { ...all, [selected]: { ...current, adjustment: { ...emptyAdjustment } } };
+    });
+  }
+
+  function setImplantChannelDiameter(diameter: number | null): void {
+    if (selected === null) { return; }
+    setImplants((all) => {
+      const current = all[selected];
+      return current === undefined ? all : { ...all, [selected]: { ...current, channelDiameterMm: diameter } };
+    });
   }
 
   function activatePanel(event: PointerEvent<HTMLElement>, panel: "arch" | "tooth"): void {
@@ -256,7 +310,7 @@ function ClinicalOdontogram({ initialSimulation, initialTooth, workspace = uncon
 
   function down(event: PointerEvent<HTMLDivElement>): void {
     if (!("tagName" in event.target) || event.target.tagName !== "CANVAS") { return; }
-    if (event.button === 1) { event.preventDefault(); setYaw(0); setPitch(0); setToothZoom(1); return; }
+    if (event.button === 1) { event.preventDefault(); setYaw(0); setPitch(0); setFaceChoice(null); setToothZoom(1); return; }
     if (event.pointerType === "mouse" && event.button !== 2) { return; }
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { x: event.clientX, y: event.clientY };
@@ -401,6 +455,7 @@ function ClinicalOdontogram({ initialSimulation, initialTooth, workspace = uncon
             {shownId !== null && gumCuts[shownId] !== undefined ? <span className="pax-well pax-mini">Recorte · {String(gumCuts[shownId])} mm</span> : null}
             {shownId !== null && extracted.includes(shownId) ? <span className="pax-well pax-mini">Dente fora</span> : null}
           </div>
+          <ToothFaceButtons faces={faceOptions} selected={face} disabled={tooth === null} onSelect={selectFace} viewer />
           {realScan ? <p className="pax-hint mt-3">{realFound ? `Coroa do escaneamento · raiz ${realJaw.bodies.get(shownId)?.solid.rootModel ?? ""} encaixada` : "Atlas de referência"}</p> : null}
           <div ref={toothStage} data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onPointerDown={down} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onContextMenu={(e) => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
             {tooth === null ? <span className="pax-hint">{realScan ? "Passe o mouse ou clique num dente" : "Escolha um dente na arcada"}</span> : (
@@ -417,8 +472,21 @@ function ClinicalOdontogram({ initialSimulation, initialTooth, workspace = uncon
             <li>Rodinha · aproxima e afasta</li>
             <li>Setas · giram o painel selecionado</li>
           </ul>
-          <button type="button" className="pax-key pax-fixed mt-2" onClick={() => { setYaw(0); setPitch(0); setToothZoom(1); }} disabled={tooth === null}><RotateCcw size={14} />Frente</button>
+          <button type="button" className="pax-key pax-fixed mt-2" onClick={() => { setYaw(0); setPitch(0); setFaceChoice(null); setToothZoom(1); }} disabled={tooth === null}><RotateCcw size={14} />Frente</button>
           <button type="button" aria-pressed={layers} className={`${layers ? "pax-well" : "pax-key"} pax-fixed mt-2 ml-2`} onClick={() => { setLayers(!layers); }} disabled={tooth === null}>{layers ? <Eye size={14} /> : <EyeOff size={14} />}Polpa e canais</button>
+          {selected !== null && realFound && implants[selected] !== undefined ? <div className="pax-well pax-stack mt-3 p-2" role="group" aria-label="Ajuste do implante">
+            <div className="flex items-center justify-between gap-2"><span className="pax-label">Ajuste do implante</span><button type="button" className="pax-key pax-mini" onClick={resetImplantAdjustment}>Restaurar posição</button></div>
+            <div className="mt-2 grid gap-1">{adjustments.map((item) => {
+              const value = implants[selected]?.adjustment?.[item.key] ?? 0;
+              return <div key={item.key} className="grid grid-cols-[minmax(0,1fr)_auto_4.8rem_auto] items-center gap-1">
+                <span className="pax-hint">{item.label}</span>
+                <button type="button" className="pax-key pax-mini" aria-label={`Diminuir ${item.label}`} onClick={() => { adjustImplant(item.key, -item.step); }}>−</button>
+                <span className="pax-num text-center">{value.toFixed(item.unit === "mm" ? 1 : 0)} {item.unit}</span>
+                <button type="button" className="pax-key pax-mini" aria-label={`Aumentar ${item.label}`} onClick={() => { adjustImplant(item.key, item.step); }}>+</button>
+              </div>;
+            })}</div>
+          </div> : null}
+          {selected !== null && realJaw !== undefined && realFound && implants[selected] !== undefined && implants[selected].crown ? <ImplantCrownExport key={`${realJaw.jaw}-${String(selected)}`} scan={realJaw} tooth={selected} implant={implants[selected]} onDiameterChange={setImplantChannelDiameter} /> : null}
           <div className="mt-2 grid grid-cols-2 gap-2">
             <button type="button" disabled={selected === null} aria-pressed={selected !== null && extracted.includes(selected)} onClick={() => { if (selected !== null) { setExtracted((all) => (all.includes(selected) ? all.filter((t) => t !== selected) : [...all, selected])); if (extracted.includes(selected)) { removeImplant(selected); } } }} className={selected !== null && extracted.includes(selected) ? "pax-well" : "pax-key"}>{selected !== null && extracted.includes(selected) ? "Recolocar dente" : "Manter fora"}</button>
             <button type="button" disabled={selected === null} onClick={() => { if (selected !== null) { if (implants[selected] === undefined) { placeImplant(selected); } else { removeImplant(selected); } } }} className={selected !== null && implants[selected] !== undefined ? "pax-well" : "pax-key"}>{selected !== null && implants[selected] !== undefined ? "Tirar implante" : "Pôr implante"}</button>
@@ -481,11 +549,7 @@ function ClinicalOdontogram({ initialSimulation, initialTooth, workspace = uncon
           <ul className="pax-list">{(region?.details ?? ["—"]).map((d) => <li key={d}>{d}</li>)}</ul>
 
           <h3 className="pax-label mt-4">Face</h3>
-          <div className="grid grid-cols-4 gap-1">
-            {faceOptions.map((f) => (
-              <button key={f} type="button" disabled={tooth === null} aria-pressed={face === f} onClick={() => { setFaceChoice(f); }} className={face === f ? "pax-well pax-mini" : "pax-key pax-mini"}>{f}</button>
-            ))}
-          </div>
+          <ToothFaceButtons faces={faceOptions} selected={face} disabled={tooth === null} onSelect={selectFace} />
 
           <h3 className="pax-label mt-4">Achado</h3>
           <div className="grid grid-cols-2 gap-1">

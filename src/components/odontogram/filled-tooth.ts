@@ -14,7 +14,10 @@ import { cachedAtlasTooth } from "./AtlasCrownFill";
 import { toothModelUrl } from "./anatomy-assets";
 import type { JawScan } from "./real-tooth";
 import { crownEmergenceOutline, implantSeatFromCervical } from "@/lib/implant-placement";
-import type { AnatomicalImplantSeat } from "@/lib/implant-placement";
+import type { AnatomicalImplantSeat, Point3 } from "@/lib/implant-placement";
+import { adjustedImplantSeat, estimateCrownAxis } from "@/lib/implant-fit";
+import { implantAxisExit } from "@/lib/implant-exit";
+import type { ImplantAdjustment } from "@/lib/implants";
 import { createVeneerMesh, meshGeometry } from "@/lib/scan-restorations";
 
 export type Prepared = { crown: ScanCrown; finish: ReturnType<typeof finishScanSurface> };
@@ -27,16 +30,18 @@ const filledCache = new WeakMap<JawScan, Map<number, Promise<BufferGeometry | nu
  * @param scan - Segmented jaw.
  * @param tooth - FDI tooth.
  * @param filledCrown - Same filled crown used by the panel, never a different scan shell.
+ * @param adjustment - Optional translation and inclination in tooth coordinates.
  * @returns Cervical implant seat in the same frame as the filled crown, or null.
  */
-export function scanImplantSeat(scan: JawScan, tooth: number, filledCrown: BufferGeometry): AnatomicalImplantSeat | null {
+export function scanImplantSeat(scan: JawScan, tooth: number, filledCrown: BufferGeometry, adjustment?: ImplantAdjustment): AnatomicalImplantSeat | null {
   const body = scan.bodies.get(tooth);
   if (body === undefined) { return null; }
   const prepared = preparedTooth(scan, tooth, body.solid.frame);
   if (prepared === null) { return null; }
   const outline = crownEmergenceOutline(filledCrown.getAttribute("position").array, prepared.crown.height);
-  const seat = implantSeatFromCervical(outline.center, [0, 0, 1], body.solid.cervicalRadius);
-  return seat === null ? null : { ...seat, emergenceRadiiMm: outline.radii };
+  const estimate = estimateCrownAxis(filledCrown.getAttribute("position").array, prepared.crown.height);
+  const seat = implantSeatFromCervical(estimate?.center ?? outline.center, estimate?.axis ?? [0, 0, 1], body.solid.cervicalRadius);
+  return seat === null ? null : adjustedImplantSeat({ ...seat, emergenceRadiiMm: outline.radii }, adjustment);
 }
 
 export function preparedTooth(scan: JawScan, tooth: number, frame: ToothFrame): Prepared | null {
@@ -125,9 +130,10 @@ export function loadFilledCrown(scan: JawScan, tooth: number): Promise<BufferGeo
  * Waits for the same filled cervical surface in both implant views instead of fitting a scan fragment.
  * @param scan - Segmented jaw.
  * @param tooth - FDI number.
+ * @param adjustment - Optional translation and inclination in tooth coordinates.
  * @returns Shared normalized implant seat, or null while its tooth is unavailable.
  */
-export function useScanImplantSeat(scan: JawScan, tooth: number): AnatomicalImplantSeat | null {
+export function useScanImplantSeat(scan: JawScan, tooth: number, adjustment?: ImplantAdjustment): AnatomicalImplantSeat | null {
   const [result, setResult] = useState<{ scan: JawScan; tooth: number; crown: BufferGeometry } | null>(null);
   useEffect(() => {
     let active = true;
@@ -137,7 +143,28 @@ export function useScanImplantSeat(scan: JawScan, tooth: number): AnatomicalImpl
     }).catch(() => { if (active) { setResult(null); } });
     return () => { active = false; };
   }, [scan, tooth]);
-  return useMemo(() => result === null || result.scan !== scan || result.tooth !== tooth ? null : scanImplantSeat(scan, tooth, result.crown), [result, scan, tooth]);
+  const base = useMemo(() => result === null || result.scan !== scan || result.tooth !== tooth ? null : scanImplantSeat(scan, tooth, result.crown), [result, scan, tooth]);
+  return useMemo(() => base === null ? null : adjustedImplantSeat(base, adjustment), [base, adjustment]);
+}
+
+/**
+ * Computes the current axis exit on the same filled crown used to seat the implant.
+ * @param scan - Segmented jaw.
+ * @param tooth - FDI tooth.
+ * @param seat - Current adjusted implant seat.
+ * @returns Exit point in normalized tooth millimetres, or null.
+ */
+export function useScanImplantExit(scan: JawScan, tooth: number, seat: AnatomicalImplantSeat | null): Point3 | null {
+  const [result, setResult] = useState<{ scan: JawScan; tooth: number; crown: BufferGeometry } | null>(null);
+  useEffect(() => {
+    let active = true;
+    void loadFilledCrown(scan, tooth).then((crown) => {
+      if (active && crown !== null) { setResult({ scan, tooth, crown }); }
+      return null;
+    }).catch(() => { if (active) { setResult(null); } });
+    return () => { active = false; };
+  }, [scan, tooth]);
+  return useMemo(() => result === null || result.scan !== scan || result.tooth !== tooth || seat === null ? null : implantAxisExit(result.crown, seat), [result, scan, tooth, seat]);
 }
 
 /**

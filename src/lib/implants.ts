@@ -18,10 +18,11 @@ export type ImplantType = {
 
 export type ImplantMaterial = { id: string; label: string; color: string; metal: boolean; onePieceOnly: boolean };
 
-export type PlacedImplant = { type: string; material: string; crown: boolean };
+export type ImplantAdjustment = { xMm: number; yMm: number; zMm: number; tiltXDeg: number; tiltYDeg: number };
+export type PlacedImplant = { type: string; material: string; crown: boolean; adjustment?: ImplantAdjustment; channelDiameterMm?: number | null };
 
 const all = [1, 2, 3, 4, 5, 6, 7, 8];
-const both = ["upper", "lower"] as const;
+const both: ReadonlyArray<"upper" | "lower"> = ["upper", "lower"];
 
 export const implantTypes: ReadonlyArray<ImplantType> = [
   { id: "conico", label: "Cônico · rosca", form: "conico", diameter: 4.1, length: 11.5, tilt: 0, jaws: both, positions: all, note: "Estabilidade primária · alvéolo pós-extração" },

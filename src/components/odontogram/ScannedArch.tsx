@@ -27,7 +27,7 @@ import { examFileUrl, listExams } from "@/lib/exams.functions";
 import { scanPair, validBinaryStl } from "@/lib/exam-catalog";
 import { StudioLights, Finish } from "./scene-parts";
 import { archCameraDistance } from "@/lib/viewer-navigation";
-import { preparedTooth, useScanImplantSeat, useScanVeneer } from "./filled-tooth";
+import { preparedTooth, useScanImplantExit, useScanImplantSeat, useScanVeneer } from "./filled-tooth";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
 type Props = { marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef };
@@ -163,14 +163,18 @@ function OriginalImplantCrown({ geometry, seg, tooth, color, open, onPick }: { g
 }
 
 // An open STL has no complete enamel CEJ: use the reconstructed tooth's reviewed cervical frame.
-function ScanSeatedImplant({ scan, body, implant }: { scan: JawScan; body: ToothBody; implant: PlacedImplant }): ReactNode {
+function ScanSeatedImplant({ scan, body, implant, crownOpen }: { scan: JawScan; body: ToothBody; implant: PlacedImplant; crownOpen: boolean }): ReactNode {
   const { tooth, frame } = body.solid;
-  const seat = useScanImplantSeat(scan, tooth);
+  const seat = useScanImplantSeat(scan, tooth, implant.adjustment);
+  const exit = useScanImplantExit(scan, tooth, crownOpen && implant.crown ? seat : null);
   const prepared = preparedTooth(scan, tooth, frame);
   if (seat === null || prepared === null) { return null; }
   const turn = new Quaternion().setFromUnitVectors(UP, new Vector3(...seat.axis));
   const emergence = implant.crown ? { heightMm: PLATFORM_BELOW_CEJ_MM, radiusMm: seat.emergenceRadiusMm, radiiMm: seat.emergenceRadiiMm } : null;
-  return <group matrixAutoUpdate={false} matrix={veneerArchMatrix(body.matrix, prepared.crown.baseZ)}><group name={`scan-implant-seat-${String(tooth)}`} position={seat.platform} quaternion={turn}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={emergence} /></group></group>;
+  return <group matrixAutoUpdate={false} matrix={veneerArchMatrix(body.matrix, prepared.crown.baseZ)}>
+    {crownOpen && implant.crown && exit !== null ? <mesh name="scan-implant-access-exit" position={exit}><sphereGeometry args={[0.22, 16, 12]} /><meshBasicMaterial color="#20b6b0" /></mesh> : null}
+    <group name={`scan-implant-seat-${String(tooth)}`} position={seat.platform} quaternion={turn}><Implant3D implant={implant} tooth={tooth} side={implantSide(tooth)} emergence={emergence} {...(crownOpen && implant.crown ? { guideHeightMm: prepared.crown.height + PLATFORM_BELOW_CEJ_MM } : {})} /></group>
+  </group>;
 }
 
 function VeneerShell({ scan, tooth, profile, color, onPick }: { scan: JawScan; tooth: number; profile: VeneerProfileId; color: string; onPick: ((tooth: number) => void) | undefined }): ReactNode {
@@ -221,7 +225,7 @@ function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry | null;
       if (implant === undefined || body === undefined) { return null; }
       return <group key={site.tooth}>
         {implant.crown ? <OriginalImplantCrown geometry={geometry} seg={seg} tooth={site.tooth} color={sim?.toothColor ?? props.surface} open={props.crownOpen ?? false} onPick={props.onPickTooth} /> : null}
-        <ScanSeatedImplant scan={scan} body={body} implant={implant} />
+        <ScanSeatedImplant scan={scan} body={body} implant={implant} crownOpen={props.crownOpen ?? false} />
       </group>;
     })}
   </>;

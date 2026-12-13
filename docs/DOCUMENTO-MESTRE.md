@@ -79,7 +79,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 | Raiz do atlas encaixada na coroa | `src/components/odontogram/AtlasRoot.tsx`, `anatomy-assets.ts` |
 | Pintura por IA (7 fotos) | `ArchPaint.tsx`, `src/lib/clinical-views.ts`, `src/lib/scan-simulation*.ts`, `src/lib/arch-view-store.ts`. As fotos prontas ficam no armazenamento privado do exame (pasta `clinical-exams`, uma subpasta por combinação de gengiva, cor e dentes faltando) e são lidas por `loadPaintedViews`; o navegador guarda uma cópia rápida. |
 | Dente isolado (vistas) | `src/lib/scan-crown.ts` copia a coroa original do STL, sem reconstrução procedural; `src/lib/tooth-render.ts`, `src/lib/tooth-render.functions.ts` fazem o acabamento das 10 vistas. Raiz e canais vêm do atlas anatômico. |
-| Implantes | `src/lib/implants.ts`, `src/lib/implant-placement.ts`, `Implant3D.tsx`; a coroa original não é substituída nem deformada, a conexão termina dentro da coroa e a transparência é limitada à arcada implantada |
+| Implantes | `src/lib/implants.ts`, `src/lib/implant-placement.ts`, `src/lib/implant-fit.ts`, `Implant3D.tsx`; a coroa original não é substituída nem deformada, a conexão termina dentro da coroa e a transparência é limitada à arcada implantada. Eixo, ajustes e saída compartilhados entre os painéis; exportação local em `ImplantCrownExport.tsx`, `implant-crown-frame.ts` e `implant-crown-boolean.ts` |
 | Marcação manual | `ToothMarking.tsx`, `src/lib/scan-marking.ts` |
 | Periograma | `src/components/PeriodontalMeasures.tsx`, `src/lib/periodontal-measures.ts` |
 | Consulta e CPF | `src/components/ClinicalConsultation.tsx`, `src/lib/cpf.ts` |
@@ -105,6 +105,8 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - `paxmind/ETAPAS-2-3-FECHAMENTO.md` · fechamento técnico de giro, cervical/palatina, implante/colar elíptico e lente única
 - `paxmind/PAXMIND-ETAPAS-2-3-CODIGO-COMPLETO.md` · 20 arquivos completos de fontes e testes; giro incluído como referência inalterada, sem ZIP
 - `paxmind/PAXMIND-CODIGO-COMPLETO-5-ARQUIVOS.md` · código integral atual de implant-placement, Implant3D, tooth-fill, AtlasCrownFill e RealToothViewer, em um único Markdown sem ZIP
+- `paxmind/IMPLANTE-EIXO-VISTAS-INTEGRACAO.md` · integração, verificação e limites do eixo protético, vistas sincronizadas e exportação booleana
+- `paxmind/PAXMIND-IMPLANTE-EIXO-VISTAS-ORIGEM.md` · documento integral recebido, com os 21 arquivos de origem e o contrato de API proposto para o Replit; os refinamentos posteriores estão descritos no relatório de integração
 
 ## 6. Decisões do Caio (valem para tudo)
 
@@ -115,6 +117,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Dente isolado: 10 vistas (8 ao redor a cada 45°, topo da coroa, ponta da raiz).
 - Implante: um só grupo. Com o modo ligado, dois cliques põem e dois cliques tiram. Sem "Tudo implante" nem "Recolocar todos".
 - Coroa do implante: fechada ou vazada; contorno anatômico curvo e perfil de emergência na gengiva, sem corte reto. Gengiva opaca, salvo quando Raízes é acionado.
+- Vistas rápidas e ficha compartilham seis faces e a orientação do dente. Ajustes do implante são compartilhados em 0,1 mm/1°. Exportar coroa sobre implante exige coroa e encaixe STL fechados, diâmetro e rotação; o cálculo fica no navegador, sem persistência nesta etapa.
 - Arcada básica: versão atual Dental Scope/BodyParts3D, dentes lisos e nervos âmbar de referência em Estruturas; nervos não são medidos do paciente. Créditos em `docs/anatomy-credits.md`.
 - Moldura no painel ativo.
 - Achados e anotações por dente e por data, com comparação entre avaliações.
@@ -136,6 +139,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 ## 7. O que está pronto e o que falta
 
 ### Pronto (neste repositório)
+- Eixo protético estimado na coroa preenchida, seis vistas sincronizadas, ajustes compartilhados de 0,1 mm/1°, guia/ponto de saída e exportação booleana local da coroa sobre implante; 217 testes, análise estrita, compilação e navegador aprovados. O download de ensaio usou sólidos sintéticos fechados e gerou 656 triângulos; não houve ensaio de impressão nem validação clínica de precisão.
 - Etapas 2 e 3 no escopo técnico solicitado: cervical/palatina protegidas, rosca óssea e colar elíptico da coroa preenchida, lente única e retorno de baseZ à arcada; 201 testes, lint, compilação e navegador aprovados. Selamento cervical festonado perfeito não foi concluído.
 - Todas as telas da seção 2, funcionando no computador e no celular.
 - Odontograma 3D com arcadas, seleção, implantes e achados por data (na página).
@@ -158,6 +162,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 - Tabela de preços ligada ao financeiro do PaxMed.
 - Envio do plano ao paciente.
 - Pipeline de IA 3D (ver `paxmed-replit-ia-3d.md`).
+- Persistência de casos, envios retomáveis, versões de lentes, séries DICOM e registros de alinhamento; contrato proposto no anexo de `paxmind/PAXMIND-IMPLANTE-EIXO-VISTAS-ORIGEM.md`, ainda não implementado nem conectado.
 
 ### Falta (ainda em construção aqui)
 - Pontes direto na arcada real; comparação antes e depois sincronizada.
@@ -167,6 +172,7 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 | Data | Mudança |
 |---|---|
+| 2026-12-13 | Integral da proposta de eixo/vistas/exportação sobre `7f8edd7`: 21 arquivos e `manifold-3d@4.0.0`; eixo estimado por faixas da coroa, seis vistas sincronizadas, ajustes de 0,1 mm/1° compartilhados, guia/saída e exportação booleana local no referencial original. Refinamentos após inspeção: formulários novos empilhados com `.pax-stack` e erro compreensível para malha aberta. 216 testes na suíte + atlas 11 executado separadamente = 217 aprovados; lint sem erros e compilação OK. Navegador validou vistas, ajustes, guia/saída no exame privado 11, download de coroa sintética fechada com 656 triângulos e 390/768 sem transbordamento. Não se declara precisão clínica de 0,1 mm, registro de scanbody, biblioteca de componente, impressão ou coroa clínica exportada. Nenhum backend/storage novo; contrato Replit preservado como proposta. Detalhes em `docs/paxmind/IMPLANTE-EIXO-VISTAS-INTEGRACAO.md`. |
 | 2026-12-13 | Fechamento técnico das Etapas 2 e 3 autorizado: giro mantido em 1,25°/pixel; cervical e face palatina protegidas na difusão/relaxamento; rosca inclinada limitada ao lado ósseo, colar com largura e profundidade independentes; lente única da coroa preenchida e retorno de baseZ à arcada. 201 testes aprovados em 37 arquivos; análise estrita sem erros. Colar refinado pelo centro/semieixos da própria coroa preenchida e imagens renderizadas vinculadas ao plano/scan atual. Navegador aprovado no exame existente: frente/lateral do 11, rosca óssea e colar elíptico nas duas cenas, lente com os mesmos vértices/triângulos nos dois painéis e STL (10.724 triângulos, zero arestas irregulares), giro/reset, 390/768 sem transbordamento e sem exceções na rodada final. Capturas em 3D revisadas; compilação aprovada. A junção cervical ainda apresenta irregularidades visíveis; não se declara selamento festonado perfeito. Detalhes em `docs/paxmind/ETAPAS-2-3-FECHAMENTO.md`. |
 | 2026-12-13 | Entrega para auditoria em um único Markdown: cinco arquivos completos pedidos pelo Caio, conferidos contra as fontes atuais, sem modificar o código. Protocolo de segmentação anexado lido, mas não aplicado; precisão universal, isolamento perfeito e processamento em 3–5 segundos não foram verificados. Nenhuma nova validação clínica ou visual nesta rodada. |
 | 2026-12-11 | Criado o documento mestre: cockpit por especialidade, ferramentas comuns mantidas (prescrição, exames, atestado, laudo), nomes odontológicos do topo (Periograma, Análise do sorriso, Escaneamento intraoral, Fotografias). |

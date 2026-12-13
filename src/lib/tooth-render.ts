@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { PlacedImplant } from "@/lib/implants";
 
 /** Yaw angles (degrees) of the realistic render set: one subdivision every 90°, i.e. every 45°. */
-export const RENDER_YAWS = [0, 45, 90, 135, 180, 225, 270, 315] as const;
+export const RENDER_YAWS: ReadonlyArray<number> = [0, 45, 90, 135, 180, 225, 270, 315];
 
 /** One render of the isolated tooth: 8 around it, then crown top and root tip. */
 export type ToothView = { yaw: number; pitch: number; label: string };
@@ -29,7 +29,7 @@ export const PEARL = "#f6f3ee";
  * @returns Stable key for exactly this presentation state.
  */
 export function toothViewPlanKey(tooth: number, canal: boolean, crownOpen: boolean, implant: PlacedImplant | null = null, veneer: string | null = null): string {
-  return JSON.stringify([tooth, canal, crownOpen, implant?.type ?? null, implant?.material ?? null, implant?.crown ?? null, veneer ?? null]);
+  return JSON.stringify([tooth, canal, crownOpen, implant?.type ?? null, implant?.material ?? null, implant?.crown ?? null, implant?.adjustment ?? null, implant?.channelDiameterMm ?? null, veneer ?? null]);
 }
 
 /**
