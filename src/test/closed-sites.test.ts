@@ -171,29 +171,30 @@ function oneTooth(id: number): JawScan {
 }
 
 describe("origem e orientação da proposta de implante", (): void => {
-  it("prioriza o oposto íntegro, preserva o próprio na dúvida e descarta larguras de etiquetas ambíguas", async (): Promise<void> => {
+  it("prioriza a coroa do próprio paciente, mesmo com desgaste, e só depois o oposto ou o atlas", async (): Promise<void> => {
     const scan = oneTooth(11);
     const opposite = oneTooth(21);
     const donorBody = opposite.bodies.get(21);
     const donorSite = opposite.seg.sites[0];
-    const ownSite = scan.seg.sites[0];
-    if (donorBody === undefined || donorSite === undefined || ownSite === undefined) {
+    if (donorBody === undefined || donorSite === undefined) {
       throw new Error("Amostra inválida.");
     }
     scan.bodies.set(21, donorBody);
     scan.seg.sites.push({ ...donorSite, position: [0, 0, 0] });
-    ownSite.width = 6.75;
     const loads = {
       filled: (_: JawScan, id: number): Promise<BufferGeometry> =>
         Promise.resolve(indexedGeometry(id)),
       atlas: (id: number): Promise<BufferGeometry> => Promise.resolve(indexedGeometry(id)),
     };
+    expect((await chooseAnatomy(scan, 11, loads))?.source).toBe("own");
+    const worn = { signals: ["depressão"], markers: [], margin: [], reviewLabel: false };
+    scan.inspections = new Map([[11, worn]]);
+    expect((await chooseAnatomy(scan, 11, loads))?.source).toBe("own");
+    const uncertain = { signals: [], markers: [], margin: [], reviewLabel: true };
+    scan.inspections = new Map([[11, uncertain]]);
     const mirrored = await chooseAnatomy(scan, 11, loads);
     expect(mirrored?.source).toBe("mirror");
     expect(mirrored?.sourceTooth).toBe(21);
-    const uncertain = { signals: [], markers: [], margin: [], reviewLabel: true };
-    scan.inspections = new Map([[21, uncertain]]);
-    expect((await chooseAnatomy(scan, 11, loads))?.source).toBe("own");
     scan.inspections = new Map([
       [21, uncertain],
       [11, uncertain],

@@ -90,6 +90,14 @@ function reference(tooth: number): Promise<BufferGeometry | null> {
 // Triage geometry only. A segmented crown with suspect dimensions, little
 // support or a flagged surface is not a reliable model for the opposite tooth.
 export function usableCrown(scan: JawScan, tooth: number): boolean {
+  return (
+    (scan.inspections?.get(tooth)?.signals.length ?? 0) === 0 && presentCrown(scan, tooth)
+  );
+}
+
+// The patient's own crown stays usable with surface wear or a local
+// depression: only a missing, mislabelled or implausibly sized tooth is rejected.
+export function presentCrown(scan: JawScan, tooth: number): boolean {
   const site = scan.seg.sites.find((entry): boolean => entry.tooth === tooth);
   const body = scan.bodies.get(tooth);
   const { height, width } = crownSize(tooth);
@@ -98,7 +106,6 @@ export function usableCrown(scan: JawScan, tooth: number): boolean {
     body !== undefined &&
     !scan.seg.missing.includes(tooth) &&
     scan.inspections?.get(tooth)?.reviewLabel !== true &&
-    (scan.inspections?.get(tooth)?.signals.length ?? 0) === 0 &&
     site.volume >= 0.5 &&
     site.width >= width * 0.65 &&
     site.width <= width * 1.35 &&
@@ -246,6 +253,15 @@ export async function chooseAnatomy(
   if (limit === null) {
     return null;
   }
+  // The patient's own crown comes first; mirror or atlas only fill a gap.
+  // A loaded scan crown is already in the normalized frame restored by the
+  // arch matrix. Applying the fixture rotation here would tilt it twice.
+  if (scan !== undefined && presentCrown(scan, tooth)) {
+    const own = await load.filled(scan, tooth).catch((): null => null);
+    if (own !== null) {
+      return { geometry: own, source: "own", sourceTooth: tooth };
+    }
+  }
   const opposite = tooth + (Math.floor(tooth / 10) % 2 === 1 ? 10 : -10);
   if (scan !== undefined && usableCrown(scan, opposite)) {
     const source = await load.filled(scan, opposite).catch((): null => null);
@@ -273,14 +289,6 @@ export async function chooseAnatomy(
           return { geometry, source: "mirror", sourceTooth: opposite };
         }
       }
-    }
-  }
-  // A loaded scan crown is already in the normalized frame restored by the
-  // arch matrix. Applying the fixture rotation here would tilt it twice.
-  if (scan !== undefined && usableCrown(scan, tooth)) {
-    const own = await load.filled(scan, tooth).catch((): null => null);
-    if (own !== null) {
-      return { geometry: own, source: "own", sourceTooth: tooth };
     }
   }
   const catalog = await load.atlas(tooth);
