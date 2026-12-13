@@ -38,7 +38,7 @@ import type { ScanMaskCaptureRef } from "@/lib/scan-capture";
 type IndexedFinding = { f: Finding; index: number; };
 type ImplantsByTooth = Record<number, PlacedImplant>;
 type FindingsByVisit = Record<string, Array<Finding>>;
-const DOUBLE_CLICK_MS = 450;
+const DOUBLE_CLICK_MS = 700;
 function visitSummary(list: Array<Finding>, id: number): string {
   const labels = list.flatMap((f): Array<string> => (f.tooth === id ? [findingKinds.find((k): boolean => k.id === f.kind)?.label ?? ""] : []));
   return labels.length === 0 ? "sem achados" : labels.join(", ");
