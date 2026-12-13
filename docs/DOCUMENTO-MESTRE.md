@@ -286,3 +286,5 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 - 13/12/2026: cor por tecido do escaneamento real deixou de pintar faixas marrons no meio da coroa (tom cervical medido a partir da borda do próprio dente); recorte automático gengiva/dente medido com coroas 11/21 de 6,2 mm (abaixo do esperado) e ainda pendente.
 
 - 13/12/2026 · Projeção IA → 3D e créditos. Cada vista pintada salva a câmera (MVP por arcada) em `paint3d/`; `src/lib/tissue-projection.ts` classifica cada pixel pintado (gengiva, esmalte, cervical) e vota no triângulo do STL visto pela mesma câmera (render de IDs de face em `ScanCanvas.tsx`); a maioria vira marcação de tecido e recompila a arcada. Créditos: tabela privada `exam_credit_ledger`, 10 créditos fixos por exame (`src/lib/exam-credits.ts`), saldo exibido na arcada. Pendente: puxador da margem com o mouse.
+
+- 13/12/2026 · Entrega para auditoria externa: código completo empacotado em ZIP a partir do commit `090e50e`, sem `.env`, sem credenciais e sem dados de exame. O repositório permanece em `main` com a árvore de trabalho limpa; a sincronização com o GitHub é feita pela plataforma ao encerrar a resposta.
