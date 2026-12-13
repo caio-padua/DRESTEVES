@@ -29,10 +29,10 @@ O caso abriu direto na malha, com 31 dentes identificados. Não se criou outro e
 1. O resultado automático foi capturado em frontal e lateral. O marrom anterior não apareceu, mas o rosa ainda atravessou parte dos incisivos 11 e 21.
 2. A gengiva translúcida revelou os dentes opacos e completos; a classificação da superfície, e não a opacidade dental, era o defeito restante.
 3. Em Marcar dentes, foram revisadas as superfícies vestibulares do 11 e do 21. O JSON exportou 3.966 índices para o 11 e 4.222 para o 21, todos referentes ao STL de origem.
-4. Ao voltar ao odontograma na mesma sessão, as marcas foram aplicadas ao mesmo conteúdo. As capturas frontal e lateral mostram a frente dos incisivos sem o rosa automático. Sob translucidez, permanecem opacos.
+4. Ao voltar ao odontograma na mesma sessão, as marcas foram aplicadas ao mesmo conteúdo. As capturas frontal e lateral mostram a frente dos incisivos sem o rosa automático. Sob translucidez, permanecem opacos. A ampliação também mostrou pequenas pontas claras acima da margem após a passagem média; uma tentativa com pincel fino marcou uma faixa maior e foi descartada. Esses trechos continuam pendentes de refinamento clínico.
 5. Um ponto foi marcado como Cervical exposta · 11. O marrom apareceu somente nesse ponto.
 
-**Limite:** o recorte automático deste STL particular ainda exige revisão manual nos incisivos. Isso não prova correção universal da margem em outros exames. Recarregar a aplicação encerra as marcas em memória; o JSON baixado conserva os índices para auditoria, sem alterar o arquivo original.
+**Limite:** o recorte automático deste STL particular ainda exige revisão manual nos incisivos, e o retoque de bancada não é um contorno final aprovado. Isso não prova correção universal da margem em outros exames. Recarregar a aplicação encerra as marcas em memória; o JSON baixado conserva os índices para auditoria, sem alterar o arquivo original.
 
 ### Fotos
 
