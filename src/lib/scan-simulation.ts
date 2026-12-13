@@ -1,3 +1,4 @@
+import { applyReviewedFaces } from "./tissue-review";
 import { GINGIVA, UNMARKED } from "@/lib/scan-marking";
 import { identifyTeeth } from "@/lib/arch-teeth";
 import type { ArchAudit, ArchSite, StageReport } from "@/lib/arch-teeth";
@@ -205,16 +206,21 @@ export function segmentArch(centroids: Float32Array, normals: ArrayLike<number>,
       const score = smoothLine(derivative, 2);
       const start = Math.max(1, Math.floor(low * HEIGHT_LEVELS));
       const end = Math.min(HEIGHT_LEVELS - 2, Math.ceil(high * HEIGHT_LEVELS));
+      let supportedLevels = 0;
+      let maxSlope = 0;
       let best = start;
       let bestScore = Number.NEGATIVE_INFINITY;
       for (let level = start; level <= end; level++) {
         const value = side === 1 ? -(score[level] ?? 0) : (score[level] ?? 0);
+        if ((counts[profileIndex(side, bin, level)] ?? 0) > 0) { supportedLevels++; }
+        maxSlope = Math.max(maxSlope, Math.abs(value));
         if (value > bestScore) {
           bestScore = value;
           best = level;
         }
       }
-      rawBoundaries[side * CONTOUR_BINS + bin] = (best + 0.5) / HEIGHT_LEVELS;
+      rawBoundaries[side * CONTOUR_BINS + bin] =
+        supportedLevels >= MIN_PROFILE_FACES && maxSlope < 0.001 ? gumLine : (best + 0.5) / HEIGHT_LEVELS;
     }
   }
   const boundaries = new Float64Array(CONTOUR_BINS * 2);
@@ -380,10 +386,14 @@ export type ToothSegmentation = { labels: Uint8Array; faceTooth: Uint8Array; sit
  * @param normals - xyz normal per triangle.
  * @param jaw - Upper or lower scan.
  * @param gumLine - Manual contour adjustment.
+ * @param reviewed - Optional tissue markings in triangle order for this scan.
  * @returns Face labels, tooth sites, missing teeth and the stage reports.
  */
-export function toothSegmentation(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number): ToothSegmentation {
+export function toothSegmentation(centroids: Float32Array, normals: ArrayLike<number>, jaw: SimJaw, gumLine: number, reviewed?: Uint8Array): ToothSegmentation {
   const analysis = segmentArch(centroids, normals, jaw, gumLine);
-  const teeth = identifyTeeth(centroids, analysis.labels, jaw, analysis.center);
+  if (reviewed !== undefined) {
+    applyReviewedFaces(analysis.labels, new Uint8Array(reviewed.length), reviewed, jaw);
+  }
+  const teeth = identifyTeeth(centroids, analysis.labels, jaw, analysis.center, reviewed);
   return { labels: teeth.labels, faceTooth: teeth.faceTooth, sites: teeth.sites, missing: teeth.missing, stages: teeth.stages, audit: teeth.audit };
 }

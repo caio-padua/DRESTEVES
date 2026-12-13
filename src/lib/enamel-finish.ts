@@ -98,7 +98,7 @@ export function heightAboveOwnCervix(
   return out;
 }
 
-// A missing margin only supports a gentle cervical tint. This is a display
+// An unconfirmed surface keeps its enamel shade. This is a display
 // material, independent of tooth classification and the fabrication geometry.
 export function enamelColor(
   output: Color,
@@ -111,13 +111,13 @@ export function enamelColor(
 ): Color {
   const incisal = 1 - smoothstep(0, INCISAL_DEPTH_MM, edgeDistance);
   const weight = cervicalWeight(marginDistance, height, roughness);
-  const band = supported ? weight : 0.2 * weight;
+  const band = supported ? weight : 0;
   return output.copy(shade).lerp(cervical, band).lerp(opal, incisal);
 }
 
 // Reconstruct the display UVs from the transferred vertex colours and axial
 // positions. Atlas worker buffers and saved STL coordinates remain untouched.
-export function enamelCoordinates(geometry: BufferGeometry, sign: number): void {
+export function enamelCoordinates(geometry: BufferGeometry, sign: number, confirmedFaces?: Uint8Array): void {
   const positions = geometry.getAttribute("position");
   const colors = geometry.getAttribute("color");
   if (positions === undefined || colors === undefined || positions.count === 0) {
@@ -133,7 +133,7 @@ export function enamelCoordinates(geometry: BufferGeometry, sign: number): void 
     const z = positions.getZ(i) * sign;
     const incisal = 1 - smoothstep(0, INCISAL_DEPTH_MM, tip - z);
     const warmth = 1 - colors.getZ(i) / Math.max(0.001, colors.getX(i));
-    const striae = smoothstep(0.53, 0.8, warmth);
+    const striae = confirmedFaces === undefined ? smoothstep(0.53, 0.8, warmth) : (confirmedFaces[Math.floor(i / 3)] ?? 0);
     uv.setXY(i, 0.5 + (incisal - striae) / 3, z / STRIA_PITCH_MM);
   }
   uv.needsUpdate = true;

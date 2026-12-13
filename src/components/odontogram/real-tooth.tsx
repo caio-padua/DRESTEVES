@@ -11,7 +11,7 @@ import type { SolidMesh, ToothSolid } from "@/lib/tooth-reconstruction";
 export type ToothBody = { solid: ToothSolid; full: BufferGeometry; crown: BufferGeometry; pulp: BufferGeometry; matrix: Matrix4 };
 
 /** Segmented real scan of one jaw, shared with the side viewer. */
-export type JawScan = { inspections?: ReadonlyMap<number, Inspection>; planningSites?: ReadonlyArray<RehabSite>; seats?: ReadonlyMap<number, CompiledSeat>; surfaces?: ReadonlyMap<number, Float32Array>; jaw: SimJaw; geometry: BufferGeometry; seg: ToothSegmentation; bodies: Map<number, ToothBody> };
+export type JawScan = { reviewed?: boolean; inspections?: ReadonlyMap<number, Inspection>; planningSites?: ReadonlyArray<RehabSite>; seats?: ReadonlyMap<number, CompiledSeat>; surfaces?: ReadonlyMap<number, Float32Array>; jaw: SimJaw; geometry: BufferGeometry; seg: ToothSegmentation; bodies: Map<number, ToothBody> };
 
 function toGeometry(mesh: SolidMesh): BufferGeometry {
   const g = new BufferGeometry();

@@ -6,19 +6,16 @@ import type { ThreeEvent } from "@react-three/fiber";
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Vector3 } from "three";
 import type { Group, Mesh } from "three";
 import type { ScanPart } from "@/lib/arch-compiler";
-import type { ArchSite } from "@/lib/arch-teeth";
-import { crownSize } from "@/lib/implants";
-import { enamelColor, enamelCoordinates, heightAboveOwnCervix, pearlMaterial, toothTip } from "@/lib/enamel-finish";
+import { CERVICAL_TONE, enamelColor, enamelCoordinates, pearlMaterial, toothTip } from "@/lib/enamel-finish";
 import { hierarchyVisible } from "@/lib/scan-capture";
 import type { ScanMaskCaptureRef } from "@/lib/scan-capture";
 import { GINGIVA } from "@/lib/scan-marking";
 import type { SimJaw } from "@/lib/scan-simulation";
 
 type Props = {
-  margin?: ReadonlyArray<[number, number, number]> | undefined;
+  reviewed?: Uint8Array | undefined;
   part: ScanPart;
   jaw: SimJaw;
-  site: ArchSite | undefined;
   color: string;
   natural: boolean;
   visible: boolean;
@@ -33,9 +30,9 @@ type Props = {
 
 // One pickable STL region; edits to visibility or opacity keep its GPU geometry intact.
 export function ScanLayer({
+  reviewed,
   part,
   jaw,
-  site,
   color,
   natural,
   visible,
@@ -56,6 +53,7 @@ export function ScanLayer({
     g.setAttribute("position", new BufferAttribute(part.positions, 3));
     g.setAttribute("normal", new BufferAttribute(part.normals, 3));
     g.computeBoundingSphere();
+    g.computeBoundingBox();
     return g;
   }, [part]);
   useEffect(
@@ -66,13 +64,13 @@ export function ScanLayer({
   );
   const attribute = useMemo(
     (): BufferAttribute | null =>
-      tooth && site !== undefined
+      tooth
         ? new BufferAttribute(new Float32Array(part.positions.length), 3)
         : null,
-    [part, tooth, site],
+    [part, tooth],
   );
   useLayoutEffect((): void => {
-    if (!natural || site === undefined || attribute === null) {
+    if (!natural || attribute === null) {
       return;
     }
     const shade = new Color(color);
@@ -80,20 +78,22 @@ export function ScanLayer({
     const sign = jaw === "upper" ? -1 : 1;
     const peak = toothTip(part.positions, sign);
     const colors = attribute.array;
-    const height = crownSize(site.tooth).height;
-    const above = heightAboveOwnCervix(part.positions, sign, [site.position[0], site.position[1]], site.theta);
+    const confirmedFaces = Uint8Array.from(part.faces, (face): number => Number(reviewed?.[face] === 100 + part.label));
     for (let i = 0; i < colors.length; i += 3) {
+      const confirmed = confirmedFaces[Math.floor(i / 9)] === 1;
       const z = part.positions[i + 2] ?? 0;
-      enamelColor(mix, shade, peak - sign * z, above[i / 3] ?? height, height, 0.08, false).toArray(
-        colors,
-        i,
-      );
+      if (confirmed) {
+        mix.set(CERVICAL_TONE);
+      } else {
+        enamelColor(mix, shade, peak - sign * z, 0, 0, 0, false);
+      }
+      mix.toArray(colors, i);
     }
     attribute.needsUpdate = true;
     geometry.setAttribute("color", attribute);
-    enamelCoordinates(geometry, sign);
+    enamelCoordinates(geometry, sign, confirmedFaces);
     invalidate();
-  }, [part, geometry, attribute, site, natural, color, jaw, invalidate]);
+  }, [part, geometry, attribute, natural, color, jaw, invalidate, reviewed]);
   useEffect((): void => {
     if (part.label !== GINGIVA) {
       return;
@@ -118,6 +118,7 @@ export function ScanLayer({
     }
     const key = jaw + "-" + String(part.label);
     const source = {
+      mesh,
       geometry,
       matrixWorld: mesh.matrixWorld,
       updateWorldMatrix: mesh.updateWorldMatrix.bind(mesh),
@@ -154,7 +155,7 @@ export function ScanLayer({
     target.current.visible = true;
     invalidate();
   };
-  const colored = natural && tooth && site !== undefined;
+  const colored = natural && tooth;
   return (
     <group visible={visible}>
       <mesh

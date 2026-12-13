@@ -7,9 +7,11 @@ const color = z.string().regex(/^#[0-9a-f]{6}$/iu);
 export const SCAN_LABEL_MAX = 80;
 const label = z.string().min(1).max(SCAN_LABEL_MAX);
 
+type PaintField = "token" | "photo" | "segmentation" | "gumColor" | "toothColor" | "gumName" | "toothName" | "view" | "missing" | "viewId";
+
 export const scanSimulationForm = z
   .instanceof(FormData)
-  .transform((form) => ({
+  .transform((form): Record<PaintField, FormDataEntryValue | null> => ({
     token: form.get("token"),
     photo: form.get("photo"),
     segmentation: form.get("segmentation"),
@@ -22,8 +24,8 @@ export const scanSimulationForm = z
     viewId: form.get("viewId") ?? "",
   }))
   .pipe(accessSchema.extend({
-    photo: z.instanceof(File).refine((file) => simulationTypes.includes(file.type)).refine((file) => file.size > 0 && file.size <= simulationMaxBytes),
-    segmentation: z.instanceof(File).refine((file) => file.type === "image/png").refine((file) => file.size > 0 && file.size <= simulationMaxBytes),
+    photo: z.instanceof(File).refine((file): boolean => simulationTypes.includes(file.type)).refine((file): boolean => file.size > 0 && file.size <= simulationMaxBytes),
+    segmentation: z.instanceof(File).refine((file): boolean => file.type === "image/png").refine((file): boolean => file.size > 0 && file.size <= simulationMaxBytes),
     gumColor: color,
     toothColor: color,
     gumName: label,
@@ -66,5 +68,5 @@ export function scanSimulationPrompt(input: PaintInput): string {
   const missing = input.missing === ""
     ? "Do not remove or add any tooth."
     : `Teeth FDI ${input.missing} are absent in this render: show each gap as a smooth, fully healed edentulous ridge covered by continuous gingiva, with no holes, broken edges or rough scan artifacts. Do not add any other tooth.`;
-  return `Turn this exact 3D intraoral scan render (${input.view} view) into a high-end, photorealistic clinical dental photograph, like a professional intraoral photo taken with a macro lens and ring flash. The second input image is the mandatory per-tooth segmentation map captured from the same STL and camera: each FDI tooth has one distinct flat colour and gingiva is grey. Treat every coloured region as that tooth's complete crown boundary, including its gingival margin and mesial/distal contacts; colour only inside those boundaries and never merge neighbouring teeth or paint gingiva as tooth. Keep exactly the same camera angle, framing, scale, tooth count, tooth positions and every tooth outline: this is a recolouring of the given geometry, not a new drawing. Do not zoom, crop, recentre or redraw any tooth; never invent, enlarge, reshape or duplicate teeth, and teeth hidden behind others stay hidden. Areas of the scan without teeth (flat cut edges of the scan base, palate, vestibule) become gingiva only, never teeth. Any plain dark area around the scan, including side bands, stays plain background. Gingiva: ${input.gumName} tone (${input.gumColor}), healthy, moist, stippled, following the natural scalloped cervical contour around each tooth with interdental papillae, never a straight stripe. Teeth: Vita shade ${input.toothName} (${input.toothColor}), natural enamel with incisal translucency, subtle surface texture, perikymata, specular highlights, smooth closed surfaces and clean margins with no holes, pits or scan noise. ${missing} Plain dark navy background. No roots, bone, labels, text or watermarks.`;
+  return `Turn this exact 3D intraoral scan render (${input.view} view) into a high-end, photorealistic clinical dental photograph, like a professional intraoral photo taken with a macro lens and ring flash. The second input image is the mandatory per-tooth segmentation map captured from the same STL and camera: each FDI tooth has one distinct flat colour and gingiva is grey. Treat every coloured region as that tooth's complete crown boundary, including its gingival margin and mesial/distal contacts; colour only inside those boundaries and never merge neighbouring teeth or paint gingiva as tooth. Keep exactly the same camera angle, framing, scale, tooth count, tooth positions and every tooth outline: this is a recolouring of the given geometry, not a new drawing. Do not zoom, crop, recentre or redraw any tooth; never invent, enlarge, reshape or duplicate teeth, and teeth hidden behind others stay hidden. Areas of the scan without teeth (flat cut edges of the scan base, palate, vestibule) become gingiva only, never teeth. Any plain dark area around the scan, including side bands, stays plain background. Gingiva: ${input.gumName} tone (${input.gumColor}), healthy, moist, stippled, following the natural scalloped cervical contour around each tooth with interdental papillae, never a straight stripe. Teeth: Vita shade ${input.toothName} (${input.toothColor}), natural enamel with incisal translucency, subtle surface texture, perikymata, specular highlights, smooth closed surfaces and clean margins with no holes, pits or scan noise. ${missing} Plain dark navy background. Recolour enamel and gingiva only. Do not introduce implants, posts, screws, metallic cylinders or prosthetic hardware. No roots, bone, labels, text or watermarks.`;
 }

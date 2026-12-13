@@ -16,6 +16,7 @@ export function useArchCompilation(
   geometry: BufferGeometry | null,
   jaw: SimJaw,
   gumLine: number,
+  reviewed?: Uint8Array,
 ): ArchCompilation | null {
   const begin = useProcessing();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
@@ -52,6 +53,7 @@ export function useArchCompilation(
     const positions = Float32Array.from(geometry.getAttribute("position").array);
     const normals = Float32Array.from(geometry.getAttribute("normal").array);
     const job: ScanJob = { positions, normals, jaw, gumLine };
+    if (reviewed !== undefined) { job.reviewed = reviewed; }
     worker.postMessage(job, [positions.buffer, normals.buffer]);
     return (): void => {
       report();
@@ -59,7 +61,7 @@ export function useArchCompilation(
       worker.removeEventListener("error", fail);
       worker.terminate();
     };
-  }, [geometry, jaw, gumLine, begin]);
+  }, [geometry, jaw, gumLine, begin, reviewed]);
   if (
     loaded === null ||
     loaded.geometry !== geometry ||

@@ -18,6 +18,7 @@ export type ScanJob = {
   normals: Float32Array;
   jaw: SimJaw;
   gumLine: number;
+  reviewed?: Uint8Array;
 };
 export type ScanPart = {
   label: number;
@@ -33,6 +34,7 @@ export type RehabSite = {
 };
 export type CompiledSeat = { seat: AnatomicalImplantSeat; baseZ: number };
 export type ArchCompilation = {
+  reviewed?: boolean;
   inspections: Map<number, Inspection>;
   discarded: number;
   seats: Map<number, CompiledSeat>;
@@ -173,6 +175,7 @@ export function compileScan(
   if (input.positions.length % 9 !== 0 || input.normals.length !== input.positions.length) {
     throw new RangeError("Triângulos incompatíveis.");
   }
+  if (input.reviewed !== undefined && input.reviewed.length * 9 !== input.positions.length) { throw new RangeError("Marcação incompatível."); }
   const kept = cleanFaceIndices(input.positions);
   const count = input.positions.length / 9;
   const discarded = count - kept.length;
@@ -194,7 +197,11 @@ export function compileScan(
     normals.set(job.normals.subarray(i * 3, i * 3 + 3), i);
   }
   advance?.(2);
-  const seg = toothSegmentation(centers, normals, job.jaw, job.gumLine);
+  const originalMarks = input.reviewed;
+  const reviewed = originalMarks !== undefined && originalMarks.some((m): boolean => m !== 0)
+    ? Uint8Array.from(kept, (index): number => originalMarks[index] ?? 0)
+    : undefined;
+  const seg = toothSegmentation(centers, normals, job.jaw, job.gumLine, reviewed);
   advance?.(3);
   const solids = reconstructArch(job.positions, seg.faceTooth, seg.sites, job.jaw === "upper");
   advance?.(4);
@@ -244,7 +251,7 @@ export function compileScan(
       part.faces = part.faces.map((face): number => kept[face] ?? face);
     }
   }
-  return { inspections, discarded, seg, solids, parts, seats, sites };
+  return { inspections, discarded, seg, solids, parts, seats, sites, reviewed: reviewed !== undefined };
 }
 
 // A high template score cannot approve a fragmented FDI.

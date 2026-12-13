@@ -1,3 +1,4 @@
+import { applyReviewedFaces } from "./tissue-review";
 import { contactBoundary } from "./curved-contact";
 import type { ContactObservation } from "./curved-contact";
 import { GINGIVA, jawLabels } from "@/lib/scan-marking";
@@ -333,12 +334,14 @@ function refineContacts(
  * @param labels - Gingiva or crown per triangle.
  * @param jaw - Upper or lower scan.
  * @param center - Arch centre in the occlusal plane.
+ * @param reviewed - Optional tissue markings in triangle order for this scan.
  * @returns FDI per triangle, tooth sites, missing teeth and the stage reports.
  */
-export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: ArchJaw, center: [number, number]): ArchTeeth {
+export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: ArchJaw, center: [number, number], reviewed?: Uint8Array): ArchTeeth {
   const faceTooth = new Uint8Array(labels.length);
   const line = archLine(centroids, labels, center, jaw);
   if (line === null) {
+    if (reviewed !== undefined) { applyReviewedFaces(labels, faceTooth, reviewed, jaw); }
     return { labels, faceTooth, sites: [], missing: [], stages: [{ name: "Proposta", detail: "Sem coroas suficientes" }], audit: { score: 0, approved: false, issues: ["Escaneamento sem dentes reconhecíveis"] } };
   }
   const [qa, qb] = quadrants(jaw);
@@ -468,6 +471,18 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
     sites.push(measure(tooth, retained));
     unassigned += toRemove.length;
     if (cut === null) { widthCuts += 1; } else { contactCuts += 1; }
+  }
+  if (reviewed !== undefined) {
+    applyReviewedFaces(refined, faceTooth, reviewed, jaw);
+    sites.length = 0;
+    faces.clear();
+    for (let f = 0; f < faceTooth.length; f++) {
+      const id = faceTooth[f] ?? 0;
+      if (id === 0) { continue; }
+      const group = faces.get(id);
+      if (group === undefined) { faces.set(id, [f]); } else { group.push(f); }
+    }
+    for (const [id, group] of faces) { sites.push(measure(id, group)); }
   }
   // Sítio, direção e volume devem refletir a mesma distribuição final de faces.
   const ratios = sites.map((site): number => {

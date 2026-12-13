@@ -1,5 +1,5 @@
 import { useCountedProgress } from "./processing-activity";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { loadPaintedViews, simulateScanGingiva } from "@/lib/scan-simulation.functions";
@@ -9,14 +9,14 @@ import { gumSwatches, toothSwatches } from "@/lib/scan-simulation";
 import { CLINICAL_VIEWS, paintKey } from "@/lib/clinical-views";
 import type { ClinicalView } from "@/lib/clinical-views";
 import { fitBox, PAINT_SIZE } from "@/lib/paint-frame";
-import type { ScanMaskCapture } from "@/lib/scan-capture";
+import type { ScanFrames, ScanMaskCapture } from "@/lib/scan-capture";
 
 type Payer = "Paciente" | "Clínica";
 const payers: ReadonlyArray<Payer> = ["Paciente", "Clínica"];
 type Views = Array<string | null>;
 type Swatch = { color: string; label: string };
 type Pose = { yaw: number; pitch: number; jaw: string };
-type Props = { comparing: boolean; implantMode: boolean; gumColor: string; onGumColor: (color: string) => void; token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture; onPlanVeneers: () => void };
+type Props = { photosOpen: boolean; onPhotosOpen: (open: boolean) => void; hasFixtures: boolean; inspectingTissue?: boolean; comparing: boolean; implantMode: boolean; gumColor: string; onGumColor: (color: string) => void; token: string; pose: Pose; missing: ReadonlyArray<number>; toothColor: string; onToothColor: (color: string) => void; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture; onPlanVeneers: () => void };
 type Simulate = (input: { data: FormData }) => Promise<SimulationResult>;
 
 const TOOTH_FALLBACK: Swatch = { color: "#f7f4ec", label: "BL1" };
@@ -44,19 +44,21 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-async function capturePair(mask: string | null): Promise<{ photo: Blob; segmentation: Blob } | null> {
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="arch-stage"] canvas');
-  if (canvas === null || mask === null) { return null; }
-  const photo = await frameBlob(canvas);
-  const segmentation = await frameBlob(await loadImage(mask));
+async function capturePair(frames: ScanFrames | null): Promise<{ photo: Blob; segmentation: Blob } | null> {
+  if (frames === null) { return null; }
+  const [photo, segmentation] = await Promise.all([
+    loadImage(frames.photo).then(frameBlob), loadImage(frames.segmentation).then(frameBlob),
+  ]);
   return photo === null || segmentation === null ? null : { photo, segmentation };
 }
 
-type Job = { simulate: Simulate; token: string; view: ClinicalView; gum: Swatch; tooth: Swatch; missing: string; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture };
+type Job = { allowed: () => boolean; simulate: Simulate; token: string; view: ClinicalView; gum: Swatch; tooth: Swatch; missing: string; onPose: (pose: Pose) => void; captureMask: ScanMaskCapture };
 
 async function paintView(job: Job): Promise<string> {
+  if (!job.allowed()) { throw new Error("Pintura interrompida."); }
   job.onPose({ yaw: job.view.yaw, pitch: job.view.pitch, jaw: job.view.jaw });
   await new Promise((resolve): void => { window.setTimeout(resolve, 1400); });
+  if (!job.allowed()) { throw new Error("Pintura interrompida."); }
   const pair = await capturePair(job.captureMask());
   if (pair === null) { throw new Error("Não foi possível delimitar os dentes antes da pintura."); }
   const form = new FormData();
@@ -70,6 +72,7 @@ async function paintView(job: Job): Promise<string> {
   form.set("viewId", job.view.id);
   form.set("photo", new File([pair.photo], `arcada-${job.view.id}.png`, { type: "image/png" }));
   form.set("segmentation", new File([pair.segmentation], `segmentacao-${job.view.id}.png`, { type: "image/png" }));
+  if (!job.allowed()) { throw new Error("Pintura interrompida."); }
   const result = await job.simulate({ data: form });
   if (result.image === null) { throw new Error(result.error); }
   return result.image;
@@ -85,30 +88,54 @@ export function paintedPhotoVisible(implantMode: boolean, show3d: boolean, progr
  * @returns Overlay with its controls.
  */
 export function ArchPaint(props: Props): ReactNode {
-  const { token, pose, missing, onPose, onToothColor } = props;
   const simulate = useServerFn(simulateScanGingiva);
   const loadSaved = useServerFn(loadPaintedViews);
+  return <ArchPhotoSeries {...props} simulate={simulate} loadSaved={loadSaved} />;
+}
+
+type PhotoSeriesProps = Props & { simulate: Simulate; loadSaved: (input: { data: { token: string; gumName: string; toothName: string; missing: string; viewIds: Array<string> } }) => Promise<Array<string | null> | null> };
+
+/** Renders one exam's stored series and the controls for explicit painting.
+ * @param props - Case, selected pose, colour palette and photo services.
+ * @returns The arch photograph controls.
+ */
+export function ArchPhotoSeries(props: PhotoSeriesProps): ReactNode {
+  const { token, pose, missing, onPose, onToothColor, simulate, loadSaved } = props;
   const gum = gumSwatches.find((swatch): boolean => swatch.color === props.gumColor) ?? { color: props.gumColor, label: "Rosa da arcada" };
   const tooth = toothSwatches.find((s): boolean => s.color === props.toothColor) ?? toothSwatches[0] ?? TOOTH_FALLBACK;
   const [views, setViews] = useState<Views | null>(null);
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [show3d, setShow3d] = useState(false);
+  const [hidden, setHidden] = useState<ReadonlySet<string>>((): Set<string> => new Set());
+  const running = useRef(false);
+  const active = useRef(false);
+  const blocked = props.implantMode || props.hasFixtures || props.inspectingTissue === true || props.comparing;
+  const allowed = useRef(false);
+  useLayoutEffect((): void => { allowed.current = !blocked; }, [blocked]);
+  useEffect((): (() => void) => {
+    active.current = true;
+    return (): void => { active.current = false; };
+  }, []);
   const [payer, setPayer] = useState<Payer>("Paciente");
   const missingText = missing.toSorted((a, b): number => a - b).join(",");
   const storeKey = `${paintKey(token.slice(0, 16), gum.label, tooth.label, missing)}|v2`;
   useEffect((): () => void => {
     let live = true;
     setViews(null);
+    const savedHidden = CLINICAL_VIEWS.filter((view): boolean => {
+      try { return localStorage.getItem(`paxmed:oculta:${storeKey}:${view.id}`) === "1"; }
+      catch { return false; }
+    });
+    setHidden(new Set(savedHidden.map((view): string => view.id)));
     async function load(): Promise<void> {
       const local = await loadArchViews(storeKey);
-      if (local !== null && local.every((v): boolean => v !== null)) { if (live) { setViews(local); } return; }
+      if (local !== null && local.length === CLINICAL_VIEWS.length && local.every((v): boolean => v !== null)) { if (live) { setViews(local); } return; }
       const remote = await loadSaved({ data: { token, gumName: gum.label, toothName: tooth.label, missing: missingText, viewIds: CLINICAL_VIEWS.map((v): string => v.id) } }).catch((): null => null);
       const merged = CLINICAL_VIEWS.map((_, k): string | null => local?.[k] ?? remote?.[k] ?? null);
       if (!live) { return; }
       setViews(merged.some((v): boolean => v !== null) ? merged : null);
-      if (merged.some((v): boolean => v !== null)) { await saveArchViews(storeKey, merged); }
+      if (merged.some((v): boolean => v !== null)) { await saveArchViews(storeKey, merged).catch((): void => {}); }
     }
     void load();
     return (): void => { live = false; };
@@ -119,55 +146,88 @@ export function ArchPaint(props: Props): ReactNode {
     if (acc[i] !== null && acc[i] !== undefined) { return step(i + 1, acc); }
     setProgress(i + 1);
     setCurrent(i);
-    const image = await paintView({ simulate, token, view, gum, tooth, missing: missingText, onPose, captureMask: props.captureMask });
+    const image = await paintView({ allowed: (): boolean => active.current && allowed.current, simulate, token, view, gum, tooth, missing: missingText, onPose, captureMask: props.captureMask });
     const next = acc.map((v, k): string | null => (k === i ? image : v));
-    setViews(next);
-    await saveArchViews(storeKey, next);
+    if (active.current) { setViews(next); }
+    await saveArchViews(storeKey, next).catch((): void => {});
+    if (!active.current) { return next; }
     return step(i + 1, next);
   }
   async function generate(): Promise<void> {
-    if (progress !== null) { return; }
+    if (running.current || blocked) { return; }
+    running.current = true;
     const before = pose;
     setError(null);
-    setShow3d(false);
+    props.onPhotosOpen(false);
     const start = views ?? CLINICAL_VIEWS.map((): null => null);
     try {
       await step(0, start);
-      setCurrent(0);
+      if (active.current) { setCurrent(0); }
     } catch {
+      if (!active.current) { return; }
       setError("Uma foto não foi pintada. Toque em Continuar para terminar as que faltam.");
       const saved = await loadArchViews(storeKey);
       setViews(saved);
       const last = saved === null ? 0 : Math.max(0, saved.findIndex((v): boolean => v !== null));
       setCurrent(last);
     } finally {
-      setProgress(null);
-      onPose(before);
+      running.current = false;
+      if (active.current) { setProgress(null); onPose(before); }
     }
   }
   const done = views === null ? 0 : views.filter((v): boolean => v !== null).length;
   const ready = done > 0;
-  const viewing3d = props.implantMode || show3d;
-  const photoVisible = paintedPhotoVisible(props.implantMode, show3d, progress);
-  const image = photoVisible ? views?.[current] ?? null : null;
+  const force3d = props.implantMode || props.inspectingTissue === true;
+  const photoVisible = paintedPhotoVisible(force3d, !props.photosOpen, progress);
+  const view = CLINICAL_VIEWS[current];
+  const isHidden = view !== undefined && hidden.has(view.id);
+  const image = photoVisible && !isHidden ? views?.[current] ?? null : null;
+  function choosePhoto(index: number): void {
+    const next = CLINICAL_VIEWS[index];
+    if (next === undefined) { return; }
+    setCurrent(index);
+    onPose({ yaw: next.yaw, pitch: next.pitch, jaw: next.jaw });
+  }
+  function togglePhoto(): void {
+    if (!props.photosOpen && views !== null) {
+      const selected = views[current] ?? null;
+      const index = selected === null ? views.findIndex((entry): boolean => entry !== null) : current;
+      choosePhoto(index);
+    }
+    props.onPhotosOpen(!props.photosOpen);
+  }
+  function toggleHidden(): void {
+    if (view === undefined) { return; }
+    const changed = new Set(hidden);
+    const key = `paxmed:oculta:${storeKey}:${view.id}`;
+    if (isHidden) { changed.delete(view.id); } else { changed.add(view.id); }
+    setHidden(changed);
+    try {
+      if (isHidden) { localStorage.removeItem(key); } else { localStorage.setItem(key, "1"); }
+    } catch { setError("A preferência vale apenas enquanto esta tela estiver aberta."); }
+  }
   const total = CLINICAL_VIEWS.length;
   useCountedProgress("paint", progress === null ? null : done, total);
-  return <div hidden={props.comparing} className="pointer-events-none z-10">
+  return <div hidden={props.comparing} className="pointer-events-none z-10" data-photo-controls>
     {image === null ? null : <img src={image} alt={`Arcada pintada · ${CLINICAL_VIEWS[current]?.label ?? ""}`} className="pointer-events-none absolute inset-0 z-10 h-full w-full bg-[#0b1630] object-contain" />}
     <div className="pointer-events-auto absolute inset-x-2 top-2 z-20 grid justify-items-end gap-2" onPointerDown={(e): void => { e.stopPropagation(); }}>
       <div className="flex flex-wrap justify-end gap-2">
       <div className="flex gap-1" role="radiogroup" aria-label="Quem paga">
         {payers.map((p): ReactNode => <button key={p} type="button" role="radio" aria-checked={payer === p} className={payer === p ? "pax-well" : "pax-key"} onClick={(): void => { setPayer(p); }}>{p}</button>)}
       </div>
-      <button type="button" className="pax-key" title="Serviço pago · PaxMed Odonto" disabled={progress !== null || done === total} onClick={(): void => { void generate(); }}>{progress === null ? (done === total ? "Fotos prontas" : ready ? `Continuar · faltam ${String(total - done)}` : `Pintar ${String(total)} fotos`) : `Pintando ${String(progress)}/${String(total)}…`}</button>
-      {ready ? <button type="button" className="pax-key" aria-pressed={viewing3d} disabled={props.implantMode} title={props.implantMode ? "Desligue Colocar implante para ver as fotos" : undefined} onClick={(): void => { setShow3d(!show3d); }}>{viewing3d ? "Ver fotos" : "Ver 3D"}</button> : null}
-      {ready ? <button type="button" className="pax-key" onClick={(): void => { setShow3d(true); props.onPlanVeneers(); }}>Criar lentes</button> : null}
+      <button type="button" className="pax-key" title={blocked ? "A pintura usa apenas as superfícies do escaneamento em vista completa" : "Serviço pago · PaxMed Odonto"} disabled={blocked || progress !== null || done === total} onClick={(): void => { void generate(); }}>{progress === null ? (done === total ? "Fotos prontas" : ready ? `Continuar · faltam ${String(total - done)}` : `Pintar ${String(total)} fotos`) : `Pintando ${String(progress)}/${String(total)}…`}</button>
+      {ready ? <button type="button" className="pax-key" aria-pressed={photoVisible} disabled={force3d || progress !== null} title={force3d ? "Feche a inspeção de tecidos ou o modo de implante para abrir as fotos salvas" : undefined} onClick={togglePhoto}>{photoVisible ? "Voltar ao 3D" : "Fotos salvas"}</button> : null}
+      {ready ? <button type="button" className="pax-key" onClick={(): void => { props.onPhotosOpen(false); props.onPlanVeneers(); }}>Criar lentes</button> : null}
       </div>
       {error === null ? null : <p role="alert" className="m-0 max-w-full rounded-md bg-[#f7f5f0]/95 px-3 py-2 text-center text-xs">{error}</p>}
     </div>
     <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-20 grid gap-1" onPointerDown={(e): void => { e.stopPropagation(); }}>
+      {ready && photoVisible && view !== undefined ? <div className="flex items-center justify-center gap-2">
+        <span className="pax-well pax-mini">Foto {isHidden ? "oculta" : "salva"} · {view.label}</span>
+        <button type="button" className="pax-key pax-mini" onClick={toggleHidden}>{isHidden ? "Restaurar esta foto" : "Ocultar esta foto"}</button>
+      </div> : null}
       {ready && photoVisible ? <div className="flex flex-wrap justify-center gap-1" role="radiogroup" aria-label="Vista clínica">
-        {CLINICAL_VIEWS.map((v, k): ReactNode => <button key={v.id} type="button" role="radio" aria-checked={current === k} disabled={views?.[k] === null || views?.[k] === undefined} className={`${current === k ? "pax-well" : "pax-key"} pax-mini`} onClick={(): void => { setCurrent(k); }}>{v.label}</button>)}
+        {CLINICAL_VIEWS.map((v, k): ReactNode => <button key={v.id} type="button" role="radio" aria-checked={current === k} disabled={views?.[k] === null || views?.[k] === undefined} className={`${current === k ? "pax-well" : "pax-key"} pax-mini`} onClick={(): void => { choosePhoto(k); }}>{v.label}</button>)}
       </div> : null}
       <div className="flex flex-wrap justify-center gap-1">
         <div className="flex gap-1" role="radiogroup" aria-label="Gengiva">

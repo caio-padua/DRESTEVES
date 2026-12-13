@@ -7,6 +7,8 @@ export const GINGIVA = 1;
 export type MarkJaw = "upper" | "lower";
 export type MarkStore = { upper: Uint8Array | null; lower: Uint8Array | null };
 
+export const MARK_JAWS: ReadonlyArray<MarkJaw> = ["upper", "lower"];
+
 /**
  * Lists the labels a clinician may paint on one jaw.
  * @param jaw - Upper or lower scan.
@@ -15,7 +17,7 @@ export type MarkStore = { upper: Uint8Array | null; lower: Uint8Array | null };
 export function jawLabels(jaw: MarkJaw): Array<number> {
   const right = jaw === "upper" ? 1 : 4;
   const left = jaw === "upper" ? 2 : 3;
-  return [GINGIVA, ...[8, 7, 6, 5, 4, 3, 2, 1].map((p) => right * 10 + p), ...[1, 2, 3, 4, 5, 6, 7, 8].map((p) => left * 10 + p)];
+  return [GINGIVA, ...[8, 7, 6, 5, 4, 3, 2, 1].map((p): number => right * 10 + p), ...[1, 2, 3, 4, 5, 6, 7, 8].map((p): number => left * 10 + p)];
 }
 
 /**
@@ -25,8 +27,9 @@ export function jawLabels(jaw: MarkJaw): Array<number> {
  */
 export function labelColor(label: number): [number, number, number] | null {
   if (label === UNMARKED) { return null; }
+  if (label > 100) { return [184 / 255, 140 / 255, 86 / 255]; }
   if (label === GINGIVA) { return [0.86, 0.45, 0.5]; }
-  const tooth = teeth.find((t) => t.id === label);
+  const tooth = teeth.find((t): boolean => t.id === label);
   if (tooth === undefined) { return null; }
   const hue = ((tooth.position * 47 + tooth.quadrant * 13) % 360) / 360;
   const f = (n: number): number => { const k = (n + hue * 12) % 12; return 0.62 - 0.32 * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
@@ -102,11 +105,11 @@ export type MarkingExport = { format: string; jaws: Record<string, Record<string
  */
 export function exportMarking(store: MarkStore): MarkingExport {
   const jaws: Record<string, Record<string, Array<number>>> = {};
-  for (const jaw of ["upper", "lower"] as const) {
+  for (const jaw of MARK_JAWS) {
     const labels = store[jaw];
     if (labels === null) { continue; }
     const groups: Record<string, Array<number>> = {};
-    labels.forEach((l, f) => { if (l !== UNMARKED) { const key = l === GINGIVA ? "gengiva" : String(l); (groups[key] ??= []).push(f); } });
+    labels.forEach((l, f): void => { if (l !== UNMARKED) { const key = l === GINGIVA ? "gengiva" : l > 100 ? "cervical-" + String(l - 100) : String(l); (groups[key] ??= []).push(f); } });
     jaws[jaw] = groups;
   }
   const result: MarkingExport = { format: "paxmed-scan-marking/1 (índices de triângulos do STL original)", jaws };

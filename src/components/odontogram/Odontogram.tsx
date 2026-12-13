@@ -39,7 +39,14 @@ import { ToothFaceButtons } from "./ToothFaceButtons";
 import { ImplantCrownExport } from "./ImplantCrownExport";
 import { GingivaPlanner, VeneerPlanner } from "./ClinicalDesignPanels";
 import type { TissueView, VeneerProfileId } from "@/lib/scan-restorations";
-import type { ScanMaskCaptureRef } from "@/lib/scan-capture";
+import type { ScanMaskCapture, ScanMaskCaptureRef } from "@/lib/scan-capture";
+
+function isElement(target: EventTarget): target is Element {
+  return "nodeType" in target && target.nodeType === Node.ELEMENT_NODE;
+}
+function archSurface(target: EventTarget): boolean {
+  return !isElement(target) || target.closest("[data-photo-controls]") === null;
+}
 
 type IndexedFinding = { f: Finding; index: number; };
 type ImplantsByTooth = Record<number, PlacedImplant>;
@@ -120,6 +127,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   const [note, setNote] = useState("");
   const [faceChoice, setFaceChoice] = useState<Face | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
+  const [photosOpen, setPhotosOpen] = useState(false);
   const [archYaw, setArchYaw] = useState(0);
   const [archPitch, setArchPitch] = useState(0);
   const [resetKey, setResetKey] = useState(0);
@@ -157,8 +165,8 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   }); }, []);
   const [hover, setHover] = useState<number | null>(null);
   const reports: Array<JawReport> = jaws.flatMap((j): Array<JawReport> => { const sc = scans[j]; return sc === undefined ? [] : [{ label: j === "upper" ? "Superior" : "Inferior", stages: sc.seg.stages, audit: sc.seg.audit, missing: sc.seg.missing }]; });
-  const archDrag = useRef<{ x: number; y: number } | null>(null);
-  const drag = useRef<{ x: number; y: number } | null>(null);
+  const archDrag = useRef<{ x: number; y: number; id: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const toothStage = useRef<HTMLDivElement>(null);
   useEffect((): () => void => {
     const stage = toothStage.current;
@@ -212,14 +220,32 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     setFeedback({ tooth: id, at: performance.now() });
     navigator.vibrate?.(18);
   }
-  const archTouch = useTabletView((dx, dy): void => {
+  function rotateArch(dx: number, dy: number): void {
+    setPhotosOpen(false);
     setArchYaw((v): number => draggedAngles({ yaw: v, pitch: 0 }, dx, 0).yaw);
     setArchPitch((v): number => draggedAngles({ yaw: 0, pitch: v }, 0, dy).pitch);
-  }, (): void => {});
-  const toothTouch = useTabletView((dx, dy): void => {
+  }
+  function rotateTooth(dx: number, dy: number): void {
     setYaw((v): number => draggedAngles({ yaw: v, pitch: 0 }, dx, 0).yaw);
-    setPitch((v): number => draggedAngles({ yaw: 0, pitch: v }, 0, dy).pitch); setFaceChoice(null);
-  }, (ratio): void =>{  setToothZoom((v): number => wheelZoom(v, -Math.log(ratio) / 0.0015)); });
+    setPitch((v): number => draggedAngles({ yaw: 0, pitch: v }, 0, dy).pitch);
+    setFaceChoice(null);
+  }
+  function finishArchDrag(event: PointerEvent<HTMLDivElement>): void {
+    const last = archDrag.current;
+    if (last === null || last.id !== event.pointerId) { return; }
+    if (event.type === "pointerup") { rotateArch(event.clientX - last.x, event.clientY - last.y); }
+    archDrag.current = null;
+  }
+  function finishToothDrag(event: PointerEvent<HTMLDivElement>): void {
+    const last = drag.current;
+    if (last === null || last.id !== event.pointerId) { return; }
+    if (event.type === "pointerup") { rotateTooth(event.clientX - last.x, event.clientY - last.y); }
+    drag.current = null;
+  }
+  const archTouch = useTabletView(rotateArch, (): void => { setPhotosOpen(false); });
+  const toothTouch = useTabletView(rotateTooth, (ratio): void => {
+    setToothZoom((v): number => wheelZoom(v, -Math.log(ratio) / 0.0015));
+  });
 
   function implantFor(id: number, type = implantType, material = implantMaterial, crown = withCrown): PlacedImplant {
     const t = fitsTooth(type, id) ? type : recommendedImplant(id);
@@ -319,6 +345,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   }
 
   function applyVoice(actions: ReadonlyArray<VoiceAction>): string {
+    setPhotosOpen(false);
     let id = selected; let targetFace = face; let finding = kind;
     const planned = new Set(Object.keys(implants).map(Number));
     // Resolve every target before changing state.
@@ -390,6 +417,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   }
 
   function activatePanel(event: PointerEvent<HTMLElement>, panel: "arch" | "tooth"): void {
+    if (panel === "arch" && archSurface(event.target)) { setPhotosOpen(false); }
     setActivePanel(panel);
     if ("tagName" in event.target && (event.target.tagName === "CANVAS" || event.target.tagName === "DIV")) {
       event.currentTarget.focus({ preventScroll: true });
@@ -398,6 +426,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
 
   function archKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
+    setPhotosOpen(false);
     const next = arrowAngles({ yaw: archYaw, pitch: archPitch }, event.key);
     if (next.yaw === archYaw && next.pitch === archPitch) { return; }
     event.preventDefault();
@@ -419,23 +448,22 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     if (event.pointerType === "touch") { return; }
     if (event.button === 1) { event.preventDefault(); archReset(); return; }
     if (event.pointerType === "mouse" && event.button !== 2) { return; }
-    archDrag.current = { x: event.clientX, y: event.clientY };
+    archDrag.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function archMove(event: PointerEvent<HTMLDivElement>): void {
     if (event.pointerType === "touch") { return; }
     const start = archDrag.current;
-    if (start === null) { return; }
+    if (start === null || start.id !== event.pointerId) { return; }
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
-    archDrag.current = { x: event.clientX, y: event.clientY };
-    const next = draggedAngles({ yaw: archYaw, pitch: archPitch }, dx, dy);
-    setArchYaw(next.yaw);
-    setArchPitch(next.pitch);
+    archDrag.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    rotateArch(dx, dy);
   }
 
   function archReset(): void {
+    setPhotosOpen(false);
     setArchYaw(0);
     setArchPitch(0);
     setResetKey((k): number => k + 1);
@@ -447,20 +475,17 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     if (event.button === 1) { event.preventDefault(); setYaw(0); setPitch(0); setFaceChoice(null); setToothZoom(1); return; }
     if (event.pointerType === "mouse" && event.button !== 2) { return; }
     event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { x: event.clientX, y: event.clientY };
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
   }
 
   function move(event: PointerEvent<HTMLDivElement>): void {
     if (event.pointerType === "touch") { return; }
     const d = drag.current;
-    if (d === null) { return; }
+    if (d === null || d.id !== event.pointerId) { return; }
     const dx = event.clientX - d.x;
     const dy = event.clientY - d.y;
-    drag.current = { x: event.clientX, y: event.clientY };
-    const next = draggedAngles({ yaw, pitch }, dx, dy);
-    setYaw(next.yaw);
-    setPitch(next.pitch);
-    setFaceChoice(null);
+    drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    rotateTooth(dx, dy);
   }
 
   function toggleFinding(id: string): void {
@@ -524,7 +549,9 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
       </nav>
 
       <div className={`mx-auto mt-4 grid max-w-[1500px] gap-4 ${presentation ? "" : "pax-viewer-grid"}`}>
-        <section data-testid="arch-panel" className={`pax-panel ${expandedPanel === "tooth" && !presentation ? "hidden" : ""} ${activePanel === "arch" ? "pax-panel-active" : ""} ${expandedPanel === "arch" ? "lg:col-span-2" : ""}`} onPointerDownCapture={(event): void => { activatePanel(event, "arch"); }} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocusCapture={(): void => { setActivePanel("arch"); }} onBlur={(e): void => { if (!e.currentTarget.contains(e.relatedTarget)) { setStructuresMenu(false); } }}>
+        <section onClickCapture={(event): void => {
+          if (archSurface(event.target)) { setPhotosOpen(false); }
+        }} data-testid="arch-panel" className={`pax-panel ${expandedPanel === "tooth" && !presentation ? "hidden" : ""} ${activePanel === "arch" ? "pax-panel-active" : ""} ${expandedPanel === "arch" ? "lg:col-span-2" : ""}`} onPointerDownCapture={(event): void => { activatePanel(event, "arch"); }} aria-labelledby="col-arcadas" tabIndex={0} onKeyDown={archKey} onFocusCapture={(): void => { setActivePanel("arch"); }} onBlur={(e): void => { if (!e.currentTarget.contains(e.relatedTarget)) { setStructuresMenu(false); } }}>
           <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label="Origem da arcada">
             <button type="button" aria-pressed={source === "basic"} onClick={(): void => { setSource("basic"); archReset(); }} className={source === "basic" ? "pax-well" : "pax-key"}>Arcada básica</button>
             <button type="button" aria-pressed={source === "patient"} onClick={(): void => { setSource("patient"); archReset(); }} className={source === "patient" ? "pax-well" : "pax-key"}>Minha arcada</button>
@@ -551,18 +578,18 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
             <button type="button" aria-pressed={landmarks} onClick={(): void => { setLandmarks(!landmarks); setHovered(null); }} className={`${landmarks ? "pax-well" : "pax-key"} pax-fixed-sm`}><MapPin size={14} />Acidentes</button>
           </div>
           {structuresMenu && realScan ? <div id="arch-structures" className="pax-well mt-3 block p-3" onKeyDown={(event): void => { if (event.key === "Escape") { event.stopPropagation(); setStructuresMenu(false); } }}><ScanStructures token={access.token} selected={selected} layers={layers} surface={scanSurface} kind={kind} simulation={simulation} onSelect={(id): void => { setSelected(id); setHover(null); setAnchorTooth(null); setPresentation(false); }} onLayers={setLayers} onSurface={(value): void => { setScanSurface(value); setNatural(false); }} onPlan={(value): void => { setKind(value); setPresentation(false); }} onSimulation={setSimulation} reports={reports} /></div> : null}
-          <div {...archTouch} data-testid="arch-stage" onClickCapture={(e): void => {
+          <div {...archTouch} onWheelCapture={(): void => { setPhotosOpen(false); }} data-testid="arch-stage" onClickCapture={(e): void => {
             archTouch.onClickCapture(e);
             if (split !== undefined && "tagName" in e.target && e.target.tagName === "CANVAS") {
               const bounds = e.currentTarget.getBoundingClientRect();
               if (e.clientX - bounds.left < bounds.width * split / 100) { e.stopPropagation(); }
             }
-          }} className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e): void => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={(): void => { archDrag.current = null; }} onPointerCancel={(): void => { archDrag.current = null; }} aria-label="Arcada: botão direito arrasta, rodinha aproxima e setas giram">
+          }} className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e): void => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={finishArchDrag} onPointerCancel={finishArchDrag} onLostPointerCapture={finishArchDrag} aria-label="Arcada: botão direito arrasta, rodinha aproxima e setas giram">
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
               {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch drafts={drafts} split={split} feedback={feedback} landmarks={landmarks} onHoverLandmark={setHovered} natural={natural} gumXray={gumXray} selected={selected} showPulp={layers} implantMode={implantMode} anchorTooth={anchorTooth === selected ? anchorTooth : null} onAnchor={(id): void => { placeImplant(id, true); setAnchorTooth(null); }} token={access.token} yaw={archYaw} pitch={archPitch} open={open} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} simulation={simulation} onReady={setScanReady} hidden={extracted} implants={implants} crownOpen={crownOpen} onPickTooth={select} onHoverTooth={(t): void => { if (t !== null) { setHover(t); } }} hovered={hover} onScan={onScan} onReleaseScan={releaseScan} tissueView={tissueView} gumCuts={gumCuts} veneers={veneers} captureRef={maskCapture.current} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={(): void => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} extracted={extracted} implants={implants} crownOpen={crownOpen} />}
             </Suspense></ClientOnly>
             <DecoyTerminal reduced={reducedMotion} />
-            {realScan && access.token !== null && scanReady ? <ArchPaint comparing={split !== undefined} implantMode={implantMode} gumColor={simulation.gumColor} onGumColor={(color): void => { setNatural(true); setSimulation((previous): Simulation => ({ ...previous, gumColor: color })); }} token={access.token} pose={{ yaw: archYaw, pitch: archPitch, jaw: scanJaw }} missing={extracted} toothColor={simulation.toothColor} onToothColor={(color): void => { setSimulation({ ...simulation, toothColor: color }); }} onPose={(p): void => { setArchYaw(p.yaw); setArchPitch(p.pitch); setScanJaw(p.jaw); setTissueView("arcada"); setResetKey((k): number => k + 1); }} captureMask={(): string | null => maskCapture.current.current?.() ?? null} onPlanVeneers={planVisibleVeneers} /> : null}
+            {realScan && access.token !== null && scanReady ? <ArchPaint key={JSON.stringify([access.token, simulation.gumColor, simulation.toothColor, extracted.toSorted((a,b): number => a-b)])} photosOpen={photosOpen} onPhotosOpen={setPhotosOpen} hasFixtures={Object.keys(implants).length > 0} inspectingTissue={gumXray || tissueView !== "arcada"} comparing={split !== undefined} implantMode={implantMode} gumColor={simulation.gumColor} onGumColor={(color): void => { setNatural(true); setSimulation((previous): Simulation => ({ ...previous, gumColor: color })); }} token={access.token} pose={{ yaw: archYaw, pitch: archPitch, jaw: scanJaw }} missing={extracted} toothColor={simulation.toothColor} onToothColor={(color): void => { setSimulation({ ...simulation, toothColor: color }); }} onPose={(p): void => { setArchYaw(p.yaw); setArchPitch(p.pitch); setScanJaw(p.jaw); setTissueView("arcada"); setResetKey((k): number => k + 1); }} captureMask={(): ReturnType<ScanMaskCapture> => maskCapture.current.current?.() ?? null} onPlanVeneers={planVisibleVeneers} /> : null}
           </div>
           {realScan && scanReady ? <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={split === undefined ? "pax-key" : "pax-well"} aria-pressed={split !== undefined} onClick={(): void =>{  setSplit(split === undefined ? 50 : undefined); }}>Antes × Depois</button>
@@ -653,7 +680,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
             showingLens ? (currentImplant!==undefined || extracted.includes(shownId) ? "Estudo isolado · fora da arcada" : "Reforma da lente · encaixe preservado") :
             piece==="root" ? "Coroa reconstruída · raiz de referência" : "Coroa isolada"
           }</p> : null}
-          <div {...toothTouch} ref={toothStage} data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onPointerDown={down} onPointerMove={move} onPointerUp={(): void => { drag.current = null; }} onPointerCancel={(): void => { drag.current = null; }} onContextMenu={(e): void => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
+          <div {...toothTouch} ref={toothStage} data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onPointerDown={down} onPointerMove={move} onPointerUp={finishToothDrag} onPointerCancel={finishToothDrag} onLostPointerCapture={finishToothDrag} onContextMenu={(e): void => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
             <DecoyTerminal reduced={reducedMotion} />
             {tooth === null ? <span className="pax-hint">{realScan ? "Passe o mouse ou clique num dente" : "Escolha um dente na arcada"}</span> : (
               <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realJaw!==undefined ? <RealToothViewer piece={piece} design={activeDraft?.design} color={simulation.toothColor} feedback={feedback?.tooth === tooth.id ? feedback : undefined} scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} onLayers={setLayers} crownOpen={crownOpen && piece==="assembly"} reducedMotion={reducedMotion} token={access.token} implant={visibleImplant} veneer={shownProfile} /> : <ToothViewer gap={realScan && !realFound} tooth={tooth} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} crownOpen={crownOpen && implants[tooth.id] !== undefined} reducedMotion={reducedMotion} implant={implants[tooth.id]} />}</Suspense></ClientOnly>

@@ -140,6 +140,12 @@ Proposta de subpainéis (faixas que abrem, maximizam e minimizam): Anamnese, An�
 
 ## 7. O que está pronto e o que falta
 
+### Revisão da gengiva, da cervical e das fotos da arcada
+
+Na arcada STL, o pincel em Marcar dentes corrige os rótulos persistidos em memória por exame, conteúdo e arcada. A cervical exposta tem marcação própria por FDI. Um setor sem transição radial suficiente conserva o ajuste da margem. No caso privado, o recorte automático ainda deixou rosa sobre os 11 e 21; a superfície vestibular dos dois dentes precisou de revisão manual. Depois do retoque, os dentes ficaram limpos e opacos sob gengiva translúcida, e o marrom apareceu somente no ponto marcado como cervical exposta.
+
+A arcada abre em 3D. As sete fotografias já produzidas ficam em Fotos salvas, com ocultação reversível por vista neste navegador. Girar retorna à malha. A captura para nova pintura usa somente as superfícies do STL na mesma câmera da máscara. O giro acumula todos os deltas do mouse e mantém 1,25° por pixel. Validação: 348 testes em 63 arquivos, sem pulos, lint sem erros e build OK. Três arrastes de 120 px desenharam 150° cada; 16 eventos de 2 px chegaram a 40°, e o dente isolado chegou a 100°. Direita 90° foi ocultada e restaurada sem perder as outras seis vistas. Detalhes em `paxmind/RECORTE-FOTOS-GIRO-VALIDACAO.md`.
+
 ### Recuperação local sobre 9cbed11 · 13/12/2026
 
 Em Minha arcada, os dois painéis compartilham a coroa anatômica e exibem a origem da proposta no painel isolado. A escolha prioriza o contralateral aproveitável, a reconstrução do próprio dente e a referência do catálogo FDI, nessa ordem. A estimativa de espaço exige conferência dos contatos e da altura. Sem fonte ou espaço aceitável, a proposta fica indisponível.
@@ -197,6 +203,8 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 
 | Data | Mudança |
 |---|---|
+| 2026-12-13 | Auditoria após 1857451. Revisão manual de tecidos, separação das fotografias do giro da malha e isolamento do STL para a pintura. |
+| 2026-12-13 | Correção local sobre bcd12ef para cor por tecido, revisão do recorte e retorno da marcação ao 3D. |
 | 2026-12-13 | Recuperação local da regressão de e75cc9d sobre 9cbed11. Quarenta e dois arquivos conferidos por hash; coroa anatômica compartilhada, sete peças, reforma externa, inspeção cervical, entrega local e duplo clique de 700 ms condicionado ao mesmo exame/dente. Modo implante abre 3D automaticamente. 338 testes sem pulos, lint e build aprovados. Prévia privada revalidada em 11/23/26, V1 restaurada byte a byte e 390/768/1.440 px sem erros; liberação privada bloqueada por margem/interseções. Evidências privadas fora do Git; sem publicação ou conexões externas. |
 | 2026-12-13 | Integração dos 49 arquivos de coroa fechada/contatos/lentes sobre `997d49f`, mesclada sem perder a reorganização dos painéis nem a correção do giro. Pseudocódigo decorativo ganhou pausa visível. 257 testes sem pulos, lint sem erros e compilação OK. Navegador no exame privado: 31 dentes, comparador, cor gengival, comando textual e lente 11 com STL íntegro de 4.888 triângulos; 390/768 sem transbordamento ou erros. Margem: 26/32 amostras a até 0,25 mm, máximo 2,73 mm; sem declarar cobertura contínua ou precisão clínica. Detalhes em `paxmind/COROA-FECHADA-INTEGRACAO.md`. |
 | 2026-12-13 | Reorganização dos painéis: planejamento no painel 1, vistas e ajustes no painel 2, registros e patologias sempre abertos no painel 3; removidas vistas duplicadas, Centralizar e Canal sobre a imagem. Último dente apontado permanece no painel 2 e a vista o seleciona. |

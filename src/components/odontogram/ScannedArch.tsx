@@ -1,3 +1,4 @@
+import { registerScan } from "@/lib/tissue-review";
 import { useCountedProgress } from "./processing-activity";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
@@ -26,7 +27,9 @@ function LoadedScan(props: Props): ReactNode {
     if (!response.ok) {
       throw new Error("Não foi possível carregar a arcada. Reabra o exame.");
     }
-    return response.arrayBuffer();
+    const buffer = await response.arrayBuffer();
+    await registerScan(buffer, props.token, id);
+    return buffer;
   };
   const { data: buffers } = useSuspenseQuery({
     queryKey: ["scan-buffers", props.token, pair.upper?.id, pair.lower?.id],
