@@ -203,6 +203,7 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 
 | Data | Mudança |
 |---|---|
+| 2026-12-14 | Guia visual Paxter conferido no GitHub do Protocolo-Manager pela conexão caiolovable. Painéis 1/2 com alturas iguais, títulos alinhados, conteúdo rolável e acabamentos distintos com relevo e filete pontilhado. Caio delegou a organização: barras inferiores fixas separam rolagem de vista; planejamento fica no painel 1 e ações do dente no 2. Gavetas preservadas; navegador confirmou alturas iguais, títulos alinhados, setas, posição fixa, expansão e rascunho do orçamento em 394px e 1280px. Sem mudanças no motor 3D ou publicação. |
 | 2026-12-14 | Marcas flutuantes reposicionadas no alto à esquerda da cena panorâmica com distância limitada do topo, evitando sobreposição à mensagem em telas baixas. Textos, cadeira, tamanhos e animações preservados; sem publicação. |
 | 2026-12-14 | Somente a frase “Clinical Intelligent System” reduzida em mais 10%, com largura do nome Pax Odonto e texto centralizado. Peso, cor, marcas e animações preservados; sem publicação. |
 | 2026-12-14 | Frase “Clinical Intelligent System” ampliada, com peso 500 e mais próxima de Pax Odonto; proporção final reduzida em 5% a pedido do Caio. Dourado suave, alinhamento, marcas e movimento preservados. Ajuste somente visual na prévia, sem publicação. |

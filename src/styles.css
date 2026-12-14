@@ -612,6 +612,27 @@
 .pax-light [data-testid="arch-panel"].pax-panel-active { border-color: var(--pax-focus-arch); box-shadow: 0 0 0 2px var(--pax-focus-arch); }
 .pax-light [data-testid="tooth-panel"].pax-panel-active { border-color: var(--pax-focus-tooth); box-shadow: 0 0 0 2px var(--pax-focus-tooth); }
 
+/* Manager-inspired framing: separate chrome from the unchanged clinical canvases. */
+.pax-viewer-grid { gap: 1.5rem; }
+.pax-viewer-grid > .pax-panel:not(.hidden) { display: flex; flex-direction: column; height: clamp(540px, calc(100svh - 32px), 960px); padding: 1rem; }
+.pax-panel-heading { display: flex; align-items: center; min-height: 4.5rem; flex-shrink: 0; padding: .75rem; border-radius: 6px; border-bottom: 1px solid var(--pax-line); background: var(--pax-soft); box-shadow: inset 0 1px 0 var(--pax-card), 0 2px 3px color-mix(in srgb, var(--pax-ink) 10%, transparent); }
+.pax-panel-heading .pax-plate { margin: 0; font-size: .85rem; line-height: 1.35; }
+.pax-panel-content { min-width: 0; min-height: 0; padding: 1rem .25rem .25rem; }
+.pax-viewer-grid .pax-panel-content { flex: 1; overflow: auto; }
+.pax-viewer-grid .pax-stage { height: 420px; }
+.pax-light .pax-viewer-grid > [data-testid="arch-panel"] { --pax-panel-accent: var(--pax-focus-arch); }
+.pax-light .pax-viewer-grid > [data-testid="tooth-panel"] { --pax-panel-accent: var(--pax-focus-tooth); }
+.pax-light .pax-viewer-grid > .pax-panel { border-color: color-mix(in srgb, var(--pax-panel-accent) 55%, var(--pax-line)); background: linear-gradient(160deg, var(--pax-card), color-mix(in srgb, var(--pax-panel-accent) 6%, var(--pax-card))); box-shadow: inset 0 1px 0 var(--pax-card), 0 10px 24px -16px var(--pax-ink); }
+.pax-light .pax-viewer-grid .pax-panel-heading { border-left: 3px solid var(--pax-panel-accent); border-bottom-style: dashed; background: color-mix(in srgb, var(--pax-panel-accent) 10%, var(--pax-card)); }
+.pax-light .pax-viewer-grid .pax-key { box-shadow: inset 0 1px 0 var(--pax-card), 0 2px 3px color-mix(in srgb, var(--pax-ink) 12%, transparent); }
+.pax-panel-dock { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; align-content: start; flex-shrink: 0; min-height: 184px; padding: .75rem 0 0; margin-top: .5rem; border-top: 1px dashed var(--pax-line); background: var(--pax-card); }
+.pax-dock-navigation { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 2rem 2rem minmax(0, 1fr) 2rem minmax(3.25rem, 1fr) 2rem; gap: .25rem; align-items: center; }
+.pax-dock-navigation .pax-label { font-size: .6rem; letter-spacing: 0; }
+.pax-panel-dock .pax-key, .pax-panel-dock .pax-well { min-width: 0; padding-inline: .3rem; white-space: normal; line-height: 1.2; }
+.pax-dock-tools { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.pax-dock-secondary { grid-column: 1 / -1; display: grid; }
+@media (min-width: 1024px) { .pax-viewer-grid .pax-stage { height: 560px; } }
+
 /* Budget panel: overrides .pax-well's inline-flex only here. */
 #budget-panel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; gap: 1rem; align-items: stretch; padding: 1rem; text-align: left; container-type: inline-size; color: #1f2733; background: #f8f6f0; letter-spacing: normal; font-size: .8rem; }
 #budget-panel[hidden] { display: none; }

@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Conferir guia visual Paxter no GitHub e preparar títulos alinhados, painéis da mesma altura e conteúdo rolável independente.
+- [x] Fixar controles inferiores por função: rolagem e vista nos dois painéis, ferramentas no painel 1 e ações do dente no painel 2; alturas, alinhamento, expansão e rascunho verificados em 394px e 1280px.
 - [x] Reposicionar as marcas flutuantes sem encobrir a mensagem da cena; conferido em seis telas, incluindo celular 394×582 e notebook 1366×600.
 - [x] Ajustar Clinical Intelligent System: mais grossinha, próxima de Pax Odonto e 5% menor que o ajuste ampliado; conferido em 390, 608 e 1280px, sem publicar.
 - [ ] Transferir as cores das 7 vistas pintadas para o 3D (back-projection) com 10 créditos fixos por exame; rodar na arcada do Caio e entregar frontal/direita/esquerda e ZIP
