@@ -212,6 +212,15 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     setChoice({scan,id,piece:"layered"});
     setTissueView("arcada");
   }
+  function openLensStudio():void {
+    const id=selected ?? 11;
+    const scan=scans[id<30?"upper":"lower"];
+    if (scan?.bodies.has(id) !== true || implants[id]!==undefined || extracted.includes(id)){return;}
+    setVeneerProfile("porcelana");
+    setVeneers((previous):Record<number,VeneerProfileId>=>Object.assign({},previous,{[id]:"porcelana"}));
+    setVeneerMenu(true); setImplantMenu(false); setGumMenu(false);
+    inspectLens(id);
+  }
   const toothFindings = findings.map((f, index): IndexedFinding => ({ f, index })).filter(({ f }): boolean => f.tooth === selected);
 
   const [split, setSplit] = useState<number>();
@@ -616,6 +625,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
               <button type="button" disabled={!realScan} aria-expanded={veneerMenu} aria-controls="veneer-menu" onClick={(): void => { setVeneerMenu(!veneerMenu); setImplantMenu(false); setGumMenu(false); setTissueView("arcada"); }} className={veneerMenu ? "pax-well" : "pax-key"}>Lentes<ChevronDown size={14} /></button>
               <button type="button" role="switch" aria-checked={implantMode} onClick={(): void => { setImplantMode(!implantMode); lastClick.current = null; }} className={implantMode ? "pax-well" : "pax-key"}>{implantMode ? "Implante · ligado" : "Colocar implante"}</button>
             </div>
+            <button type="button" disabled={!realScan} onClick={openLensStudio} className="pax-key mt-2 w-full">Estúdio de Lentes{selected === null ? " · dente 11" : ` · dente ${String(selected)}`}</button>
             {implantMode ? <p className="pax-hint mt-2" aria-live="polite">Dois cliques no dente · põe · dois cliques de novo · tira</p> : null}
             {implantMenu ? <div id="implant-menu" className="pax-well mt-3 block p-3"><div className="w-full">
               <p className="pax-label">Tipo{selected === null ? "" : ` · dente ${String(selected)}`}</p>
