@@ -203,6 +203,7 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 
 | Data | Mudança |
 |---|---|
+| 2026-12-14 | Logo enviada pelo Caio aplicada apenas no canto superior esquerdo do site público. Símbolo e wordmark substituídos, com o mesmo PaxmedRasterGlow e animações intactas; favicon derivado do símbolo. Sem publicação ou alterações clínicas. |
 | 2026-12-13 | Pedido de atualização do GitHub e entrega do código completo em ZIP. Exportação da versão atual com fontes, testes, documentação, configurações e referências de assets; sem `.git`, dependências instaladas, resultados de compilação, `.env`, credenciais ou exames privados. O commit é encaminhado pelo Git sync do Lovable; a confirmação remota deve ser conferida em Project settings → Git. Nenhuma publicação do site solicitada nesta rodada. |
 | 2026-12-13 | Auditoria após 1857451. Revisão manual de tecidos, separação das fotografias do giro da malha e isolamento do STL para a pintura. |
 | 2026-12-13 | Correção local sobre bcd12ef para cor por tecido, revisão do recorte e retorno da marcação ao 3D. |

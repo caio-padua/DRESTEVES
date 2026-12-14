@@ -1,4 +1,4 @@
-import brandLogo from "@/assets/dr-esteves-logo-gold.webp.asset.json";
+import brandLogo from "@/assets/esteves-gold.png.asset.json";
 import { PaxmedRasterGlow } from "@/components/PaxmedRasterGlow";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
