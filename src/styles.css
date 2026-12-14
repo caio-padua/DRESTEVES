@@ -627,3 +627,19 @@
 /* Pricing settings: every block stays inside the viewport; wide tables scroll only in their own box. */
 .pax-prices section, .pax-prices fieldset, .pax-prices label, .pax-prices li, .pax-prices .grid, .pax-prices input, .pax-prices select { min-width: 0; max-width: 100%; }
 .pax-prices .overflow-auto { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }
+
+/* Decorative brands stay above/left of the panoramic chair, without moving the scene. */
+.clinic-floating-brands {
+  position: absolute; top: 16%; left: 7%; display: flex; flex-direction: column;
+  align-items: center; gap: .65rem; pointer-events: none;
+  --pax-word-delay: 0ms;
+}
+.clinic-floating-be { width: clamp(64px, 11vw, 110px); aspect-ratio: 558 / 543; animation: clinicBrandFloat 6200ms ease-in-out infinite; }
+.clinic-floating-odonto { width: clamp(150px, 23vw, 230px); aspect-ratio: 1051 / 227; animation: clinicBrandFloat 6200ms ease-in-out -1800ms infinite; }
+@keyframes clinicBrandFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@media (min-width: 768px) {
+  .clinic-floating-brands { top: 25%; left: max(8%, calc((100% - 1100px) / 2)); gap: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clinic-floating-be, .clinic-floating-odonto { animation: none; }
+}

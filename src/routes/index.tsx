@@ -1,4 +1,6 @@
 import brandLogo from "@/assets/esteves-gold.png.asset.json";
+import beSymbol from "@/assets/be-symbol.png.asset.json";
+import paxOdonto from "@/assets/pax-odonto-gold.png.asset.json";
 import { PaxmedRasterGlow } from "@/components/PaxmedRasterGlow";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -189,6 +191,14 @@ function Index(): ReactNode {
           className="absolute inset-0 h-full w-full object-cover object-[68%_center] md:object-center"
         />
         <div className="absolute inset-0 bg-linear-to-t from-background via-background/15 to-background/20" />
+        <div className="clinic-floating-brands" aria-label="BE e Pax Odonto">
+          <div className="clinic-floating-be">
+            <PaxmedRasterGlow src={beSymbol.url} alt="Monograma BE" className="h-full w-full" />
+          </div>
+          <div className="clinic-floating-odonto">
+            <PaxmedRasterGlow src={paxOdonto.url} alt="Pax Odonto" className="h-full w-full" />
+          </div>
+        </div>
         <div className="relative mx-auto flex w-full max-w-7xl items-end justify-between gap-6 px-6 pb-24">
           <Reveal>
             <p className="mb-3 text-xs tracking-[0.4em] text-primary uppercase">Tecnologia · Precisão · Conforto</p>
