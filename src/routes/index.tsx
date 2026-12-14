@@ -196,7 +196,8 @@ function Index(): ReactNode {
             <PaxmedRasterGlow src={beSymbol.url} alt="Monograma BE" className="h-full w-full" />
           </div>
           <div className="clinic-floating-odonto">
-            <PaxmedRasterGlow src={paxOdonto.url} alt="Pax Odonto" className="h-full w-full" />
+            <PaxmedRasterGlow src={paxOdonto.url} alt="Pax Odonto" className="clinic-floating-wordmark" />
+            <span className="clinic-floating-subtitle">Clinical Intelligent System</span>
           </div>
         </div>
         <div className="relative mx-auto flex w-full max-w-7xl items-end justify-between gap-6 px-6 pb-24">

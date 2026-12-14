@@ -203,6 +203,7 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 
 | Data | Mudança |
 |---|---|
+| 2026-12-14 | Pax Odonto na cena panorâmica recebe “Clinical Intelligent System” centralizado em dourado suave. Flutuação reduzida para 3px em 9s; BE, marca, cadeira e restante do site preservados. Sem publicação. |
 | 2026-12-14 | BE e Pax Odonto adicionados como marcas decorativas flutuantes na cena do consultório panorâmico, à esquerda da cadeira e mais acima no celular. Mesma cena, textos e cabeçalho preservados; brilho reutilizado, movimento reduzido respeitado. Sem publicação. |
 | 2026-12-14 | Logo enviada pelo Caio aplicada apenas no canto superior esquerdo do site público. Símbolo e wordmark substituídos, com o mesmo PaxmedRasterGlow e animações intactas; favicon derivado do símbolo. Sem publicação ou alterações clínicas. |
 | 2026-12-13 | Pedido de atualização do GitHub e entrega do código completo em ZIP. Exportação da versão atual com fontes, testes, documentação, configurações e referências de assets; sem `.git`, dependências instaladas, resultados de compilação, `.env`, credenciais ou exames privados. O commit é encaminhado pelo Git sync do Lovable; a confirmação remota deve ser conferida em Project settings → Git. Nenhuma publicação do site solicitada nesta rodada. |
