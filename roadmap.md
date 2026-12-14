@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Ajustar Clinical Intelligent System: mais grossinha, próxima de Pax Odonto e 5% menor que o ajuste ampliado; conferido em 390, 608 e 1280px, sem publicar.
 - [ ] Transferir as cores das 7 vistas pintadas para o 3D (back-projection) com 10 créditos fixos por exame; rodar na arcada do Caio e entregar frontal/direita/esquerda e ZIP
 - [ ] Puxador da linha marginal com o mouse (refino de ~1 mm) — hoje o refino usa o pincel de Marcar dentes
 - [x] Integrar e validar recorte, cervical, fotos salvas e giro sobre `1857451`: 348 testes sem pulos, lint/build e navegador privado aprovados; três arrastes desenharam 150° cada, Direita 90° ocultada/restaurada e outras seis preservadas. O automático ainda deixou rosa nos 11/21; o retoque manual removeu o rosa frontal e manteve os dentes opacos, mas pequenas pontas na margem superior seguem para refinamento clínico. Sem novas fotos pagas nem publicação

@@ -635,9 +635,9 @@
   --pax-word-delay: 0ms;
 }
 .clinic-floating-be { width: clamp(64px, 11vw, 110px); aspect-ratio: 558 / 543; animation: clinicBrandFloat 6200ms ease-in-out infinite; }
-.clinic-floating-odonto { width: clamp(150px, 23vw, 230px); display: grid; justify-items: center; gap: .2rem; animation: clinicOdontoFloat 9000ms ease-in-out -1800ms infinite; }
+.clinic-floating-odonto { width: clamp(150px, 23vw, 230px); display: grid; justify-items: center; gap: 0; animation: clinicOdontoFloat 9000ms ease-in-out -1800ms infinite; }
 .clinic-floating-wordmark { width: 100%; aspect-ratio: 1051 / 227; }
-.clinic-floating-subtitle { color: var(--gold-soft); font-family: var(--font-display); font-size: clamp(.54rem, .9vw, .7rem); line-height: 1.4; letter-spacing: .035em; text-align: center; white-space: nowrap; }
+.clinic-floating-subtitle { color: var(--gold-soft); font-family: var(--font-sans); font-size: clamp(.7125rem, 1.14vw, .931rem); font-weight: 500; line-height: 1.15; letter-spacing: .015em; text-align: center; white-space: nowrap; }
 @keyframes clinicBrandFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes clinicOdontoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (min-width: 768px) {
