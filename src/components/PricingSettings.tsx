@@ -25,7 +25,7 @@ export function PricingSettings(): ReactNode {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
+      <main className="pax-prices mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
         <div className="mb-8 flex items-center gap-3 border-b border-primary/25 pb-6">
           <Button asChild variant="outline" className={`bevel-button ${controlClass} shrink-0 px-3`}><Link to="/clinica/avaliacao" aria-label="Voltar à avaliação"><ArrowLeft size={15} /></Link></Button>
           <div className="min-w-0">
@@ -34,7 +34,7 @@ export function PricingSettings(): ReactNode {
           </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-3">
           <section aria-labelledby="cfg-prices" className={panel}>
             <h2 id="cfg-prices" className={title}>Preço por dente (R$)</h2>
             <ul className="mt-4 grid gap-2">

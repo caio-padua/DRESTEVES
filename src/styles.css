@@ -623,3 +623,7 @@
 #budget-panel li, #budget-panel dl, #budget-panel span { min-width: 0; overflow-wrap: anywhere; }
 #budget-panel .pax-hint { color: #4b5563; }
 @container (max-width: 24rem) { #budget-panel dl { font-size: .75rem; } }
+
+/* Pricing settings: every block stays inside the viewport; wide tables scroll only in their own box. */
+.pax-prices section, .pax-prices fieldset, .pax-prices label, .pax-prices li, .pax-prices .grid, .pax-prices input, .pax-prices select { min-width: 0; max-width: 100%; }
+.pax-prices .overflow-auto { width: 100%; max-width: 100%; min-width: 0; overflow-x: auto; }

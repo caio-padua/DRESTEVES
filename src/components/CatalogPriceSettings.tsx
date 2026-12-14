@@ -20,7 +20,7 @@ type Props = { catalog: CatalogPrices; prices: Record<string, number>; onChange:
 
 function Group({ name, table, entries, catalog, onChange }: { name: string; table: Table; entries: ReadonlyArray<[string, string]>; catalog: CatalogPrices; onChange: (next: CatalogPrices) => void }): ReactNode {
   return <fieldset className="grid gap-1"><legend className="text-xs text-muted-foreground">{name}</legend>
-    <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
       {entries.map(([key, label]): ReactNode => <li key={key} className="grid grid-cols-[minmax(0,1fr)_6rem] items-center gap-1">
         <label htmlFor={`cat-${table}-${key}`} className="min-w-0 truncate text-xs">{label}</label>
         <input id={`cat-${table}-${key}`} type="number" min="0" step="50" value={(catalog[table][key] ?? 0) / 100} onChange={(e): void => { onChange({ ...catalog, [table]: { ...catalog[table], [key]: Math.max(0, Math.round(Number(e.target.value) * 100) || 0) } }); }} className={field} />
