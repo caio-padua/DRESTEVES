@@ -1,5 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { defaultCardConfig, defaultToothPrices, paymentModes, volumeTiers } from "@/lib/veneer-pricing";
+import { defaultCatalogPrices, mergeCatalog } from "@/lib/treatment-catalog";
+import type { CatalogPrices } from "@/lib/treatment-catalog";
 import type { CardConfig, PaymentMode, VolumeTier } from "@/lib/veneer-pricing";
 
 export type PricingConfig = {
@@ -7,10 +9,11 @@ export type PricingConfig = {
   tiers: Array<VolumeTier>;
   modes: Array<PaymentMode>;
   card: CardConfig;
+  catalog: CatalogPrices;
 };
 
 const KEY = "dr-esteves-pricing-config";
-export const defaultPricingConfig: PricingConfig = { prices: { ...defaultToothPrices }, tiers: [...volumeTiers], modes: [...paymentModes], card: { ...defaultCardConfig, rates: [...defaultCardConfig.rates] } };
+export const defaultPricingConfig: PricingConfig = { prices: { ...defaultToothPrices }, tiers: [...volumeTiers], modes: [...paymentModes], card: { ...defaultCardConfig, rates: [...defaultCardConfig.rates] }, catalog: defaultCatalogPrices };
 
 let cache: PricingConfig = defaultPricingConfig;
 let loaded = false;
@@ -26,7 +29,7 @@ function read(): PricingConfig {
     try {
       const raw = localStorage.getItem(KEY);
       const parsed: unknown = raw === null ? null : JSON.parse(raw);
-      if (isConfig(parsed)) { cache = { ...defaultPricingConfig, ...parsed }; }
+      if (isConfig(parsed)) { cache = { ...defaultPricingConfig, ...parsed, catalog: mergeCatalog(parsed.catalog) }; }
     } catch { cache = defaultPricingConfig; }
   }
   return cache;

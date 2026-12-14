@@ -1,6 +1,9 @@
 import { crownSite } from "./anatomical-proposal";
 import { PiecePicker } from "./PiecePicker";
 import type LensStudioComponent from "./LensStudio";
+import { BudgetPanel } from "./BudgetPanel";
+import type { PlanInput } from "@/lib/treatment-quote";
+import type { VeneerReform } from "@/lib/veneer-reform";
 import { available, defaultPiece, readDraft, writeDraft, confirmsImplant } from "./piece-state";
 import type { DraftBook, Piece, ImplantTap } from "./piece-state";
 import { veneerProfiles } from "@/lib/scan-restorations";
@@ -14,7 +17,7 @@ import { ClinicalListener } from "./ClinicalListener";
 import { useTabletView } from "./use-tablet-view";
 import type { SeatFeedback } from "./ScanFeedback";
 import type { SubscribeFinalTranscript, VoiceAction } from "@/lib/voice-commander";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown, Eye, EyeOff, MapPin, Maximize2, Minimize2, RotateCcw } from "lucide-react";
@@ -22,7 +25,7 @@ import { budgetPhases, findingKinds, normalizeAngle, priorities, priorityOf, reg
 import type { Face, Finding, Priority } from "@/lib/odontogram";
 import type { Structures } from "./ArchScene";
 import { useExamAccess } from "@/lib/exam-access";
-import { defaultSimulation } from "@/lib/scan-simulation";
+import { defaultSimulation, toothSwatches } from "@/lib/scan-simulation";
 import type { Simulation } from "@/lib/scan-simulation";
 import { ScanStructures } from "./ScanStructures";
 import { ArchPaint } from "./ArchPaint";
@@ -156,6 +159,16 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   const [crownOpen, setCrownOpen] = useState(false);
   const [choice, setChoice] = useState<{scan:JawScan;id:number;piece:Piece} | null>(null);
   const [drafts,setDrafts] = useState<DraftBook>({});
+  const [budgetOpen, setBudgetOpen] = useState(false);
+  const budgetPlan = useMemo((): PlanInput => {
+    const designs: Record<number, VeneerReform> = {};
+    for (const [id, profile] of Object.entries(veneers)) {
+      const page = drafts[Number(id) < 30 ? "upper" : "lower"];
+      const design = page?.entries[[id, profile].join("/")]?.design;
+      if (design !== undefined) { designs[Number(id)] = design; }
+    }
+    return { veneers, implants, designs, extracted, shade: toothSwatches.find((s): boolean => s.color === simulation.toothColor)?.label ?? "BL1" };
+  }, [veneers, implants, drafts, extracted, simulation.toothColor]);
   const [scans, setScans] = useState<Partial<Record<"upper" | "lower", JawScan>>>({});
   useEffect((): void => { lastClick.current = null; }, [access.token, source, scanJaw, implantMode]);
   const onScan = useCallback((scan: JawScan): void => { setScans((all): Partial<Record<"upper" | "lower", JawScan>> => (all[scan.jaw] === scan ? all : { ...all, [scan.jaw]: scan })); }, []);
@@ -626,6 +639,8 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
               <button type="button" role="switch" aria-checked={implantMode} onClick={(): void => { setImplantMode(!implantMode); lastClick.current = null; }} className={implantMode ? "pax-well" : "pax-key"}>{implantMode ? "Implante · ligado" : "Colocar implante"}</button>
             </div>
             <button type="button" disabled={!realScan} onClick={openLensStudio} className="pax-key mt-2 w-full">Estúdio de Lentes{selected === null ? " · dente 11" : ` · dente ${String(selected)}`}</button>
+            <button type="button" aria-expanded={budgetOpen} aria-controls="budget-panel" onClick={(): void => { setBudgetOpen(!budgetOpen); }} className={`${budgetOpen ? "pax-well" : "pax-key"} mt-2 w-full`}>Orçamento<ChevronDown size={14} /></button>
+            {budgetOpen ? <BudgetPanel plan={budgetPlan} /> : null}
             {implantMode ? <p className="pax-hint mt-2" aria-live="polite">Dois cliques no dente · põe · dois cliques de novo · tira</p> : null}
             {implantMenu ? <div id="implant-menu" className="pax-well mt-3 block p-3"><div className="w-full">
               <p className="pax-label">Tipo{selected === null ? "" : ` · dente ${String(selected)}`}</p>

@@ -92,3 +92,4 @@ them unused.
 - Tomography lazy-loads its DICOM parser on import, reads native single-frame CT in memory, validates series/physical grids, and renders measured intensities without atlas substitution; local GLB comparison is visual only. Why: patient acquisition must not be confused with premium anatomy.
 
 - AI views keep cameras; tissue-projection.ts maps them onto the 3D; credits: exam_credit_ledger. Why: pay-per-scan.
+- Treatment quotes: catalog differentials in src/lib/treatment-catalog.ts (cents, merged into pricing-config `catalog`, lens base stays `prices`), FDI plan import/sync/totals in src/lib/treatment-quote.ts, patient PDF via jsPDF in src/lib/quote-pdf.ts; tests in src/test/treatment-quote.test.ts. Why: the budget prices the same plan shown in 3D from one price source.

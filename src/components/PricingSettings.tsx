@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { controlClass } from "@/lib/control";
 import { resetPricingConfig, savePricingConfig, usePricingConfig } from "@/lib/pricing-config";
 import type { PricingConfig } from "@/lib/pricing-config";
+import { CatalogPriceSettings } from "@/components/CatalogPriceSettings";
 import { veneerMaterials } from "@/lib/veneer-materials";
 
 const field = "h-10 w-full rounded-md border border-border bg-background px-3 text-right text-sm";
@@ -103,6 +104,7 @@ export function PricingSettings(): ReactNode {
             </ul>
             <ul className="mt-3 grid gap-1 text-xs text-muted-foreground"><li>Valores iniciais: média de mercado 2025</li><li>Parcelas arredondadas para cima, em reais</li></ul>
           </section>
+          <CatalogPriceSettings catalog={draft.catalog} prices={draft.prices} onChange={(catalog): void => { edit({ ...draft, catalog }); }} />
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">

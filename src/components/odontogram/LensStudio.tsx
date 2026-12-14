@@ -97,6 +97,18 @@ export default function LensStudio({
           Restaurar original
         </button>
       </div>
+      {tooth % 10 === 3 ? (
+        <button
+          type="button"
+          className={style(design.contour === "point" && design.mode !== "preserve")}
+          aria-pressed={design.contour === "point" && design.mode !== "preserve"}
+          onClick={(): void => {
+            change({ mode: design.mode === "preserve" ? "soften" : design.mode, strength: design.mode === "preserve" ? 50 : design.strength, contour: "point" });
+          }}
+        >
+          Canino mais pontudo
+        </button>
+      ) : null}
       <div role="group" aria-label="Face externa" className="mt-2 grid grid-cols-3 gap-1">
         {modes.map(([mode, strength, label]): ReactNode => (
           <button
