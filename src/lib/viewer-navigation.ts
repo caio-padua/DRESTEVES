@@ -1,6 +1,6 @@
 export type ViewerAngles = { yaw: number; pitch: number };
 
-export const DRAG_DEGREES_PER_PIXEL = 1.25;
+export const DRAG_DEGREES_PER_PIXEL = 1.5;
 export const ARROW_STEP_DEGREES = 10;
 export const MIN_TOOTH_ZOOM = 0.55;
 export const MAX_TOOTH_ZOOM = 2.5;

@@ -15,6 +15,7 @@ import type ToothViewerComponent from "./ToothViewer";
 import type ArchSceneComponent from "./ArchScene";
 import { ClinicalListener } from "./ClinicalListener";
 import { useTabletView } from "./use-tablet-view";
+import { useViewerInertia } from "./use-viewer-inertia";
 import type { SeatFeedback } from "./ScanFeedback";
 import type { SubscribeFinalTranscript, VoiceAction } from "@/lib/voice-commander";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -271,19 +272,24 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   function finishArchDrag(event: PointerEvent<HTMLDivElement>): void {
     const last = archDrag.current;
     if (last === null || last.id !== event.pointerId) { return; }
-    if (event.type === "pointerup") { rotateArch(event.clientX - last.x, event.clientY - last.y); }
+    if (event.type === "pointerup") { archInertia.move(event.clientX - last.x, event.clientY - last.y); archInertia.release(); }
+    else { archInertia.stop(); }
     archDrag.current = null;
   }
   function finishToothDrag(event: PointerEvent<HTMLDivElement>): void {
     const last = drag.current;
     if (last === null || last.id !== event.pointerId) { return; }
-    if (event.type === "pointerup") { rotateTooth(event.clientX - last.x, event.clientY - last.y); }
+    if (event.type === "pointerup") { toothInertia.move(event.clientX - last.x, event.clientY - last.y); toothInertia.release(); }
+    else { toothInertia.stop(); }
     drag.current = null;
   }
-  const archTouch = useTabletView(rotateArch, (): void => { setPhotosOpen(false); });
-  const toothTouch = useTabletView(rotateTooth, (ratio): void => {
+  const archInertia = useViewerInertia(rotateArch, reducedMotion);
+  const toothInertia = useViewerInertia(rotateTooth, reducedMotion);
+  const archTouch = useTabletView(archInertia.move, (): void => { archInertia.stop(); setPhotosOpen(false); }, archInertia.release, archInertia.stop);
+  const toothTouch = useTabletView(toothInertia.move, (ratio): void => {
+    toothInertia.stop();
     setToothZoom((v): number => wheelZoom(v, -Math.log(ratio) / 0.0015));
-  });
+  }, toothInertia.release, toothInertia.stop);
 
   function implantFor(id: number, type = implantType, material = implantMaterial, crown = withCrown): PlacedImplant {
     const t = fitsTooth(type, id) ? type : recommendedImplant(id);
@@ -455,6 +461,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   }
 
   function activatePanel(event: PointerEvent<HTMLElement>, panel: "arch" | "tooth"): void {
+    archInertia.stop(); toothInertia.stop();
     if (panel === "arch" && archSurface(event.target)) { setPhotosOpen(false); }
     setActivePanel(panel);
     if ("tagName" in event.target && (event.target.tagName === "CANVAS" || event.target.tagName === "DIV")) {
@@ -464,6 +471,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
 
   function archKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
+    archInertia.stop();
     setPhotosOpen(false);
     const next = arrowAngles({ yaw: archYaw, pitch: archPitch }, event.key);
     if (next.yaw === archYaw && next.pitch === archPitch) { return; }
@@ -474,6 +482,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
 
   function toothKey(event: KeyboardEvent<HTMLElement>): void {
     if (event.target !== event.currentTarget || !event.key.startsWith("Arrow")) { return; }
+    toothInertia.stop();
     const next = arrowAngles({ yaw, pitch }, event.key, step);
     if (next.yaw === yaw && next.pitch === pitch) { return; }
     event.preventDefault();
@@ -497,10 +506,11 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     archDrag.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
-    rotateArch(dx, dy);
+    archInertia.move(dx, dy);
   }
 
   function archReset(): void {
+    archInertia.stop();
     setPhotosOpen(false);
     setArchYaw(0);
     setArchPitch(0);
@@ -523,7 +533,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     const dx = event.clientX - d.x;
     const dy = event.clientY - d.y;
     drag.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
-    rotateTooth(dx, dy);
+    toothInertia.move(dx, dy);
   }
 
   function toggleFinding(id: string): void {
@@ -623,7 +633,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
               const bounds = e.currentTarget.getBoundingClientRect();
               if (e.clientX - bounds.left < bounds.width * split / 100) { e.stopPropagation(); }
             }
-          }} className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e): void => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUp={finishArchDrag} onPointerCancel={finishArchDrag} onLostPointerCapture={finishArchDrag} aria-label="Arcada: botão direito arrasta, rodinha aproxima e setas giram">
+          }} className={`pax-stage touch-none ${presentation ? "h-[65vh] min-h-[420px]" : "h-[420px] lg:h-[560px]"}`} onContextMenu={(e): void => { e.preventDefault(); }} onPointerDown={archDown} onPointerMove={archMove} onPointerUpCapture={finishArchDrag} onPointerCancelCapture={finishArchDrag} onLostPointerCapture={finishArchDrag} aria-label="Arcada: botão direito arrasta, rodinha aproxima e setas giram">
             <ClientOnly fallback={loading}><Suspense fallback={loading}>
               {realScan ? (access.token === null ? <Link to="/clinica/exames" className="pax-key">Abrir central de exames</Link> : <ScannedArch drafts={drafts} split={split} feedback={feedback} landmarks={landmarks} onHoverLandmark={setHovered} natural={natural} gumXray={gumXray} selected={selected} showPulp={layers} implantMode={implantMode} anchorTooth={anchorTooth === selected ? anchorTooth : null} onAnchor={(id): void => { placeImplant(id, true); setAnchorTooth(null); }} token={access.token} yaw={archYaw} pitch={archPitch} open={open} resetKey={resetKey} reducedMotion={reducedMotion} jaw={scanJaw} surface={scanSurface} simulation={simulation} onReady={setScanReady} hidden={extracted} implants={implants} crownOpen={crownOpen} onPickTooth={select} onHoverTooth={(t): void => { if (t !== null) { setHover(t); } }} hovered={hover} onScan={onScan} onReleaseScan={releaseScan} tissueView={tissueView} gumCuts={gumCuts} veneers={veneers} captureRef={maskCapture.current} tissueVersion={tissueVersion} />) : <ArchScene open={open} xray={xray} selected={selected} tint={tint} dimmed={dimmed} onToggleMouth={(): void => { setOpen(!open); }} onSelect={select} reducedMotion={reducedMotion} yaw={archYaw} pitch={archPitch} resetKey={resetKey} structures={structures} landmarks={landmarks} onHoverLandmark={setHovered} extracted={extracted} implants={implants} crownOpen={crownOpen} />}
             </Suspense></ClientOnly>
@@ -734,7 +744,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
             showingLens ? (currentImplant!==undefined || extracted.includes(shownId) ? "Estudo isolado · fora da arcada" : "Reforma da lente · encaixe preservado") :
             piece==="root" ? "Coroa reconstruída · raiz de referência" : "Coroa isolada"
           }</p> : null}
-          <div {...toothTouch} ref={toothStage} data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onPointerDown={down} onPointerMove={move} onPointerUp={finishToothDrag} onPointerCancel={finishToothDrag} onLostPointerCapture={finishToothDrag} onContextMenu={(e): void => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
+          <div {...toothTouch} ref={toothStage} data-testid="tooth-stage" className="pax-stage h-[360px] touch-none lg:h-[460px]" onPointerDown={down} onPointerMove={move} onPointerUpCapture={finishToothDrag} onPointerCancelCapture={finishToothDrag} onLostPointerCapture={finishToothDrag} onContextMenu={(e): void => { e.preventDefault(); }} role="img" aria-label={tooth === null ? "Nenhum dente selecionado" : `${tooth.name}, mostrando ${region?.label ?? ""}`}>
             <DecoyTerminal reduced={reducedMotion} />
             {tooth === null ? <span className="pax-hint">{realScan ? "Passe o mouse ou clique num dente" : "Escolha um dente na arcada"}</span> : (
               <ClientOnly fallback={loading}><Suspense fallback={loading}>{realScan && realJaw!==undefined ? <RealToothViewer piece={piece} design={activeDraft?.design} color={simulation.toothColor} feedback={feedback?.tooth === tooth.id ? feedback : undefined} scan={realJaw} tooth={tooth.id} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} onLayers={setLayers} crownOpen={crownOpen && piece==="assembly"} reducedMotion={reducedMotion} token={access.token} implant={visibleImplant} veneer={shownProfile} /> : <ToothViewer gap={realScan && !realFound} tooth={tooth} yaw={yaw} pitch={pitch} zoom={toothZoom} layers={layers} crownOpen={crownOpen && implants[tooth.id] !== undefined} reducedMotion={reducedMotion} implant={implants[tooth.id]} />}</Suspense></ClientOnly>

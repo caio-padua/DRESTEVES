@@ -6,7 +6,7 @@ describe("movimento direto do visualizador", () => {
     expect(DRAG_DEGREES_PER_PIXEL).toBeGreaterThanOrEqual(1.25);
   });
   it("segue todo o arraste nos dois eixos, sem guardar velocidade", () => {
-    expect(draggedAngles({ yaw: 10, pitch: 5 }, 40, -20)).toEqual({ yaw: 60, pitch: -20 });
+    expect(draggedAngles({ yaw: 10, pitch: 5 }, 40, -20)).toEqual({ yaw: 70, pitch: -25 });
     expect(draggedAngles({ yaw: 30, pitch: -5 }, 0, 0)).toEqual({ yaw: 30, pitch: -5 });
   });
 

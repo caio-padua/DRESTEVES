@@ -26,6 +26,8 @@ type TouchProps = {
 export function useTabletView(
   rotate: (dx: number, dy: number) => void,
   pinch: (ratio: number) => void,
+  release?: () => void,
+  cancel?: () => void,
 ): TouchProps {
   const prev = useRef<Sample | null>(null);
   const distance = useRef(0);
@@ -66,11 +68,13 @@ export function useTabletView(
     },
     onTouchEnd(e): void {
       prev.current = sample(e.touches);
+      if (e.touches.length === 0) { release?.(); }
       if (distance.current > 6) {
         blockUntil.current = performance.now() + 400;
       }
     },
     onTouchCancel(): void {
+      cancel?.();
       prev.current = null;
       blockUntil.current = performance.now() + 400;
     },
