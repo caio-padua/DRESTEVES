@@ -630,7 +630,7 @@
 
 /* Decorative brands stay above/left of the panoramic chair, without moving the scene. */
 .clinic-floating-brands {
-  position: absolute; top: 16%; left: 7%; display: flex; flex-direction: column;
+  position: absolute; top: clamp(24px, 4svh, 48px); left: 7%; display: flex; flex-direction: column;
   align-items: center; gap: .65rem; pointer-events: none;
   --pax-word-delay: 0ms;
 }
@@ -641,7 +641,7 @@
 @keyframes clinicBrandFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes clinicOdontoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @media (min-width: 768px) {
-  .clinic-floating-brands { top: 25%; left: max(8%, calc((100% - 1100px) / 2)); gap: 1rem; }
+  .clinic-floating-brands { left: max(8%, calc((100% - 1100px) / 2)); gap: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .clinic-floating-be, .clinic-floating-odonto { animation: none; }
