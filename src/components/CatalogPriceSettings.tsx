@@ -1,8 +1,12 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
-import type { CatalogPrices, Complexity, Filter, ImplantChoice, LensChoice } from "@/lib/treatment-catalog";
-import { complexities, crownMaterials, designContours, designModes, designWraps, implantDiameters, implantLengths, implantMatrix, lensMaterials, lensMatrix, lensShades, lensThicknesses } from "@/lib/treatment-catalog";
+import type { CatalogPrices, Complexity, Filter, ImplantChoice, LensChoice, PriceLine } from "@/lib/treatment-catalog";
+import { complexities, crownMaterials, designContours, designModes, designWraps, implantDiameters, implantLengths, extraLabel, implantMatrix, lensMaterials, lensMatrix, lensShades, lensThicknesses } from "@/lib/treatment-catalog";
 import { implantMaterials, implantTypes } from "@/lib/implants";
+
+function Breakdown({ lines }: { lines: ReadonlyArray<PriceLine> }): ReactNode {
+  return <span className="text-[11px] text-muted-foreground">{lines.map((l, i): string => `${l.label}: ${i === 0 ? brl(l.cents) : extraLabel(l.cents)}`).join(" · ")}</span>;
+}
 import { brl } from "@/lib/treatment-quote";
 
 type Table = Exclude<keyof CatalogPrices, "connector">;
@@ -71,8 +75,8 @@ export function CatalogPriceSettings({ catalog, prices, onChange }: Props): Reac
         <Pick label="Abraço" value={lf.wrap} options={designWraps.map((w): [typeof w, string] => [w, w === 0 ? "Sem" : mmLabel(w)])} onPick={(v): void => { setLf({ ...lf, wrap: v }); }} />
       </div>
       <p className="mt-2 text-xs text-muted-foreground">{lensRows.length} combinações{lensRows.length > LIMIT ? ` · mostrando ${String(LIMIT)}; filtre para ver as demais` : ""}</p>
-      <div className="mt-1 max-h-80 overflow-auto"><table className="w-full text-xs"><thead><tr className="text-left"><th>Material</th><th>Cor</th><th>Espessura</th><th>Face</th><th>Quina</th><th>Abraço</th><th className="text-right">Preço</th></tr></thead>
-        <tbody>{lensRows.slice(0, LIMIT).map((r): ReactNode => <tr key={[r.material, r.shade, r.thicknessMm, r.mode, r.contour, r.wrap].join("|")} className="border-t"><td>{r.material}</td><td>{r.shade}</td><td>{mmLabel(r.thicknessMm)}</td><td>{designModes.find(([k]): boolean => k === r.mode)?.[1]}</td><td>{designContours.find(([k]): boolean => k === r.contour)?.[1]}</td><td>{r.wrap === 0 ? "—" : mmLabel(r.wrap)}</td><td className="text-right">{brl(r.total)}</td></tr>)}</tbody></table></div>
+      <div className="mt-1 max-h-80 overflow-auto"><table className="w-full text-xs"><thead><tr className="text-left"><th>Material</th><th>Cor</th><th>Espessura</th><th>Face</th><th>Quina</th><th>Abraço</th><th>Base e diferenciais</th><th className="text-right">Preço final</th></tr></thead>
+        <tbody>{lensRows.slice(0, LIMIT).map((r): ReactNode => <tr key={[r.material, r.shade, r.thicknessMm, r.mode, r.contour, r.wrap].join("|")} className="border-t"><td>{r.material}</td><td>{r.shade}</td><td>{mmLabel(r.thicknessMm)}</td><td>{designModes.find(([k]): boolean => k === r.mode)?.[1]}</td><td>{designContours.find(([k]): boolean => k === r.contour)?.[1]}</td><td>{r.wrap === 0 ? "—" : mmLabel(r.wrap)}</td><td><Breakdown lines={r.lines} /></td><td className="text-right font-semibold">{brl(r.total)}</td></tr>)}</tbody></table></div>
       <h3 className="mt-6 text-sm font-semibold">Implantes</h3>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-6">
         <Pick label="Tipo" value={imf.type} options={implantTypes.map((t): [string, string] => [t.id, t.label])} onPick={(v): void => { setImf({ ...imf, type: v }); }} />
@@ -83,8 +87,8 @@ export function CatalogPriceSettings({ catalog, prices, onChange }: Props): Reac
         <Pick label="Diâmetro" value={imf.diameterMm} options={implantDiameters.map((m): [number, string] => [m, `Ø ${mmLabel(m)}`])} onPick={(v): void => { setImf({ ...imf, diameterMm: v }); }} />
       </div>
       <p className="mt-2 text-xs text-muted-foreground">{implantRows.length} combinações · diâmetro e comprimento típicos do tipo quando não filtrados · conector incluído</p>
-      <div className="mt-1 max-h-80 overflow-auto"><table className="w-full text-xs"><thead><tr className="text-left"><th>Tipo</th><th>Material</th><th>Ø × mm</th><th>Complexidade</th><th>Coroa</th><th className="text-right">Preço</th></tr></thead>
-        <tbody>{implantRows.slice(0, LIMIT).map((r): ReactNode => <tr key={[r.type, r.material, r.complexity, r.crown, r.crownMaterial].join("|")} className="border-t"><td>{implantTypes.find((t): boolean => t.id === r.type)?.label}</td><td>{implantMaterials.find((m): boolean => m.id === r.material)?.label}</td><td>{String(r.diameterMm).replace(".", ",")} × {String(r.lengthMm).replace(".", ",")}</td><td>{complexities.find(([k]): boolean => k === r.complexity)?.[1]}</td><td>{r.crown ? r.crownMaterial : "Sem coroa"}</td><td className="text-right">{brl(r.total)}</td></tr>)}</tbody></table></div>
+      <div className="mt-1 max-h-80 overflow-auto"><table className="w-full text-xs"><thead><tr className="text-left"><th>Tipo</th><th>Material</th><th>Ø × mm</th><th>Complexidade</th><th>Coroa</th><th>Base e diferenciais</th><th className="text-right">Preço final</th></tr></thead>
+        <tbody>{implantRows.slice(0, LIMIT).map((r): ReactNode => <tr key={[r.type, r.material, r.complexity, r.crown, r.crownMaterial].join("|")} className="border-t"><td>{implantTypes.find((t): boolean => t.id === r.type)?.label}</td><td>{implantMaterials.find((m): boolean => m.id === r.material)?.label}</td><td>{String(r.diameterMm).replace(".", ",")} × {String(r.lengthMm).replace(".", ",")}</td><td>{complexities.find(([k]): boolean => k === r.complexity)?.[1]}</td><td>{r.crown ? r.crownMaterial : "Sem coroa"}</td><td><Breakdown lines={r.lines} /></td><td className="text-right font-semibold">{brl(r.total)}</td></tr>)}</tbody></table></div>
     </section>
   </>;
 }

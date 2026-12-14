@@ -223,7 +223,7 @@ function viewCamera(sources: Iterable<ScanMaskSource>, camera: Camera, width: nu
   for (const source of sources) {
     if (!source.isVisible() || meta[source.jaw] !== undefined) { continue; }
     source.updateWorldMatrix(true, false);
-    meta[source.jaw] = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(source.matrixWorld).toArray();
+    meta[source.jaw] = Array.from(new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(source.matrixWorld).toArray());
   }
   return meta;
 }

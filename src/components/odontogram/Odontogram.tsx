@@ -640,7 +640,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
             </div>
             <button type="button" disabled={!realScan} onClick={openLensStudio} className="pax-key mt-2 w-full">Estúdio de Lentes{selected === null ? " · dente 11" : ` · dente ${String(selected)}`}</button>
             <button type="button" aria-expanded={budgetOpen} aria-controls="budget-panel" onClick={(): void => { setBudgetOpen(!budgetOpen); }} className={`${budgetOpen ? "pax-well" : "pax-key"} mt-2 w-full`}>Orçamento<ChevronDown size={14} /></button>
-            {budgetOpen ? <BudgetPanel plan={budgetPlan} /> : null}
+            <div hidden={!budgetOpen}><BudgetPanel plan={budgetPlan} /></div>
             {implantMode ? <p className="pax-hint mt-2" aria-live="polite">Dois cliques no dente · põe · dois cliques de novo · tira</p> : null}
             {implantMenu ? <div id="implant-menu" className="pax-well mt-3 block p-3"><div className="w-full">
               <p className="pax-label">Tipo{selected === null ? "" : ` · dente ${String(selected)}`}</p>

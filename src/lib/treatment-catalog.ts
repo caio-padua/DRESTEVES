@@ -1,5 +1,5 @@
 import type { VeneerReform } from "./veneer-reform";
-import { implantMaterials, implantTypes } from "./implants";
+import { fitsMaterial, implantMaterials, implantTypes } from "./implants";
 
 /** Every value is BRL cents. Commercial starting prices, editable; never a clinical indication. */
 export const lensMaterials = ["Resina composta", "Porcelana feldspática", "Dissilicato de lítio", "Zircônia"] as const;
@@ -33,20 +33,27 @@ export type CatalogPrices = {
 const fill = (keys: ReadonlyArray<string | number>, value: number): Record<string, number> =>
   Object.fromEntries(keys.map((k): [string, number] => [String(k), value]));
 
+const reais = (values: Record<string, number>): Record<string, number> =>
+  Object.fromEntries(Object.entries(values).map(([k, v]): [string, number] => [k, Math.round(v * 100)]));
+const shadeExtras = { ...fill(lensShades, 0), BL1: 100, BL2: 80, BL3: 50, BL4: 30 };
+const zip = (keys: ReadonlyArray<string | number>, values: ReadonlyArray<number>): Record<string, number> =>
+  Object.fromEntries(keys.map((k, i): [string, number] => [String(k), values[i] ?? 0]));
+
+/** Commercial starting prices; 0 means included in the base. */
 export const defaultCatalogPrices: CatalogPrices = {
-  lensShade: fill(lensShades, 0),
-  lensThickness: fill(lensThicknesses, 0),
-  lensMode: fill(designModes.map(([k]): string => k), 0),
-  lensContour: fill(designContours.map(([k]): string => k), 0),
-  lensWrap: fill(designWraps, 0),
-  implantType: fill(implantTypes.map((t): string => t.id), 300_000),
-  implantMaterial: fill(implantMaterials.map((m): string => m.id), 0),
-  implantDiameter: fill(implantDiameters, 0),
-  implantLength: fill(implantLengths, 0),
+  lensShade: reais(shadeExtras),
+  lensThickness: reais({ "0.2": 250, "0.3": 120, "0.4": 0, "0.5": 40, "0.6": 60, "0.8": 100, "1": 150 }),
+  lensMode: reais({ preserve: 0, soften: 80, repair: 180 }),
+  lensContour: reais({ natural: 0, square: 50, round: 60, point: 90 }),
+  lensWrap: reais({ "0": 0, "0.4": 90, "0.8": 160 }),
+  implantType: reais({ conico: 3000, cilindrico: 2900, estreito: 3200, largo: 3350, curto: 3500, zigomatico: 9500, pterigoide: 6500, basal: 4800, subperiosteo: 11_000 }),
+  implantMaterial: reais({ ti4: 0, ti5: 250, tizr: 700, zirconia: 1800 }),
+  implantDiameter: reais(zip(implantDiameters, [150, 100, 0, 0, 60, 150, 300, 450])),
+  implantLength: reais(zip(implantLengths, [400, 300, 100, 0, 0, 100, 250, 450, 1200])),
   complexity: { simples: 0, media: 50_000, complexa: 120_000 },
   connector: 60_000,
-  crownMaterial: fill(crownMaterials, 200_000),
-  crownShade: fill(lensShades, 0),
+  crownMaterial: reais({ "Zircônia": 2200, "Dissilicato de lítio": 2400, "Porcelana feldspática": 2600, "Metalocerâmica": 1600, "Resina provisória": 550 }),
+  crownShade: reais(shadeExtras),
 };
 
 /**
@@ -126,7 +133,19 @@ export function implantPrice(c: CatalogPrices, i: ImplantChoice): Priced {
   return { lines, total: lines.reduce((s, x): number => s + x.cents, 0) };
 }
 
-export type LensMatrixRow = LensChoice & { total: number };
+/**
+ * Crown over a natural tooth or an existing implant; no implant is charged.
+ * @param c Catalog.
+ * @param material Crown material.
+ * @param shade Crown shade.
+ * @returns Breakdown and unit total.
+ */
+export function crownPrice(c: CatalogPrices, material: string, shade: string): Priced {
+  const lines: Array<PriceLine> = [{ label: `Coroa ${material}`, cents: at(c.crownMaterial, material) }, { label: `Cor da coroa ${shade}`, cents: at(c.crownShade, shade) }];
+  return { lines, total: lines.reduce((s, x): number => s + x.cents, 0) };
+}
+
+export type LensMatrixRow = LensChoice & Priced;
 /**
  * Every lens combination that matches the filters.
  * @param base Per-material base prices.
@@ -141,10 +160,10 @@ export function lensMatrix(base: Record<string, number>, c: CatalogPrices, filte
         choose(filter.mode, designModes.map(([k]): VeneerReform["mode"] => k)).flatMap((mode): Array<LensChoice> =>
           choose(filter.contour, designContours.map(([k]): VeneerReform["contour"] => k)).flatMap((contour): Array<LensChoice> =>
             choose(filter.wrap, designWraps).map((wrap): LensChoice => ({ material, shade, thicknessMm, mode, contour, wrap })))))));
-  return combos.map((l): LensMatrixRow => Object.assign(l, { total: lensPrice(base, c, l).total }));
+  return combos.map((l): LensMatrixRow => Object.assign(l, lensPrice(base, c, l)));
 }
 
-export type ImplantMatrixRow = ImplantChoice & { total: number };
+export type ImplantMatrixRow = ImplantChoice & Priced;
 /**
  * Implant combinations across type, material, complexity and crown material for fixed size and shade.
  * @param c Catalog.
@@ -154,10 +173,19 @@ export type ImplantMatrixRow = ImplantChoice & { total: number };
 export function implantMatrix(c: CatalogPrices, filter: Filter<ImplantChoice>): Array<ImplantMatrixRow> {
   const combos = choose(filter.type, implantTypes.map((t): string => t.id)).flatMap((type): Array<ImplantChoice> => {
     const def = implantTypes.find((t): boolean => t.id === type);
-    return choose(filter.material, implantMaterials.map((m): string => m.id)).flatMap((material): Array<ImplantChoice> =>
+    return choose(filter.material, implantMaterials.map((m): string => m.id)).filter((m): boolean => fitsMaterial(m, type)).flatMap((material): Array<ImplantChoice> =>
       choose(filter.complexity, complexities.map(([k]): Complexity => k)).flatMap((complexity): Array<ImplantChoice> =>
         choose(filter.crown, [false, true]).flatMap((crown): Array<ImplantChoice> =>
           (crown ? choose(filter.crownMaterial, crownMaterials) : ["—"]).map((crownMaterial): ImplantChoice => ({ type, material, complexity, crown, crownMaterial, diameterMm: filter.diameterMm ?? def?.diameter ?? 4.1, lengthMm: filter.lengthMm ?? def?.length ?? 10, connector: filter.connector ?? true, crownShade: filter.crownShade ?? "BL1" })))));
   });
-  return combos.map((i): ImplantMatrixRow => Object.assign(i, { total: implantPrice(c, i).total }));
+  return combos.map((i): ImplantMatrixRow => Object.assign(i, implantPrice(c, i)));
+}
+
+/**
+ * Differential text for the price lookup: "Incluído" when it adds nothing.
+ * @param cents Differential in cents.
+ * @returns Display text.
+ */
+export function extraLabel(cents: number): string {
+  return cents === 0 ? "Incluído" : `+ ${(cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`;
 }

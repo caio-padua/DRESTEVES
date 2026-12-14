@@ -4,25 +4,26 @@ import type { PdfRow } from "@/lib/quote-pdf";
 import { usePricingConfig } from "@/lib/pricing-config";
 import { complexities, crownMaterials, designContours, designModes, designWraps, implantDiameters, implantLengths, lensMaterials, lensShades, lensThicknesses } from "@/lib/treatment-catalog";
 import type { Complexity } from "@/lib/treatment-catalog";
-import { implantMaterials, implantTypes } from "@/lib/implants";
-import type { PlanInput, QuoteItem } from "@/lib/treatment-quote";
-import { brl, conflicts, isFdi, itemPrice, manualKey, planItems, syncItems, totals } from "@/lib/treatment-quote";
+import { fitsMaterial, implantMaterials, implantTypes } from "@/lib/implants";
+import type { PlanInput, QuoteItem, Totals } from "@/lib/treatment-quote";
+import { brl, conflicts, isFdi, itemPrice, manualKey, parseMoney, planItems, planSignature, syncItems, totals } from "@/lib/treatment-quote";
 
 type PricedItem = { item: QuoteItem; unit: number; total: number };
 type Header = { patient: string; professional: string; date: string; validityDays: number };
-type Version = { revision: number; savedAt: string; header: Header; items: Array<QuoteItem>; discount: number; entry: number; count: number };
+/** A saved revision keeps the exact rows and totals printed, so its PDF never changes. */
+type Version = { revision: number; patientKey: string; savedAt: string; header: Header; items: Array<QuoteItem>; discount: number; entry: number; count: number; rows: Array<PdfRow>; totals: Totals };
+const patientKey = (name: string): string => name.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replaceAll(/\p{M}/gu, "").replaceAll(/\s+/gu, " ");
 const KEY = "paxmed-orcamento-versoes";
 const today = (): string => new Date().toISOString().slice(0, 10);
 const addDays = (iso: string, days: number): string => { const d = new Date(`${iso}T12:00:00`); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
 const br = (iso: string): string => iso.split("-").toReversed().join("/");
-const cents = (value: string): number => Math.max(0, Math.round(Number(value.replace(",", ".")) * 100) || 0);
 const sel = "h-8 min-w-0 rounded border border-border bg-background px-1 text-xs";
 
 function readVersions(): Array<Version> {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed: unknown = raw === null ? [] : JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((v): v is Version => typeof v === "object" && v !== null && "revision" in v && "items" in v) : [];
+    return Array.isArray(parsed) ? parsed.filter((v): v is Version => typeof v === "object" && v !== null && "revision" in v && "items" in v && "rows" in v && "totals" in v && "patientKey" in v) : [];
   } catch { return []; }
 }
 
@@ -33,6 +34,7 @@ function describe(item: QuoteItem): string {
     const contour = designContours.find(([k]): boolean => k === l.contour)?.[1] ?? "";
     return `Lente ${l.material} · ${l.shade} · ${String(l.thicknessMm).replace(".", ",")} mm · ${mode} · quina ${contour}${l.wrap === 0 ? "" : ` · abraço ${String(l.wrap).replace(".", ",")} mm`}`;
   }
+  if (item.kind === "crown") { return `Coroa ${item.crown.material} · ${item.crown.shade} (sem implante)`; }
   const i = item.implant;
   const type = implantTypes.find((t): boolean => t.id === i.type)?.label ?? i.type;
   return `Implante ${type} · Ø ${String(i.diameterMm).replace(".", ",")} × ${String(i.lengthMm).replace(".", ",")} mm${i.connector ? " · conector" : ""}${i.crown ? ` · coroa ${i.crownMaterial} ${i.crownShade}` : " · sem coroa"}`;
@@ -51,11 +53,18 @@ function ItemEditor({ item, onChange }: { item: QuoteItem; onChange: (next: Quot
       <select aria-label={`Abraço dente ${String(item.tooth)}`} className={sel} value={l.wrap} onChange={(e): void => { const w = designWraps.find((k): boolean => k === Number(e.target.value)); if (w !== undefined) { set({ wrap: w }); } }}>{designWraps.map((k): ReactNode => <option key={k} value={k}>{k === 0 ? "Sem abraço" : `${String(k).replace(".", ",")} mm`}</option>)}</select>
     </div>;
   }
+  if (item.kind === "crown") {
+    const c = item.crown;
+    return <div className="grid grid-cols-3 gap-1">
+      <select aria-label={`Coroa ${String(item.tooth)}`} className={sel} value={c.material} onChange={(e): void => { onChange({ ...item, crown: { ...c, material: e.target.value } }); }}>{crownMaterials.map((m): ReactNode => <option key={m}>{m}</option>)}</select>
+      <select aria-label={`Cor da coroa ${String(item.tooth)}`} className={sel} value={c.shade} onChange={(e): void => { onChange({ ...item, crown: { ...c, shade: e.target.value } }); }}>{lensShades.map((m): ReactNode => <option key={m}>{m}</option>)}</select>
+    </div>;
+  }
   const i = item.implant;
   const set = (patch: Partial<typeof i>): void => { onChange({ ...item, implant: { ...i, ...patch } }); };
   return <div className="grid grid-cols-3 gap-1">
-    <select aria-label={`Tipo dente ${String(item.tooth)}`} className={sel} value={i.type} onChange={(e): void => { set({ type: e.target.value }); }}>{implantTypes.map((t): ReactNode => <option key={t.id} value={t.id}>{t.label}</option>)}</select>
-    <select aria-label={`Material implante ${String(item.tooth)}`} className={sel} value={i.material} onChange={(e): void => { set({ material: e.target.value }); }}>{implantMaterials.map((t): ReactNode => <option key={t.id} value={t.id}>{t.label}</option>)}</select>
+    <select aria-label={`Tipo dente ${String(item.tooth)}`} className={sel} value={i.type} onChange={(e): void => { const type = e.target.value; set({ type, material: fitsMaterial(i.material, type) ? i.material : "ti4" }); }}>{implantTypes.map((t): ReactNode => <option key={t.id} value={t.id}>{t.label}</option>)}</select>
+    <select aria-label={`Material implante ${String(item.tooth)}`} className={sel} value={i.material} onChange={(e): void => { set({ material: e.target.value }); }}>{implantMaterials.map((t): ReactNode => <option key={t.id} value={t.id} disabled={!fitsMaterial(t.id, i.type)}>{t.label}{fitsMaterial(t.id, i.type) ? "" : " (incompatível)"}</option>)}</select>
     <select aria-label={`Complexidade ${String(item.tooth)}`} className={sel} value={i.complexity} onChange={(e): void => { const c = complexities.find(([k]): boolean => k === e.target.value); if (c !== undefined) { set({ complexity: c[0] satisfies Complexity }); } }}>{complexities.map(([k, t]): ReactNode => <option key={k} value={k}>{t}</option>)}</select>
     <select aria-label={`Diâmetro ${String(item.tooth)}`} className={sel} value={i.diameterMm} onChange={(e): void => { set({ diameterMm: Number(e.target.value) }); }}>{implantDiameters.map((m): ReactNode => <option key={m} value={m}>Ø {String(m).replace(".", ",")}</option>)}</select>
     <select aria-label={`Comprimento ${String(item.tooth)}`} className={sel} value={i.lengthMm} onChange={(e): void => { set({ lengthMm: Number(e.target.value) }); }}>{implantLengths.map((m): ReactNode => <option key={m} value={m}>{String(m).replace(".", ",")} mm</option>)}</select>
@@ -71,31 +80,39 @@ export function BudgetPanel({ plan }: { plan: PlanInput }): ReactNode {
   const planned = useMemo((): Array<QuoteItem> => planItems(plan), [plan]);
   const [items, setItems] = useState<Array<QuoteItem>>((): Array<QuoteItem> => planned);
   const [header, setHeader] = useState<Header>({ patient: "", professional: "Dr. Bruno Esteves", date: today(), validityDays: 15 });
-  const [discount, setDiscount] = useState("0");
-  const [entry, setEntry] = useState("0");
+  const [discount, setDiscount] = useState("0,00");
+  const [entry, setEntry] = useState("0,00");
   const [count, setCount] = useState(1);
   const [versions, setVersions] = useState<Array<Version>>([]);
   const [addTooth, setAddTooth] = useState("");
   const [addKind, setAddKind] = useState<QuoteItem["kind"]>("lens");
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ revision: number; snapshot: string } | null>(null);
   useEffect((): void => { setVersions(readVersions()); }, []);
 
   const priced = items.map((item): PricedItem => { const p = itemPrice(item, config.prices, config.catalog); return { item, unit: p.unit, total: p.total }; });
   const subtotal = priced.reduce((s, p): number => s + p.total, 0);
-  const t = totals(subtotal, cents(discount), cents(entry), count);
+  const discountCents = parseMoney(discount);
+  const entryCents = parseMoney(entry);
+  const t = totals(subtotal, discountCents ?? 0, entryCents ?? 0, count);
   const issues = conflicts(items);
-  const plannedKeys = planned.map((p): string => p.key).join();
-  const importedKeys = items.filter((i): boolean => i.source === "plan").map((i): string => i.key).join();
-  const outOfSync = plannedKeys !== importedKeys;
-  const revision = versions.length + 1;
+  const outOfSync = planSignature(planned) !== planSignature(items);
+  const pkey = patientKey(header.patient);
+  const mine = versions.filter((v): boolean => pkey !== "" && v.patientKey === pkey);
+  const rows = priced.map((p): PdfRow => ({ tooth: p.item.tooth, description: describe(p.item), quantity: p.item.quantity, unit: p.unit, total: p.total }));
+  const snapshot = JSON.stringify([pkey, header, items, discountCents, entryCents, count, rows]);
+  const revision = saved !== null && saved.snapshot === snapshot ? saved.revision : Math.max(0, ...mine.map((v): number => v.revision)) + 1;
 
   function add(): void {
     const tooth = Number(addTooth);
     if (!isFdi(tooth)) { setError("Informe um dente FDI válido (11 a 48)."); return; }
     const key = manualKey(tooth, addKind);
     if (items.some((i): boolean => i.key === key)) { setError(`Dente ${String(tooth)} já tem esse tratamento.`); return; }
+    if (addKind === "crown" && items.some((i): boolean => i.tooth === tooth && i.kind === "implant" && i.implant.crown)) { setError(`Dente ${String(tooth)} já tem coroa no implante.`); return; }
     const type = implantTypes[0];
-    const item: QuoteItem = addKind === "lens"
+    const item: QuoteItem = addKind === "crown"
+      ? { key, tooth, source: "manual", kind: "crown", quantity: 1, crown: { material: "Zircônia", shade: plan.shade } }
+      : addKind === "lens"
       ? { key, tooth, source: "manual", kind: "lens", quantity: 1, lens: { material: "Porcelana feldspática", shade: plan.shade, thicknessMm: 0.4, mode: "preserve", contour: "natural", wrap: 0 } }
       : { key, tooth, source: "manual", kind: "implant", quantity: 1, implant: { type: type?.id ?? "conico", material: "ti4", diameterMm: type?.diameter ?? 4.1, lengthMm: type?.length ?? 11.5, complexity: "simples", connector: true, crown: true, crownMaterial: "Zircônia", crownShade: plan.shade } };
     setItems([...items, item].toSorted((a, b): number => a.tooth - b.tooth));
@@ -105,29 +122,39 @@ export function BudgetPanel({ plan }: { plan: PlanInput }): ReactNode {
     if (header.patient.trim() === "") { return "Informe o nome do paciente."; }
     if (header.professional.trim() === "") { return "Informe o profissional."; }
     if (items.length === 0) { return "Adicione pelo menos um item."; }
+    if (outOfSync) { return "O plano 3D mudou: clique em Importar plano 3D antes de salvar ou baixar."; }
+    if (issues.length > 0) { return "Resolva os conflitos indicados antes de salvar ou baixar."; }
+    if (discountCents === null || entryCents === null) { return "Valor em R$ inválido. Use, por exemplo, 1.250,00."; }
+    if (!/^\d{4}-\d{2}-\d{2}$/u.test(header.date)) { return "Informe a data do orçamento."; }
     if (items.some((i): boolean => !Number.isInteger(i.quantity) || i.quantity < 1)) { return "Quantidade mínima é 1."; }
-    if (cents(discount) > subtotal) { return "O desconto não pode passar do subtotal."; }
-    if (cents(entry) > t.total) { return "A entrada não pode passar do total."; }
+    if (discountCents > subtotal) { return "O desconto não pode passar do subtotal."; }
+    if (entryCents > t.total) { return "A entrada não pode passar do total."; }
     return null;
   }
   function saveVersion(): void {
     const problem = validate();
     setError(problem);
-    if (problem !== null) { return; }
-    const next = [...versions, { revision, savedAt: new Date().toISOString(), header, items, discount: cents(discount), entry: cents(entry), count }];
+    if (problem !== null || discountCents === null || entryCents === null) { return; }
+    if (saved?.snapshot === snapshot) { return; }
+    const v: Version = { revision, patientKey: pkey, savedAt: new Date().toISOString(), header, items, discount: discountCents, entry: entryCents, count, rows, totals: t };
+    const next = [...versions, v];
     localStorage.setItem(KEY, JSON.stringify(next));
     setVersions(next);
+    setSaved({ revision, snapshot });
   }
   function restore(v: Version): void {
-    setHeader(v.header); setItems(v.items); setDiscount(String(v.discount / 100)); setEntry(String(v.entry / 100)); setCount(v.count);
+    setHeader(v.header); setItems(v.items); setDiscount((v.discount / 100).toFixed(2).replace(".", ",")); setEntry((v.entry / 100).toFixed(2).replace(".", ",")); setCount(v.count);
+    setSaved(null);
+  }
+  async function print(h: Header, rev: number, pdfRows: ReadonlyArray<PdfRow>, sums: Totals): Promise<void> {
+    const { quotePdf } = await import("@/lib/quote-pdf");
+    quotePdf({ patient: h.patient.trim(), professional: h.professional.trim(), date: br(h.date), validity: br(addDays(h.date, h.validityDays)), revision: rev }, pdfRows, sums).save(`orcamento-revisao-${String(rev)}.pdf`);
   }
   async function download(): Promise<void> {
     const problem = validate();
     setError(problem);
     if (problem !== null) { return; }
-    const { quotePdf } = await import("@/lib/quote-pdf");
-    const doc = quotePdf({ patient: header.patient.trim(), professional: header.professional.trim(), date: br(header.date), validity: br(addDays(header.date, header.validityDays)), revision }, priced.map((p): PdfRow => ({ tooth: p.item.tooth, description: describe(p.item), quantity: p.item.quantity, unit: p.unit, total: p.total })), t);
-    doc.save(`orcamento-revisao-${String(revision)}.pdf`);
+    await print(header, revision, rows, t);
   }
 
   return <section id="budget-panel" className="pax-well mt-3 grid gap-3 p-3" aria-label="Orçamento do plano 3D">
@@ -145,7 +172,7 @@ export function BudgetPanel({ plan }: { plan: PlanInput }): ReactNode {
     <ul className="grid gap-2">
       {priced.map(({ item, unit, total }): ReactNode => <li key={item.key} className="grid gap-1 border-b pb-2">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-          <span className="min-w-0 text-xs font-semibold">Dente {item.tooth} · {item.kind === "lens" ? "Lente" : item.implant.crown ? "Implante com coroa" : "Implante sem coroa"}{item.source === "manual" ? " · manual" : ""}</span>
+          <span className="min-w-0 text-xs font-semibold">Dente {item.tooth} · {item.kind === "lens" ? "Lente" : item.kind === "crown" ? "Coroa sem implante" : item.implant.crown ? "Implante com coroa" : "Implante sem coroa"}{item.source === "manual" ? " · manual" : ""}</span>
           <span className="shrink-0 text-xs">{brl(total)}</span>
         </div>
         <ItemEditor item={item} onChange={(next): void => { setItems(items.map((i): QuoteItem => (i.key === item.key ? next : i))); }} />
@@ -158,12 +185,12 @@ export function BudgetPanel({ plan }: { plan: PlanInput }): ReactNode {
     </ul>
     <div className="flex flex-wrap items-end gap-2">
       <label className="grid gap-1 text-xs">Dente<input aria-label="Dente a adicionar" inputMode="numeric" className={`${sel} w-16`} value={addTooth} onChange={(e): void => { setAddTooth(e.target.value); }} /></label>
-      <select aria-label="Tratamento a adicionar" className={sel} value={addKind} onChange={(e): void => { setAddKind(e.target.value === "implant" ? "implant" : "lens"); }}><option value="lens">Lente</option><option value="implant">Implante</option></select>
+      <select aria-label="Tratamento a adicionar" className={sel} value={addKind} onChange={(e): void => { const k = e.target.value; setAddKind(k === "implant" || k === "crown" ? k : "lens"); }}><option value="lens">Lente</option><option value="implant">Implante</option><option value="crown">Coroa sem implante</option></select>
       <button type="button" className="pax-key pax-mini" onClick={add}>Adicionar</button>
     </div>
     <div className="grid grid-cols-3 gap-2">
-      <label className="grid gap-1 text-xs">Desconto R$<input inputMode="decimal" className={sel} value={discount} onChange={(e): void => { setDiscount(e.target.value); }} /></label>
-      <label className="grid gap-1 text-xs">Entrada R$<input inputMode="decimal" className={sel} value={entry} onChange={(e): void => { setEntry(e.target.value); }} /></label>
+      <label className="grid gap-1 text-xs">Desconto R$<input inputMode="decimal" aria-invalid={discountCents === null} className={sel} value={discount} onChange={(e): void => { setDiscount(e.target.value); }} /></label>
+      <label className="grid gap-1 text-xs">Entrada R$<input inputMode="decimal" aria-invalid={entryCents === null} className={sel} value={entry} onChange={(e): void => { setEntry(e.target.value); }} /></label>
       <label className="grid gap-1 text-xs">Parcelas<select className={sel} value={count} onChange={(e): void => { setCount(Number(e.target.value)); }}>{Array.from({ length: 18 }, (_, i): ReactNode => <option key={i} value={i + 1}>{i + 1}x</option>)}</select></label>
     </div>
     <dl className="grid grid-cols-2 gap-x-2 text-xs" aria-label="Totais do orçamento">
@@ -177,9 +204,9 @@ export function BudgetPanel({ plan }: { plan: PlanInput }): ReactNode {
     {error === null ? null : <p className="text-xs text-red-800" role="alert">{error}</p>}
     <div className="grid grid-cols-2 gap-2">
       <button type="button" className="pax-key" onClick={saveVersion}>Salvar revisão {revision}</button>
-      <button type="button" className="pax-key" onClick={(): void => { void download(); }}>Baixar PDF</button>
+      <button type="button" className="pax-key" disabled={outOfSync} onClick={(): void => { void download(); }}>Baixar PDF</button>
     </div>
-    {versions.length > 0 ? <details className="text-xs"><summary>Revisões salvas ({versions.length})</summary><ul>{versions.map((v): ReactNode => <li key={v.revision} className="flex items-center gap-2">Revisão {v.revision} · {br(v.savedAt.slice(0, 10))} · {v.header.patient}<button type="button" className="pax-key pax-mini ml-auto" onClick={(): void => { restore(v); }}>Abrir</button></li>)}</ul></details> : null}
+    {mine.length > 0 ? <details className="text-xs"><summary>Revisões deste paciente ({mine.length})</summary><ul>{mine.map((v): ReactNode => <li key={`${v.patientKey}-${String(v.revision)}`} className="flex items-center gap-2">Revisão {v.revision} · {br(v.savedAt.slice(0, 10))} · {brl(v.totals.total)}<button type="button" className="pax-key pax-mini ml-auto" onClick={(): void => { restore(v); }}>Abrir</button><button type="button" className="pax-key pax-mini" onClick={(): void => { void print(v.header, v.revision, v.rows, v.totals); }}>PDF</button></li>)}</ul></details> : null}
   </section>;
 }
 
