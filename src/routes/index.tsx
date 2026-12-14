@@ -104,9 +104,8 @@ function Index(): ReactNode {
       <header className="fixed inset-x-0 top-0 z-50 border-b border-primary/25 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex sm:justify-between md:px-6">
           <a href="#inicio" aria-label="Dr. Esteves — voltar ao início" className="group flex min-w-0 items-center gap-2 md:gap-3">
-            <span className="brand-glow flex min-w-0 flex-col items-start">
+            <span className="brand-glow flex min-w-0 items-center">
               <PaxmedRasterGlow src={brandLogo.url} alt="Dr. Bruno Esteves" className="h-9 w-[135px] sm:h-11 sm:w-[165px]" />
-              <span className="mt-1.5 block whitespace-nowrap text-[0.5rem] tracking-[0.2em] text-gold-soft/80 uppercase sm:text-[0.56rem]">Odontologia Estética de Precisão</span>
             </span>
           </a>
           <nav aria-label="Navegação principal" className="hidden shrink-0 gap-4 whitespace-nowrap text-[0.6rem] tracking-[0.15em] text-muted-foreground uppercase xl:flex">
@@ -138,7 +137,7 @@ function Index(): ReactNode {
       </header>
 
       <main>
-      <section id="inicio" className="relative flex min-h-[620px] h-[calc(100svh-32px)] items-center overflow-hidden">
+      <section id="inicio" className="relative flex min-h-[620px] items-center overflow-hidden md:min-h-[calc(100svh-32px)]">
         <img
           src={portrait.url}
           alt="Dr. Bruno Esteves em seu consultório"
@@ -147,7 +146,7 @@ function Index(): ReactNode {
         />
         <div className="absolute inset-0 bg-linear-to-r from-background via-background/80 to-background/25" />
         <div className="absolute inset-0 bg-linear-to-t from-background via-transparent to-background/35" />
-        <div className="relative mx-auto w-full max-w-7xl px-6 pt-28 pb-16">
+        <div className="home-opening-content relative mx-auto w-full max-w-7xl px-6 pt-28 pb-16">
           <Reveal>
             <div className="mb-8 flex items-center gap-4">
               <span className="h-px w-12 bg-gold" />
