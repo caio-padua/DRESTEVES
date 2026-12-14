@@ -290,3 +290,4 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 - 13/12/2026 · Entrega para auditoria externa: código completo empacotado em ZIP a partir do commit `090e50e`, sem `.env`, sem credenciais e sem dados de exame. O repositório permanece em `main` com a árvore de trabalho limpa; a sincronização com o GitHub é feita pela plataforma ao encerrar a resposta.
 - 14/12/2026: Orçamento no Odontograma 3D (importa plano FDI, tabela matricial em Configuração, PDF ao paciente, revisões), preset Canino mais pontudo no Estúdio de Lentes.
 | 14/12/2026 | Preços comerciais aprovados, coroa isolada, ressincronização por conteúdo, revisões por paciente e PDF numerado. |
+| 14/12/2026 | Orçamento legível (grade própria, campos claros, rótulos visíveis), datas em São Paulo, material e complexidade no PDF, atalho para a tabela de preços. |
