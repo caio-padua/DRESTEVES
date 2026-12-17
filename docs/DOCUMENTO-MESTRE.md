@@ -300,3 +300,4 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 - 14/12/2026: Orçamento no Odontograma 3D (importa plano FDI, tabela matricial em Configuração, PDF ao paciente, revisões), preset Canino mais pontudo no Estúdio de Lentes.
 | 14/12/2026 | Preços comerciais aprovados, coroa isolada, ressincronização por conteúdo, revisões por paciente e PDF numerado. |
 | 14/12/2026 | Orçamento legível (grade própria, campos claros, rótulos visíveis), datas em São Paulo, material e complexidade no PDF, atalho para a tabela de preços. |
+| 16/12/2026 | Assinatura do rodapé: novas marcas PAXMED e PAXMKT em ouro escovado (10% menores, frases em inglês no mesmo tamanho), símbolo com o ouro das marcas e sem halo atrás, alinhamento em linha no computador e centralizado no celular. Brilho em um relógio de 12 s: raio rápido passa de PAXMED para PAXMKT; brilho suave ocorre nas duas ao mesmo tempo. |

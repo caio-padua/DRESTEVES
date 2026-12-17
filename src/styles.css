@@ -353,14 +353,36 @@
 
 /* Original PAXMED raster light engine, snapshot 645ee2d1.
    Preserve the original masks, easing and 12s spark / sun / rest sequence. */
-.pax-credit { --pax-cycle-delay: 0ms; --pax-word-delay: calc(var(--pax-cycle-delay) + 900ms); transform-origin: center; animation: paxCreditSizeBreath 6200ms ease-in-out infinite; }
-.pax-credit[data-brand="PAXMKT"] { --pax-cycle-delay: 6000ms; }
-.pax-credit-copy { width: 157.5px; }
+/* Footer choreography on one shared 12s clock. The fast spark is a relay:
+   PAXMED symbol, PAXMED name (900ms later), then PAXMKT symbol and name, each
+   starting as the previous one fades. The soft sweep and the breath then run
+   on both brands at the same instant. Only delays change; keyframes do not. */
+.pax-credit {
+  --pax-word-lag: 900ms;
+  --pax-spark-delay: 0ms;
+  --pax-sweep-delay: 4500ms;
+  --pax-word-spark-delay: calc(var(--pax-spark-delay) + var(--pax-word-lag));
+  --pax-word-sweep-delay: calc(var(--pax-sweep-delay) + var(--pax-word-lag));
+  --pax-word-delay: var(--pax-word-lag);
+  /* Sizes: capital height 19.5px (10% under the earlier mark); the wordmark
+     box adds 5% clear space above and below, so widths follow one ratio. */
+  --pax-credit-cap: 19.5px;
+  --pax-credit-pad: calc(var(--pax-credit-cap) * 0.05);
+  --pax-credit-kicker: 10px;
+  --pax-credit-gap: 6px;
+  transform-origin: center; animation: paxCreditSizeBreath 6200ms ease-in-out infinite;
+}
+.pax-credit[data-brand="PAXMKT"] { --pax-spark-delay: 3540ms; }
+.pax-credit-copy { width: calc(var(--pax-credit-cap) * 6.913); }
+.pax-credit-kicker { display: block; height: var(--pax-credit-kicker); font-size: 0.58rem; line-height: var(--pax-credit-kicker); }
+/* The symbol's top edge meets the top of the capital letters. */
+.pax-credit-symbol { display: block; flex-shrink: 0; margin-top: calc(var(--pax-credit-kicker) + var(--pax-credit-gap) + var(--pax-credit-pad)); }
 .pax-raster-glow { position: relative; display: block; line-height: 0; flex-shrink: 0; }
 .pax-raster-glow > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pax-symbol-glow { position: relative; display: block; flex-shrink: 0; }
-.pax-symbol-glow > .psp-aura { position: absolute; mix-blend-mode: screen; filter: blur(8px); background: radial-gradient(circle, rgb(255 201 112 / 40%), rgb(255 201 112 / 10%) 50%, transparent 70%); }
-.pax-symbol-metal { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: screen; filter: contrast(1.1) saturate(1.16) brightness(1.05); }
+.pax-symbol-aura { position: absolute; inset: 0; pointer-events: none; overflow: hidden; mix-blend-mode: screen; mask-repeat: no-repeat; mask-size: contain; mask-position: center; }
+.pax-symbol-aura > .psp-aura { position: absolute; background: radial-gradient(circle, rgb(255 201 112 / 40%), rgb(255 201 112 / 10%) 50%, transparent 70%); }
+.pax-symbol-metal { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .pax-symbol-glint { position: absolute; inset: 0; mix-blend-mode: plus-lighter; overflow: visible; }
 /* PAXMED PaxterSymbolPremium + traceFlash keyframes, copied unchanged. */
 @keyframes pspAura { 0%,100% { opacity:.40; transform:scale(1); } 50% { opacity:.72; transform:scale(1.06); } }
@@ -368,7 +390,7 @@
 .tf-flash {
   fill: none; stroke-linecap: round; stroke-linejoin: round;
   stroke-dasharray: 7 100; stroke-dashoffset: 107; opacity: 0;
-  animation: tfFlash 12000ms linear var(--pax-cycle-delay) infinite backwards;
+  animation: tfFlash 12000ms linear var(--pax-spark-delay, var(--pax-cycle-delay)) infinite backwards;
 }
 @keyframes tfFlash {
   0%   { stroke-dashoffset: 107; opacity: 0; }
@@ -378,7 +400,7 @@
   24%  { stroke-dashoffset: 0;   opacity: 0; }
   100% { stroke-dashoffset: 0;   opacity: 0; }
 }
-.tf-sweep { opacity: 0; animation: tfSweep 12000ms cubic-bezier(.45,0,.55,1) var(--pax-cycle-delay) infinite backwards; }
+.tf-sweep { opacity: 0; animation: tfSweep 12000ms cubic-bezier(.45,0,.55,1) var(--pax-sweep-delay, var(--pax-cycle-delay)) infinite backwards; }
 @keyframes tfSweep {
   0%   { transform: translateX(-220px); opacity: 0; }
   26%  { transform: translateX(-220px); opacity: 0; }
@@ -387,8 +409,8 @@
   48%  { transform: translateX(480px);  opacity: 0; }
   100% { transform: translateX(480px);  opacity: 0; }
 }
-.pax-credit-logo { width: 157.5px; height: 28px; margin-top: 6px; }
-.pax-credit-subtitle { display: block; min-height: 26px; margin-top: 6px; font-size: 0.62rem; line-height: 13px; text-align: center; background: var(--pax-brushed-gold); background-clip: text; color: transparent; }
+.pax-credit-logo { width: 100%; height: calc(var(--pax-credit-cap) * 1.1); margin-top: var(--pax-credit-gap); }
+.pax-credit-subtitle { display: block; min-height: 26px; margin-top: calc(var(--pax-credit-gap) - var(--pax-credit-pad)); font-size: 0.62rem; line-height: 13px; text-align: center; background: var(--pax-brushed-gold); background-clip: text; color: transparent; }
 .pax-raster-breath, .pax-raster-spark, .pax-raster-sweep {
   position: absolute; inset: 0; pointer-events: none; overflow: hidden;
   mix-blend-mode: screen;
@@ -410,7 +432,7 @@
   content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 56%;
   background: var(--pax-light-sweep);
   transform: translateX(-180%) skewX(-14deg); opacity: 0;
-  animation: paxRasterSweep 12000ms cubic-bezier(.45,0,.55,1) var(--pax-word-delay) infinite backwards;
+  animation: paxRasterSweep 12000ms cubic-bezier(.45,0,.55,1) var(--pax-word-sweep-delay, var(--pax-word-delay)) infinite backwards;
 }
 @keyframes paxRasterSweep {
   0% { transform: translateX(-180%) skewX(-14deg); opacity: 0; }
@@ -424,7 +446,7 @@
   content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 13%;
   background: var(--pax-light-spark);
   transform: translateX(-220%) skewX(-14deg); opacity: 0;
-  animation: paxRasterSpark 12000ms linear var(--pax-word-delay) infinite backwards;
+  animation: paxRasterSpark 12000ms linear var(--pax-word-spark-delay, var(--pax-word-delay)) infinite backwards;
 }
 @keyframes paxRasterSpark {
   0% { transform: translateX(-220%) skewX(-14deg); opacity: 0; }

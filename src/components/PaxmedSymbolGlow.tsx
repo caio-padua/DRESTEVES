@@ -6,10 +6,14 @@ import { PAXTER_SYMBOL_PATH, PAXTER_SYMBOL_VIEWBOX } from "@/lib/paxter-symbol-p
 // PaxterGlintPremium (traceFlash.tsx), with the same defaults the symbol uses:
 // size-relative pulsing aura, 3D metal image, gold sweep clipped by the traced
 // outline and the fine spark running along it. Keyframes live unchanged in
-// styles.css (pspAura, tfFlash, tfSweep); delays come from --pax-cycle-delay.
+// styles.css (pspAura, tfFlash, tfSweep). The aura is clipped to the metal so
+// the panel behind the symbol stays untouched; delays come from the
+// --pax-spark-delay / --pax-sweep-delay pair (or --pax-cycle-delay).
 const SWEEP_WIDTH = 175;
 const SWEEP_BRIGHT = 1.1;
 const GLINT_WIDTH = 5;
+// The source blurs the aura by 8px on a 44px symbol; keep that proportion.
+const AURA_BLUR = 8 / 44;
 
 function clamp(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -35,8 +39,13 @@ export function PaxmedSymbolGlow({
       style={{ width: size, height: size }}
       aria-hidden="true"
     >
-      <span className="psp-aura" style={{ inset: -size * 0.18 }} />
       <img src={src} alt="" draggable={false} className="pax-symbol-metal" />
+      <span className="pax-symbol-aura" style={{ maskImage: `url("${src}")` }}>
+        <span
+          className="psp-aura"
+          style={{ inset: -size * 0.18, filter: `blur(${size * AURA_BLUR}px)` }}
+        />
+      </span>
       <svg
         width={size}
         height={size}

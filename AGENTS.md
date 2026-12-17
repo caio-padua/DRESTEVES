@@ -71,7 +71,7 @@ them unused.
 - SEO metadata is owned by leaf routes; sitemap URLs derive from required staticData decisions and the router, and schema uses shared confirmed contact data. Why: prevent duplicate canonicals, private-page discovery and invented business claims.
 - Preserve SSR for public content and supply a no-JavaScript reveal fallback rather than claiming prerendering. Why: search crawlers must receive readable content without changing interactive presentation.
 - Footer credit links to PAXMED and PAXMKT come from src/lib/site-credit.ts and render through src/components/SiteCredit.tsx. Why: one source for both destinations and their accessible labels.
-- Footer lighting reuses PAXMED's raster glow (PaxmedRasterGlow) and traced symbol glint (PaxmedSymbolGlow, src/lib/paxter-symbol-path.ts), keyframes in global CSS, 900ms cascade, half-cycle offset per brand. Why: preserve the source effect.
+- Footer lighting reuses PAXMED's glow (PaxmedRasterGlow, PaxmedSymbolGlow) with unchanged keyframes; brands differ only by delay variables on one cycle; aura masked to the metal. Why: preserve the source effect.
 - The smile simulator sends one patient photo to the Lovable AI Gateway image edit via a server function in src/lib/smile-simulation.functions.ts, returns the image inline and stores nothing. Why: owner approved AI preview without a backend; evaluation uploads still wait for PaxMed.
 
 - SmileSimulator owns controls and preview, upload beside shades.

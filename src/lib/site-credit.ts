@@ -1,6 +1,6 @@
-import paxSymbol from "@/assets/pax-symbol-original-champagne.webp.asset.json";
-import paxmedLogo from "@/assets/paxmed-logo-aligned.webp.asset.json";
-import paxmktLogo from "@/assets/paxmkt-logo-matched.webp.asset.json";
+import paxSymbol from "@/assets/pax-symbol-brushed-gold.webp.asset.json";
+import paxmedLogo from "@/assets/paxmed-wordmark-gold.webp.asset.json";
+import paxmktLogo from "@/assets/paxmkt-wordmark-gold.webp.asset.json";
 
 /**
  * Credit links shown in the site footer. Both destinations belong to the
