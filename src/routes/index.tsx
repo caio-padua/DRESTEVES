@@ -1,6 +1,6 @@
 import brandLogo from "@/assets/esteves-gold.png.asset.json";
 import beSymbol from "@/assets/be-symbol.png.asset.json";
-import paxOdonto from "@/assets/pax-odonto-gold.png.asset.json";
+import paxOdonto from "@/assets/pax-odonto-wordmark-gold.webp.asset.json";
 import { PaxmedRasterGlow } from "@/components/PaxmedRasterGlow";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
