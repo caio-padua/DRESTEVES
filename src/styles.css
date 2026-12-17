@@ -354,9 +354,10 @@
 /* Original PAXMED raster light engine, snapshot 645ee2d1.
    Preserve the original masks, easing and 12s spark / sun / rest sequence. */
 /* Footer choreography on one shared 12s clock. The fast spark is a relay:
-   PAXMED symbol, PAXMED name (900ms later), then PAXMKT symbol and name, each
-   starting as the previous one fades. The soft sweep and the breath then run
-   on both brands at the same instant. Only delays change; keyframes do not. */
+   PAX ODONTO symbol, PAX ODONTO name (900ms later), then PAXMKT symbol and
+   name, each starting as the previous one fades. The soft sweep and the breath
+   then run on both brands at the same instant. Only delays change; keyframes
+   do not. */
 .pax-credit {
   --pax-word-lag: 900ms;
   --pax-spark-delay: 0ms;
@@ -373,7 +374,9 @@
   transform-origin: center; animation: paxCreditSizeBreath 6200ms ease-in-out infinite;
 }
 .pax-credit[data-brand="PAXMKT"] { --pax-spark-delay: 3540ms; }
-.pax-credit-copy { width: calc(var(--pax-credit-cap) * 6.913); }
+/* Each wordmark keeps its own canvas ratio, so both lettering heights match. */
+.pax-credit-copy { width: calc(var(--pax-credit-cap) * var(--pax-credit-ratio, 6.913)); }
+.pax-credit[data-brand="PAX ODONTO"] { --pax-credit-ratio: 6.538; }
 .pax-credit-kicker { display: block; height: var(--pax-credit-kicker); font-size: 0.58rem; line-height: var(--pax-credit-kicker); }
 /* The symbol's top edge meets the top of the capital letters. */
 .pax-credit-symbol { display: block; flex-shrink: 0; margin-top: calc(var(--pax-credit-kicker) + var(--pax-credit-gap) + var(--pax-credit-pad)); }

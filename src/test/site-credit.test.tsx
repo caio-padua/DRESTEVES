@@ -7,16 +7,16 @@ describe("Footer credit", () => {
   it("offers one clickable link per confirmed destination", () => {
     render(<SiteCredit />);
 
-    const paxmed = screen.getByRole("link", {
-      name: "Designed by PAXMED Clinical Intelligent System",
+    const paxodonto = screen.getByRole("link", {
+      name: "Designed by PAX ODONTO Clinical Intelligent System",
     });
     const paxmkt = screen.getByRole("link", {
       name: "Designed by PAXMKT Marketing Intelligence & Growth Strategy",
     });
 
-    expect(paxmed).toHaveAttribute("href", "https://paxmed.com.br");
+    expect(paxodonto).toHaveAttribute("href", "https://paxmed.com.br");
     expect(paxmkt).toHaveAttribute("href", "https://paxmkt.com.br");
-    expect(paxmed).toHaveAttribute("rel", "noopener noreferrer");
+    expect(paxodonto).toHaveAttribute("rel", "noopener noreferrer");
     expect(paxmkt).toHaveAttribute("rel", "noopener noreferrer");
   });
 

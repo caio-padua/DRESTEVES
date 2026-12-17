@@ -10,7 +10,7 @@ import { PaxmedSymbolGlow } from "@/components/PaxmedSymbolGlow";
 const SYMBOL_SIZE = 40;
 
 export function SiteCredit({ children }: { children?: ReactNode }): ReactNode {
-  const links = [siteCredit.paxmed, siteCredit.paxmkt];
+  const links = [siteCredit.paxodonto, siteCredit.paxmkt];
 
   return (
     <div className="grid w-full grid-cols-1 items-center gap-8 min-[480px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8">

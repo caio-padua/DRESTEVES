@@ -102,3 +102,4 @@
 - [x] Adicionar crédito discreto PAXMED/PAXMKT no rodapé, com links próprios e texto natural de busca
 - [x] Aprimorar assinatura PAXMED/PAXMKT em duas linhas e acrescentar perguntas úteis de SEO sem publicar
 - [x] Manter docs/DOCUMENTO-MESTRE.md atualizado a cada pedido
+- [x] Trocar a marca PAXMED do rodapé por PAX ODONTO, mantendo ouro, símbolo, frases em inglês e alinhamento

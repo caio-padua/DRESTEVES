@@ -1,5 +1,5 @@
 import paxSymbol from "@/assets/pax-symbol-brushed-gold.webp.asset.json";
-import paxmedLogo from "@/assets/paxmed-wordmark-gold.webp.asset.json";
+import paxOdontoLogo from "@/assets/pax-odonto-wordmark-gold.webp.asset.json";
 import paxmktLogo from "@/assets/paxmkt-wordmark-gold.webp.asset.json";
 
 /**
@@ -7,14 +7,14 @@ import paxmktLogo from "@/assets/paxmkt-wordmark-gold.webp.asset.json";
  * project's creator, so the footer keeps them in one shared module.
  */
 export const siteCredit = {
-  paxmed: {
-    brand: "PAXMED",
-    label: "Designed by PAXMED",
+  paxodonto: {
+    brand: "PAX ODONTO",
+    label: "Designed by PAX ODONTO",
     subtitle: "Clinical Intelligent System",
     subtitleLines: ["Clinical Intelligent System"],
     url: "https://paxmed.com.br",
     symbol: paxSymbol.url,
-    logo: paxmedLogo.url,
+    logo: paxOdontoLogo.url,
   },
   paxmkt: {
     brand: "PAXMKT",
