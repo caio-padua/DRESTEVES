@@ -26,6 +26,10 @@ const PRESENT = 0.25;
 const LOW_VOLUME = 0.5;
 // Vizinhos anteriores mais afastados que isto, em larguras de coroa, deixaram um dente sem separar entre eles.
 const ANTERIOR_GAP = 1.45;
+// Um dente anterior não contém ameia: entalhe incisal fundo no miolo da coroa é a divisa de outro dente.
+const INNER_MARGIN = 2.5;
+const INNER_NOTCH = 0.3;
+const INNER_COST = 6;
 
 // Espessura vestíbulo-lingual típica da coroa (mm) por posição FDI 1 a 8.
 const BUCCOLINGUAL_UPPER = [0, 7, 6.2, 8, 9, 9, 11, 11, 10];
@@ -230,6 +234,9 @@ function walkSide(line: ArchLine, dir: 1 | -1, jaw: ArchJaw, scale: number, midl
   // Wall cost depends only on the destination cell within this walk.
   const wall = new Float64Array(cells);
   for (let c = 0; c < cells; c++) { wall[c] = wallCost(line, at(c), ref); }
+  const notch = new Float64Array(cells);
+  for (let c = 0; c < cells; c++) { notch[c] = line.notch[Math.max(0, Math.min(line.notch.length - 1, Math.floor(at(c) / CELL)))] ?? 1; }
+  const margin = Math.round(INNER_MARGIN / CELL);
   const tail = new Float64Array(cells + 1);
   for (let c = cells - 1; c >= 0; c--) { tail[c] = (tail[c + 1] ?? 0) + densityAt(line, at(c)); }
   let prev = new Float64Array(cells).fill(Number.POSITIVE_INFINITY);
@@ -250,8 +257,12 @@ function walkSide(line: ArchLine, dir: 1 | -1, jaw: ArchJaw, scale: number, midl
     for (let c = 0; c < cells; c++) {
       const start = prev[c] ?? Number.POSITIVE_INFINITY;
       if (!Number.isFinite(start)) { continue; }
+      let inner = 1;
+      for (let d = 2 * margin; d < lo; d++) { inner = Math.min(inner, notch[c + d - margin] ?? 1); }
       for (let d = lo; d <= hi && c + d < cells; d++) {
-        const cost = start + (penalty[d] ?? 0) + (wall[c + d] ?? 0);
+        if (pos <= 3 && d >= 2 * margin) { inner = Math.min(inner, notch[c + d - margin] ?? 1); }
+        const swallowed = pos <= 3 ? (INNER_COST * Math.max(0, INNER_NOTCH - inner)) / INNER_NOTCH : 0;
+        const cost = start + (penalty[d] ?? 0) + (wall[c + d] ?? 0) + swallowed;
         if (cost < (next[c + d] ?? Number.POSITIVE_INFINITY)) { next[c + d] = cost; from[c + d] = c; }
       }
     }

@@ -28,6 +28,7 @@ import type { Structures } from "./ArchScene";
 import { useExamAccess } from "@/lib/exam-access";
 import { defaultSimulation, toothSwatches } from "@/lib/scan-simulation";
 import type { Simulation } from "@/lib/scan-simulation";
+import { expectedFamily } from "@/lib/tooth-landmarks";
 import { ScanStructures } from "./ScanStructures";
 import { ArchPaint } from "./ArchPaint";
 import type { JawReport } from "./ScanStructures";
@@ -214,6 +215,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   const face = faceChoice ?? region?.face ?? "vestibular";
   const realJaw = shownId === null ? undefined : scans[shownId < 30 ? "upper" : "lower"];
   const realFound = realJaw !== undefined && shownId !== null && realJaw.bodies.has(shownId);
+  const scanMap = selected === null ? undefined : scans[selected < 30 ? "upper" : "lower"]?.inspections?.get(selected)?.map;
   const currentImplant = shownId===null ? undefined : implants[shownId];
   const currentProfile = shownId===null ? undefined : veneers[shownId];
   const piece = choice!==null && choice.scan===realJaw && choice.id===shownId && available(choice.piece,realFound)
@@ -812,6 +814,11 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
             {realScan ? <p className="pax-hint mt-3">{realFound ? "Dente identificado no seu escaneamento" : "Clique em um dente da arcada"}</p> : null}
             <p className="pax-name mt-3">{tooth?.name ?? "Nenhum dente"}</p>
             {realScan && selected !== null ? realJaw?.inspections?.get(selected)?.signals.map((signal, i): ReactNode => <p key={i} className="pax-hint">Revisão da malha · {signal}</p>) : null}
+            {realScan && selected !== null && scanMap !== undefined && scanMap.measured !== null ? <>
+              <h3 className="pax-label mt-3">Acidentes no escaneamento</h3>
+              <p className="pax-hint">Forma medida · {scanMap.measured} · {scanMap.measured === expectedFamily(selected) ? "confere com o número" : `o número ${String(selected)} espera ${expectedFamily(selected)}`}</p>
+              <ul className="pax-list">{scanMap.landmarks.map((l, i): ReactNode => <li key={i}>{l.name}</li>)}</ul>
+            </> : null}
             <h3 className="pax-label mt-3">Anatomia em vista</h3>
             <ul className="pax-list">{(region?.details ?? ["—"]).map((d): ReactNode => <li key={d}>{d}</li>)}</ul>
           </div>

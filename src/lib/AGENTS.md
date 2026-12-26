@@ -1,1 +1,2 @@
 - Photo view IDs (src/lib/photo-views.ts) match the Manager; src/lib/arch-pipeline.ts reports input completeness only, never that a file exists.
+- tooth-landmarks.ts maps each scanned crown's landmarks and form family; arch-compiler uses canine/first-molar families as numbering anchors. Why: numbering is checked by anatomy, not only by position.
