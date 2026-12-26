@@ -22,6 +22,7 @@ export type Database = {
           file_name: string | null
           id: string
           notes: string
+          photo_view: string | null
           status: string
           storage_path: string | null
           title: string
@@ -35,6 +36,7 @@ export type Database = {
           file_name?: string | null
           id?: string
           notes?: string
+          photo_view?: string | null
           status?: string
           storage_path?: string | null
           title: string
@@ -47,6 +49,7 @@ export type Database = {
           file_name?: string | null
           id?: string
           notes?: string
+          photo_view?: string | null
           status?: string
           storage_path?: string | null
           title?: string

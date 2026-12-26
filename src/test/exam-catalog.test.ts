@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { classifyExam, scanPair, validBinaryStl, validateExamFile } from "@/lib/exam-catalog";
 import type { ClinicalExam } from "@/lib/exam-catalog";
 
-const exam = (name: string, category = "scan"): ClinicalExam => ({ id: name, category, title: name, file_name: name, storage_path: name, byte_size: 134, status: "received", notes: "", created_at: "2026-12-11T12:00:00Z" });
+const exam = (name: string, category = "scan"): ClinicalExam => ({ id: name, category, title: name, file_name: name, storage_path: name, byte_size: 134, status: "received", notes: "", created_at: "2026-12-11T12:00:00Z", photo_view: null });
 
 describe("triagem de exames", () => {
   it("classifica STL como escaneamento, nunca tomografia", () => { expect(classifyExam("upper.stl")).toEqual({ category: "scan", certain: true }); });

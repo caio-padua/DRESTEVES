@@ -1,0 +1,1 @@
+ALTER TABLE public.clinical_exams ADD COLUMN IF NOT EXISTS photo_view text CHECK (photo_view IS NULL OR photo_view ~ '^[a-z0-9-]{2,40}$');

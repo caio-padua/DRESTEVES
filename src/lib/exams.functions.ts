@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { accessSchema, categorySchema, maxExamBytes, validateExamFile } from "./exam-catalog";
+import { photoViewSchema } from "./photo-views";
 
 export const createExamWorkspace = createServerFn({ method: "POST" })
   .validator(z.object({ patient: z.string().trim().min(2).max(100) }))
@@ -39,7 +40,7 @@ export const prepareExamUpload = createServerFn({ method: "POST" })
   });
 
 export const finishExamUpload = createServerFn({ method: "POST" })
-  .validator(accessSchema.extend({ path: z.string().max(250), name: z.string().max(180), size: z.number().int().positive().max(maxExamBytes), category: categorySchema, notes: z.string().max(2000), requestId: z.uuid().nullable() }))
+  .validator(accessSchema.extend({ path: z.string().max(250), name: z.string().max(180), size: z.number().int().positive().max(maxExamBytes), category: categorySchema, notes: z.string().max(2000), requestId: z.uuid().nullable(), photoView: photoViewSchema.nullable().default(null) }))
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
     const { authorizedWorkspace } = await import("./exam-workspace.server");
@@ -48,7 +49,7 @@ export const finishExamUpload = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const info = await supabaseAdmin.storage.from("clinical-exams").info(data.path);
     if (info.error !== null || info.data.size !== data.size) { throw new Error("Envio incompleto. Tente novamente."); }
-    const values = { category: data.category, title: data.name, file_name: data.name, storage_path: data.path, byte_size: data.size, status: "received", notes: data.notes };
+    const values = { category: data.category, title: data.name, file_name: data.name, storage_path: data.path, byte_size: data.size, status: "received", notes: data.notes, photo_view: data.category === "photo" ? data.photoView : null };
     if (data.requestId === null) {
       const row = await supabaseAdmin.from("clinical_exams").insert({ ...values, workspace_id: id });
       if (row.error !== null) { throw new Error("Não foi possível registrar o arquivo."); }
@@ -83,3 +84,29 @@ export const examFileUrl = createServerFn({ method: "POST" })
     if (signed.error !== null) { throw new Error("Não foi possível abrir o exame."); }
     return { url: signed.data.signedUrl };
   });
+
+export const setPhotoView = createServerFn({ method: "POST" })
+  .validator(accessSchema.extend({ examId: z.uuid(), view: photoViewSchema.nullable() }))
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { authorizedWorkspace } = await import("./exam-workspace.server");
+    const id = await authorizedWorkspace(data.token);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const row = await supabaseAdmin.from("clinical_exams").update({ photo_view: data.view }).eq("id", data.examId).eq("workspace_id", id).eq("category", "photo").select("id").single();
+    if (row.error !== null) { throw new Error("Foto não encontrada neste espaço."); }
+    return { success: true };
+  });
+
+export const photoUrls = createServerFn({ method: "POST" }).validator(accessSchema).handler(async ({ data }) => {
+  setResponseHeader("Cache-Control", "no-store");
+  const { authorizedWorkspace } = await import("./exam-workspace.server");
+  const id = await authorizedWorkspace(data.token);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const rows = await supabaseAdmin.from("clinical_exams").select("id,storage_path").eq("workspace_id", id).eq("category", "photo").eq("status", "received").not("storage_path", "is", null).limit(200);
+  if (rows.error !== null) { throw new Error("Não foi possível carregar as fotos."); }
+  const paths = rows.data.flatMap((r) => (r.storage_path === null ? [] : [r.storage_path]));
+  if (paths.length === 0) { return { urls: [] }; }
+  const signed = await supabaseAdmin.storage.from("clinical-exams").createSignedUrls(paths, 900);
+  if (signed.error !== null) { throw new Error("Não foi possível abrir as fotos."); }
+  return { urls: rows.data.flatMap((r) => { const url = signed.data.find((s) => s.path === r.storage_path)?.signedUrl ?? ""; return url === "" ? [] : [{ id: r.id, url }]; }) };
+});

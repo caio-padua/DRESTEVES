@@ -24,7 +24,7 @@ export const accessSchema = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/u
 export const maxExamBytes = 50 * 1024 * 1024;
 export const examSchema = z.object({
   id: z.string(), category: z.string(), title: z.string(), file_name: z.string().nullable(), storage_path: z.string().nullable(),
-  byte_size: z.number().nullable(), status: z.string(), notes: z.string(), created_at: z.string(),
+  byte_size: z.number().nullable(), status: z.string(), notes: z.string(), created_at: z.string(), photo_view: z.string().nullable(),
 });
 export type ClinicalExam = z.infer<typeof examSchema>;
 export type ExamSuggestion = { category: string; certain: boolean };

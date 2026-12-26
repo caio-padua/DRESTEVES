@@ -92,7 +92,7 @@ function PrivateCenter({ token }: { token: string }): ReactNode {
   return <div className="grid gap-4">
     <section className="pax-well pax-file-card sm:grid-cols-[1fr_auto]">
       <div><h2 className="pax-title text-xl">{data.patient}</h2><p className="mt-1 flex items-center gap-2 text-xs"><LockKeyhole size={14} />Teste privado · link válido por 30 dias</p></div>
-      <div className="flex flex-wrap gap-2"><Link to="/clinica/odontograma" className="pax-key"><Scan size={15} />Apresentar arcada 3D</Link><button type="button" className="pax-key" onClick={() => { void navigator.clipboard.writeText(`${window.location.origin}/clinica/exames#acesso=${token}`).then(() => { setCopied(true); return true; }); }}>{copied ? "Link copiado" : "Copiar link privado"}</button></div>
+      <div className="flex flex-wrap gap-2"><Link to="/clinica/odontograma" className="pax-key"><Scan size={15} />Apresentar arcada 3D</Link><Link to="/clinica/fotos" className="pax-key">Fotos da arcada</Link><button type="button" className="pax-key" onClick={() => { void navigator.clipboard.writeText(`${window.location.origin}/clinica/exames#acesso=${token}`).then(() => { setCopied(true); return true; }); }}>{copied ? "Link copiado" : "Copiar link privado"}</button></div>
       <p className="text-xs sm:col-span-2">{pair.upper !== null && pair.lower !== null ? "Arcadas superior e inferior disponíveis no 3D" : "Envie upper.stl e lower.stl para visualizar sua arcada"}</p>
     </section>
     <Fold title="Receber arquivos · upload segmentado">

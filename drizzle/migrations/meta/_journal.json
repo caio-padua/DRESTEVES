@@ -29,6 +29,13 @@
       "when": 1797565982953,
       "tag": "0003_restrict_implant_backup_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798256772369,
+      "tag": "0004_add_photo_view_to_clinical_exams",
+      "breakpoints": true
     }
   ]
 }

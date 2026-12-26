@@ -31,7 +31,7 @@ export async function workspaceExams(id: string): Promise<{ patient: string; exa
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const [workspace, rows] = await Promise.all([
     supabaseAdmin.from("exam_workspaces").select("patient_label").eq("id", id).single(),
-    supabaseAdmin.from("clinical_exams").select("id,category,title,file_name,storage_path,byte_size,status,notes,created_at").eq("workspace_id", id).order("created_at", { ascending: false }).limit(200),
+    supabaseAdmin.from("clinical_exams").select("id,category,title,file_name,storage_path,byte_size,status,notes,created_at,photo_view").eq("workspace_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
   if (workspace.error !== null || rows.error !== null) { throw new Error("Não foi possível carregar os exames."); }
   return { patient: workspace.data.patient_label, exams: z.array(examSchema).parse(rows.data) };

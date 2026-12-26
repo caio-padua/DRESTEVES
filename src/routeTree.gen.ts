@@ -17,6 +17,7 @@ import { Route as ClinicaAvaliacaoRouteImport } from './routes/clinica.avaliacao
 import { Route as ClinicaConfiguracaoRouteImport } from './routes/clinica.configuracao'
 import { Route as ClinicaConsultaRouteImport } from './routes/clinica.consulta'
 import { Route as ClinicaExamesRouteImport } from './routes/clinica.exames'
+import { Route as ClinicaFotosRouteImport } from './routes/clinica.fotos'
 import { Route as ClinicaMarcacaoRouteImport } from './routes/clinica.marcacao'
 import { Route as ClinicaMedidasRouteImport } from './routes/clinica.medidas'
 import { Route as ClinicaOdontogramaRouteImport } from './routes/clinica.odontograma'
@@ -62,6 +63,11 @@ const ClinicaExamesRoute = ClinicaExamesRouteImport.update({
   path: '/clinica/exames',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaFotosRoute = ClinicaFotosRouteImport.update({
+  id: '/clinica/fotos',
+  path: '/clinica/fotos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicaMarcacaoRoute = ClinicaMarcacaoRouteImport.update({
   id: '/clinica/marcacao',
   path: '/clinica/marcacao',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
+  '/clinica/fotos': typeof ClinicaFotosRoute
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
+  '/clinica/fotos': typeof ClinicaFotosRoute
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
+  '/clinica/fotos': typeof ClinicaFotosRoute
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/exames'
+    | '/clinica/fotos'
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/exames'
+    | '/clinica/fotos'
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/clinica/configuracao'
     | '/clinica/consulta'
     | '/clinica/exames'
+    | '/clinica/fotos'
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   ClinicaConfiguracaoRoute: typeof ClinicaConfiguracaoRoute
   ClinicaConsultaRoute: typeof ClinicaConsultaRoute
   ClinicaExamesRoute: typeof ClinicaExamesRoute
+  ClinicaFotosRoute: typeof ClinicaFotosRoute
   ClinicaMarcacaoRoute: typeof ClinicaMarcacaoRoute
   ClinicaMedidasRoute: typeof ClinicaMedidasRoute
   ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
@@ -244,6 +257,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaExamesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/fotos': {
+      id: '/clinica/fotos'
+      path: '/clinica/fotos'
+      fullPath: '/clinica/fotos'
+      preLoaderRoute: typeof ClinicaFotosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinica/marcacao': {
       id: '/clinica/marcacao'
       path: '/clinica/marcacao'
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicaConfiguracaoRoute: ClinicaConfiguracaoRoute,
   ClinicaConsultaRoute: ClinicaConsultaRoute,
   ClinicaExamesRoute: ClinicaExamesRoute,
+  ClinicaFotosRoute: ClinicaFotosRoute,
   ClinicaMarcacaoRoute: ClinicaMarcacaoRoute,
   ClinicaMedidasRoute: ClinicaMedidasRoute,
   ClinicaOdontogramaRoute: ClinicaOdontogramaRoute,
