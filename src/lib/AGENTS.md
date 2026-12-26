@@ -2,3 +2,5 @@
 - tooth-landmarks.ts maps each scanned crown's landmarks and form family; arch-compiler uses canine/first-molar families as numbering anchors. Why: numbering is checked by anatomy, not only by position.
 - tooth-wear.ts words canine-tip differences against the mirrored canine as visual findings only; no diagnosis terms. Why: the dentist concludes wear.
 - Molar buccal reference follows the bulk of the crown (crownBuccal) and posteriorGaps blocks approval. Why: cheek tissue at crown height must not discard a molar.
+- Oral Scan readings enter only through the oral-scan-capture.ts contract; a declared measurement without calibration, pose and uncertainty, or from a simulated capture, is kept as an estimate, and captures stay in the browser tab (oral-scan-store.ts). Why: measured must never be confused with estimated.
+- device-access.ts holds the phone/computer function table; the phone opens only what is not charged. Why: one editable policy for both screens.

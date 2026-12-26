@@ -1,4 +1,6 @@
 import { WearMark } from "./WearMark";
+import { CaptureMark } from "./CaptureMark";
+import { useCapture } from "@/lib/oral-scan-store";
 import { setCrownAnchor, crownSite } from "./anatomical-proposal";
 import { RawComparison } from "./RawComparison";
 import { SeatPulse } from "./ScanFeedback";
@@ -100,6 +102,7 @@ const EMPTY_CUTS: Readonly<Record<number, number>> = {};
 
 export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGeometry; data: ArchCompilation; jaw: SimJaw; props: Props }): ReactNode {
   const bodies = useMemo((): Map<number, ToothBody> => toBodies(data.solids), [data]);
+  const capture = useCapture();
   useDisposeBodies(bodies);
   const scan = useMemo((): JawScan => ({ reviewed: data.reviewed === true, jaw, geometry, inspections: data.inspections, seg: data.seg, bodies, seats: data.seats, planningSites: data.sites, surfaces: new Map(data.parts.map((part): [number, Float32Array] => [part.label, part.positions])) }), [geometry, data, bodies, jaw]);
   useEffect((): () => void => {
@@ -146,6 +149,7 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
         {visible && props.landmarks === true && ((props.selected === null || props.selected === undefined) || props.selected === id) ? inspection?.markers.map((m, i): ReactNode =>
           <mesh key={i} name={id + " · " + m.name} position={m.point} onPointerOver={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }} onPointerOut={(): void => props.onHoverLandmark?.(null)} onClick={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }}><sphereGeometry args={[0.32, 10, 8]} /><meshBasicMaterial color="#674615" /></mesh>) : null}
         {visible && props.landmarks === true && inspection?.wear !== undefined ? <WearMark tooth={id} wear={inspection.wear} onHover={props.onHoverLandmark} /> : null}
+        {visible && isTooth && props.landmarks === true && capture !== null ? <CaptureMark tooth={id} packet={capture} positions={part.positions} onHover={props.onHoverLandmark} /> : null}
         <ScanLayer reviewed={reviewedFaces(reviewKeys.get(geometry))} part={part} jaw={jaw} color={tint} natural={natural} visible={visible} translucent={id === GINGIVA ? gumTransparent : pulp}
           selected={props.selected === id} cuts={removed} capture={props.captureRef} onPick={props.onPickTooth} onHover={props.onHoverTooth} onAnchor={canAnchor ? setAnchor : undefined} />
         {visible && body !== undefined && (pulp || sim?.roots === true) ? <group matrixAutoUpdate={false} matrix={body.matrix}>
