@@ -24,10 +24,40 @@ const BINS = 720;
 const CELL = 0.25;
 const PRESENT = 0.25;
 const LOW_VOLUME = 0.5;
+// Vizinhos anteriores mais afastados que isto, em larguras de coroa, deixaram um dente sem separar entre eles.
+const ANTERIOR_GAP = 1.45;
 
 // Espessura vestíbulo-lingual típica da coroa (mm) por posição FDI 1 a 8.
 const BUCCOLINGUAL_UPPER = [0, 7, 6.2, 8, 9, 9, 11, 11, 10];
 const BUCCOLINGUAL_LOWER = [0, 6, 6.2, 7.5, 7.7, 8.2, 10.5, 10.3, 9.8];
+
+/**
+ * Anterior neighbours whose centres sit farther apart than their crowns allow: a crown between them was not separated.
+ * @param sites - Identified tooth sites.
+ * @param scale - Patient crown scale chosen by the validation stage.
+ * @returns Pairs of FDI numbers with an unexplained space between them.
+ */
+export function anteriorGaps(sites: ReadonlyArray<ArchSite>, scale: number): Array<[number, number]> {
+  const byTooth = new Map(sites.map((site): [number, ArchSite] => [site.tooth, site]));
+  const gaps: Array<[number, number]> = [];
+  const check = (a: number, b: number): void => {
+    const first = byTooth.get(a);
+    const second = byTooth.get(b);
+    if (first === undefined || second === undefined) { return; }
+    const distance = Math.hypot(first.position[0] - second.position[0], first.position[1] - second.position[1]);
+    const expected = ((crownSize(a).width + crownSize(b).width) / 2) * scale;
+    if (distance > expected * ANTERIOR_GAP) { gaps.push([a, b]); }
+  };
+  for (const [qa, qb] of [[1, 2], [4, 3]]) {
+    if (qa === undefined || qb === undefined) { continue; }
+    check(qa * 10 + 1, qb * 10 + 1);
+    for (const q of [qa, qb]) {
+      check(q * 10 + 1, q * 10 + 2);
+      check(q * 10 + 2, q * 10 + 3);
+    }
+  }
+  return gaps;
+}
 
 /**
  * Typical buccolingual crown depth.
@@ -503,10 +533,12 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
   if (low.length > 0) { issues.push(`Volume reduzido · ${low.join(" · ")}`); }
   const odd = sites.flatMap((s): Array<number> => (Math.abs(s.width / (crownSize(s.tooth).width * scale) - 1) > 0.35 ? [s.tooth] : []));
   if (odd.length > 0) { issues.push(`Largura fora do padrão · ${odd.join(" · ")}`); }
+  const gaps = anteriorGaps(sites, scale);
+  if (gaps.length > 0) { issues.push(`Dente sem separar entre vizinhos · numeração a rever · ${gaps.map((pair): string => pair.join("/")).join(" · ")}`); }
   const loose = crownTotal === 0 ? 0 : unassigned / crownTotal;
   if (loose > 0.08) { issues.push(`Superfície sem dono · ${String(Math.round(loose * 100))}%`); }
-  const score = Math.max(0, Math.round(100 - missing.length * 2 - low.length * 3 - odd.length * 6 - Math.max(0, loose - 0.03) * 200 - Math.abs(countA - countB) * 2));
-  const approved = score >= 70 && loose <= 0.12;
+  const score = Math.max(0, Math.round(100 - missing.length * 2 - low.length * 3 - odd.length * 6 - Math.max(0, loose - 0.03) * 200 - Math.abs(countA - countB) * 2 - gaps.length * 25));
+  const approved = score >= 70 && loose <= 0.12 && gaps.length === 0;
   return {
     labels: refined,
     faceTooth,
