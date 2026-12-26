@@ -25,9 +25,9 @@ Leitura somente de código público; nenhum ambiente Replit, banco ou produção
 | Frontend administrativo React/Vite/Wouter | `artifacts/padcom/package.json` |
 | Drizzle e PostgreSQL | `lib/db`, dependências da API |
 | Worker separado para tarefas agendadas | `artifacts/api-worker` |
-| Portal do paciente com CPF + nascimento e token HMAC de 30 min | `docs/PADCOM-FUNCIONALIDADES.md` |
+| Portal do paciente com CPF + nascimento e token HMAC de 30 min | `docs/PADCOM-FUNCIONALIDADES.md` (não está neste repositório; procurar no Protocolo-Manager) |
 | Upload multipart e proteção contra acesso a outro paciente | `POST /api/client-portal/identify`, `POST /api/client-portal/upload` |
-| Google Drive e estrutura privada por cliente | integrações descritas em `docs/PADCOM-FUNCIONALIDADES.md` |
+| Google Drive e estrutura privada por cliente | integrações descritas em `docs/PADCOM-FUNCIONALIDADES.md` (não está neste repositório; procurar no Protocolo-Manager) |
 | Anthropic e Google Gemini disponíveis na API | dependências de `artifacts/api-server` |
 | Asaas com cobrança, webhook, polling e idempotência | `specs/pagamento-concierge-asaas.md` |
 | Controle de colaboradores e vínculo com clínica | `specs/seguranca-envio-clinica-autenticada.md` |
