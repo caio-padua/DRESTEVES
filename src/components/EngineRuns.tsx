@@ -28,7 +28,7 @@ function Totals({ run }: { run: EngineRun }): ReactNode {
     [`Coroas fiéis ao escaneamento até ${mm(FIT_LIMIT_MM)} mm`, `${String(s.coroasFieis)} de ${String(s.coroas)}`],
     ["Coroas com corte de implante", `${String(s.coroasComImplante)} de ${String(s.coroas)}`],
   ];
-  return <dl className="pax-grid" data-testid="run-totals">{rows.map(([label, value]) => <div key={label} className="contents"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+  return <dl className="mt-3 grid grid-cols-[minmax(0,20rem)_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm" data-testid="run-totals">{rows.map(([label, value]) => <div key={label} className="contents"><dt className="pax-hint">{label}</dt><dd className="font-semibold">{value}</dd></div>)}</dl>;
 }
 
 function RunDetail({ run }: { run: EngineRun }): ReactNode {
