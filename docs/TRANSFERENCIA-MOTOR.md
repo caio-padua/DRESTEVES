@@ -1,5 +1,7 @@
 # Transferência do motor · DRESTEVES → Protocolo-Manager
 
+Atualização de coordenação em 26/12/2026: leia primeiro `docs/CONSOLIDACAO-BASE-MANAGER-2026-12-26.md`. As referências e contagens abaixo registram a rodada anterior. Hash bruto diferente pode refletir somente prefixos de importação; compare também o código com normalização restrita. O Replit agora relata execução local, mas esta rodada não a reexecutou.
+
 Revisão de referência: `e05576e871ce158f40ad874ec49e4e48b71c16c2` (ramo `main` de `caio-padua/DRESTEVES`).
 Conferido em 26/12/2026: o GitHub e o projeto estão na mesma revisão. 346 testes passam, 6 pulados.
 
