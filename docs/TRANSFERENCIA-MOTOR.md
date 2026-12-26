@@ -84,11 +84,12 @@ Não vale relato. Valem números que só saem rodando o código.
    - por dente: triângulos, `signedVolume` em mm³ do sólido `full`, comprimento da raiz;
    - soma dos triângulos de todas as partes = triângulos mantidos.
 5. O que não rodou entra como NÃO RODOU, com o erro literal.
+6. A conta já está pronta: `src/test/vistoria-arcada-real.test.ts` com `PAXMIND_SCAN_DIR`. O resultado esperado por arcada está em `docs/VISTORIA-BASE-2026-12-26.md`; a tabela por dente fica com a Lovable como gabarito.
 
 ## 5. Limites
 
 - Este motor foi escrito para o navegador (usa `three` e workers). No servidor do Replit, `compileScan`, `reconstructArch` e `identifyTeeth` são funções puras e rodam sem tela.
-- Os números desta página vêm do código e dos testes; nenhuma arcada foi processada no ambiente do Replit.
+- Em 26/12/2026 o motor rodou aqui nos dois STL reais do Dr. Caio (`docs/VISTORIA-BASE-2026-12-26.md`); no ambiente do Replit ainda não.
 - A raiz é inferida pela anatomia; não é medida.
 
 ## 6. Índice completo
