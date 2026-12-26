@@ -216,6 +216,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   const realJaw = shownId === null ? undefined : scans[shownId < 30 ? "upper" : "lower"];
   const realFound = realJaw !== undefined && shownId !== null && realJaw.bodies.has(shownId);
   const scanMap = selected === null ? undefined : scans[selected < 30 ? "upper" : "lower"]?.inspections?.get(selected)?.map;
+  const scanWear = selected === null ? undefined : scans[selected < 30 ? "upper" : "lower"]?.inspections?.get(selected)?.wear;
   const currentImplant = shownId===null ? undefined : implants[shownId];
   const currentProfile = shownId===null ? undefined : veneers[shownId];
   const piece = choice!==null && choice.scan===realJaw && choice.id===shownId && available(choice.piece,realFound)
@@ -538,6 +539,13 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     toothInertia.move(dx, dy);
   }
 
+  const wearNote = scanWear === undefined ? "" : "Achado visual do escaneamento · " + scanWear.notes.join(" · ") + " · sem diagnóstico";
+  const wearNoted = findings.some((f): boolean => f.tooth === selected && f.kind === "acompanhar" && f.note === wearNote);
+  function noteWear(): void {
+    if (selected === null || scanWear === undefined || wearNoted) { return; }
+    setFindings((all): Array<Finding> => [...all, { tooth: selected, face: "incisal", kind: "acompanhar", note: wearNote }]);
+  }
+
   function toggleFinding(id: string): void {
     if (selected === null) { return; }
     setKind(id);
@@ -818,6 +826,13 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
               <h3 className="pax-label mt-3">Acidentes no escaneamento</h3>
               <p className="pax-hint">Forma medida · {scanMap.measured} · {scanMap.measured === expectedFamily(selected) ? "confere com o número" : `o número ${String(selected)} espera ${expectedFamily(selected)}`}</p>
               <ul className="pax-list">{scanMap.landmarks.map((l, i): ReactNode => <li key={i}>{l.name}</li>)}</ul>
+            </> : null}
+            {realScan && selected !== null && scanWear !== undefined ? <>
+              <h3 className="pax-label mt-3">Achado visual · ponta do canino</h3>
+              <p className="pax-hint">Aresta plana {scanWear.tip.flat.toFixed(1).replace(".", ",")} mm · área {scanWear.tip.area.toFixed(1).replace(".", ",")} mm² · saliência {scanWear.tip.drop.toFixed(1).replace(".", ",")} mm</p>
+              <ul className="pax-list">{scanWear.notes.map((n, i): ReactNode => <li key={i}>{n}</li>)}</ul>
+              <p className="pax-hint">Medida de forma no escaneamento · não é diagnóstico</p>
+              <button type="button" disabled={wearNoted} onClick={noteWear} className="pax-key pax-mini mt-1">{wearNoted ? "Achado registrado" : "Registrar achado visual"}</button>
             </> : null}
             <h3 className="pax-label mt-3">Anatomia em vista</h3>
             <ul className="pax-list">{(region?.details ?? ["—"]).map((d): ReactNode => <li key={d}>{d}</li>)}</ul>

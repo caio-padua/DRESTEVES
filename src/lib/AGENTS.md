@@ -1,2 +1,4 @@
 - Photo view IDs (src/lib/photo-views.ts) match the Manager; src/lib/arch-pipeline.ts reports input completeness only, never that a file exists.
 - tooth-landmarks.ts maps each scanned crown's landmarks and form family; arch-compiler uses canine/first-molar families as numbering anchors. Why: numbering is checked by anatomy, not only by position.
+- tooth-wear.ts words canine-tip differences against the mirrored canine as visual findings only; no diagnosis terms. Why: the dentist concludes wear.
+- Molar buccal reference follows the bulk of the crown (crownBuccal) and posteriorGaps blocks approval. Why: cheek tissue at crown height must not discard a molar.

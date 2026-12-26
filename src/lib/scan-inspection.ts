@@ -4,6 +4,8 @@ import type { ScanPart } from "./arch-compiler";
 import type { SimJaw, ToothSegmentation } from "./scan-simulation";
 import { mapTooth, mesialSide } from "./tooth-landmarks";
 import type { ToothMap } from "./tooth-landmarks";
+import { mirrorTooth, measureTip, wearSign } from "./tooth-wear";
+import type { CanineTip, WearSign } from "./tooth-wear";
 
 type Point = [number, number, number];
 export type Marker = { name: string; point: Point };
@@ -14,6 +16,7 @@ export type Inspection = {
   margin: Array<Point>;
   marginBreaks?: Array<number>;
   map?: ToothMap;
+  wear?: WearSign;
 };
 
 function vertex(a: Float32Array, i: number): Point {
@@ -306,6 +309,7 @@ export function inspectParts(
   const order = jawLabels(jaw).slice(1);
   const sign = jaw === "upper" ? -1 : 1;
   const centres = new Map(seg.sites.map((entry): [number, Point] => [entry.tooth, entry.position]));
+  const tips = new Map<number, CanineTip>();
   for (const part of parts) {
     const site = seg.sites.find((s): boolean => s.tooth === part.label);
     if (site === undefined) {
@@ -383,6 +387,12 @@ export function inspectParts(
     for (const landmark of map.landmarks) {
       markers.push({ name: landmark.name, point: landmark.point });
     }
+    if (site.tooth % 10 === 3 && map.measured !== null) {
+      const tip = measureTip(points, { origin: site.position, theta: site.theta, occlusal: sign, mesial: 1 }, map.apexDrop, map.size.height);
+      if (tip !== null) {
+        tips.set(site.tooth, tip);
+      }
+    }
     const reviewLabel = suspectIslands(part.positions);
     const signals = surfaceSignals(points.map((p): Point => [side(p), radial(p), sign * p[2]]));
     if (reviewLabel) {
@@ -395,6 +405,12 @@ export function inspectParts(
       ...marginTrace(ordered, pairs),
       signals,
     });
+  }
+  for (const [tooth, tip] of tips) {
+    const entry = result.get(tooth);
+    if (entry !== undefined) {
+      entry.wear = wearSign(tip, tips.get(mirrorTooth(tooth)) ?? null, mirrorTooth(tooth));
+    }
   }
   return result;
 }

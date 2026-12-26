@@ -66,3 +66,32 @@ Os números acima são da primeira vistoria. Depois da correção da numeração
 - A conferência pela forma é independente da posição: com a numeração antiga ela acusa "Âncora discorda da numeração · 23".
 - Os terceiros molares não são julgados pela forma. Os limiares de forma foram ajustados neste único escaneamento e precisam de outros pacientes para valer como regra.
 - Continuam abertos: o 35, a lateralidade e a distância entre os centros do 36/37 e do 46/47 (16 a 19 mm), ainda não explicada.
+
+## Caninos, molares e o 35 (26/12/2026, terceira rodada)
+
+Achado visual na ponta dos caninos — medida de forma, sem diagnóstico:
+
+| Canino | Aresta plana | Área da ponta | Saliência | Altura da coroa | Contra o espelho |
+| --- | --- | --- | --- | --- | --- |
+| 13 | 2,2 mm | 4,6 mm² | 0,8 mm | 8,7 mm | referência do par |
+| 23 | 2,8 mm | 5,6 mm² | 0,6 mm | 7,5 mm | ponta mais plana, coroa 1,2 mm mais curta |
+| 33 | 3,6 mm | 6,3 mm² | 0,3 mm | 8,0 mm | ponta mais plana, aresta 1,1 mm mais longa |
+| 43 | 2,5 mm | 6,3 mm² | 0,5 mm | 8,5 mm | referência do par |
+
+23 e 33 são antagonistas e os dois mostram a ponta mais plana que o lado direito. Limites de diferença calibrados só neste escaneamento.
+
+Molares de baixo: o segundo molar de cada lado estava classificado como gengiva. Causa: tecido de bochecha captado na altura da coroa virava a borda vestibular de referência, e o corte lingual levava a coroa. Corrigido em `crownBuccal` (`src/lib/arch-teeth.ts`).
+
+| Par | Antes | Depois |
+| --- | --- | --- |
+| 36/37 | 18,1 mm | 13,1 mm |
+| 46/47 | 19,0 mm | 12,4 mm |
+| 37 | lasca de 5.130 triângulos | molar de 7.078, 3 cúspides, 10,0 × 12,0 mm |
+| 47 | lasca de 4.590 triângulos | molar de 7.252, 4 cúspides, 9,6 × 12,0 mm |
+
+Auditoria nova (`posteriorGaps`): a superior passa de 99 aprovada para 78 NÃO aprovada — espaço sem dono entre 16/17 (16,4 mm entre centros) e 26/27 (14,5 mm). Aberto.
+
+35: topo da coroa cerca de 2 mm abaixo do 34 e do 36, coroa de 4,7 mm de altura e um fragmento solto junto ao 36. Segue marcado para revisão; a causa (dente mais baixo, fraturado ou captação incompleta) é do dentista.
+
+Estado: superior 16 dentes, 16 sólidos fechados, 6.277 triângulos sem identificação, nota 78 não aprovada. Inferior 16 dentes, 16 sólidos fechados, 2.174 sem identificação, nota 100 com pendência no 35. Forma confere em 28 de 28.
+

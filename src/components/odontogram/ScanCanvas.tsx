@@ -144,6 +144,10 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
       return <SeatPulse key={id} feedback={props.feedback?.tooth === id ? props.feedback : undefined} direction={jaw === "upper" ? -1 : 1}>
         {visible && props.landmarks === true && ((props.selected === null || props.selected === undefined) || props.selected === id) ? inspection?.markers.map((m, i): ReactNode =>
           <mesh key={i} name={id + " · " + m.name} position={m.point} onPointerOver={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }} onPointerOut={(): void => props.onHoverLandmark?.(null)} onClick={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }}><sphereGeometry args={[0.32, 10, 8]} /><meshBasicMaterial color="#674615" /></mesh>) : null}
+        {visible && props.landmarks === true && inspection?.wear !== undefined ? inspection.wear.tip.facet.map((point, i): ReactNode => {
+          const label = id + " · Achado visual · " + (inspection.wear?.notes[0] ?? "");
+          return <mesh key={"w" + String(i)} name={label} position={point} onPointerOver={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(label); }} onPointerOut={(): void => props.onHoverLandmark?.(null)} onClick={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(label); }}><sphereGeometry args={[0.18, 8, 6]} /><meshBasicMaterial color={inspection.wear?.flatter === true ? "#c2410c" : "#0f766e"} /></mesh>;
+        }) : null}
         <ScanLayer reviewed={reviewedFaces(reviewKeys.get(geometry))} part={part} jaw={jaw} color={tint} natural={natural} visible={visible} translucent={id === GINGIVA ? gumTransparent : pulp}
           selected={props.selected === id} cuts={removed} capture={props.captureRef} onPick={props.onPickTooth} onHover={props.onHoverTooth} onAnchor={canAnchor ? setAnchor : undefined} />
         {visible && body !== undefined && (pulp || sim?.roots === true) ? <group matrixAutoUpdate={false} matrix={body.matrix}>

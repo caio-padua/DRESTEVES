@@ -26,10 +26,16 @@ const PRESENT = 0.25;
 const LOW_VOLUME = 0.5;
 // Vizinhos anteriores mais afastados que isto, em larguras de coroa, deixaram um dente sem separar entre eles.
 const ANTERIOR_GAP = 1.45;
+// O mesmo limite para vizinhos posteriores: além dele sobra superfície sem dono entre as duas coroas.
+const POSTERIOR_GAP = 1.45;
+const POSTERIOR_GAP_COST = 10;
 // Um dente anterior não contém ameia: entalhe incisal fundo no miolo da coroa é a divisa de outro dente.
 const INNER_MARGIN = 2.5;
 const INNER_NOTCH = 0.3;
 const INNER_COST = 6;
+// Distância (mm) entre a borda vestibular medida e o grosso da coroa a partir da qual a borda é tecido solto.
+const BUCCAL_STRAY = 2.5;
+const BUCCAL_SLACK = 0.5;
 
 // Espessura vestíbulo-lingual típica da coroa (mm) por posição FDI 1 a 8.
 const BUCCOLINGUAL_UPPER = [0, 7, 6.2, 8, 9, 9, 11, 11, 10];
@@ -64,6 +70,25 @@ export function anteriorGaps(sites: ReadonlyArray<ArchSite>, scale: number): Arr
 }
 
 /**
+ * Posterior neighbours (canine to third molar) whose centres sit farther apart than their crowns allow: surface between them has no owner.
+ * @param sites - Identified tooth sites.
+ * @param scale - Patient crown scale chosen by the validation stage.
+ * @returns Pairs of FDI numbers with an unexplained space between them.
+ */
+export function posteriorGaps(sites: ReadonlyArray<ArchSite>, scale: number): Array<[number, number]> {
+  const byTooth = new Map(sites.map((site): [number, ArchSite] => [site.tooth, site]));
+  const gaps: Array<[number, number]> = [];
+  for (const first of sites.toSorted((a, b): number => a.tooth - b.tooth)) {
+    const second = byTooth.get(first.tooth + 1);
+    if (first.tooth % 10 < 3 || second === undefined) { continue; }
+    const distance = Math.hypot(first.position[0] - second.position[0], first.position[1] - second.position[1]);
+    const expected = ((crownSize(first.tooth).width + crownSize(second.tooth).width) / 2) * scale;
+    if (distance > expected * POSTERIOR_GAP) { gaps.push([first.tooth, second.tooth]); }
+  }
+  return gaps;
+}
+
+/**
  * Typical buccolingual crown depth.
  * @param tooth - FDI number.
  * @returns Depth in millimetres.
@@ -71,6 +96,34 @@ export function anteriorGaps(sites: ReadonlyArray<ArchSite>, scale: number): Arr
 export function buccolingual(tooth: number): number {
   const table = Math.floor(tooth / 10) <= 2 ? BUCCOLINGUAL_UPPER : BUCCOLINGUAL_LOWER;
   return table[tooth % 10] ?? 8;
+}
+
+// Vestibular edge of the radial window of width `depth` that holds the most crown faces.
+function bulkBuccal(rho: ReadonlyArray<number>, depth: number): number {
+  const sorted = rho.toSorted((a, b): number => a - b);
+  let best = 0;
+  let edge = sorted.at(-1) ?? 0;
+  let lo = 0;
+  for (let hi = 0; hi < sorted.length; hi++) {
+    while ((sorted[hi] ?? 0) - (sorted[lo] ?? 0) > depth) { lo += 1; }
+    if (hi - lo + 1 >= best) { best = hi - lo + 1; edge = sorted[hi] ?? edge; }
+  }
+  return edge;
+}
+
+/**
+ * Vestibular reference of a crown along the arch radius. Cheek tissue caught at crown height pushes the measured edge outwards,
+ * and the lingual cut would then discard the crown itself; on molars the reference follows the bulk of the crown instead.
+ * @param rho - Radius of every face assigned to the tooth.
+ * @param depth - Allowed buccolingual depth of the crown.
+ * @param molar - Whether the tooth is a molar.
+ * @returns Radius of the vestibular reference.
+ */
+export function crownBuccal(rho: ReadonlyArray<number>, depth: number, molar: boolean): number {
+  const outer = percentile([...rho], 0.97);
+  if (!molar) { return outer; }
+  const bulk = bulkBuccal(rho, depth);
+  return outer - bulk > BUCCAL_STRAY ? bulk : outer;
 }
 
 type Walk = { boundaries: Array<number>; density: Array<number>; snapped: Array<boolean> };
@@ -441,11 +494,16 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
   const refined = Uint8Array.from(labels);
   for (const [tooth, list] of faces) {
     const rho = list.map((f): number => Math.hypot((centroids[f * 3] ?? 0) - center[0], (centroids[f * 3 + 1] ?? 0) - center[1]));
-    const buccal = percentile(rho, 0.97);
-    const inner = buccal - buccolingual(tooth) * 1.12;
-    const kept = list.filter((_, i): boolean => (rho[i] ?? 0) >= inner);
+    const depth = buccolingual(tooth) * 1.12;
+    const outer = percentile(rho, 0.97);
+    const buccal = crownBuccal(rho, depth, tooth % 10 >= 6);
+    const inner = buccal - depth;
+    // Só corta por fora quando a referência foi trazida para a coroa: o que sobra além dela é tecido mole.
+    const limit = buccal < outer ? buccal + BUCCAL_SLACK : Number.POSITIVE_INFINITY;
+    const inside = (r: number): boolean => r >= inner && r <= limit;
+    const kept = list.filter((_, i): boolean => inside(rho[i] ?? 0));
     for (let i = 0; i < list.length; i++) {
-      if ((rho[i] ?? 0) < inner) { const f = list[i] ?? 0; faceTooth[f] = 0; refined[f] = GINGIVA; }
+      if (!inside(rho[i] ?? 0)) { const f = list[i] ?? 0; faceTooth[f] = 0; refined[f] = GINGIVA; }
     }
     faces.set(tooth, kept);
   }
@@ -546,10 +604,12 @@ export function identifyTeeth(centroids: Float32Array, labels: Uint8Array, jaw: 
   if (odd.length > 0) { issues.push(`Largura fora do padrão · ${odd.join(" · ")}`); }
   const gaps = anteriorGaps(sites, scale);
   if (gaps.length > 0) { issues.push(`Dente sem separar entre vizinhos · numeração a rever · ${gaps.map((pair): string => pair.join("/")).join(" · ")}`); }
+  const spaces = posteriorGaps(sites, scale);
+  if (spaces.length > 0) { issues.push(`Espaço sem dono entre vizinhos posteriores · a rever · ${spaces.map((pair): string => pair.join("/")).join(" · ")}`); }
   const loose = crownTotal === 0 ? 0 : unassigned / crownTotal;
   if (loose > 0.08) { issues.push(`Superfície sem dono · ${String(Math.round(loose * 100))}%`); }
-  const score = Math.max(0, Math.round(100 - missing.length * 2 - low.length * 3 - odd.length * 6 - Math.max(0, loose - 0.03) * 200 - Math.abs(countA - countB) * 2 - gaps.length * 25));
-  const approved = score >= 70 && loose <= 0.12 && gaps.length === 0;
+  const score = Math.max(0, Math.round(100 - missing.length * 2 - low.length * 3 - odd.length * 6 - Math.max(0, loose - 0.03) * 200 - Math.abs(countA - countB) * 2 - gaps.length * 25 - spaces.length * POSTERIOR_GAP_COST));
+  const approved = score >= 70 && loose <= 0.12 && gaps.length === 0 && spaces.length === 0;
   return {
     labels: refined,
     faceTooth,
