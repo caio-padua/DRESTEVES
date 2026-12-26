@@ -1,0 +1,1253 @@
+{
+  "versao": "pax-vistoria/1",
+  "executadoEm": "2026-12-26T18:00:03.701Z",
+  "revisao": "8041a96",
+  "arcadas": [
+    {
+      "arcada": "upper",
+      "sha256": "f9489bf22c67ba2f57d9bb78e8695cac18088ed20a754160234612910fbb55b8",
+      "triangulos": 235075,
+      "dentes": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "ausentes": [],
+      "solidosFechados": 16,
+      "nota": 78,
+      "aprovada": false,
+      "pendencias": [
+        "Espaço sem dono entre vizinhos posteriores · a rever · 16/17 · 26/27"
+      ],
+      "segundos": 1.6
+    },
+    {
+      "arcada": "lower",
+      "sha256": "f5fa46da91b1e815bc119937c8cb3d868fbf0afe60f6065ec0e2afdb1762796f",
+      "triangulos": 170106,
+      "dentes": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48
+      ],
+      "ausentes": [],
+      "solidosFechados": 16,
+      "nota": 100,
+      "aprovada": false,
+      "pendencias": [
+        "Rever separação e numeração FDI · 35"
+      ],
+      "segundos": 1
+    }
+  ],
+  "lentes": [
+    {
+      "dente": 11,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 31.9
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 20.7
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 10.2
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.219,
+        "p95Mm": 1.198,
+        "maxMm": 1.598
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 48,
+        "amostras": 303,
+        "piorMm": 2.96,
+        "completa": false
+      }
+    },
+    {
+      "dente": 12,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 25.9
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 16.7
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 8.2
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.131,
+        "p95Mm": 0.739,
+        "maxMm": 1.593
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 229,
+        "piorMm": 1.59,
+        "completa": false
+      }
+    },
+    {
+      "dente": 13,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 43.5
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 28.2
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 13.9
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.274,
+        "p95Mm": 0.955,
+        "maxMm": 3.057
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 367,
+        "piorMm": 3.06,
+        "completa": false
+      }
+    },
+    {
+      "dente": 14,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 43.8
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 28.4
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 14.1
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.467,
+        "p95Mm": 1.042,
+        "maxMm": 1.283
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 406,
+        "piorMm": 2.97,
+        "completa": false
+      }
+    },
+    {
+      "dente": 15,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 50.9
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 33.1
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 16.4
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.332,
+        "p95Mm": 1.222,
+        "maxMm": 3.524
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 191,
+        "piorMm": 4.66,
+        "completa": false
+      }
+    },
+    {
+      "dente": 21,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 30.6
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 19.8
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 9.8
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.202,
+        "p95Mm": 1.109,
+        "maxMm": 1.445
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 24,
+        "amostras": 224,
+        "piorMm": 1.45,
+        "completa": false
+      }
+    },
+    {
+      "dente": 22,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 25.7
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 16.6
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 8.2
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.149,
+        "p95Mm": 0.655,
+        "maxMm": 1.657
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 223,
+        "piorMm": 1.66,
+        "completa": false
+      }
+    },
+    {
+      "dente": 23,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 30.6
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 19.9
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 9.9
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.208,
+        "p95Mm": 1.094,
+        "maxMm": 3.44
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 251,
+        "piorMm": 3.44,
+        "completa": false
+      }
+    },
+    {
+      "dente": 24,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 39.4
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 25.6
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 12.6
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.238,
+        "p95Mm": 1.05,
+        "maxMm": 1.222
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 379,
+        "piorMm": 2.05,
+        "completa": false
+      }
+    },
+    {
+      "dente": 25,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 41.2
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 26.7
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 13.2
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.185,
+        "p95Mm": 0.947,
+        "maxMm": 0.987
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 905,
+        "piorMm": 3.88,
+        "completa": false
+      }
+    },
+    {
+      "dente": 31,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 28.1
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 18
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 8.8
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.122,
+        "p95Mm": 1.056,
+        "maxMm": 1.656
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 186,
+        "piorMm": 3.1,
+        "completa": false
+      }
+    },
+    {
+      "dente": 32,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 29.7
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 19.2
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 9.4
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.16,
+        "p95Mm": 1.294,
+        "maxMm": 2.214
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 196,
+        "piorMm": 2.7,
+        "completa": false
+      }
+    },
+    {
+      "dente": 33,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 36.4
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 23.6
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 11.6
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.313,
+        "p95Mm": 1.282,
+        "maxMm": 3.211
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 430,
+        "piorMm": 3.33,
+        "completa": false
+      }
+    },
+    {
+      "dente": 34,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 24.5
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 15.8
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 7.8
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.4,
+        "p95Mm": 0.926,
+        "maxMm": 1.833
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 509,
+        "piorMm": 2.82,
+        "completa": false
+      }
+    },
+    {
+      "dente": 35,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 25.2
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 16.1
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 7.9
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.203,
+        "p95Mm": 0.695,
+        "maxMm": 2.538
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 944,
+        "piorMm": 4.26,
+        "completa": false
+      }
+    },
+    {
+      "dente": 41,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 25.6
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 16.4
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 8
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.168,
+        "p95Mm": 0.836,
+        "maxMm": 1.545
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 179,
+        "piorMm": 2.55,
+        "completa": false
+      }
+    },
+    {
+      "dente": 42,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 29.2
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 18.8
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 9.2
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.143,
+        "p95Mm": 1.203,
+        "maxMm": 2.031
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 255,
+        "piorMm": 2.48,
+        "completa": false
+      }
+    },
+    {
+      "dente": 43,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 33.3
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 21.6
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 10.8
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.504,
+        "p95Mm": 2.618,
+        "maxMm": 3.011
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 330,
+        "piorMm": 2.22,
+        "completa": false
+      }
+    },
+    {
+      "dente": 44,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 36.4
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 23.5
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 11.6
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.167,
+        "p95Mm": 1.259,
+        "maxMm": 2.26
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 591,
+        "piorMm": 2.47,
+        "completa": false
+      }
+    },
+    {
+      "dente": 45,
+      "perfis": [
+        {
+          "perfil": "Resina",
+          "espessuraMm": 0.6,
+          "fechada": true,
+          "volumeMm3": 21.4
+        },
+        {
+          "perfil": "Porcelana",
+          "espessuraMm": 0.4,
+          "fechada": true,
+          "volumeMm3": 13.8
+        },
+        {
+          "perfil": "Ultrafina",
+          "espessuraMm": 0.2,
+          "fechada": true,
+          "volumeMm3": 6.8
+        }
+      ],
+      "assentamento": {
+        "medianaMm": 0.155,
+        "p95Mm": 1.054,
+        "maxMm": 2.158
+      },
+      "espessuraMaxMm": 0.44,
+      "margem": {
+        "dentro": 0,
+        "amostras": 379,
+        "piorMm": 3.51,
+        "completa": false
+      }
+    }
+  ],
+  "coroas": [
+    {
+      "dente": 11,
+      "fechada": true,
+      "volumeMm3": 132.8,
+      "fidelidade": {
+        "medianaMm": 0.538,
+        "p95Mm": 1.959,
+        "maxMm": 3.799
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 132.8,
+        "volumeDepoisMm3": 116.3
+      }
+    },
+    {
+      "dente": 12,
+      "fechada": true,
+      "volumeMm3": 115,
+      "fidelidade": {
+        "medianaMm": 0.156,
+        "p95Mm": 1.438,
+        "maxMm": 2.601
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 115,
+        "volumeDepoisMm3": 98.5
+      }
+    },
+    {
+      "dente": 13,
+      "fechada": true,
+      "volumeMm3": 271.8,
+      "fidelidade": {
+        "medianaMm": 0.267,
+        "p95Mm": 0.944,
+        "maxMm": 2.333
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 271.8,
+        "volumeDepoisMm3": 252.8
+      }
+    },
+    {
+      "dente": 14,
+      "fechada": true,
+      "volumeMm3": 366.2,
+      "fidelidade": {
+        "medianaMm": 0.206,
+        "p95Mm": 1.548,
+        "maxMm": 2.389
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 366.2,
+        "volumeDepoisMm3": 344.4
+      }
+    },
+    {
+      "dente": 15,
+      "fechada": true,
+      "volumeMm3": 425.3,
+      "fidelidade": {
+        "medianaMm": 0.225,
+        "p95Mm": 1.13,
+        "maxMm": 2.139
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 425.3,
+        "volumeDepoisMm3": 400
+      }
+    },
+    {
+      "dente": 16,
+      "fechada": true,
+      "volumeMm3": 772.9,
+      "fidelidade": {
+        "medianaMm": 0.375,
+        "p95Mm": 1.495,
+        "maxMm": 2.434
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 772.9,
+        "volumeDepoisMm3": 748.9
+      }
+    },
+    {
+      "dente": 17,
+      "fechada": true,
+      "volumeMm3": 446.3,
+      "fidelidade": {
+        "medianaMm": 0.68,
+        "p95Mm": 2.149,
+        "maxMm": 3.887
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 446.3,
+        "volumeDepoisMm3": 422.3
+      }
+    },
+    {
+      "dente": 18,
+      "fechada": true,
+      "volumeMm3": 207.3,
+      "fidelidade": {
+        "medianaMm": 0.364,
+        "p95Mm": 2.01,
+        "maxMm": 3.476
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 207.3,
+        "volumeDepoisMm3": 190.1
+      }
+    },
+    {
+      "dente": 21,
+      "fechada": true,
+      "volumeMm3": 135.1,
+      "fidelidade": {
+        "medianaMm": 0.331,
+        "p95Mm": 1.909,
+        "maxMm": 3.698
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 135.1,
+        "volumeDepoisMm3": 119.1
+      }
+    },
+    {
+      "dente": 22,
+      "fechada": true,
+      "volumeMm3": 116.5,
+      "fidelidade": {
+        "medianaMm": 0.178,
+        "p95Mm": 1.463,
+        "maxMm": 3.891
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 116.5,
+        "volumeDepoisMm3": 100.9
+      }
+    },
+    {
+      "dente": 23,
+      "fechada": true,
+      "volumeMm3": 232.5,
+      "fidelidade": {
+        "medianaMm": 0.221,
+        "p95Mm": 0.948,
+        "maxMm": 1.585
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 232.5,
+        "volumeDepoisMm3": 215.1
+      }
+    },
+    {
+      "dente": 24,
+      "fechada": true,
+      "volumeMm3": 345,
+      "fidelidade": {
+        "medianaMm": 0.19,
+        "p95Mm": 1.351,
+        "maxMm": 2.097
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 345,
+        "volumeDepoisMm3": 325.5
+      }
+    },
+    {
+      "dente": 25,
+      "fechada": true,
+      "volumeMm3": 353.6,
+      "fidelidade": {
+        "medianaMm": 0.216,
+        "p95Mm": 1.385,
+        "maxMm": 2.346
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 353.6,
+        "volumeDepoisMm3": 334.1
+      }
+    },
+    {
+      "dente": 26,
+      "fechada": true,
+      "volumeMm3": 699.5,
+      "fidelidade": {
+        "medianaMm": 0.375,
+        "p95Mm": 1.399,
+        "maxMm": 2.235
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 699.5,
+        "volumeDepoisMm3": 677.9
+      }
+    },
+    {
+      "dente": 27,
+      "fechada": true,
+      "volumeMm3": 403.2,
+      "fidelidade": {
+        "medianaMm": 0.588,
+        "p95Mm": 2.038,
+        "maxMm": 3.259
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 403.2,
+        "volumeDepoisMm3": 382.2
+      }
+    },
+    {
+      "dente": 28,
+      "fechada": true,
+      "volumeMm3": 209.1,
+      "fidelidade": {
+        "medianaMm": 0.355,
+        "p95Mm": 1.265,
+        "maxMm": 2.379
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 209.1,
+        "volumeDepoisMm3": 192.8
+      }
+    },
+    {
+      "dente": 31,
+      "fechada": true,
+      "volumeMm3": 107.2,
+      "fidelidade": {
+        "medianaMm": 0.149,
+        "p95Mm": 1.171,
+        "maxMm": 2.702
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 107.2,
+        "volumeDepoisMm3": 88.1
+      }
+    },
+    {
+      "dente": 32,
+      "fechada": true,
+      "volumeMm3": 129.9,
+      "fidelidade": {
+        "medianaMm": 0.197,
+        "p95Mm": 0.946,
+        "maxMm": 2.359
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 129.9,
+        "volumeDepoisMm3": 109.7
+      }
+    },
+    {
+      "dente": 33,
+      "fechada": true,
+      "volumeMm3": 168.7,
+      "fidelidade": {
+        "medianaMm": 0.199,
+        "p95Mm": 0.828,
+        "maxMm": 1.791
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 168.7,
+        "volumeDepoisMm3": 150.9
+      }
+    },
+    {
+      "dente": 34,
+      "fechada": true,
+      "volumeMm3": 137.4,
+      "fidelidade": {
+        "medianaMm": 0.095,
+        "p95Mm": 0.562,
+        "maxMm": 1.236
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 137.4,
+        "volumeDepoisMm3": 122.8
+      }
+    },
+    {
+      "dente": 35,
+      "fechada": true,
+      "volumeMm3": 77.5,
+      "fidelidade": {
+        "medianaMm": 0.099,
+        "p95Mm": 0.996,
+        "maxMm": 3.222
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 77.5,
+        "volumeDepoisMm3": 65.1
+      }
+    },
+    {
+      "dente": 36,
+      "fechada": true,
+      "volumeMm3": 316.9,
+      "fidelidade": {
+        "medianaMm": 0.261,
+        "p95Mm": 1.682,
+        "maxMm": 2.352
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 316.9,
+        "volumeDepoisMm3": 302.3
+      }
+    },
+    {
+      "dente": 37,
+      "fechada": true,
+      "volumeMm3": 335.7,
+      "fidelidade": {
+        "medianaMm": 0.425,
+        "p95Mm": 2.018,
+        "maxMm": 3.342
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 335.7,
+        "volumeDepoisMm3": 321
+      }
+    },
+    {
+      "dente": 38,
+      "fechada": true,
+      "volumeMm3": 224,
+      "fidelidade": {
+        "medianaMm": 0.331,
+        "p95Mm": 1.198,
+        "maxMm": 3.607
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 224,
+        "volumeDepoisMm3": 210.7
+      }
+    },
+    {
+      "dente": 41,
+      "fechada": true,
+      "volumeMm3": 99.3,
+      "fidelidade": {
+        "medianaMm": 0.148,
+        "p95Mm": 1.101,
+        "maxMm": 2.43
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 99.3,
+        "volumeDepoisMm3": 81.4
+      }
+    },
+    {
+      "dente": 42,
+      "fechada": true,
+      "volumeMm3": 114.9,
+      "fidelidade": {
+        "medianaMm": 0.185,
+        "p95Mm": 1.282,
+        "maxMm": 2.414
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 114.9,
+        "volumeDepoisMm3": 95.8
+      }
+    },
+    {
+      "dente": 43,
+      "fechada": true,
+      "volumeMm3": 159.1,
+      "fidelidade": {
+        "medianaMm": 0.185,
+        "p95Mm": 0.969,
+        "maxMm": 1.959
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 159.1,
+        "volumeDepoisMm3": 141
+      }
+    },
+    {
+      "dente": 44,
+      "fechada": true,
+      "volumeMm3": 200.7,
+      "fidelidade": {
+        "medianaMm": 0.151,
+        "p95Mm": 0.585,
+        "maxMm": 1.435
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 200.7,
+        "volumeDepoisMm3": 183.6
+      }
+    },
+    {
+      "dente": 45,
+      "fechada": true,
+      "volumeMm3": 121.9,
+      "fidelidade": {
+        "medianaMm": 0.103,
+        "p95Mm": 0.529,
+        "maxMm": 1.14
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 121.9,
+        "volumeDepoisMm3": 109.3
+      }
+    },
+    {
+      "dente": 46,
+      "fechada": true,
+      "volumeMm3": 286,
+      "fidelidade": {
+        "medianaMm": 0.255,
+        "p95Mm": 1.482,
+        "maxMm": 1.981
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 286,
+        "volumeDepoisMm3": 273.4
+      }
+    },
+    {
+      "dente": 47,
+      "fechada": true,
+      "volumeMm3": 210.6,
+      "fidelidade": {
+        "medianaMm": 0.424,
+        "p95Mm": 1.613,
+        "maxMm": 2.404
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 210.6,
+        "volumeDepoisMm3": 199.7
+      }
+    },
+    {
+      "dente": 48,
+      "fechada": true,
+      "volumeMm3": 142.5,
+      "fidelidade": {
+        "medianaMm": 0.257,
+        "p95Mm": 1.332,
+        "maxMm": 2.673
+      },
+      "implante": {
+        "fechada": true,
+        "volumeAntesMm3": 142.5,
+        "volumeDepoisMm3": 131
+      }
+    }
+  ]
+}
