@@ -3,12 +3,12 @@ export type ArchInput = "scan" | "intraoral" | "face";
 /** One file of the arch pipeline. STL carries measurement and fabrication; GLB carries presentation only. */
 export type ArchFile = { id: string; kind: "STL" | "GLB"; title: string; purpose: string; reader: string; inputs: ReadonlyArray<ArchInput>; after: ReadonlyArray<string> };
 
-/** Build order. Each file names the patient material it needs and the files that must exist first. */
+/** Build order. Teeth are separated from the scan shape alone; photographs only add colour and the patient-facing comparison. Each file names the patient material it needs and the files that must exist first. */
 export const archPipeline: ReadonlyArray<ArchFile> = [
   { id: "stl1", kind: "STL", title: "Arcada original", purpose: "Superior e inferior como vieram do scanner · nunca alterada", reader: "Toda medida", inputs: ["scan"], after: [] },
   { id: "glb1", kind: "GLB", title: "Arcada para girar", purpose: "Cópia leve da arcada original", reader: "Dentista e paciente", inputs: [], after: ["stl1"] },
-  { id: "glb2", kind: "GLB", title: "Arcada colorida", purpose: "Dentes perolados e gengiva úmida com a cor das suas fotos", reader: "Dentista e paciente", inputs: ["intraoral"], after: ["glb1"] },
-  { id: "stl2", kind: "STL", title: "Dentes separados", purpose: "Um arquivo fechado por dente, com o número de cada um", reader: "Dentista e protético", inputs: [], after: ["glb2"] },
+  { id: "stl2", kind: "STL", title: "Dentes separados", purpose: "Um arquivo fechado por dente, com o número de cada um · separado pela forma do escaneamento", reader: "Dentista e protético", inputs: [], after: ["stl1"] },
+  { id: "glb2", kind: "GLB", title: "Arcada colorida", purpose: "Dentes perolados e gengiva úmida com a cor das suas fotos", reader: "Dentista e paciente", inputs: ["intraoral"], after: ["glb1", "stl2"] },
   { id: "glb3", kind: "GLB", title: "Dentes clicáveis", purpose: "Tocar, girar e retirar cada dente · acidentes anatômicos", reader: "Dentista", inputs: [], after: ["stl2"] },
   { id: "stl3", kind: "STL", title: "Margem por dente", purpose: "Linha da gengiva e cervical exposta de cada dente", reader: "Protético", inputs: [], after: ["stl2"] },
   { id: "stl4", kind: "STL", title: "Lente ou coroa", purpose: "Peça por dente · face interna copia o dente, só a externa é desenhada", reader: "Protético · fabricação", inputs: [], after: ["stl3"] },

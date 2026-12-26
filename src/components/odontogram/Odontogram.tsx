@@ -1,3 +1,4 @@
+import { WEAR_FLATTER, WEAR_MIRROR } from "./WearMark";
 import { crownSite } from "./anatomical-proposal";
 import { PiecePicker } from "./PiecePicker";
 import type LensStudioComponent from "./LensStudio";
@@ -831,6 +832,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
               <h3 className="pax-label mt-3">Achado visual · ponta do canino</h3>
               <p className="pax-hint">Aresta plana {scanWear.tip.flat.toFixed(1).replace(".", ",")} mm · área {scanWear.tip.area.toFixed(1).replace(".", ",")} mm² · saliência {scanWear.tip.drop.toFixed(1).replace(".", ",")} mm</p>
               <ul className="pax-list">{scanWear.notes.map((n, i): ReactNode => <li key={i}>{n}</li>)}</ul>
+              <p className="pax-hint"><span className="pax-led" style={{ background: scanWear.flatter ? WEAR_FLATTER : WEAR_MIRROR }} aria-hidden="true" /> Anel no 3D · {scanWear.flatter ? "ponta mais plana do par" : "lado de comparação"} · ligue Acidentes</p>
               <p className="pax-hint">Medida de forma no escaneamento · não é diagnóstico</p>
               <button type="button" disabled={wearNoted} onClick={noteWear} className="pax-key pax-mini mt-1">{wearNoted ? "Achado registrado" : "Registrar achado visual"}</button>
             </> : null}

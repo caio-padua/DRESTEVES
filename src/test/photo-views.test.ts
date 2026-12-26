@@ -29,9 +29,15 @@ describe("esteira de arquivos da arcada", () => {
     archPipeline.forEach((f, i) => { for (const parent of f.after) { expect(archPipeline.findIndex((p) => p.id === parent)).toBeLessThan(i); } });
   });
   it("sem escaneamento nada fica pronto", () => { expect(Object.values(status(false, 9, 9)).some(Boolean)).toBe(false); });
-  it("sem foto de dentes e gengiva só a arcada original e a cópia para girar ficam prontas", () => {
-    const s = status(true, 0, 5); expect(s["stl1"]).toBe(true); expect(s["glb1"]).toBe(true); expect(s["glb2"]).toBe(false); expect(s["stl4"]).toBe(false);
-    expect(archPipelineStatus({ scan: true, intraoral: 0, face: 5 }).find((x) => x.file.id === "stl4")?.missing).toEqual(["foto de dentes e gengiva"]);
+  it("sem foto nenhuma, os dentes separados, a margem, a lente e o implante seguem só com o escaneamento", () => {
+    const s = status(true, 0, 0);
+    for (const id of ["stl1", "glb1", "stl2", "glb3", "stl3", "stl4", "stl5", "glb4"]) { expect(s[id]).toBe(true); }
+    expect(s["glb2"]).toBe(false); expect(s["glb5"]).toBe(false);
+    expect(archPipelineStatus({ scan: true, intraoral: 0, face: 0 }).find((x) => x.file.id === "glb2")?.missing).toEqual(["foto de dentes e gengiva"]);
+  });
+  it("a foto de dentes e gengiva só libera a arcada colorida; o antes e depois pede só a foto de rosto", () => {
+    expect(status(true, 3, 0)["glb2"]).toBe(true);
+    expect(archPipelineStatus({ scan: true, intraoral: 0, face: 2 }).find((x) => x.file.id === "glb5")?.ready).toBe(true);
   });
   it("lente e coroa não dependem de foto de rosto; o antes e depois depende", () => { const s = status(true, 1, 0); expect(s["stl4"]).toBe(true); expect(s["glb5"]).toBe(false); expect(status(true, 1, 1)["glb5"]).toBe(true); });
 });

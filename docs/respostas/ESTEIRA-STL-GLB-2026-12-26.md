@@ -22,19 +22,21 @@ Problema: a lista é fechada e conferida por manifesto, mas não diz **quem depe
 
 ```text
 ESCANEAMENTO ──▶ STL1 arcada original ──▶ GLB1 arcada para girar
-FOTOS DE BOCA ─────────────────────────▶ GLB2 arcada colorida (perolado + gengiva úmida)
-                                            │
-                                            ▼
-                                         STL2 dentes separados, um por dente
-                          ┌─────────────────┼──────────────────┐
-                          ▼                 ▼                  ▼
-                 GLB3 dentes clicáveis   STL3 margem       STL5 raiz e implante
-                                            ▼
-                                         STL4 lente ou coroa ──▶ PROTÉTICO
-                                            ▼
-                                         GLB4 projeto sobre a arcada
-FOTOS DE ROSTO ────────────────────────▶ GLB5 antes e depois
+                      │
+                      ▼
+                 STL2 dentes separados, um por dente (só pela forma do escaneamento)
+        ┌─────────────┼──────────────────┬──────────────────┐
+        ▼             ▼                  ▼                  ▼
+ GLB3 clicáveis   STL3 margem       STL5 raiz e implante   GLB2 arcada colorida ◀── FOTOS DE BOCA
+                      ▼
+                 STL4 lente ou coroa ──▶ PROTÉTICO
+                      ▼
+                 GLB4 projeto sobre a arcada
+                      ▼
+                 GLB5 antes e depois ◀── FOTOS DE ROSTO
 ```
+
+Correção de 26/12/2026: no primeiro desenho o STL2 vinha depois do GLB2, e a falta de uma foto de boca travava dentes separados, margem, lente e implante. A vistoria provou que o motor separa e numera os 32 dentes só pela forma do escaneamento. Agora a foto só dá cor (GLB2) e o antes e depois (GLB5); nada de medida ou fabricação espera foto.
 
 | Arquivo | Para quê | Quem usa |
 |---|---|---|
