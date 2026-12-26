@@ -93,4 +93,3 @@ them unused.
 
 - AI views keep cameras; tissue-projection.ts maps them onto the 3D; credits: exam_credit_ledger. Why: pay-per-scan.
 - Quotes: prices in treatment-catalog.ts (cents, pricing-config `catalog`), plan sync in treatment-quote.ts, PDF in quote-pdf.ts. Why: one price source for the 3D plan.
-- Photo view IDs (src/lib/photo-views.ts) match the Manager; src/lib/arch-pipeline.ts reports input completeness only, never that a file exists.

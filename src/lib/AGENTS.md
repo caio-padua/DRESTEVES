@@ -1,0 +1,1 @@
+- Photo view IDs (src/lib/photo-views.ts) match the Manager; src/lib/arch-pipeline.ts reports input completeness only, never that a file exists.
