@@ -42,3 +42,10 @@ As somas fecham nas duas arcadas. A tabela por dente (triângulos e volume) fica
 ## Comparação com o Protocolo-Manager
 
 Pelo relato do Replit (não reexecutado aqui): 16 dentes separados e 5 blocos unidos nas duas arcadas, sem preenchimento do interior. O motor daqui separa 31 e fecha os 31. Por isso a ordem é: o Replit roda este motor antes de escrever outro.
+
+
+## Correção de 26/12/2026 (após a entrega `c0a108cf` do Manager)
+
+A vistoria conferiu que as contas fecham; não conferiu se o número de cada dente está certo. Medindo o centro de cada parte na arcada superior: 12 em x = −9,91 mm, 11 em −2,15 mm, e o dente chamado 21 em +11,17 mm — espelho do 12, não do 11. Do 21 ao 27, cada dente está uma casa adiante; o incisivo central esquerdo verdadeiro não foi separado e o 28 dado como ausente existe. A auditoria (nota 91) aprovou mesmo assim. A arcada inferior não mostra esse deslocamento (41 em −1,68 mm, 31 em +3,16 mm); o 35 segue pendente.
+
+Sólido fechado e soma correta não provam numeração correta. A base só é liberada depois de o identificador conferir simetria e forma.
