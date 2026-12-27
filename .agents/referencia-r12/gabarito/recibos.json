@@ -1,0 +1,181 @@
+{
+  "aviso": "Chamadas simuladas. Custo real zero.",
+  "recibos": [
+    {
+      "papel": "batismo",
+      "provedor": "ia-1",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "b962cc6d60bb6d39d7062b3778eea0e82acd8704a28c8e5b47563f350509be1f",
+      "saidaSha256": "20148dea7eaf3353a0c70cd56f8b0d817ab1275e54c6623408f7d573b4dd0f96",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:03.840Z"
+    },
+    {
+      "papel": "batismo",
+      "provedor": "ia-2",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "4601e675c407c329bc4ec13c8b546b43fae481d34fc74497596df378cbca7ee7",
+      "saidaSha256": "0f943eb75a85f5e6666d3fdd8894aecf9efa5b059aa28a499c79286de312f7f5",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:03.841Z"
+    },
+    {
+      "papel": "batismo",
+      "provedor": "ia-3",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "176f6867462c06fca625ab6f7277313704a28365ba82c539c41d8214c9acb4b4",
+      "saidaSha256": "0ed45d1493eb1f4d8f1329907b6feb0cd0453bd9d2cd4f3bf6a4f2b5a922538c",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:03.842Z"
+    },
+    {
+      "papel": "pintura",
+      "provedor": "pintora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "a8b6adf1b36d992c03e6ecd8001340a92391f6da39d43be7d9f1d2a1ffd56763",
+      "saidaSha256": "7ac4890cddf580d2591fc26e0abb6251bb09c3888c9aa845a18004e9f6daa09b",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:03.895Z"
+    },
+    {
+      "papel": "pintura",
+      "provedor": "pintora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "acb06a602e4b77618ca335c2853cf81af3dc479b0b65151397093f9a1c878209",
+      "saidaSha256": "7ac4890cddf580d2591fc26e0abb6251bb09c3888c9aa845a18004e9f6daa09b",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:04.003Z"
+    },
+    {
+      "papel": "pintura",
+      "provedor": "pintora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "f0f976f319adb63c2d290faba085282a6b8dd54e8f150fdad722c350460119b5",
+      "saidaSha256": "7ac4890cddf580d2591fc26e0abb6251bb09c3888c9aa845a18004e9f6daa09b",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:04.088Z"
+    },
+    {
+      "papel": "pintura",
+      "provedor": "pintora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "7ce7b36b6eafb7cdad40a14f94d86c047da9081728216c98bd45fe9e154fb933",
+      "saidaSha256": "7ac4890cddf580d2591fc26e0abb6251bb09c3888c9aa845a18004e9f6daa09b",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:04.171Z"
+    },
+    {
+      "papel": "pintura",
+      "provedor": "pintora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "c0efab0aade928dfbcb636056be73596a76ca80e0574d0bc5183113eac0a160f",
+      "saidaSha256": "7ac4890cddf580d2591fc26e0abb6251bb09c3888c9aa845a18004e9f6daa09b",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:04.251Z"
+    },
+    {
+      "papel": "pintura",
+      "provedor": "pintora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "cb5ab111182f3878f3bdfb1b26ac29432c22747926f7669486310a049092a973",
+      "saidaSha256": "7ac4890cddf580d2591fc26e0abb6251bb09c3888c9aa845a18004e9f6daa09b",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:04.334Z"
+    },
+    {
+      "papel": "pintura",
+      "provedor": "pintora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "6caf46845dd9864cc0edc4f8a97d899cf48078fbf05ff8f8e79a75284224170f",
+      "saidaSha256": "7ac4890cddf580d2591fc26e0abb6251bb09c3888c9aa845a18004e9f6daa09b",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:04.424Z"
+    },
+    {
+      "papel": "projeto",
+      "provedor": "projetista",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "f572cff878064532d12cd2fbbd440588f364423ff0d731aeb036647f8fa94b97",
+      "saidaSha256": "f38c9f876753e30b7d2d266b076d9786b4a54f3786008ecc6374905aabea6b21",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:08.888Z"
+    },
+    {
+      "papel": "auditoria",
+      "provedor": "auditora",
+      "modelo": "simulado",
+      "origem": "simulado",
+      "entradaSha256": "149a5c2b3d6176ed900d5d3f59a4df0cb0678a4ba69eb19a7a5837c920ae8fe0",
+      "saidaSha256": "ccc67765efd19aa37fbe092e24604cc13ca1985ce0525aa5d0a67c0774ad9753",
+      "idDaChamada": "simulada",
+      "tentativas": 1,
+      "custoUsd": 0,
+      "em": "2026-12-27T15:15:49.896Z"
+    }
+  ],
+  "auditoria": {
+    "parecer": "com_ressalva",
+    "achados": [
+      {
+        "fdi": 26,
+        "severidade": "atencao",
+        "descricao": "A peça não passou direto na prova.",
+        "evidencia": "situacao = REVER"
+      },
+      {
+        "fdi": 15,
+        "severidade": "atencao",
+        "descricao": "A peça não passou direto na prova.",
+        "evidencia": "situacao = REVER"
+      }
+    ]
+  },
+  "diario": [
+    "Cálculo: 112985 triângulos viraram 469 retalhos numerados em 7 vistas.",
+    "Três IAs simuladas, com 12% de erro cada: dentes 11, 12, 13, 14, 16, 21, 22, 23, 24, 25, 26. Gengiva e dente certos em 97.2% da área.",
+    "Revisão humana simulada em 39% da área: acerto sobe para 99.5%.",
+    "stl4/lente-13.stl: ENCAIXA. Espaço do cimento no meio: 0.050 mm.",
+    "stl4/lente-12.stl: ENCAIXA. Espaço do cimento no meio: 0.050 mm.",
+    "stl4/lente-11.stl: ENCAIXA. Espaço do cimento no meio: 0.050 mm.",
+    "stl4/lente-21.stl: ENCAIXA. Espaço do cimento no meio: 0.050 mm.",
+    "stl4/lente-22.stl: ENCAIXA. Espaço do cimento no meio: 0.050 mm.",
+    "stl4/lente-23.stl: ENCAIXA. Espaço do cimento no meio: 0.050 mm.",
+    "stl4/coroa-26-sobre-preparo.stl: REVER. Forma: dente 16 da própria boca, espelhado. Espaço do cimento no meio: 0.050 mm. Parede mais fina: 0.70 mm. A mordida pediu para baixar a coroa em até 0,02 mm. O contato com o 25 ficou em 0,07 mm: conferir se fecha. Na parede sobram 0,70 mm e o material pede 0,80 mm. O caminho é ajustar o preparo, a mordida ou o material.",
+    "stl4/coroa-15-sobre-implante.stl: REVER. Forma: dente 25 da própria boca, espelhado. Espaço do cimento no meio: 0.050 mm. Parede mais fina: 1.19 mm. A mordida pediu para baixar a coroa em até 0,02 mm. O contato com o 16 ficou em 0,05 mm: conferir se fecha.",
+    "Auditoria simulada: com_ressalva, 2 achados.",
+    "43 arquivos STL nas 5 etapas e 5 GLB. 12 chamadas simuladas, custo zero."
+  ]
+}

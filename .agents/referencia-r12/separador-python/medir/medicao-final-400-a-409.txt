@@ -1,0 +1,21 @@
+boca 400 upper  t 40.8 media 0.965 dentes 14/14 ruins [] sobrando [] borda 0.09 0.25 custo 8.9 reto solto nota 7.3 {"faltam": [18, 28], "apinhamento": 1.8}
+boca 400 lower  t 47.2 media 0.965 dentes 14/14 ruins [] sobrando [] borda 0.09 0.24 custo 8.0 reto nota 8.6 {"faltam": [38, 48], "apinhamento": 1.8}
+boca 401 upper  t 31.1 media 0.973 dentes 16/16 ruins [] sobrando [] borda 0.08 0.21 custo 4.3 reto nota 6.6 {"faltam": [], "apinhamento": 1.8}
+boca 401 lower  t 31.1 media 0.964 dentes 14/14 ruins [] sobrando [] borda 0.1 0.35 custo 10.7 reto solto nota 7.2 {"faltam": [38, 42], "apinhamento": 1.0}
+boca 402 upper  t 47.8 media 0.973 dentes 14/14 ruins [] sobrando [] borda 0.09 0.21 custo 4.1 reto nota 8.9 {"faltam": [18, 28], "apinhamento": 1.0}
+boca 402 lower  t 38.3 media 0.868 dentes 13/15 ruins [31, 32] sobrando [] borda 0.1 0.3 custo 4.2 curvo nota 8.5 REVER {"faltam": [41], "apinhamento": 1.0}
+boca 403 upper  t 33.5 media 0.967 dentes 16/16 ruins [] sobrando [] borda 0.09 0.21 custo 8.4 reto nota 10.2 {"faltam": [], "apinhamento": 0.4}
+boca 403 lower  t 92.7 media 0.936 dentes 13/14 ruins [31] sobrando [41] borda 0.09 0.3 custo 7.1 reto nota 13.2 REVER {"faltam": [36, 41], "apinhamento": 0.4}
+boca 404 upper  t 31.2 media 0.969 dentes 15/15 ruins [] sobrando [] borda 0.09 0.26 custo 7.4 reto nota 9.8 {"faltam": [15], "apinhamento": 1.8}
+boca 404 lower  t 142.3 media 0.940 dentes 14/14 ruins [] sobrando [] borda 0.09 0.29 custo 7.8 reto nota 16.5 REVER {"faltam": [38, 48], "apinhamento": 1.8}
+boca 405 upper  t 79.7 media 0.877 dentes 13/15 ruins [17, 18] sobrando [] borda 0.09 0.28 custo 9.5 reto sem ponta nota 18.7 REVER {"faltam": [14], "apinhamento": 0.4}
+boca 405 lower  t 278.7 media 0.654 dentes 8/12 ruins [31, 32, 41, 42] sobrando [] borda 0.11 0.3 custo 10.0 reto nota 26.9 REVER {"faltam": [33, 37, 38, 48], "apinhamento": 1.0}
+boca 406 upper  t 43.3 media 0.964 dentes 14/14 ruins [] sobrando [] borda 0.1 0.25 custo 6.1 reto nota 7.4 {"faltam": [18, 28], "apinhamento": 0.4}
+boca 406 lower  t 119.3 media 0.889 dentes 14/16 ruins [41, 45] sobrando [] borda 0.1 0.91 custo 16.1 reto forte nota 18.6 REVER {"faltam": [], "apinhamento": 0.4}
+boca 407 upper  t 22.6 media 0.968 dentes 16/16 ruins [] sobrando [] borda 0.1 0.31 custo 5.4 reto nota 7.8 {"faltam": [], "apinhamento": 1.8}
+boca 407 lower  t 103.6 media 0.779 dentes 11/15 ruins [31, 41, 42, 43] sobrando [] borda 0.1 0.52 custo 11.9 misto forte nota 15.5 REVER {"faltam": [35], "apinhamento": 1.8}
+boca 408 upper  t 44.4 media 0.964 dentes 14/14 ruins [] sobrando [] borda 0.09 0.21 custo 3.5 reto nota 7.0 {"faltam": [18, 28], "apinhamento": 0.4}
+boca 408 lower  t 85.3 media 0.533 dentes 8/16 ruins [31, 32, 33, 34, 35, 41, 42, 43] sobrando [] borda 0.13 4.55 custo 17.7 reto forte nota 17.1 REVER {"faltam": [], "apinhamento": 0.4}
+boca 409 upper  t 46.7 media 0.969 dentes 14/14 ruins [] sobrando [] borda 0.09 0.31 custo 4.3 reto nota 9.3 {"faltam": [18, 28], "apinhamento": 1.8}
+boca 409 lower  t 88.1 media 0.794 dentes 11/14 ruins [31, 32, 33] sobrando [] borda 0.1 0.41 custo 8.7 reto nota 18.2 REVER {"faltam": [38, 48], "apinhamento": 1.8}
+TOTAL dentes 266 / 292 arcadas certas 12 / 20
