@@ -110,3 +110,4 @@
 - [x] Acrescentar rascunhos de folga e contato por referência de clínica, distinguindo exemplo, parâmetro informado e medida geométrica.
 - [x] Aplicar os padrões ativos aos novos geradores de lentes e coroas, com folga separada do encaixe do fabricante, limite proximal conservador e origem preservada.
 - [ ] Persistir padrões por clínica — aguarda contrato autenticado de identidade/configuração PaxMed; nenhuma referência digitada concede acesso.
+- [x] Conectar `/acesso` ao PaxMed com sessões temporárias separadas para paciente e clínica, resumo do paciente, atalhos clínicos e saída; sem cadastro permanente, senha ou CPF completo neste projeto.
