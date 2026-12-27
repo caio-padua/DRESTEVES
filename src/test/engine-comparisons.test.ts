@@ -33,6 +33,16 @@ describe("comparação de versões no escaneamento real", (): void => {
     expect(hasCementSpace(unmeasured)).toBe(false);
   });
 
+  it("registra as 20 lentes reescritas, os 19 encaixes de bancada e a limitação cervical", (): void => {
+    const record = engineComparisons.find((item): boolean => item.versoes.some((v): boolean => v.id === "Lovable R8 reescrita"));
+    const version = record?.versoes.find((v): boolean => v.id === "Lovable R8 reescrita");
+    expect(version).toBeDefined();
+    if (version === undefined) { throw new Error("Registro da lente reescrita ausente."); }
+    expect(versionSummary(version)).toMatchObject({ lentes: 20, construidas: 20, seguemEsmalte: 20, comEspacoDeCimento: 19, encaixam: 19 });
+    expect(version.lentes.find((l): boolean => l.dente === 35)?.situacao).toBe("AJUSTA");
+    expect(record?.limitacoes?.some((note): boolean => note.startsWith("Nenhuma das 20 lentes cobre toda a margem cervical"))).toBe(true);
+  });
+
   it("guarda os totais de 27/12/2026 por versão", (): void => {
     const record = engineComparisons.find((item): boolean => item.revisao === "daf0cab");
     expect(record).toBeDefined();

@@ -63,6 +63,7 @@ const comparison = z.object({
   coroasR9: z.array(crown),
   naoRecebidas: z.array(z.string()),
   fotos: z.array(z.string()),
+  limitacoes: z.array(z.string()).optional(),
 });
 
 export type EngineComparison = z.infer<typeof comparison>;

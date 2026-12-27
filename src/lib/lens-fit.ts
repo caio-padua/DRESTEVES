@@ -118,6 +118,9 @@ function innerTree(lens: SeatedLens): SurfaceTree {
  * @returns The four gauges and the overall verdict.
  */
 export function proveFit(lens: SeatedLens, surfaces: ToothSurfaces, limits: FitLimits, edgeBandMm: number): LensFit {
+  if (lens.tooth !== surfaces.number) { throw new Error("A lente e a superfície de apoio pertencem a dentes diferentes."); }
+  const values = [limits.cementMinMm, limits.cementMaxMm, limits.interferenceMaxMm, limits.tightMaxPct, limits.retentionMaxMm2, limits.coneMinDeg, limits.openingP95MaxMm, limits.slideMaxMm];
+  if (values.some((value): boolean => !Number.isFinite(value) || value < 0) || limits.cementMaxMm < limits.cementMinMm) { throw new Error("O perfil de encaixe tem limites ausentes ou inválidos."); }
   const { support, around } = surfaces;
   const { axis } = lens;
   const inside = sample(lens, lens.outerFaces, lens.outerFaces + lens.innerFaces);

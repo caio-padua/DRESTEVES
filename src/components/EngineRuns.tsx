@@ -106,6 +106,7 @@ function Comparison({ item }: { item: EngineComparison }): ReactNode {
         <li>Não recebidas · {item.naoRecebidas.join(" · ")}</li>
         <li>Fotos · {item.fotos.length} no espaço privado do exame</li>
       </ul>
+      {item.limitacoes === undefined ? null : <ul className="pax-list mt-3">{item.limitacoes.map((note) => <li key={note}>{note}</li>)}</ul>}
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[40rem] text-left text-sm">
           <thead><tr><th scope="col">Versão</th><th scope="col">O que é</th><th scope="col">Construídas</th><th scope="col">Seguem o esmalte até {mm(FIT_LIMIT_MM)} mm</th><th scope="col">Com espaço de cimento</th><th scope="col">Prova de encaixe</th></tr></thead>

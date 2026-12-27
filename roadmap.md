@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Reescrever a lente R8 no motor e repetir a vistoria dos 20 dentes, com resultados, limitações e peças datados no espaço privado de exames.
 - [x] Acrescentar giro rápido com inércia leve nos dois painéis; navegador confirmou giro e parada ao tocar, testes verificam desaceleração limitada a 180ms e movimento reduzido.
 - [x] Conferir guia visual Paxter no GitHub e preparar títulos alinhados, painéis da mesma altura e conteúdo rolável independente.
 - [x] Fixar controles inferiores por função: rolagem e vista nos dois painéis, ferramentas no painel 1 e ações do dente no painel 2; alturas, alinhamento, expansão e rascunho verificados em 394px e 1280px.

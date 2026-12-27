@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { benchLimits, proveFit } from "../lib/lens-fit";
+import type { LensFit } from "../lib/lens-fit";
 import { firstHit, nearest, surfaceTree } from "../lib/mesh-query";
 import { seatLens, toothSurfaces } from "../lib/seated-lens";
 import type { SeatedLens, ToothSurfaces } from "../lib/seated-lens";
@@ -104,6 +105,11 @@ describe("lente assentada com espaço de cimento", (): void => {
     expect(openEdges(holed.lens)).toBe(0);
     expect(proveFit(holed.lens, holed.surfaces, benchLimits, profile.edgeBandMm).cement.worstInterferenceMm).toBe(0);
   });
+  it("nunca aprova uma lente de outro dente nem um perfil sem limites válidos", (): void => {
+    expect((): LensFit => proveFit({ ...lens, tooth: 21 }, surfaces, benchLimits, profile.edgeBandMm)).toThrow("dentes diferentes");
+    expect((): LensFit => proveFit(lens, surfaces, { ...benchLimits, cementMaxMm: Number.NaN }, profile.edgeBandMm)).toThrow("limites ausentes ou inválidos");
+  });
+
   it("recusa folga da borda maior que a do miolo e espessura fora de 0,2 a 1,2 mm", (): void => {
     expect(seatLens(surfaces, frame, { ...profile, edgeCementMm: 0.2 }, recipe).ok).toBe(false);
     expect(seatLens(surfaces, frame, profile, { ...recipe, incisalMm: 1.5 }).ok).toBe(false);

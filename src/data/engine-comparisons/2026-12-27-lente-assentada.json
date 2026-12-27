@@ -1,0 +1,720 @@
+{
+  "versao": "pax-comparativo/1",
+  "executadoEm": "2026-12-27T02:09:07.460Z",
+  "revisao": "840902c",
+  "folgaPlanejadaMm": 0.05,
+  "separacaoUsada": "Separação Lovable preservada; a lente agora nasce dos triângulos originais, não da coroa preenchida",
+  "perfil": "Mesmos parâmetros de bancada da comparação anterior: cimento 0,05 / 0,01 mm, faixa 0,6 mm, receita 0,3 / 0,5 / 0,6 mm; sem aval clínico",
+  "arcadas": [
+    {
+      "arcada": "upper",
+      "sha256": "f9489bf22c67ba2f57d9bb78e8695cac18088ed20a754160234612910fbb55b8",
+      "triangulos": 235075
+    },
+    {
+      "arcada": "lower",
+      "sha256": "f5fa46da91b1e815bc119937c8cb3d868fbf0afe60f6065ec0e2afdb1762796f",
+      "triangulos": 170106
+    }
+  ],
+  "versoes": [
+    {
+      "id": "Lovable",
+      "autor": "Lovable",
+      "descricao": "Lente gerada da coroa preenchida · medida em 26/12/2026",
+      "lentes": [
+        {
+          "dente": 11,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.219,
+          "internaP95Mm": 1.198,
+          "internaMaxMm": 1.598,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 12,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.131,
+          "internaP95Mm": 0.739,
+          "internaMaxMm": 1.593,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 13,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.274,
+          "internaP95Mm": 0.955,
+          "internaMaxMm": 3.057,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 14,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.467,
+          "internaP95Mm": 1.042,
+          "internaMaxMm": 1.283,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 15,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.332,
+          "internaP95Mm": 1.222,
+          "internaMaxMm": 3.524,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 21,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.202,
+          "internaP95Mm": 1.109,
+          "internaMaxMm": 1.445,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 22,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.149,
+          "internaP95Mm": 0.655,
+          "internaMaxMm": 1.657,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 23,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.208,
+          "internaP95Mm": 1.094,
+          "internaMaxMm": 3.44,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 24,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.238,
+          "internaP95Mm": 1.05,
+          "internaMaxMm": 1.222,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 25,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.185,
+          "internaP95Mm": 0.947,
+          "internaMaxMm": 0.987,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 31,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.122,
+          "internaP95Mm": 1.056,
+          "internaMaxMm": 1.656,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 32,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.16,
+          "internaP95Mm": 1.294,
+          "internaMaxMm": 2.214,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 33,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.313,
+          "internaP95Mm": 1.282,
+          "internaMaxMm": 3.211,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 34,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.4,
+          "internaP95Mm": 0.926,
+          "internaMaxMm": 1.833,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 35,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.203,
+          "internaP95Mm": 0.695,
+          "internaMaxMm": 2.538,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 41,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.168,
+          "internaP95Mm": 0.836,
+          "internaMaxMm": 1.545,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 42,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.143,
+          "internaP95Mm": 1.203,
+          "internaMaxMm": 2.031,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 43,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.504,
+          "internaP95Mm": 2.618,
+          "internaMaxMm": 3.011,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 44,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.167,
+          "internaP95Mm": 1.259,
+          "internaMaxMm": 2.26,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 45,
+          "construida": true,
+          "situacao": null,
+          "internaP50Mm": 0.155,
+          "internaP95Mm": 1.054,
+          "internaMaxMm": 2.158,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": null
+        }
+      ]
+    },
+    {
+      "id": "R8",
+      "autor": "Claude 3D Build",
+      "descricao": "Lente com espaço para o cimento e prova de encaixe",
+      "lentes": [
+        {
+          "dente": 15,
+          "construida": false,
+          "situacao": null,
+          "internaP50Mm": null,
+          "internaP95Mm": null,
+          "internaMaxMm": null,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": "Dente 15: há um furo no dente na vista do eixo de entrada. Rever a separação ou o escaneamento."
+        },
+        {
+          "dente": 14,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.059,
+          "linhaForaDoDente": 3,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 13,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.061,
+          "linhaForaDoDente": 3,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 12,
+          "construida": false,
+          "situacao": null,
+          "internaP50Mm": null,
+          "internaP95Mm": null,
+          "internaMaxMm": null,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": "Dente 12: há um furo no dente na vista do eixo de entrada. Rever a separação ou o escaneamento."
+        },
+        {
+          "dente": 11,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.053,
+          "internaMaxMm": 0.068,
+          "linhaForaDoDente": 12,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 21,
+          "construida": false,
+          "situacao": null,
+          "internaP50Mm": null,
+          "internaP95Mm": null,
+          "internaMaxMm": null,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": "Dente 21: há um furo no dente na vista do eixo de entrada. Rever a separação ou o escaneamento."
+        },
+        {
+          "dente": 22,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.059,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 23,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.058,
+          "linhaForaDoDente": 3,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 24,
+          "construida": false,
+          "situacao": null,
+          "internaP50Mm": null,
+          "internaP95Mm": null,
+          "internaMaxMm": null,
+          "linhaForaDoDente": 11,
+          "ganchoMm": null,
+          "motivo": "Há parede do dente na frente da lente: a direção de saída não está livre. Conferir recorte e marcação."
+        },
+        {
+          "dente": 25,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.073,
+          "linhaForaDoDente": 5,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 45,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.065,
+          "linhaForaDoDente": 4,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 44,
+          "construida": false,
+          "situacao": null,
+          "internaP50Mm": null,
+          "internaP95Mm": null,
+          "internaMaxMm": null,
+          "linhaForaDoDente": 4,
+          "ganchoMm": null,
+          "motivo": "Há parede do dente na frente da lente: a direção de saída não está livre. Conferir recorte e marcação."
+        },
+        {
+          "dente": 43,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.084,
+          "linhaForaDoDente": 3,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 42,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.057,
+          "linhaForaDoDente": 3,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 41,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.058,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 31,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.062,
+          "linhaForaDoDente": 7,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 32,
+          "construida": false,
+          "situacao": null,
+          "internaP50Mm": null,
+          "internaP95Mm": null,
+          "internaMaxMm": null,
+          "linhaForaDoDente": null,
+          "ganchoMm": null,
+          "motivo": "Dente 32: há um furo no dente na vista do eixo de entrada. Rever a separação ou o escaneamento."
+        },
+        {
+          "dente": 33,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.065,
+          "linhaForaDoDente": 3,
+          "ganchoMm": null,
+          "motivo": null
+        },
+        {
+          "dente": 34,
+          "construida": false,
+          "situacao": null,
+          "internaP50Mm": null,
+          "internaP95Mm": null,
+          "internaMaxMm": null,
+          "linhaForaDoDente": 6,
+          "ganchoMm": null,
+          "motivo": "A lente ficou 1.831 mm mais grossa que a receita sobre um sulco; o limite é 0.3 mm. Precisa de decisão do protético."
+        },
+        {
+          "dente": 35,
+          "construida": true,
+          "situacao": "NAO_ENCAIXA",
+          "internaP50Mm": 0.029,
+          "internaP95Mm": 0.053,
+          "internaMaxMm": 0.056,
+          "linhaForaDoDente": 7,
+          "ganchoMm": null,
+          "motivo": "2% do miolo tem menos folga que o mínimo: não cabe cimento. A peça desliza 1,000 mm para a borda incisal sem travar: precisa de guia de posição na cimentação."
+        }
+      ]
+    },
+    {
+      "id": "Lovable R8 reescrita",
+      "autor": "Lovable",
+      "descricao": "Lente assentada no escaneamento, três eixos de entrada e espaço para cimento",
+      "lentes": [
+        {
+          "dente": 15,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.056,
+          "internaMaxMm": 0.308,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 14,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.064,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 13,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.06,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 12,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.279,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 11,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.087,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 21,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.058,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 22,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.082,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 23,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.06,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 24,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.084,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 25,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.056,
+          "internaMaxMm": 0.08,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 45,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.056,
+          "internaMaxMm": 0.067,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 44,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.063,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 43,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.136,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 42,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.281,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 41,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.056,
+          "internaMaxMm": 0.07,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 31,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.1,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 32,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.056,
+          "internaMaxMm": 0.247,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 33,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.055,
+          "internaMaxMm": 0.25,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 34,
+          "construida": true,
+          "situacao": "ENCAIXA",
+          "internaP50Mm": 0.05,
+          "internaP95Mm": 0.054,
+          "internaMaxMm": 0.266,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        },
+        {
+          "dente": 35,
+          "construida": true,
+          "situacao": "AJUSTA",
+          "internaP50Mm": 0.02,
+          "internaP95Mm": 0.052,
+          "internaMaxMm": 0.054,
+          "linhaForaDoDente": 0,
+          "ganchoMm": null,
+          "motivo": "A peça desliza 1,000 mm para a borda incisal sem travar: precisa de guia de posição na cimentação. Margem cervical incompleta: esta lente segue apenas a região que a separação identifica como dente."
+        }
+      ]
+    }
+  ],
+  "separacaoR7": [],
+  "retalhosR8": [],
+  "coroasR9": [],
+  "naoRecebidas": [],
+  "fotos": [
+    "Lovable-lente-assentada-superior-13-11-21-24.png",
+    "Lovable-lente-assentada-inferior-44-41-33-35.png"
+  ],
+  "limitacoes": [
+    "20 lentes fechadas; 19 dentro dos quatro medidores de bancada. O 35 desliza 1 mm e pede guia de posição.",
+    "Nenhuma das 20 lentes cobre toda a margem cervical estimada. Na fotografia, a divisão atual corta parte da face dos incisivos superiores como se fosse gengiva. A separação foi mantida, não corrigida nesta rodada.",
+    "Encaixa nos medidores não significa peça final aprovada. A cobertura clínica, a margem, os contatos e a mordida precisam de revisão antes de fabricar.",
+    "As pontes sobre furos (máximo 1 mm) e os recuos da borda estão contados no registro privado. A face externa foi feita como envelope pelo mesmo eixo, não como o desenho final do dentista.",
+    "As 18 folgas entre lentes vizinhas são distâncias de vértice à superfície (mínimo 0,44 mm), não prova exata de ausência de interseções.",
+    "Régua independente aplicada aos vértices da face interna; a prova aplica quatro amostras por face. P95 independente até 0,056 mm, mas existem piores pontos de até 0,308 mm.",
+    "A execução mede a lente e o arquivo STL; o Estúdio de Lentes ainda usa o caminho anterior. Nada impresso nem provado em boca."
+  ]
+}
