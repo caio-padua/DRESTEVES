@@ -28,7 +28,7 @@ function extents(mesh: SolidMesh): [number, number] {
 }
 // Select the facial support once per batch. Only substitute a connected scan patch with
 // comparable width/height and a better bidirectional fit to the cervical arc.
-export function chooseVeneerSource(input: VeneerSources): Float32Array {
+export function chooseVeneerSource(input: VeneerSources, cementMm = 0.04): Float32Array {
   if (input.margin.length === 0 || input.observed === null) {
     return input.filled;
   }
@@ -42,7 +42,7 @@ export function chooseVeneerSource(input: VeneerSources): Float32Array {
     worst: number;
     complete: boolean;
   } | null {
-    const shell = veneerFromTriangles(source, 0.4);
+    const shell = veneerFromTriangles(source, 0.4, cementMm);
     if (shell === null) {
       return null;
     }

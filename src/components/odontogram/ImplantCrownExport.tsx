@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { PlacedImplant } from "@/lib/implants";
-import { buildCrownInArch } from "@/lib/implant-crown-frame";
+import { buildPlannedCrownInArch } from "@/lib/implant-crown-frame";
 import { downloadStl } from "@/lib/scan-restorations";
 import { solidFromStl } from "@/lib/stl-solid";
 import { useScanImplantSeat } from "./filled-tooth";
@@ -10,6 +10,10 @@ import { loadAnatomicalCrown, useCrownSite } from "./anatomical-proposal";
 import type { Proposal } from "./anatomical-proposal";
 import { crownArchMatrix, proposalInArch } from "./anatomical-export";
 import type { JawScan } from "./real-tooth";
+import { useFitPlanning } from "@/lib/fit-planning";
+import type { FitPlan } from "@/lib/fit-planning";
+import { FitPlanSummary } from "@/components/FitPlanSummary";
+import { pieceNeighbours } from "./piece-neighbours";
 
 type Props = {
   scan: JawScan;
@@ -25,6 +29,8 @@ type Revision = Pick<Props, "scan" | "tooth" | "implant"> & {
   diameterText: string;
   indexText: string;
   useDisplayed: boolean;
+  plan: FitPlan;
+  supportMode: string;
 };
 
 export function ImplantCrownExport(props: Props): ReactNode {
@@ -43,6 +49,9 @@ export function ImplantCrownExport(props: Props): ReactNode {
 }
 
 function CrownExportFields({ scan, tooth, implant, onDiameterChange }: Props): ReactNode {
+  const { plan } = useFitPlanning();
+  const [supportMode, setSupportMode] = useState("");
+  const [generated, setGenerated] = useState<{ revision: Revision; message: string } | null>(null);
   const [crownFile, setCrownFile] = useState<File | null>(null);
   const [voidFile, setVoidFile] = useState<File | null>(null);
   const [diameterText, setDiameterText] = useState(
@@ -78,8 +87,10 @@ function CrownExportFields({ scan, tooth, implant, onDiameterChange }: Props): R
       diameterText,
       indexText,
       useDisplayed,
+      plan,
+      supportMode,
     }),
-    [scan, tooth, site, implant, voidFile, crownFile, diameterText, indexText, useDisplayed],
+    [scan, tooth, site, implant, voidFile, crownFile, diameterText, indexText, useDisplayed, plan, supportMode],
   );
   const current = useRef<Revision | null>(null);
   useEffect((): (() => void) => {
@@ -117,6 +128,7 @@ function CrownExportFields({ scan, tooth, implant, onDiameterChange }: Props): R
     !busy;
   const ready =
     complete &&
+    (supportMode === "raw" || supportMode === "manufacturer") &&
     (useDisplayed
       ? proposal !== null && proposal !== undefined && approved === revision
       : crownFile !== null);
@@ -142,9 +154,10 @@ function CrownExportFields({ scan, tooth, implant, onDiameterChange }: Props): R
       if (current.current !== revision) {
         return;
       }
-      const inArch = await buildCrownInArch(crown, tool, seat, toArch, diameter, indexAngle);
+      const built = await buildPlannedCrownInArch({ crown, interfaceLocal: tool, seat, toArch, diameterMm: diameter, indexAngleDeg: indexAngle, plan, rawCementationSupport: supportMode === "raw", neighbours: pieceNeighbours(scan, tooth, null) });
       if (current.current === revision) {
-        downloadStl(`coroa-implante-${String(tooth)}.stl`, inArch.positions, inArch.index);
+        downloadStl(`coroa-implante-${String(tooth)}.stl`, built.mesh.positions, built.mesh.index);
+        setGenerated({ revision, message: `Peça gerada com alvos planejados: folga ${built.cementApplied ? plan.settings.cementMm.toFixed(3).replace(".", ",") + " mm aplicada ao apoio bruto" : "não aplicada — encaixe preservado"}; contato ${plan.settings.contactMm.toFixed(3).replace(".", ",")} mm${built.contactTrimmed ? " com recorte proximal" : " sem recorte necessário"}. Não é comprovação de encaixe clínico.` });
       }
     } catch (error_) {
       if (current.current === revision) {
@@ -158,6 +171,15 @@ function CrownExportFields({ scan, tooth, implant, onDiameterChange }: Props): R
   return (
     <details className="pax-well pax-stack mt-3 p-2">
       <summary className="cursor-pointer pax-label w-full">Exportar coroa sobre implante</summary>
+      <FitPlanSummary />
+      <label className="pax-label mt-2 block">Tratamento do volume de encaixe
+        <select className="pax-field mt-1 w-full" disabled={busy} value={supportMode} onChange={(event): void => { setSupportMode(event.target.value); }}>
+          <option value="">Escolha como tratar o apoio</option>
+          <option value="manufacturer">Encaixe do fabricante ou já espaçado · preservar</option>
+          <option value="raw">Apoio bruto para cimentação · aplicar folga</option>
+        </select>
+      </label>
+      <p className="pax-hint mt-2">Não use a opção de cimentação em uma interface mecânica de fabricante. O afastamento é facetado e pode exceder ligeiramente o alvo; parede, margem e encaixe ainda precisam de conferência.</p>
       <label className="pax-label mt-2 block">
         Origem da coroa
         <select
@@ -286,6 +308,7 @@ function CrownExportFields({ scan, tooth, implant, onDiameterChange }: Props): R
           {error}
         </p>
       )}
+      {generated?.revision === revision ? <p role="status" className="pax-hint mt-2">{generated.message}</p> : null}
     </details>
   );
 }

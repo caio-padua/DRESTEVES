@@ -15,6 +15,7 @@ import { BASE_REFORM } from "@/lib/veneer-reform";
 import { loadDesignedLens } from "@/components/odontogram/reformed-lens";
 import { crownSize } from "@/lib/implants";
 import { inspectLabels, rehabilitationSites } from "@/lib/arch-compiler";
+import type { FitPlan } from "@/lib/fit-planning";
 
 function blankScan(): JawScan {
   return {
@@ -86,6 +87,12 @@ describe("Área de projeto por exame", (): void => {
     expect(loadDesignedLens(scan, 11, 0.2)).not.toBe(pending);
     expect(loadDesignedLens(scan, 11, 0.4, { ...BASE_REFORM, contour: "round" })).not.toBe(pending);
     expect(loadDesignedLens(blankScan(), 11, 0.4)).not.toBe(pending);
+    const plan: FitPlan = { clinicReference: "Clínica A", settings: { cementMm: 0.08, contactMm: 0.1, origin: "prescribed" } };
+    const configured = loadDesignedLens(scan, 11, 0.4, BASE_REFORM, plan);
+    expect(loadDesignedLens(scan, 11, 0.4, BASE_REFORM, plan)).toBe(configured);
+    expect(loadDesignedLens(scan, 11, 0.4, BASE_REFORM, { ...plan, settings: { ...plan.settings, cementMm: 0.09 } })).not.toBe(configured);
+    expect(loadDesignedLens(scan, 11, 0.4, BASE_REFORM, { ...plan, settings: { ...plan.settings, contactMm: 0.2 } })).not.toBe(configured);
+    expect(loadDesignedLens(scan, 11, 0.4, BASE_REFORM, { ...plan, clinicReference: "Clínica B" })).not.toBe(configured);
     expect(await pending).toBeNull();
     expect(loadDesignedLens(scan, 11, 0.4)).not.toBe(pending);
   });

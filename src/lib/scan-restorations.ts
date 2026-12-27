@@ -397,12 +397,13 @@ function buildVeneerMesh(
 export function veneerFromTriangles(
   source: ArrayLike<number>,
   thicknessMm: number,
+  cementMm = 0.04,
 ): SolidMesh | null {
   if (
     !Number.isFinite(thicknessMm) ||
     thicknessMm <= 0 ||
     thicknessMm > 2 ||
-    source.length % 9 !== 0
+    source.length % 9 !== 0 || !Number.isFinite(cementMm) || cementMm <= 0 || cementMm > 0.5
   ) {
     return null;
   }
@@ -600,7 +601,7 @@ export function veneerFromTriangles(
     const sign = normal[1] < 0 ? -1 : 1;
     const local = veneerThicknessAt(thicknessMm, margin[i] ?? 0);
     const t = Math.min(1, Math.max(0, (margin[i] ?? 0) / VENEER_TAPER_MM));
-    const cement = 0.04 * t * t * (3 - 2 * t);
+    const cement = cementMm * t * t * (3 - 2 * t);
     for (let axis = 0; axis < 3; axis += 1) {
       const offset = i * 3 + axis;
       const direction = sign * (normal[axis] ?? 0);

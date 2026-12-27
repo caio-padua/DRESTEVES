@@ -36,8 +36,8 @@ const filledCache = new WeakMap<JawScan, Map<number, Promise<BufferGeometry | nu
 const seats = new WeakMap<BufferGeometry, AnatomicalImplantSeat>();
 type Profiles = Map<number, SolidMesh | null>;
 type ProfileCache = {
-  entries: Map<number, Promise<Profiles>>;
-  sizes: Map<number, number>;
+  entries: Map<string, Promise<Profiles>>;
+  sizes: Map<string, number>;
   bytes: number;
 };
 const profiles = new WeakMap<JawScan, ProfileCache>();
@@ -65,7 +65,7 @@ function veneerSources(crown: BufferGeometry, scan: JawScan, tooth: number): Ven
     marginBreaks: inspection?.marginBreaks,
   };
 }
-function buildProfiles(input: VeneerSources): Promise<Profiles> {
+function buildProfiles(input: VeneerSources, cementMm: number): Promise<Profiles> {
   return new Promise((resolve, reject): void => {
     const worker = new Worker(new URL("../../lib/veneer-profiles.worker.ts", import.meta.url), {
       type: "module",
@@ -87,7 +87,7 @@ function buildProfiles(input: VeneerSources): Promise<Profiles> {
       { once: true },
     );
     worker.postMessage(
-      input,
+      { sources: input, cementMm },
       input.observed === null
         ? [input.filled.buffer]
         : [input.filled.buffer, input.observed.buffer],
@@ -414,6 +414,7 @@ export function useScanImplantExit(
  * @param tooth - FDI number.
  * @param thickness - Thickness in millimetres.
  * @param onCrown - Fired once when the filled surface is available.
+ * @param cementMm - Planned core cement clearance, not a measured result.
  * @returns Shared veneer mesh in normalized tooth coordinates, or null.
  */
 export async function loadScanVeneer(
@@ -421,6 +422,7 @@ export async function loadScanVeneer(
   tooth: number,
   thickness: number,
   onCrown?: () => void,
+  cementMm = 0.04,
 ): Promise<SolidMesh | null> {
   const crown = await loadFilledCrown(scan, tooth);
   if (crown === null) {
@@ -431,21 +433,22 @@ export async function loadScanVeneer(
     typeof Worker === "undefined" ||
     !veneerProfiles.some((p): boolean => p.thicknessMm === thickness)
   ) {
-    return veneerFromTriangles(chooseVeneerSource(veneerSources(crown, scan, tooth)), thickness);
+    return veneerFromTriangles(chooseVeneerSource(veneerSources(crown, scan, tooth), cementMm), thickness, cementMm);
   }
   let cache = profiles.get(scan);
   if (cache === undefined) {
     cache = { entries: new Map(), sizes: new Map(), bytes: 0 };
     profiles.set(scan, cache);
   }
-  const existing = cache.entries.get(tooth);
+  const key = [tooth, cementMm].join("/");
+  const existing = cache.entries.get(key);
   if (existing !== undefined) {
-    cache.entries.delete(tooth);
-    cache.entries.set(tooth, existing);
+    cache.entries.delete(key);
+    cache.entries.set(key, existing);
     return (await existing).get(thickness) ?? null;
   }
-  const pending = buildProfiles(veneerSources(crown, scan, tooth));
-  cache.entries.set(tooth, pending);
+  const pending = buildProfiles(veneerSources(crown, scan, tooth), cementMm);
+  cache.entries.set(key, pending);
   try {
     const batch = await pending;
     let bytes = 0;
@@ -454,7 +457,7 @@ export async function loadScanVeneer(
         bytes += mesh.positions.byteLength + mesh.index.byteLength;
       }
     }
-    cache.sizes.set(tooth, bytes);
+    cache.sizes.set(key, bytes);
     cache.bytes += bytes;
     for (const id of cache.entries.keys()) {
       if (cache.bytes <= PROFILE_BUDGET) {
@@ -470,7 +473,7 @@ export async function loadScanVeneer(
     }
     return batch.get(thickness) ?? null;
   } catch (error) {
-    cache.entries.delete(tooth);
+    cache.entries.delete(key);
     throw error;
   }
 }

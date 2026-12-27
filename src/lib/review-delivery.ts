@@ -1,6 +1,7 @@
 import type { MarginCoverage } from "./veneer-coverage";
 import type { VeneerReform } from "./veneer-reform";
 import type { SolidMesh } from "./tooth-reconstruction";
+import type { FitPlan } from "./fit-planning";
 
 export type ReviewInput = {
   mesh: SolidMesh;
@@ -12,6 +13,7 @@ export type ReviewInput = {
   thickness: number;
   version: string;
   color: string;
+  plan?: FitPlan;
 };
 
 export type ReviewAction = { kind: "check" | "review" } | { kind: "lab"; confirmedDigest: string };
@@ -26,7 +28,7 @@ export type ReviewResponse =
 
 export function reviewKey(input: ReviewInput): string {
   const { toArch, tooth, coverage, warning, design, thickness, version, color } = input;
-  return JSON.stringify({ toArch, tooth, coverage, warning, design, thickness, version, color });
+  return JSON.stringify({ toArch, tooth, coverage, warning, design, thickness, version, color, plan: input.plan ?? null });
 }
 
 export function pendingReview(input: ReviewInput): string | null {

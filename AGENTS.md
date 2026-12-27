@@ -93,3 +93,4 @@ them unused.
 
 - AI views keep cameras; tissue-projection.ts maps them onto the 3D; credits: exam_credit_ledger. Why: pay-per-scan.
 - Quotes: prices in treatment-catalog.ts (cents, pricing-config `catalog`), plan sync in treatment-quote.ts, PDF in quote-pdf.ts. Why: one price source for the 3D plan.
+- fit-planning.tsx holds request-local React planning state across navigation, never authorization or permanent clinic storage; generation and review cache keys include the full plan. Why: changed targets cannot inherit old geometry or approvals.

@@ -164,6 +164,7 @@ async function prepare({ input, action }: ReviewRequest): Promise<ReviewResponse
     version: input.version,
     design: input.design,
     nominalThicknessMm: input.thickness,
+    plannedFit: input.plan === undefined ? null : { ...input.plan, purpose: "Parâmetros planejados, não medidas clínicas" },
     colorSRGB: input.color,
     localToArchColumnMajor: input.toArch,
     geometry: {

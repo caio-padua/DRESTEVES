@@ -108,4 +108,5 @@
 - [ ] Trazer a linha da gengiva pelo relevo (R11) para o nosso motor e medir com a mesma régua — aguarda decisão do Dr. Caio
 - [ ] Provar o motor em outras bocas — aguarda escaneamentos autorizados ou licença comercial do Teeth3DS+
 - [x] Acrescentar rascunhos de folga e contato por referência de clínica, distinguindo exemplo, parâmetro informado e medida geométrica.
-- [ ] Persistir padrões e aplicar aos geradores por clínica — aguarda contrato autenticado de identidade/configuração PaxMed; nenhuma referência digitada concede acesso.
+- [x] Aplicar os padrões ativos aos novos geradores de lentes e coroas, com folga separada do encaixe do fabricante, limite proximal conservador e origem preservada.
+- [ ] Persistir padrões por clínica — aguarda contrato autenticado de identidade/configuração PaxMed; nenhuma referência digitada concede acesso.

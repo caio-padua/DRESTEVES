@@ -11,6 +11,7 @@ import { examFileUrl, listExams } from "@/lib/exams.functions";
 import { caseExams, fitViews, liftLabel, LIFT_MAX_MM, originLabels, readCase } from "@/lib/fit-case";
 import type { FitCase, FitView } from "@/lib/fit-case";
 import type { SceneState } from "./fit-proof/FitScene";
+import { FitPlanSummary } from "./FitPlanSummary";
 
 const FitScene = lazy(() => import("./fit-proof/FitScene"));
 const SEAT_MS = 1500;
@@ -179,6 +180,7 @@ export function FitProof(): ReactNode {
           <Link to="/clinica/exames" className="pax-key"><ArrowLeft size={14} aria-hidden />Central de exames</Link>
         </header>
         <ClientOnly fallback={<p>Preparando a prova…</p>}><Gate /></ClientOnly>
+        <FitPlanSummary />
       </div>
     </main>
   );

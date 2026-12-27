@@ -5,6 +5,8 @@ import type { VeneerReform } from "@/lib/veneer-reform";
 import { measureMeshMargin } from "@/lib/veneer-coverage";
 import type { MarginCoverage } from "@/lib/veneer-coverage";
 import type { Inspection } from "@/lib/scan-inspection";
+import { clearPieceContacts } from "@/lib/implant-crown-boolean";
+import type { FitPlan } from "@/lib/fit-planning";
 
 export type LensJob = {
   source: SolidMesh;
@@ -13,14 +15,17 @@ export type LensJob = {
   support: Float32Array | undefined;
   inspection: Inspection | undefined;
   matrix: Array<number>;
+  neighbours?: ReadonlyArray<SolidMesh>;
+  plan?: FitPlan;
 };
-export type LensReply = ReturnType<typeof reformVeneer> & { coverage: MarginCoverage | null };
+export type LensReply = ReturnType<typeof reformVeneer> & { coverage: MarginCoverage | null; plan?: FitPlan; contactTrimmed?: boolean };
 
-export function calculateLens(input: LensJob): LensReply {
+export async function calculateLens(input: LensJob): Promise<LensReply> {
   const { source, design, tooth, support, inspection, matrix } = input;
   const result = reformVeneer(source, design, tooth, support);
+  const contacts = input.plan === undefined ? { mesh: result.mesh, trimmed: false } : await clearPieceContacts(result.mesh, input.neighbours ?? [], input.plan.settings.contactMm);
   const coverage =
-    inspection === undefined
+    inspection === undefined || contacts.trimmed
       ? null
       : measureMeshMargin(
           inspection.margin,
@@ -28,5 +33,7 @@ export function calculateLens(input: LensJob): LensReply {
           new Matrix4().fromArray(matrix),
           inspection.marginBreaks,
         );
-  return { ...result, coverage };
+  const reply: LensReply = { ...result, mesh: contacts.mesh, coverage, contactTrimmed: contacts.trimmed };
+  if (input.plan !== undefined) { reply.plan = input.plan; }
+  return reply;
 }

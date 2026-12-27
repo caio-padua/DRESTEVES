@@ -1,7 +1,8 @@
 import { Matrix4, Quaternion, Vector3 } from "three";
 import type { AnatomicalImplantSeat } from "@/lib/implant-placement";
 import type { SolidMesh } from "@/lib/tooth-reconstruction";
-import { buildImplantCrown } from "@/lib/implant-crown-boolean";
+import { buildImplantCrown, clearPieceContacts } from "@/lib/implant-crown-boolean";
+import type { FitPlan } from "@/lib/fit-planning";
 import { transformSolid } from "@/lib/stl-solid";
 
 function rigidMillimetreFrame(matrix: Matrix4): boolean {
@@ -24,9 +25,10 @@ function rigidMillimetreFrame(matrix: Matrix4): boolean {
  * @param toothToArch - Normalized tooth-to-arch matrix including the removed base Z.
  * @param diameterMm - Actual requested screw-channel diameter.
  * @param indexAngleDeg - Clocking of the component around its local +Z axis in degrees.
+ * @param cementMm - Planned clearance for a raw cementation support only; zero preserves a manufacturer interface.
  * @returns Closed crown in original arch millimetres.
  */
-export async function buildCrownInArch(crownArch: SolidMesh, interfaceLocal: SolidMesh, seat: AnatomicalImplantSeat, toothToArch: Matrix4, diameterMm: number, indexAngleDeg: number): Promise<SolidMesh> {
+export async function buildCrownInArch(crownArch: SolidMesh, interfaceLocal: SolidMesh, seat: AnatomicalImplantSeat, toothToArch: Matrix4, diameterMm: number, indexAngleDeg: number, cementMm = 0): Promise<SolidMesh> {
   if (!rigidMillimetreFrame(toothToArch)) { throw new Error("A transformação da arcada precisa preservar milímetros e orientação."); }
   const crownLocal = transformSolid(crownArch, toothToArch.clone().invert());
   const axis = new Vector3(...seat.axis).normalize();
@@ -45,6 +47,23 @@ export async function buildCrownInArch(crownArch: SolidMesh, interfaceLocal: Sol
     low = Math.min(low, projected); high = Math.max(high, projected);
   }
   const start = platform.clone().addScaledVector(axis, low - 2);
-  const result = await buildImplantCrown({ crown: crownLocal, interfaceVoid: toolLocal, channel: { start: [start.x, start.y, start.z], axis: [axis.x, axis.y, axis.z], lengthMm: high - low + 4, diameterMm } });
+  const result = await buildImplantCrown({ crown: crownLocal, interfaceVoid: toolLocal, cementMm, channel: { start: [start.x, start.y, start.z], axis: [axis.x, axis.y, axis.z], lengthMm: high - low + 4, diameterMm } });
   return transformSolid(result, toothToArch);
+}
+
+export type PlannedCrownInput = {
+  crown: SolidMesh; interfaceLocal: SolidMesh; seat: AnatomicalImplantSeat; toArch: Matrix4;
+  diameterMm: number; indexAngleDeg: number; plan: FitPlan; rawCementationSupport: boolean;
+  neighbours: ReadonlyArray<SolidMesh>;
+};
+
+/** Generates a new crown with an explicit cementation-vs-manufacturer decision and proximal spacing.
+ * @param input Geometry, shared planning targets and explicit support classification.
+ * @returns New crown and planning provenance, never clinical measurements.
+ */
+export async function buildPlannedCrownInArch(input: PlannedCrownInput): Promise<{ mesh: SolidMesh; plan: FitPlan; cementApplied: boolean; contactTrimmed: boolean }> {
+  const cement = input.rawCementationSupport ? input.plan.settings.cementMm : 0;
+  const mesh = await buildCrownInArch(input.crown, input.interfaceLocal, input.seat, input.toArch, input.diameterMm, input.indexAngleDeg, cement);
+  const contacts = await clearPieceContacts(mesh, input.neighbours, input.plan.settings.contactMm);
+  return { mesh: contacts.mesh, plan: input.plan, cementApplied: input.rawCementationSupport, contactTrimmed: contacts.trimmed };
 }

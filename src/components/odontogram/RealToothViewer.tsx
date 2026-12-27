@@ -1,4 +1,5 @@
 import { useDesignedLens, useLensGeometry } from "./reformed-lens";
+import { useFitPlanning } from "@/lib/fit-planning";
 import type { VeneerReform } from "@/lib/veneer-reform";
 import type { Piece } from "./piece-state";
 import { SeatPulse } from "./ScanFeedback";
@@ -228,6 +229,7 @@ function Spin({
 }
 
 export default function RealToothViewer(props: Props): ReactNode {
+  const { plan } = useFitPlanning();
   const capture = useRef<Capture | null>(null);
   const render = useServerFn(renderToothView);
   const [views, setViews] = useState<Map<string, { scan: JawScan; images: Array<string | null> }>>(
@@ -254,6 +256,7 @@ export default function RealToothViewer(props: Props): ReactNode {
     JSON.stringify([
       props.piece,
       props.design,
+      plan,
       props.color,
       plannedSite,
       props.implant?.crown === true ? source : null,

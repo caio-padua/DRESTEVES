@@ -7,6 +7,7 @@ import type { Draft } from "./piece-state";
 import type { VeneerReform } from "@/lib/veneer-reform";
 import { BASE_REFORM } from "@/lib/veneer-reform";
 import type { MarginCoverage } from "@/lib/veneer-coverage";
+import { FitPlanSummary } from "@/components/FitPlanSummary";
 
 const modes: ReadonlyArray<[VeneerReform["mode"], number, string]> = [
   ["preserve", 0, "Preservar"],
@@ -109,6 +110,7 @@ export default function LensStudio({
           Canino mais pontudo
         </button>
       ) : null}
+      <FitPlanSummary />
       <div role="group" aria-label="Face externa" className="mt-2 grid grid-cols-3 gap-1">
         {modes.map(([mode, strength, label]): ReactNode => (
           <button
@@ -218,9 +220,10 @@ export default function LensStudio({
               Deslocamento externo máximo {mm(result.peakMm)} · sem contar o retorno
             </p>
           ) : (
-            <p role="alert">{result.warning} Exibindo a original.</p>
+            <p role="alert">{result.warning} Peça para revisão; sem liberação.</p>
           )}
           <EdgeReport data={result.coverage} />
+          {result.contactTrimmed === true ? <p className="pax-hint mt-2">Contato recortado contra vizinhos reconstruídos. A topologia mudou; a margem anterior foi descartada e a liberação permanece bloqueada até nova conferência cervical.</p> : null}
           {reviewLabel ? (
             <p role="alert" className="my-2 text-xs text-amber-900">
               FDI {tooth} · O contorno pode incluir partes vizinhas. Confira a marcação na arcada.
@@ -236,6 +239,7 @@ export default function LensStudio({
             thickness={thickness}
             version={version}
             color={color}
+            {...(result.plan === undefined ? {} : { plan: result.plan })}
           />
         </>
       ) : (

@@ -8,6 +8,9 @@ import { loadFilledCrown, loadScanVeneer, preparedTooth } from "./filled-tooth";
 import { calculateLens } from "./lens-work";
 import type { LensJob, LensReply } from "./lens-work";
 import { useProcessing } from "./processing-activity";
+import { useFitPlanning } from "@/lib/fit-planning";
+import type { FitPlan } from "@/lib/fit-planning";
+import { pieceNeighbours } from "./piece-neighbours";
 
 export type DesignedLens = LensReply & { toArch: Matrix4 };
 type LensRequest = {
@@ -15,6 +18,7 @@ type LensRequest = {
   tooth: number;
   thickness: number | undefined;
   design: VeneerReform;
+  plan: FitPlan;
 };
 type Load = Promise<DesignedLens | null>;
 const cases = new WeakMap<JawScan, Map<string, Load>>();
@@ -38,10 +42,10 @@ function run(job: LensJob): Promise<LensReply> {
     worker.addEventListener("messageerror", fail, { once: true });
     worker.addEventListener(
       "message",
-      (event: MessageEvent<LensReply>): void => {
+      (event: MessageEvent<LensReply | { error: string }>): void => {
         clearTimeout(timer);
         worker.terminate();
-        resolve(event.data);
+        if ("error" in event.data) { reject(new Error(event.data.error)); } else { resolve(event.data); }
       },
       { once: true },
     );
@@ -59,6 +63,7 @@ async function compute(
   tooth: number,
   thickness: number,
   design: VeneerReform,
+  plan?: FitPlan,
 ): Load {
   const body = scan.bodies.get(tooth);
   if (body === undefined) {
@@ -77,19 +82,21 @@ async function compute(
     running += 1;
   }
   try {
-    const source = await loadScanVeneer(scan, tooth, thickness);
+    const source = await loadScanVeneer(scan, tooth, thickness, undefined, plan?.settings.cementMm ?? 0.04);
     if (source === null) {
       return null;
     }
     const crown = design.wrap === 0 ? null : await loadFilledCrown(scan, tooth);
-    const reply = await run({
+    const job: LensJob = {
       source,
       design,
       tooth,
       inspection: scan.inspections?.get(tooth),
       matrix: toArch.toArray(),
       support: crown === null ? undefined : enamelTriangles(crown),
-    });
+    };
+    if (plan !== undefined) { job.plan = plan; job.neighbours = pieceNeighbours(scan, tooth, toArch); }
+    const reply = await run(job);
     return { ...reply, toArch };
   } finally {
     const next = waiting.shift();
@@ -106,8 +113,9 @@ export function loadDesignedLens(
   tooth: number,
   thickness: number,
   design: VeneerReform = BASE_REFORM,
+  plan?: FitPlan,
 ): Load {
-  const key = [tooth, thickness, design.mode, design.strength, design.contour, design.wrap].join(
+  const key = [tooth, thickness, design.mode, design.strength, design.contour, design.wrap, JSON.stringify(plan ?? null)].join(
     "/",
   );
   const cache = cases.get(scan) ?? new Map<string, Load>();
@@ -118,7 +126,7 @@ export function loadDesignedLens(
     cache.set(key, cached);
     return cached;
   }
-  const pending = compute(scan, tooth, thickness, design);
+  const pending = compute(scan, tooth, thickness, design, plan);
   cache.set(key, pending);
   const evict = (): void => {
     if (cache.get(key) === pending) {
@@ -149,14 +157,16 @@ export function useDesignedLens(
   design: VeneerReform = BASE_REFORM,
 ): DesignedLens | null | undefined {
   const begin = useProcessing();
+  const { plan } = useFitPlanning();
   const request = useMemo(
     (): LensRequest => ({
       scan,
       tooth,
       thickness,
       design,
+      plan,
     }),
-    [scan, tooth, thickness, design],
+    [scan, tooth, thickness, design, plan],
   );
   const [result, setResult] = useState<{
     request: typeof request;
@@ -171,7 +181,7 @@ export function useDesignedLens(
     const mm = request.thickness;
     const schedule = window.setTimeout(
       (): void => {
-        void loadDesignedLens(request.scan, request.tooth, mm, request.design)
+        void loadDesignedLens(request.scan, request.tooth, mm, request.design, request.plan)
           .then((value): null => {
             if (active) {
               setResult({ request, value });
