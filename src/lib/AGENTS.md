@@ -5,3 +5,4 @@
 - Oral Scan readings enter only through the oral-scan-capture.ts contract; a declared measurement without calibration, pose and uncertainty, or from a simulated capture, is kept as an estimate, and captures stay in the browser tab (oral-scan-store.ts). Why: measured must never be confused with estimated.
 - device-access.ts holds the phone/computer function table; the phone opens only what is not charged. Why: one editable policy for both screens.
 - Real-scan runs are recorded as dated JSON in src/data/engine-runs (schema in engine-runs.ts) and shown at /clinica/vistorias; scans never enter the repository. Why: one dated record the screen and the documents quote.
+- Outside engine versions are compared on the real scan through src/lib/engine-comparisons.ts and dated JSON in src/data/engine-comparisons; pieces and screenshots stay in the private exam storage. Why: versions are judged by the same independent ruler, and patient geometry never enters the repository.

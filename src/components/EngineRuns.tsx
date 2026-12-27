@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { ArrowLeft, Download } from "lucide-react";
 import { crownFidelity, crownImplant, engineRuns, FIT_LIMIT_MM, lensMargin, lensSeat, runSummary, verdictLabels } from "@/lib/engine-runs";
 import type { EngineRun, Verdict } from "@/lib/engine-runs";
+import { CEMENT_RANGE_MM, engineComparisons, versionSummary } from "@/lib/engine-comparisons";
+import type { EngineComparison } from "@/lib/engine-comparisons";
 
 const mm = (value: number): string => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const jawNames: Readonly<Record<EngineRun["arcadas"][number]["arcada"], string>> = { upper: "Superior", lower: "Inferior" };
@@ -88,6 +90,61 @@ function RunDetail({ run }: { run: EngineRun }): ReactNode {
   );
 }
 
+const situations = { ENCAIXA: "Encaixa", AJUSTA: "Ajusta", NAO_ENCAIXA: "Não encaixa", SEM_PROVA: "Sem prova" } as const;
+
+function Comparison({ item }: { item: EngineComparison }): ReactNode {
+  const file = `comparativo-versoes-${item.executadoEm.slice(0, 10)}.json`;
+  const teeth = [...new Set(item.versoes.flatMap((v) => v.lentes.map((row) => row.dente)))];
+  return (
+    <section className="pax-panel min-w-0" data-testid="version-comparison">
+      <h2 className="pax-plate">Versões comparadas · {when(item.executadoEm)}</h2>
+      <ul className="pax-list mt-3">
+        <li>Origem · escaneamento real do espaço privado</li>
+        <li>{item.separacaoUsada}</li>
+        <li>Perfil · {item.perfil}</li>
+        <li>Espaço do cimento planejado · {mm(item.folgaPlanejadaMm)} mm · aceito de {mm(CEMENT_RANGE_MM[0])} a {mm(CEMENT_RANGE_MM[1])} mm</li>
+        <li>Não recebidas · {item.naoRecebidas.join(" · ")}</li>
+        <li>Fotos · {item.fotos.length} no espaço privado do exame</li>
+      </ul>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-left text-sm">
+          <thead><tr><th scope="col">Versão</th><th scope="col">O que é</th><th scope="col">Construídas</th><th scope="col">Seguem o esmalte até {mm(FIT_LIMIT_MM)} mm</th><th scope="col">Com espaço de cimento</th><th scope="col">Prova de encaixe</th></tr></thead>
+          <tbody>{item.versoes.map((v) => {
+            const s = versionSummary(v);
+            return <tr key={v.id}><th scope="row">{v.id}</th><td>{v.descricao}</td><td>{s.construidas} de {s.lentes}</td><td>{s.seguemEsmalte} de {s.lentes}</td><td>{s.comEspacoDeCimento} de {s.lentes}</td><td>{s.comProva ? `${String(s.encaixam)} de ${String(s.lentes)}` : "Não tem"}</td></tr>;
+          })}</tbody>
+        </table>
+      </div>
+      <p className="pax-hint mt-4">Face interna ao esmalte escaneado · valor central, por dente · régua independente da versão</p>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-left text-sm">
+          <thead><tr><th scope="col">Dente</th>{item.versoes.map((v) => <th key={v.id} scope="col">{v.id}</th>)}</tr></thead>
+          <tbody>{teeth.map((tooth) => (
+            <tr key={tooth}><th scope="row">{tooth}</th>{item.versoes.map((v) => {
+              const row = v.lentes.find((entry) => entry.dente === tooth);
+              if (row === undefined) { return <td key={v.id} className="pax-hint">Não se aplica</td>; }
+              if (!row.construida || row.internaP50Mm === null) { return <td key={v.id} className="font-semibold text-destructive" title={row.motivo ?? undefined}>Não construída</td>; }
+              return <td key={v.id} title={row.motivo ?? undefined}>{mm(row.internaP50Mm)} mm{row.situacao === null ? "" : ` · ${situations[row.situacao]}`}</td>;
+            })}</tr>
+          ))}</tbody>
+        </table>
+      </div>
+      <p className="pax-hint mt-4">Coroa do R9 copiada do outro lado · distância da parte copiada ao dente real</p>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[34rem] text-left text-sm">
+          <thead><tr><th scope="col">Dente</th><th scope="col">Origem</th><th scope="col">Copiado</th><th scope="col">Largura mudou</th><th scope="col">Metade</th><th scope="col">95%</th><th scope="col">Situação</th></tr></thead>
+          <tbody>{item.coroasR9.map((row) => "erro" in row
+            ? <tr key={row.dente}><th scope="row">{row.dente}</th><td colSpan={6}>{row.erro}</td></tr>
+            : <tr key={row.dente}><th scope="row">{row.dente}</th><td>{row.deQue}</td><td>{row.copiadoPct}%</td><td>{row.esticouLarguraPct.toLocaleString("pt-BR")}%</td><td>{row.copiadaP50Mm === null ? "—" : `${mm(row.copiadaP50Mm)} mm`}</td><td>{row.copiadaP95Mm === null ? "—" : `${mm(row.copiadaP95Mm)} mm`}</td><td>{row.situacao === "REVER" ? "Rever" : "Para ajuste"}</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p className="pax-hint mt-4">Separação do R7.1 só com um ponto por dente, sem fotos pintadas</p>
+      <ul className="pax-list mt-2">{item.separacaoR7.map((row) => <li key={row.arcada}>{jawNames[row.arcada]} · {row.dentesEncontrados} dentes · área de dente {row.areaDenteR7Mm2.toLocaleString("pt-BR")} mm² contra {row.areaDenteLovableMm2.toLocaleString("pt-BR")} mm² · concorda em dente ou gengiva em {row.concordaDenteOuGengivaPct.toLocaleString("pt-BR")}% da superfície</li>)}</ul>
+      <a className="pax-key mt-3" download={file} href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(item, null, 2))}`}><Download size={14} aria-hidden />Baixar comparação</a>
+    </section>
+  );
+}
+
 /** Dated record of every engine run on a real scan: separation, lens and crown, with what was and was not measured.
  * @returns The record screen.
  */
@@ -101,6 +158,7 @@ export function EngineRuns(): ReactNode {
           <h1 className="pax-title">Vistorias do motor</h1>
           <Link to="/clinica/exames" className="pax-key"><ArrowLeft size={14} aria-hidden />Central de exames</Link>
         </header>
+        {engineComparisons.map((item) => <Comparison key={item.executadoEm} item={item} />)}
         {run === undefined ? <p className="pax-panel">Nenhuma vistoria gravada.</p> : (
           <>
             <section className="pax-panel min-w-0">
