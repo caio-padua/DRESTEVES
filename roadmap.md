@@ -111,3 +111,6 @@
 - [x] Aplicar os padrões ativos aos novos geradores de lentes e coroas, com folga separada do encaixe do fabricante, limite proximal conservador e origem preservada.
 - [ ] Persistir padrões por clínica — aguarda contrato autenticado de identidade/configuração PaxMed; nenhuma referência digitada concede acesso.
 - [x] Conectar `/acesso` ao PaxMed com sessões temporárias separadas para paciente e clínica, resumo do paciente, atalhos clínicos e saída; sem cadastro permanente, senha ou CPF completo neste projeto.
+- [x] Tela Gengiva e dentes separados com troca entre motor e referência e comparação medida na boca real
+- [ ] Reescrever no motor o separador do Claude 3D Build e repetir a vistoria das 20 lentes — aguarda o código `separa.py`, `tela.py`, `gera.py` e testes
+- [ ] Documento único para o Replit, arquivo por arquivo — depois da separação e da ponte incorporadas

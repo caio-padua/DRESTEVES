@@ -23,6 +23,7 @@ import { Route as ClinicaMedidasRouteImport } from './routes/clinica.medidas'
 import { Route as ClinicaOdontogramaRouteImport } from './routes/clinica.odontograma'
 import { Route as ClinicaOralScanRouteImport } from './routes/clinica.oral-scan'
 import { Route as ClinicaProvaRouteImport } from './routes/clinica.prova'
+import { Route as ClinicaSeparacaoRouteImport } from './routes/clinica.separacao'
 import { Route as ClinicaTomografiaRouteImport } from './routes/clinica.tomografia'
 import { Route as ClinicaVistoriasRouteImport } from './routes/clinica.vistorias'
 
@@ -96,6 +97,11 @@ const ClinicaProvaRoute = ClinicaProvaRouteImport.update({
   path: '/clinica/prova',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaSeparacaoRoute = ClinicaSeparacaoRouteImport.update({
+  id: '/clinica/separacao',
+  path: '/clinica/separacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicaTomografiaRoute = ClinicaTomografiaRouteImport.update({
   id: '/clinica/tomografia',
   path: '/clinica/tomografia',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
   '/clinica/oral-scan': typeof ClinicaOralScanRoute
   '/clinica/prova': typeof ClinicaProvaRoute
+  '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
 }
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
   '/clinica/oral-scan': typeof ClinicaOralScanRoute
   '/clinica/prova': typeof ClinicaProvaRoute
+  '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
 }
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
   '/clinica/oral-scan': typeof ClinicaOralScanRoute
   '/clinica/prova': typeof ClinicaProvaRoute
+  '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
 }
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/clinica/odontograma'
     | '/clinica/oral-scan'
     | '/clinica/prova'
+    | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
   fileRoutesByTo: FileRoutesByTo
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/clinica/odontograma'
     | '/clinica/oral-scan'
     | '/clinica/prova'
+    | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
   id:
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/clinica/odontograma'
     | '/clinica/oral-scan'
     | '/clinica/prova'
+    | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
   fileRoutesById: FileRoutesById
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
   ClinicaOralScanRoute: typeof ClinicaOralScanRoute
   ClinicaProvaRoute: typeof ClinicaProvaRoute
+  ClinicaSeparacaoRoute: typeof ClinicaSeparacaoRoute
   ClinicaTomografiaRoute: typeof ClinicaTomografiaRoute
   ClinicaVistoriasRoute: typeof ClinicaVistoriasRoute
 }
@@ -338,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaProvaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/separacao': {
+      id: '/clinica/separacao'
+      path: '/clinica/separacao'
+      fullPath: '/clinica/separacao'
+      preLoaderRoute: typeof ClinicaSeparacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinica/tomografia': {
       id: '/clinica/tomografia'
       path: '/clinica/tomografia'
@@ -370,6 +390,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicaOdontogramaRoute: ClinicaOdontogramaRoute,
   ClinicaOralScanRoute: ClinicaOralScanRoute,
   ClinicaProvaRoute: ClinicaProvaRoute,
+  ClinicaSeparacaoRoute: ClinicaSeparacaoRoute,
   ClinicaTomografiaRoute: ClinicaTomografiaRoute,
   ClinicaVistoriasRoute: ClinicaVistoriasRoute,
 }
