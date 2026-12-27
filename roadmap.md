@@ -104,3 +104,6 @@
 - [x] Aprimorar assinatura PAXMED/PAXMKT em duas linhas e acrescentar perguntas úteis de SEO sem publicar
 - [x] Manter docs/DOCUMENTO-MESTRE.md atualizado a cada pedido
 - [x] Trocar a marca PAXMED do rodapé por PAX ODONTO, mantendo ouro, símbolo, frases em inglês e alinhamento
+- [x] Tela Prova na boca com a ponte do R11 e as 20 lentes sobre a arcada real
+- [ ] Trazer a linha da gengiva pelo relevo (R11) para o nosso motor e medir com a mesma régua — aguarda decisão do Dr. Caio
+- [ ] Provar o motor em outras bocas — aguarda escaneamentos autorizados ou licença comercial do Teeth3DS+
