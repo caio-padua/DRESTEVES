@@ -63,9 +63,12 @@ function CasePanel({ cases, chosen, choose, fitCase, piece, pick }: { cases: Rea
           </section>
           <section className="pax-panel min-w-0">
             <h2 className="pax-plate">Medidas</h2>
+            <p className="pax-hint mt-3">Medido = resultado geométrico do exame, não validação clínica. Estimado e valor de exemplo não são medidas clínicas confirmadas.</p>
             <ul className="mt-3 grid gap-2 text-sm">
               {fitCase.medidas.map((item) => <li key={item.rotulo} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2"><span className="pax-hint">{item.rotulo}</span><span className="pax-hint">{originLabels[item.origem]}</span><strong className="col-span-2">{item.valor}</strong></li>)}
             </ul>
+            <Link to="/clinica/configuracao" className="pax-key mt-3">Padrões de folga e contato</Link>
+            <p className="pax-hint mt-2">Os padrões planejam novas peças; não reescrevem estas medidas.</p>
           </section>
           <section className="pax-panel min-w-0">
             <h2 className="pax-plate">Limites</h2>

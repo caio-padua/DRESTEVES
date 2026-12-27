@@ -8,6 +8,7 @@ import { resetPricingConfig, savePricingConfig, usePricingConfig } from "@/lib/p
 import type { PricingConfig } from "@/lib/pricing-config";
 import { CatalogPriceSettings } from "@/components/CatalogPriceSettings";
 import { veneerMaterials } from "@/lib/veneer-materials";
+import { FitDefaultSettings } from "@/components/FitDefaultSettings";
 
 const field = "h-10 w-full rounded-md border border-border bg-background px-3 text-right text-sm";
 const panel = "bevel-panel rounded-lg bg-card/70 p-5 sm:p-6";
@@ -35,6 +36,7 @@ export function PricingSettings(): ReactNode {
         </div>
 
         <div className="grid grid-cols-1 min-w-0 gap-6 lg:grid-cols-3">
+          <FitDefaultSettings />
           <section aria-labelledby="cfg-prices" className={panel}>
             <h2 id="cfg-prices" className={title}>Preço por dente (R$)</h2>
             <ul className="mt-4 grid gap-2">
