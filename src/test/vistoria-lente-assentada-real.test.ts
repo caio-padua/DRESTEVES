@@ -1,8 +1,8 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { compileScan } from "../lib/arch-compiler";
-import type { ArchCompilation } from "../lib/arch-compiler";
+import type { ArchCompilation, ScanJob } from "../lib/arch-compiler";
 import { benchLimits, seatProven } from "../lib/lens-fit";
 import type { LensFit } from "../lib/lens-fit";
 import { nearest, surfaceTree } from "../lib/mesh-query";
@@ -14,12 +14,15 @@ import type { ToothSolid } from "../lib/tooth-reconstruction";
 import { measureMeshMargin } from "../lib/veneer-coverage";
 import { distances, frameMatrix, load, openEdges, round, soup, spread } from "./support/real-scan";
 import type { Loaded, Spread } from "./support/real-scan";
+import { referenceMarks } from "./support/reference-scan";
+import { cleanFaceIndices } from "../lib/scan-inspection";
 
 // Vistoria da lente assentada (com espaço de cimento) no escaneamento real.
 // PAXMIND_SCAN_DIR aponta para a pasta com upper.stl e lower.stl; PAXMIND_LENTE_OUT recebe resultado.json e um STL por lente.
 // Nenhum arquivo de paciente fica no repositório.
 const scanDir = process.env["PAXMIND_SCAN_DIR"];
 const outDir = process.env["PAXMIND_LENTE_OUT"];
+const referenceDir = process.env["PAXMIND_SPLIT_DIR"];
 const revision = process.env["PAXMIND_REVISION"] ?? "não informada";
 
 // Perfil e receita de exemplo de bancada, os mesmos da comparação de 27/12/2026. Sem aval clínico.
@@ -125,12 +128,29 @@ describe("vistoria da lente assentada no escaneamento real", (): void => {
     const jaws: ReadonlyArray<SimJaw> = ["upper", "lower"];
     for (const jaw of jaws) {
       const scan = load(scanDir, jaw);
-      const compiled = compileScan({ positions: scan.positions, normals: scan.normals, jaw, gumLine: 0.45 });
+      const reviewed = referenceDir === undefined ? undefined : referenceMarks(readFileSync(path.join(referenceDir, jaw, "separacao-claude.json"), "utf8"), scan.sha256, scan.positions.length / 9, jaw);
+      const job: ScanJob = { positions: scan.positions, normals: scan.normals, jaw, gumLine: 0.45 };
+      if (reviewed !== undefined) { job.reviewed = reviewed; }
+      const compiled = compileScan(job);
+      if (reviewed !== undefined) {
+        for (const face of cleanFaceIndices(scan.positions)) {
+          expect(compiled.seg.faceTooth[face]).toBe(reviewed[face] === 1 ? 0 : reviewed[face]);
+        }
+      }
+      if (outDir !== undefined) {
+        mkdirSync(outDir, { recursive: true });
+        writeFileSync(path.join(outDir, `${jaw}-labels.bin`), compiled.seg.faceTooth);
+      }
       arcadas.push({ arcada: jaw, sha256: scan.sha256, triangulos: scan.positions.length / 9 });
       const built: Array<Built> = [];
       for (const tooth of order) {
         const solid = compiled.solids.get(tooth);
-        if (solid === undefined) { continue; }
+        if (solid === undefined) {
+          if ((jaw === "upper" && tooth < 30) || (jaw === "lower" && tooth > 30)) {
+            rows.push({ dente: tooth, construida: false, motivo: "Dente não presente na separação.", fechada: null, volumeMm3: null, areaMm2: null, inclinacaoGraus: null, pontes: null, recuados: null, elevados: null, interna: null, prova: null, margem: null, segundos: 0 });
+          }
+          continue;
+        }
         const result = row(scan, compiled, solid, built);
         rows.push(result);
         const lens = built.at(-1);
@@ -148,10 +168,10 @@ describe("vistoria da lente assentada no escaneamento real", (): void => {
     }
     if (outDir !== undefined) {
       mkdirSync(outDir, { recursive: true });
-      writeFileSync(path.join(outDir, "resultado.json"), JSON.stringify({ executadoEm: new Date().toISOString(), revisao: revision, perfil: profile, receita: recipe, limites: benchLimits, arcadas, lentes: rows, vizinhas: neighbours }, null, 2));
+      writeFileSync(path.join(outDir, "resultado.json"), JSON.stringify({ executadoEm: new Date().toISOString(), revisao: revision, separacao: referenceDir === undefined ? "motor atual" : "referência Python R12", origemMargem: "linha da própria separação · concordância, não acerto clínico", perfil: profile, receita: recipe, limites: benchLimits, arcadas, lentes: rows, vizinhas: neighbours }, null, 2));
     }
     // A vistoria é uma medição: só falha quando o motor não entregou nada para medir.
     expect(arcadas).toHaveLength(2);
-    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.map((item): number => item.dente)).toEqual(order);
   });
 });

@@ -1,4 +1,7 @@
 # Roadmap
+- [x] R12 · privacidade: substituir documento real no teste de acesso por dado fictício.
+- [x] R12 · missão 1 comparada e registrada: Python repetível, 20/20 ENCAIXA; cobertura cervical não comprovada, motor oficial preservado.
+- [ ] R12 · incorporação e missões dependentes: aguardam margem independente de dentista/protético; o candidato não atingiu o objetivo cervical. Índice Replit criado.
 - [x] Reescrever a lente R8 no motor e repetir a vistoria dos 20 dentes, com resultados, limitações e peças datados no espaço privado de exames.
 - [x] Acrescentar giro rápido com inércia leve nos dois painéis; navegador confirmou giro e parada ao tocar, testes verificam desaceleração limitada a 180ms e movimento reduzido.
 - [x] Conferir guia visual Paxter no GitHub e preparar títulos alinhados, painéis da mesma altura e conteúdo rolável independente.
@@ -112,5 +115,5 @@
 - [ ] Persistir padrões por clínica — aguarda contrato autenticado de identidade/configuração PaxMed; nenhuma referência digitada concede acesso.
 - [x] Conectar `/acesso` ao PaxMed com sessões temporárias separadas para paciente e clínica, resumo do paciente, atalhos clínicos e saída; sem cadastro permanente, senha ou CPF completo neste projeto.
 - [x] Tela Gengiva e dentes separados com troca entre motor e referência e comparação medida na boca real
-- [ ] Reescrever no motor o separador do Claude 3D Build e repetir a vistoria das 20 lentes — aguarda o código `separa.py`, `tela.py`, `gera.py` e testes
+- [ ] Reescrever no motor o separador Claude — código R12 recebido e comparação executada; aguarda solução da cobertura cervical e referência clínica independente.
 - [ ] Documento único para o Replit, arquivo por arquivo — depois da separação e da ponte incorporadas
