@@ -34,7 +34,7 @@ describe("comparação de versões no escaneamento real", (): void => {
   });
 
   it("guarda os totais de 27/12/2026 por versão", (): void => {
-    const record = engineComparisons.find((item): boolean => item.executadoEm.startsWith("2026-12-27"));
+    const record = engineComparisons.find((item): boolean => item.revisao === "daf0cab");
     expect(record).toBeDefined();
     const totals = Object.fromEntries((record?.versoes ?? []).map((v) => [v.id, versionSummary(v)]));
     expect(totals["Lovable"]).toMatchObject({ lentes: 20, construidas: 20, seguemEsmalte: 0, comEspacoDeCimento: 0, comProva: false });
