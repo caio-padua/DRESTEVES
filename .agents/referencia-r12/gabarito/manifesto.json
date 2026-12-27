@@ -1,0 +1,839 @@
+{
+  "versao": "dez-arquivos/1",
+  "vinculo": {
+    "stlSha256": "13b1559e345ec9138b678571748327da5d218ca9bddf93305a6e3f42e05225d8",
+    "revisaoId": "caso-inventado",
+    "segmentacaoSha256": "e2308137ac833ae231bbbb710bd6dac305c42283d6c32e59d2b589fa45171727"
+  },
+  "etapas": [
+    {
+      "id": "stl1",
+      "titulo": "Arcada original",
+      "depende": [],
+      "uso": "medida",
+      "arquivos": [
+        {
+          "id": "stl1",
+          "nome": "stl1/superior.stl",
+          "sha256": "13b1559e345ec9138b678571748327da5d218ca9bddf93305a6e3f42e05225d8",
+          "triangulos": 112985,
+          "arestasAbertas": 1071,
+          "volumeMm3": 3581.8589875716366,
+          "origem": "escaneado",
+          "situacao": "ORIGINAL",
+          "notas": [
+            "Bytes iguais aos recebidos."
+          ],
+          "tamanho": 5649334
+        },
+        {
+          "id": "stl1",
+          "nome": "stl1/inferior.stl",
+          "sha256": "f4dc5ae91a7a2eded714157f99e9c6b29c3dc55ec36300ba749b92afe66f8ed2",
+          "triangulos": 94860,
+          "arestasAbertas": 926,
+          "volumeMm3": 4471.866223368167,
+          "origem": "escaneado",
+          "situacao": "ORIGINAL",
+          "notas": [
+            "Bytes iguais aos recebidos."
+          ],
+          "tamanho": 4743084
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "glb1",
+      "titulo": "Arcada para girar",
+      "depende": [
+        "stl1"
+      ],
+      "uso": "tela",
+      "arquivos": [
+        {
+          "id": "glb1",
+          "nome": "glb1/arcadas.glb",
+          "sha256": "a5e0cbc29616c2b4fca2549c9b8821cad23ff5fd3b3a0b2c488c1e10a393874e",
+          "triangulos": 207845,
+          "arestasAbertas": null,
+          "volumeMm3": null,
+          "origem": "escaneado",
+          "situacao": "GERADO",
+          "notas": [],
+          "tamanho": 3754860
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "stl2",
+      "titulo": "Dentes separados e fechados",
+      "depende": [
+        "stl1"
+      ],
+      "uso": "medida",
+      "arquivos": [
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-11.stl",
+          "sha256": "e7d8e4917f52b659a7a4e0dc053c8d933c535c6fea0d1a311f45610825c1c53f",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 446.88681085232173,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "48% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-12.stl",
+          "sha256": "7bd9861205b0b5b510e5f20a9274069f3d8553b22fa4af4197cc885377a2c172",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 350.3397783467306,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "46% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-13.stl",
+          "sha256": "b6834ad3b3e72a66361a498c79150f6e2e751708a65a30546d29bfad353ae211",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 405.6679744235447,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "46% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-14.stl",
+          "sha256": "51908671e296129def3fce2e1129d84f9318dfb6b27b57077ce02f0023161320",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 542.0433910752449,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "49% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-16.stl",
+          "sha256": "555b328a374a453f402bb3d9ec2b3ffa1cc32d42efbae44d52d0f9cc9e5523dd",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 780.6975083442021,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "52% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-21.stl",
+          "sha256": "a692bd9fc3df6f7aae71004b6b279dea398824b1afed08c267fec59a0beb2db1",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 456.01136974773175,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "47% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-22.stl",
+          "sha256": "60b38ca301ec5a9153b3e04f72b1bcc3c994c639f2695e9517c34b23517ebd3b",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 349.32895874913766,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "46% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-23.stl",
+          "sha256": "aa17c00ccc4a8d5951b8be94cac6f3ceb839edcd2e4584de7ad74562d1421159",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 407.62712605634505,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "45% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-24.stl",
+          "sha256": "b1fa166bcdebebf53eb7b73908fcdc8513cc8deb076fcd6112bdca707de6ca1c",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 565.9913972257568,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "46% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-25.stl",
+          "sha256": "0e0a23ba6fffd8b480086a2240eec6e64f96081894aa0aa826ef7eda4a96bce5",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 533.090188763269,
+          "origem": "escaneado_e_completado",
+          "situacao": "FECHADO",
+          "notas": [
+            "49% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        },
+        {
+          "id": "stl2",
+          "nome": "stl2/dente-26.stl",
+          "sha256": "718d4c8c0124b780ecbb896de170ce4ef6d8b975fd9cb00d1d842ca6da63f5b4",
+          "triangulos": 20480,
+          "arestasAbertas": 0,
+          "volumeMm3": 129.56156796558395,
+          "origem": "escaneado_e_completado",
+          "situacao": "DENTE_PREPARADO",
+          "notas": [
+            "76% dos pontos apoiados no escaneamento; o resto foi completado.",
+            "Serve para separar, girar e ver volume. A face interna da peça não nasce daqui."
+          ],
+          "tamanho": 1024084
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "glb2",
+      "titulo": "Arcada colorida",
+      "depende": [
+        "glb1",
+        "stl2"
+      ],
+      "uso": "tela",
+      "arquivos": [
+        {
+          "id": "glb2",
+          "nome": "glb2/arcada-colorida.glb",
+          "sha256": "c5e02dd9d6c7336cee42b3177274c8c508fc88df3b39ac655f0a09ac8513d41b",
+          "triangulos": 112985,
+          "arestasAbertas": null,
+          "volumeMm3": null,
+          "origem": "escaneado",
+          "situacao": "GERADO",
+          "notas": [
+            "Cor padrão por tecido. Cor de foto exige fotos do paciente."
+          ],
+          "tamanho": 2071572
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "glb3",
+      "titulo": "Dentes clicáveis",
+      "depende": [
+        "stl2"
+      ],
+      "uso": "tela",
+      "arquivos": [
+        {
+          "id": "glb3",
+          "nome": "glb3/dentes-clicaveis.glb",
+          "sha256": "ea6985876e56f572ad7ae16fc22c59e62f74117fcd8236ff6f7bc864d5dc7226",
+          "triangulos": 274166,
+          "arestasAbertas": null,
+          "volumeMm3": null,
+          "origem": "escaneado_e_completado",
+          "situacao": "GERADO",
+          "notas": [],
+          "tamanho": 4957208
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "stl3",
+      "titulo": "Margem por dente",
+      "depende": [
+        "stl2"
+      ],
+      "uso": "medida",
+      "arquivos": [
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-11.stl",
+          "sha256": "f915ede4247fc44db21f775d53054bcdd9bfe00eab9c774988c2682cf3c86c86",
+          "triangulos": 2976,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.4333300001537512,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 12.4 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 148884
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-12.stl",
+          "sha256": "84234bd29a99143e0f6f881caa6e33aada4ad59249fb44f8c8aad8726771b379",
+          "triangulos": 2940,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.3567945442192835,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 9.8 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 147084
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-13.stl",
+          "sha256": "81d294c12537259b711b15ab3db798c69a6abacc04bb14b0da0c3ec7e6a021ef",
+          "triangulos": 3000,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.5049122731096611,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 12.4 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 150084
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-14.stl",
+          "sha256": "a9306adb0e6c2c12ff1d3ac1094aa0a67e41c3697ea64dd0778da593f71ba18b",
+          "triangulos": 3036,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.7116656106314205,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 50.5 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 151884
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-16.stl",
+          "sha256": "a8a495f0f2879a7085cd0518b6f14f8d2a188bfbd491a9282f3da6abdc1fb201",
+          "triangulos": 2964,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.5298771504913533,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 39.3 mm, 1% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 148284
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-21.stl",
+          "sha256": "a7149dfbb928fc7c150021436d331adc53dd1e475979b6e2c4b917c9d6d9c0e8",
+          "triangulos": 2988,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.4438815307892738,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 12.4 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 149484
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-22.stl",
+          "sha256": "083840525201e2c2186e02c37e83642359a5a478f09e060dc0dcc27550bdb38c",
+          "triangulos": 2988,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.3657125301390824,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 9.9 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 149484
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-23.stl",
+          "sha256": "fd06df0d9faa54dd2a0e0ff2064837383abcf7858f3e606a5e1e6ea27f5725ba",
+          "triangulos": 2988,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.4529867927908637,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 12.5 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 149484
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-24.stl",
+          "sha256": "547805f32f683a60799f5fae4003548d18237e1fca03e8957804bc93ef987302",
+          "triangulos": 2964,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.4526521549103761,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 9.9 mm, 0% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 148284
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-25.stl",
+          "sha256": "f3fde65380a069b5a6ba7a0ef3bdb09cbbf88c108e3e37a0b676c3d864ae17d8",
+          "triangulos": 3000,
+          "arestasAbertas": 0,
+          "volumeMm3": 1.4758580993880965,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 43.0 mm, 1% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 150084
+        },
+        {
+          "id": "stl3",
+          "nome": "stl3/margem-26.stl",
+          "sha256": "5f36e73effeaad50b8417a53a5e79f4afc95e5ea36adab62b202baa4b509e701",
+          "triangulos": 1824,
+          "arestasAbertas": 0,
+          "volumeMm3": 0.696773044417064,
+          "origem": "escaneado",
+          "situacao": "MEDIDA",
+          "notas": [
+            "Maior trecho junto à gengiva: 26.6 mm, 13% com pouca certeza.",
+            "Entre os dentes a linha é a divisa do contato, não a margem verdadeira."
+          ],
+          "tamanho": 91284
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "stl4",
+      "titulo": "Lente e coroa",
+      "depende": [
+        "stl3"
+      ],
+      "uso": "bancada",
+      "arquivos": [
+        {
+          "id": "stl4",
+          "nome": "stl4/lente-13.stl",
+          "sha256": "2d93332fe389223c9a479a21b5741158540355acadb66ecfe8883335f2f4dfcf",
+          "triangulos": 15820,
+          "arestasAbertas": 0,
+          "volumeMm3": 38.4175201548981,
+          "origem": "projetado",
+          "situacao": "ENCAIXA",
+          "notas": [
+            "Espaço do cimento no meio: 0.050 mm."
+          ],
+          "tamanho": 791084
+        },
+        {
+          "id": "stl4",
+          "nome": "stl4/lente-12.stl",
+          "sha256": "8347e747fccb0ace06dc6904dab2c5028a5df898128678c88a4a192affcfd145",
+          "triangulos": 14052,
+          "arestasAbertas": 0,
+          "volumeMm3": 34.70608132426618,
+          "origem": "projetado",
+          "situacao": "ENCAIXA",
+          "notas": [
+            "Espaço do cimento no meio: 0.050 mm."
+          ],
+          "tamanho": 702684
+        },
+        {
+          "id": "stl4",
+          "nome": "stl4/lente-11.stl",
+          "sha256": "420438bcd300479c6ac2fd35cea7a40e2dec08a3d2b933a05b93f105a8dc770a",
+          "triangulos": 18756,
+          "arestasAbertas": 0,
+          "volumeMm3": 46.18523795250076,
+          "origem": "projetado",
+          "situacao": "ENCAIXA",
+          "notas": [
+            "Espaço do cimento no meio: 0.050 mm."
+          ],
+          "tamanho": 937884
+        },
+        {
+          "id": "stl4",
+          "nome": "stl4/lente-21.stl",
+          "sha256": "ea4caa4054232f3767c79923e5261ac34435697cba971b7f91470811277d5f42",
+          "triangulos": 18768,
+          "arestasAbertas": 0,
+          "volumeMm3": 46.19262104050463,
+          "origem": "projetado",
+          "situacao": "ENCAIXA",
+          "notas": [
+            "Espaço do cimento no meio: 0.050 mm."
+          ],
+          "tamanho": 938484
+        },
+        {
+          "id": "stl4",
+          "nome": "stl4/lente-22.stl",
+          "sha256": "d72e94ad2ac326ce1f77477a44dca327d83b2a6f50da99b868e472284bb782f1",
+          "triangulos": 13748,
+          "arestasAbertas": 0,
+          "volumeMm3": 33.62862829776117,
+          "origem": "projetado",
+          "situacao": "ENCAIXA",
+          "notas": [
+            "Espaço do cimento no meio: 0.050 mm."
+          ],
+          "tamanho": 687484
+        },
+        {
+          "id": "stl4",
+          "nome": "stl4/lente-23.stl",
+          "sha256": "0521e73dc062b8416372b42b242e124f7ef8de88573cc9817941933bbc4bc7b3",
+          "triangulos": 15744,
+          "arestasAbertas": 0,
+          "volumeMm3": 37.640254858150236,
+          "origem": "projetado",
+          "situacao": "ENCAIXA",
+          "notas": [
+            "Espaço do cimento no meio: 0.050 mm."
+          ],
+          "tamanho": 787284
+        },
+        {
+          "id": "stl4",
+          "nome": "stl4/coroa-26-sobre-preparo.stl",
+          "sha256": "f423353cb8be4bb6528eaad4a31e4d2a8063992ec2dc8e78b3f322e2b4029302",
+          "triangulos": 45720,
+          "arestasAbertas": 0,
+          "volumeMm3": 476.52628961735667,
+          "origem": "projetado",
+          "situacao": "REVER",
+          "notas": [
+            "Forma: dente 16 da própria boca, espelhado.",
+            "Espaço do cimento no meio: 0.050 mm.",
+            "Parede mais fina: 0.70 mm.",
+            "A mordida pediu para baixar a coroa em até 0,02 mm.",
+            "O contato com o 25 ficou em 0,07 mm: conferir se fecha.",
+            "Na parede sobram 0,70 mm e o material pede 0,80 mm. O caminho é ajustar o preparo, a mordida ou o material."
+          ],
+          "tamanho": 2286084
+        },
+        {
+          "id": "stl4",
+          "nome": "stl4/coroa-15-sobre-implante.stl",
+          "sha256": "be737b1e21bc9ffdcca45fdba524d05add438547f99e738ea3f9ca575dd09891",
+          "triangulos": 38570,
+          "arestasAbertas": 0,
+          "volumeMm3": 288.41298063858886,
+          "origem": "projetado",
+          "situacao": "REVER",
+          "notas": [
+            "Forma: dente 25 da própria boca, espelhado.",
+            "Espaço do cimento no meio: 0.050 mm.",
+            "Parede mais fina: 1.19 mm.",
+            "A mordida pediu para baixar a coroa em até 0,02 mm.",
+            "O contato com o 16 ficou em 0,05 mm: conferir se fecha."
+          ],
+          "tamanho": 1928584
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "stl5",
+      "titulo": "Raiz e implante",
+      "depende": [
+        "stl2"
+      ],
+      "uso": "tela",
+      "arquivos": [
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-11-com-raiz.stl",
+          "sha256": "fcde6c6b28ab40af93e25d21229f9a79a9c59f14c51e5a9cbabec97643a0d0ca",
+          "triangulos": 4512,
+          "arestasAbertas": 0,
+          "volumeMm3": 446.47075689386594,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 225684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-12-com-raiz.stl",
+          "sha256": "4fe91f9535397a179bda8c37add3c0f6f4ec29f70456f3e3242bb4df640ffc67",
+          "triangulos": 4512,
+          "arestasAbertas": 0,
+          "volumeMm3": 359.07282747095974,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 225684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-13-com-raiz.stl",
+          "sha256": "af73a03763a274972eacd3ff977e40500c2f229d974b572e3ca6c4ade9d39c8c",
+          "triangulos": 4512,
+          "arestasAbertas": 0,
+          "volumeMm3": 433.6568093009268,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 225684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-14-com-raiz.stl",
+          "sha256": "1b1d83bab7b855555aa120f8034de5292e6bcc551b2ff368ad536de515d32477",
+          "triangulos": 8352,
+          "arestasAbertas": 0,
+          "volumeMm3": 546.3386998906064,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 417684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-16-com-raiz.stl",
+          "sha256": "f19585761cc8e26257cc2a620f585edf75688ba4c969fd284559ee0b9b878dbd",
+          "triangulos": 10272,
+          "arestasAbertas": 0,
+          "volumeMm3": 788.7178381556303,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 513684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-21-com-raiz.stl",
+          "sha256": "1277c8eebb6360aa4deb2da47942d1940fbd216b86fe16fc5531e5da8f125358",
+          "triangulos": 4512,
+          "arestasAbertas": 0,
+          "volumeMm3": 448.8306787882546,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 225684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-22-com-raiz.stl",
+          "sha256": "8f25ebb99beb82f5a450a826ff196c44d315fe0d7fa16f59a220b006c91ff00a",
+          "triangulos": 4512,
+          "arestasAbertas": 0,
+          "volumeMm3": 366.3260830857018,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 225684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-23-com-raiz.stl",
+          "sha256": "e065f11c5381d6b00d95ea0bbdecb2d9222878e22750a7eba049c73df39e3c63",
+          "triangulos": 4512,
+          "arestasAbertas": 0,
+          "volumeMm3": 434.4961061131983,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 225684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-24-com-raiz.stl",
+          "sha256": "3402ce10a429cb0b1c4d1521cd6ce42df7d537b820a21084f06b1c47065c5fe6",
+          "triangulos": 8352,
+          "arestasAbertas": 0,
+          "volumeMm3": 522.3608642151537,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 417684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/dente-25-com-raiz.stl",
+          "sha256": "b6018566f8956b6cef7dcbcb8d790b4542da7a29c39adf28b7b21198c57760f7",
+          "triangulos": 4512,
+          "arestasAbertas": 0,
+          "volumeMm3": 599.8455457453006,
+          "origem": "estimado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Raiz típica em escala. Raiz real só com tomografia."
+          ],
+          "tamanho": 225684
+        },
+        {
+          "id": "stl5",
+          "nome": "stl5/implante-15.stl",
+          "sha256": "01f5ccc0e643c730eec4d6a8d5b1daa2be1c6e6678b06c6218c9833aa7b3d12e",
+          "triangulos": 37888,
+          "arestasAbertas": 0,
+          "volumeMm3": 94.91605527699032,
+          "origem": "projetado",
+          "situacao": "ILUSTRATIVO",
+          "notas": [
+            "Parafuso de catálogo genérico. Peça real vem do arquivo do fabricante; osso, só com tomografia."
+          ],
+          "tamanho": 1894484
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "glb4",
+      "titulo": "Projeto sobre a arcada",
+      "depende": [
+        "stl4"
+      ],
+      "uso": "tela",
+      "arquivos": [
+        {
+          "id": "glb4",
+          "nome": "glb4/projeto-na-arcada.glb",
+          "sha256": "c7801b72416b2531dd219b6838480f692b8d3f9e915be206061c8c6791c6acbf",
+          "triangulos": 344368,
+          "arestasAbertas": null,
+          "volumeMm3": null,
+          "origem": "projetado",
+          "situacao": "GERADO",
+          "notas": [],
+          "tamanho": 6244212
+        }
+      ],
+      "retidos": []
+    },
+    {
+      "id": "glb5",
+      "titulo": "Antes e depois",
+      "depende": [
+        "glb4"
+      ],
+      "uso": "tela",
+      "arquivos": [
+        {
+          "id": "glb5",
+          "nome": "glb5/antes-e-depois.glb",
+          "sha256": "5ecf56fce86148a1128191958cd360c941c53f5a0d7f0a76e5fcded6953de6cf",
+          "triangulos": 393864,
+          "arestasAbertas": null,
+          "volumeMm3": null,
+          "origem": "projetado",
+          "situacao": "GERADO",
+          "notas": [
+            "Mostra só o que foi planejado. Rosto e sorriso exigem foto do paciente."
+          ],
+          "tamanho": 7169636
+        }
+      ],
+      "retidos": []
+    }
+  ],
+  "liberado": false,
+  "origem": "boca inventada",
+  "ias": "simuladas",
+  "separacao": {
+    "antesDaRevisao": 0.9715502797272287,
+    "acertoGengivaDente": 0.9947500698033375,
+    "iouMedio": 0.9872968913599425,
+    "dentes": [
+      11,
+      12,
+      13,
+      14,
+      16,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+    ],
+    "retalhosParaPessoa": 247,
+    "areaConferidaPct": 39.02649855852609
+  }
+}

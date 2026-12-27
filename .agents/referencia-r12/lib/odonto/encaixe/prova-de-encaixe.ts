@@ -1,0 +1,49 @@
+// Prova de encaixe: quatro medidores sobre o STL REABERTO, contra o dente escaneado. "Não medido" e "sem limite" nunca são verdes.
+// FOLGA: sobra espaço para o cimento sem tocar no dente? ENTRADA: a peça entra e sai sem prender? BORDA: a borda caiu na linha planejada? BERÇO: a peça tem lugar certo ou desliza?
+// Os limites vêm do perfil do laboratório. O programa mede; quem diz o que é aceitável é o protético.
+import { amostrar, base, distanciaComSinal, esc, menos, ponto, quantil, raio, soma, tam, un, vet, type Alvo, type Malha, type V3 } from "./geometria";
+
+export type Situacao = "ENCAIXA" | "AJUSTA" | "NAO_ENCAIXA" | "SEM_PROVA";
+export interface LimitesEncaixe { perfil: string; folgaMinMm?: number; folgaMaxMm?: number; interferenciaMaxMm?: number; /** Parte do miolo que pode ficar abaixo da folga mínima. */ apertadoMaxPct?: number; retencaoMaxMm2?: number; coneMinGraus?: number; bordaP95MaxMm?: number; aberturaP95MaxMm?: number; deslizeMaxMm?: number }
+export interface PecaParaProva extends Malha { /** Ordem das faces no arquivo: externa, interna, parede. */ facesExternas: number; facesInternas: number }
+export interface EntradaProva { peca: PecaParaProva; dente: Alvo; vizinhanca: Alvo | null; eixo: V3; gengiva: V3; /** Linha planejada da borda. */ contorno?: V3[] | null; /** Largura junto à borda em que a folga é menor de propósito. */ faixaBordaMm: number; limites: LimitesEncaixe }
+interface Medidor { situacao: Situacao; motivo: string }
+export interface ProvaDeEncaixe {
+  situacao: Situacao; perfil: string;
+  folga: Medidor & { p5Mm: number; p50Mm: number; p95Mm: number; piorInterferenciaMm: number; interferenciaMm2: number; apertadoPct: number };
+  entrada: Medidor & { retencaoMm2: number; coneGraus: number; bloqueioVizinhoMm2: number };
+  borda: Medidor & { p95Mm: number | null; maxMm: number | null; aberturaP95Mm: number };
+  berco: Medidor & { deslizeMm: number; paraOndeDesliza: string; giroGraus: number };
+  mapa: Float32Array;
+}
+const pior = (s: Situacao[]): Situacao => (["NAO_ENCAIXA", "SEM_PROVA", "AJUSTA", "ENCAIXA"] as const).find((x) => s.includes(x))!, mm = (n: number) => n.toFixed(3).replace(".", ",");
+const falta = (l: LimitesEncaixe, ...k: Array<keyof LimitesEncaixe>) => { const f = k.filter((x) => typeof l[x] !== "number" || !Number.isFinite(l[x])); return f.length ? `Medido, mas o perfil não tem limite para: ${f.join(", ")}.` : null; };
+
+export function provarEncaixe(e: EntradaProva): ProvaDeEncaixe {
+  const { peca, dente, eixo, limites: L } = e, nE = peca.facesExternas, nI = peca.facesInternas; if (!(nI > 0) || (nE + nI) * 3 > peca.idx.length) throw new Error("A peça não informa quais faces são internas.");
+  const am = amostrar(peca, nE, nE + nI), dist = am.map((a) => distanciaComSinal(a.p, dente).mm);
+  // borda interna = arestas que só uma face interna usa
+  const uso = new Map<number, number>(), nv = peca.pos.length / 3; for (let f = nE; f < nE + nI; f++) for (let k = 0; k < 3; k++) { const a = peca.idx[f * 3 + k]!, b = peca.idx[f * 3 + ((k + 1) % 3)]!, c = Math.min(a, b) * nv + Math.max(a, b); uso.set(c, (uso.get(c) ?? 0) + 1); }
+  const naBorda = new Set<number>(); for (const [c, n] of uso) if (n === 1) { naBorda.add(Math.floor(c / nv)); naBorda.add(c % nv); } const pb = [...naBorda].map((i) => ponto(peca.pos, i));
+  const longe = am.map((a) => { let m = Infinity; for (const q of pb) m = Math.min(m, (a.p[0] - q[0]) ** 2 + (a.p[1] - q[1]) ** 2 + (a.p[2] - q[2]) ** 2); return Math.sqrt(m) >= e.faixaBordaMm; });
+  // 1) FOLGA
+  const miolo = am.map((a, i) => ({ x: dist[i]!, peso: a.area, ok: longe[i]! })).filter((x) => x.ok), aM = miolo.reduce((s, x) => s + x.peso, 0); let inter = 0, pI = 0; am.forEach((a, i) => { if (dist[i]! < 0) { pI = Math.max(pI, -dist[i]!); if (-dist[i]! > (L.interferenciaMaxMm ?? 0)) inter += a.area; } });
+  const ap = miolo.reduce((s, x) => s + (x.x < (L.folgaMinMm ?? 0) - 1e-3 ? x.peso : 0), 0) / (aM || 1), F = { p5Mm: quantil(miolo, 0.05), p50Mm: quantil(miolo, 0.5), p95Mm: quantil(miolo, 0.95), piorInterferenciaMm: pI, interferenciaMm2: inter, apertadoPct: ap * 100 }, fF = falta(L, "folgaMinMm", "folgaMaxMm", "interferenciaMaxMm", "apertadoMaxPct");
+  const folga: ProvaDeEncaixe["folga"] = { ...F, ...(!miolo.length ? { situacao: "SEM_PROVA" as const, motivo: "Peça estreita demais para medir longe da borda." } : fF ? { situacao: "SEM_PROVA" as const, motivo: fF } : pI > L.interferenciaMaxMm! ? { situacao: "NAO_ENCAIXA" as const, motivo: `A peça entra ${mm(pI)} mm no dente.` } : F.apertadoPct > L.apertadoMaxPct! ? { situacao: "NAO_ENCAIXA" as const, motivo: `${F.apertadoPct.toFixed(0)}% do miolo tem menos folga que o mínimo: não cabe cimento.` } : F.p95Mm > L.folgaMaxMm! ? { situacao: "AJUSTA" as const, motivo: `Folga passa do máximo em parte do miolo (${mm(F.p95Mm)} mm).` } : { situacao: "ENCAIXA" as const, motivo: "Folga dentro do perfil, sem toque." }) };
+  // 2) ENTRADA: quem está na frente quando a peça sai pelo eixo
+  const preso = (d: V3, passo: number) => { let s = 0; for (let i = 0; i < am.length; i += passo) if (raio(soma(am[i]!.p, d, 1e-3), d, dente, 1e-3) < Infinity) s += am[i]!.area * passo; return s; }, retencaoMm2 = preso(eixo, 1), B = base(eixo, e.gengiva), poucos = Math.max(1, Math.floor(am.length / 2500)) | 1, maxR = L.retencaoMaxMm2 ?? 0;
+  let coneGraus = 0; if (retencaoMm2 <= maxR) for (let g = 2; g <= 20; g += 2) { let livre = true; for (let k = 0; k < 8 && livre; k++) { const a = (k * Math.PI) / 4, r = Math.tan((g * Math.PI) / 180); livre = preso(un(soma(soma(eixo, B.u, r * Math.cos(a)), B.v, r * Math.sin(a))), poucos) <= maxR; } if (!livre) break; coneGraus = g; }
+  let bloqueioVizinhoMm2 = 0; if (e.vizinhanca) for (const a of amostrar(peca, 0, nE)) if (raio(a.p, eixo, e.vizinhanca, 1e-3) < Infinity) bloqueioVizinhoMm2 += a.area; const fE = falta(L, "retencaoMaxMm2", "coneMinGraus");
+  const entrada: ProvaDeEncaixe["entrada"] = { retencaoMm2, coneGraus, bloqueioVizinhoMm2, ...(fE ? { situacao: "SEM_PROVA" as const, motivo: fE } : retencaoMm2 > L.retencaoMaxMm2! ? { situacao: "NAO_ENCAIXA" as const, motivo: `${mm(retencaoMm2)} mm² da face interna prendem no dente ao entrar.` } : bloqueioVizinhoMm2 > L.retencaoMaxMm2! ? { situacao: "NAO_ENCAIXA" as const, motivo: `O dente vizinho ou a gengiva fecha o caminho em ${mm(bloqueioVizinhoMm2)} mm² da peça.` } : coneGraus < L.coneMinGraus! ? { situacao: "AJUSTA" as const, motivo: `Entra, mas só com até ${coneGraus} graus de erro de direção.` } : { situacao: "ENCAIXA" as const, motivo: `Entra livre com até ${coneGraus} graus de erro de direção.` }) };
+  // 3) BORDA
+  const linha = e.contorno && e.contorno.length > 2 ? e.contorno : null, ate = (p: V3) => { let m = Infinity; for (let i = 0; i < linha!.length; i++) { const a = linha![i]!, v = menos(linha![(i + 1) % linha!.length]!, a), k = Math.min(1, Math.max(0, esc(menos(p, a), v) / (esc(v, v) || 1))); m = Math.min(m, tam(menos(p, soma(a, v, k)))); } return m; };
+  const dl = linha ? pb.map((p) => ({ x: ate(p), peso: 1 })) : null, aberturaP95Mm = quantil(pb.map((p) => ({ x: Math.abs(distanciaComSinal(p, dente).mm), peso: 1 })), 0.95), p95 = dl ? quantil(dl, 0.95) : null, max = dl ? Math.max(...dl.map((x) => x.x)) : null, fB = falta(L, "bordaP95MaxMm", "aberturaP95MaxMm");
+  const borda: ProvaDeEncaixe["borda"] = { p95Mm: p95, maxMm: max, aberturaP95Mm, ...(p95 === null ? { situacao: "SEM_PROVA" as const, motivo: "Não há linha de borda planejada para comparar." } : fB ? { situacao: "SEM_PROVA" as const, motivo: fB } : p95 > L.bordaP95MaxMm! ? { situacao: "NAO_ENCAIXA" as const, motivo: `A borda ficou a ${mm(p95)} mm da linha planejada.` } : aberturaP95Mm > L.aberturaP95MaxMm! ? { situacao: "AJUSTA" as const, motivo: `A borda fica aberta ${mm(aberturaP95Mm)} mm.` } : { situacao: "ENCAIXA" as const, motivo: "Borda na linha planejada." }) };
+  // 4) BERÇO: empurra para os lados, sem levantar, até tocar
+  const po = am.filter((_, i) => i % poucos === 0).map((a) => a.p), teto = L.interferenciaMaxMm ?? 0.01, bate = (mover: (p: V3) => V3) => po.some((p) => distanciaComSinal(mover(p), dente).mm < -teto), c = po.reduce((s, p) => soma(s, p, 1 / po.length), [0, 0, 0] as V3), ate1 = (max: number, passo: number, f: (k: number) => (p: V3) => V3) => { let k = 0; while (k + passo <= max + 1e-9 && !bate(f(k + passo))) k += passo; return k; };
+  let deslizeMm = 0, onde = "nenhum lado"; const nomes = ["para um lado", "na diagonal da gengiva", "para a gengiva", "na diagonal da gengiva", "para o outro lado", "na diagonal da borda", "para a borda incisal", "na diagonal da borda"]; for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4, d = soma(soma([0, 0, 0], B.u, Math.cos(a)), B.v, Math.sin(a)), x = ate1(1, 0.05, (q) => (p) => soma(p, d, q)); if (x > deslizeMm) { deslizeMm = x; onde = nomes[k]!; } }
+  const giro = (g: number) => (p: V3): V3 => { const a = (g * Math.PI) / 180, r = menos(p, c), x = vet(eixo, r), n = esc(eixo, r); return soma(c, [0, 1, 2].map((k) => r[k]! * Math.cos(a) + x[k]! * Math.sin(a) + eixo[k]! * n * (1 - Math.cos(a))) as V3); }, giroGraus = Math.max(ate1(10, 1, giro), ate1(10, 1, (g) => giro(-g))), fC = falta(L, "deslizeMaxMm");
+  const berco: ProvaDeEncaixe["berco"] = { deslizeMm, paraOndeDesliza: onde, giroGraus, ...(fC ? { situacao: "SEM_PROVA" as const, motivo: fC } : deslizeMm > L.deslizeMaxMm! ? { situacao: "AJUSTA" as const, motivo: `A peça desliza ${mm(deslizeMm)} mm ${onde} sem travar: precisa de guia de posição na cimentação.` } : { situacao: "ENCAIXA" as const, motivo: `Deslize de até ${mm(deslizeMm)} mm.` }) };
+  const mapa = new Float32Array(nI); for (let f = 0, i = 0; i < am.length && f < nI; f++, i += 4) mapa[f] = (dist[i]! + dist[i + 1]! + dist[i + 2]! + dist[i + 3]!) / 4;
+  return { situacao: pior([folga.situacao, entrada.situacao, borda.situacao, berco.situacao]), perfil: L.perfil, folga, entrada, borda, berco, mapa };
+}
