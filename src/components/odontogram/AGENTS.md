@@ -28,3 +28,4 @@
 - Panels: 1 arch + aesthetic planning (lentes, implante, gengiva); 2 tooth views/implant adjust; 3 findings grouped by priority. Face buttons only in panel 2; panels 1-2 equal height. Why: no duplicate controls.
 - arch-compiler.worker.ts retains source indices; basal-cap.ts/facial-patch.ts validate closed derivatives without altering the STL. RawComparison shares one camera; tissue materials stay independent and reference fallbacks stay labeled. Why: captured and reconstructed anatomy remain distinct.
 - voice-commander.ts rejects an entire unknown phrase; browser speech is optional and Replit/Gemini stays unplugged. DecoyTerminal uses completed units and has visible pause/reduced-motion controls. Why: no hidden service or fake progress.
+- SharedArch is the arch other screens embed (Mapa do caso today): ScannedArch with its own turn, view and saved-shade state; decisions stay on the numbered pad. Why: one arch, one separation, one fill.

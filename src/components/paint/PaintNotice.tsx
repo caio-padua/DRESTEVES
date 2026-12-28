@@ -11,10 +11,10 @@ export type NoticeMouth = { upper: { numbers: PaintNumbers | null } | null; lowe
 const names = { upper: "Em cima", lower: "Embaixo" } as const;
 
 /** Says where the arch's colour comes from: the saved painting with its vote numbers, or that the exam was never painted and what painting costs.
- * @param props Saved-paint state, the projected numbers, and the uncertain-band switch.
+ * @param props Saved-paint state, the projected numbers, and, where the screen paints the band itself, the uncertain-band switch.
  * @returns The notice.
  */
-export function PaintNotice(props: { state: PaintState; mouth: NoticeMouth | null; doubt: boolean; onDoubt: (next: boolean) => void }): ReactNode {
+export function PaintNotice(props: { state: PaintState; mouth: NoticeMouth | null; doubt?: boolean; onDoubt?: (next: boolean) => void }): ReactNode {
   const { state, mouth, doubt, onDoubt } = props;
   if (state.status === "loading") { return <p role="status" className="pax-hint" data-testid="paint-status">Procurando a pintura salva do exame…</p>; }
   if (state.status === "error") { return <p role="alert" className="pax-well pax-stack border-[#ffb454] p-2 text-sm" data-testid="paint-status">Não foi possível ler a pintura salva. Arcada sem cor · reabra o exame.</p>; }
@@ -39,11 +39,13 @@ export function PaintNotice(props: { state: PaintState; mouth: NoticeMouth | nul
           })}
         </ul>
       )}
+      {onDoubt === undefined ? null : (
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-        <button type="button" aria-pressed={doubt} className={doubt ? "pax-key pax-mini pax-primary" : "pax-key pax-mini"} onClick={(): void => { onDoubt(!doubt); }}>Faixa INCERTO</button>
+        <button type="button" aria-pressed={doubt === true} className={doubt === true ? "pax-key pax-mini pax-primary" : "pax-key pax-mini"} onClick={(): void => { onDoubt(doubt !== true); }}>Faixa INCERTO</button>
         <span className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: UNCERTAIN }} />INCERTO · nenhuma dupla de fontes concorda na cervical</span>
         <span className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: NO_VOTE }} />sem cor · a pintura não alcançou</span>
       </div>
+      )}
     </div>
   );
 }

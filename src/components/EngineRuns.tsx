@@ -6,6 +6,7 @@ import { crownFidelity, crownImplant, engineRuns, FIT_LIMIT_MM, lensMargin, lens
 import type { EngineRun, Verdict } from "@/lib/engine-runs";
 import { CEMENT_RANGE_MM, engineComparisons, versionSummary } from "@/lib/engine-comparisons";
 import type { EngineComparison } from "@/lib/engine-comparisons";
+import { ReconstructionHistory } from "./ReconstructionHistory";
 
 const mm = (value: number): string => value.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const jawNames: Readonly<Record<EngineRun["arcadas"][number]["arcada"], string>> = { upper: "Superior", lower: "Inferior" };
@@ -159,6 +160,7 @@ export function EngineRuns(): ReactNode {
           <h1 className="pax-title">Vistorias do motor</h1>
           <Link to="/clinica/exames" className="pax-key"><ArrowLeft size={14} aria-hidden />Central de exames</Link>
         </header>
+        <ReconstructionHistory />
         {engineComparisons.map((item) => <Comparison key={item.executadoEm} item={item} />)}
         {run === undefined ? <p className="pax-panel">Nenhuma vistoria gravada.</p> : (
           <>

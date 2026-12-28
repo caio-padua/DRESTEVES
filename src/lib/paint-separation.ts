@@ -1,5 +1,5 @@
-// Separação do exame com a pintura por IA como dona de gengiva x dente: a pintura marca os triângulos,
-// o motor recebe essas marcas como faces revisadas, afina a linha e divide dente de dente.
+// Voto da cervical sobre a arcada do exame. A separação e o preenchimento são do motor, os mesmos do Odontograma;
+// a pintura por IA entra como uma das fontes do voto e nunca recorta a arcada.
 import { compileScan } from "./arch-compiler";
 import type { ArchCompilation } from "./arch-compiler";
 import { engineLabels } from "./arch-split";
@@ -8,7 +8,7 @@ import type { SourceLabels, ToothVote, VoteSource } from "./cervical-vote";
 import { cleanSpeckle, doubtfulTeeth, fillUnvoted, paintDoubt, projectPaint } from "./painted-tissue";
 import type { PaintView } from "./painted-tissue";
 import { cleanFaceIndices } from "./scan-inspection";
-import { faceCentroids } from "./scan-marking";
+import { faceCentroids, GINGIVA } from "./scan-marking";
 import { toothSegmentation } from "./scan-simulation";
 import type { SimJaw } from "./scan-simulation";
 
@@ -78,7 +78,7 @@ export function alignTeeth(reference: Uint8Array, engine: Uint8Array): Uint8Arra
 }
 
 /**
- * Separates one arch. With a saved painting, the painting says which triangle is gum and which is tooth and the engine works from those marks.
+ * Separates one arch with the engine alone, exactly as the Odontograma does, and takes the saved painting only as one source of the cervical vote.
  * @param job Scan, saved painting (or null) and stored reference separation (or null).
  * @param advance Called as each phase ends.
  * @returns The separation in use, the painting's vote count and the cervical vote per tooth.
@@ -100,7 +100,7 @@ export function separateJaw(job: SeparationJob, advance?: (completed: number) =>
     cleanSpeckle(job.positions, marks);
   }
   advance?.(3);
-  const compiled = compileScan(marks === null ? scan : { ...scan, reviewed: marks }, (completed): void => { advance?.(3 + completed); });
+  const compiled = compileScan(scan, (completed): void => { advance?.(3 + completed); });
   const final = engineLabels(compiled.parts, faces);
   const sources: Array<SourceLabels> = [];
   let uncertain: Uint8Array | null = null;
@@ -109,8 +109,9 @@ export function separateJaw(job: SeparationJob, advance?: (completed: number) =>
     const doubt = paintDoubt(job.positions, final, marks);
     uncertain = doubt.uncertain;
     numbers = { faces, voted, unvoted: faces - voted, filled, blank: marks.reduce((sum, mark) => sum + (mark === 0 ? 1 : 0), 0), uncertain: doubt.faces, uncertainMm2: doubt.areaMm2, doubtful: doubtfulTeeth(doubt) };
-    // The painting's line is read on the separation it commands: where no painted pixel reached, the engine completes it, so the line has no holes.
-    sources.push({ source: "pintura", labels: final.map((tooth): number => (tooth === 0 ? VOTE_GUM : tooth)) });
+    // The painting speaks for itself: its own marks, completed by the engine only where no painted pixel reached.
+    const painted = marks;
+    sources.push({ source: "pintura", labels: final.map((tooth, face): number => { const mark = painted[face] ?? 0; const own = mark === 0 ? tooth : mark === GINGIVA ? 0 : mark > 100 ? mark - 100 : mark; return own === 0 ? VOTE_GUM : own; }) });
   }
   sources.push({ source: "motor", labels: engine.map((tooth): number => (tooth === 0 ? VOTE_GUM : tooth)) });
   if (job.reference !== null && job.reference.length === faces) {

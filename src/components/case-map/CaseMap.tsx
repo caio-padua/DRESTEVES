@@ -19,7 +19,6 @@ import { crownMaterials, lensMaterials, lensShades } from "@/lib/treatment-catal
 import { brl } from "@/lib/treatment-quote";
 import { decisionLabels, lockHints, lockItemLabels, lockLabels, planLegend, stateLabels, toothColor } from "./legend";
 import { ExamArch } from "./ExamArch";
-import type { ArchTone } from "./RealArchScene";
 import type { ToothVote, VoteSource } from "@/lib/cervical-vote";
 import { ToothPad } from "./ToothPad";
 import type { PadTone } from "./ToothPad";
@@ -311,7 +310,6 @@ export function CaseMap(): ReactNode {
     const guess = draft.estimated.includes(fdi);
     return { color: toothColor(t), locked: out, label: `${stateLabels[t.estadoAtual]} · ${decisionLabels[t.decisao]}${guess ? " · ESTIMADO" : ""}`, flag: draft.reported.includes(fdi) || guess };
   };
-  const archTone = (fdi: number): ArchTone => { const t = toothOf(draft, fdi); return { color: t === undefined ? "#8b93a1" : toothColor(t), decided: plan.includes(fdi), locked: !plan.includes(fdi) }; };
   const real = access.ready && access.token !== null;
   const model = (reason: string): ReactNode => <Arch draft={draft} selected={selected} onPick={setSelected} reason={reason} />;
   function confirm(): void {
@@ -368,7 +366,7 @@ export function CaseMap(): ReactNode {
             <div className="pax-head"><h2 className="pax-plate">Arcada</h2><span className="pax-hint">{real ? "Arcada do exame aberto" : "Arcada de modelo"}</span></div>
             {access.ready ? null : <p role="status" className="pax-hint">Preparando acesso privado…</p>}
             {access.ready && access.token === null ? model("Sem exame aberto: arcada de modelo. Abra o exame para planejar na arcada real.") : null}
-            {access.ready && access.token !== null ? <ExamArch token={access.token} draft={draft} selected={selected} tone={archTone} onPick={setSelected} model={model} onVotes={setVotes} /> : null}
+            {access.ready && access.token !== null ? <ExamArch token={access.token} draft={draft} selected={selected} onPick={setSelected} model={model} onVotes={setVotes} /> : null}
             <ToothPad name="Dentes do mapa" selected={selected} tone={tone} onPick={setSelected} />
             <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">{planLegend.map(([name, color]) => <li key={name} className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />{name}</li>)}</ul>
           </section>

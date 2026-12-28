@@ -4,7 +4,7 @@ import type { JawSeparation } from "./paint-separation";
 const DB = "paxmed-separacao";
 const STORE = "arcadas";
 /** Bumped whenever the separation or the vote changes, so an old result is never shown as current. */
-export const SEPARATION_VERSION = 6;
+export const SEPARATION_VERSION = 7;
 
 export type CachedJaw = { version: number; signature: string; data: JawSeparation };
 

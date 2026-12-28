@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
-import { Color } from "three";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { readSplit } from "@/lib/arch-split";
 import type { ToothVote } from "@/lib/cervical-vote";
 import { validBinaryStl } from "@/lib/exam-catalog";
 import type { JawSeparation, SeparationJob, SeparationMessage } from "@/lib/paint-separation";
 import type { PaintSet } from "@/lib/painted-tissue";
-import { GINGIVA } from "@/lib/scan-marking";
 import type { SimJaw } from "@/lib/scan-simulation";
 import { readSeparation, writeSeparation } from "@/lib/separation-cache";
-import { NO_VOTE, UNCERTAIN } from "./painted-mouth";
 import type { PaintState } from "./painted-mouth";
 
 export type ExamFiles = { upper: string | undefined; lower: string | undefined; references: ReadonlyArray<string> };
@@ -18,10 +15,6 @@ export type ExamMouth =
   | { status: "loading"; step: string }
   | { status: "error"; message: string }
   | { status: "ready"; upper: MouthJaw | null; lower: MouthJaw | null; cached: boolean; seconds: number; set: PaintSet | null };
-/** Per part: the painted colours and, per triangle, the tooth the painting gives it to (0 = gum or none). */
-export type JawColours = { colors: Map<number, Float32Array>; owners: Map<number, Uint8Array> };
-
-const CERVICAL = "#d8b88c";
 
 async function sha256(buffer: ArrayBuffer): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
@@ -78,7 +71,7 @@ async function jawOf(work: Work): Promise<MouthJaw> {
 }
 
 /**
- * The open exam's two arches separated with the saved painting in charge of gum against tooth, kept in this browser per exam file.
+ * The open exam's two arches read for the cervical vote, with the engine's own separation and the saved painting as one voting source, kept in this browser per exam file.
  * @param files Exam file IDs of the scans and of the stored reference separations.
  * @param paint Saved-paint state of the exam.
  * @param load Downloads one exam file.
@@ -109,35 +102,6 @@ export function useExamMouth(files: ExamFiles, paint: PaintState, load: (id: str
     // The paint object changes identity on every render; its signature is what the result depends on.
   }, [upper, lower, signature]);
   return mouth;
-}
-
-/**
- * Colours of one arch, triangle by triangle, from the painting's marks.
- * @param jaw Separated arch.
- * @param set Colours of the saved painted set.
- * @param showDoubt Whether triangles still in disagreement are drawn as uncertain.
- * @returns Colours and painted owner per part; null when the arch has no painting.
- */
-export function jawColours(jaw: JawSeparation, set: PaintSet, showDoubt: boolean): JawColours | null {
-  const { marks, uncertain } = jaw;
-  if (marks === null) { return null; }
-  const tone = { gum: new Color(set.gumColor), tooth: new Color(set.toothColor), cervical: new Color(CERVICAL), uncertain: new Color(UNCERTAIN), none: new Color(NO_VOTE) };
-  const colors = new Map<number, Float32Array>();
-  const owners = new Map<number, Uint8Array>();
-  for (const part of jaw.compiled.parts) {
-    const out = new Float32Array(part.positions.length);
-    const owner = new Uint8Array(part.faces.length);
-    for (let local = 0; local < part.faces.length; local += 1) {
-      const face = part.faces[local] ?? 0;
-      const mark = marks[face] ?? 0;
-      owner[local] = mark === GINGIVA ? 0 : mark > 100 ? mark - 100 : mark;
-      const c = showDoubt && uncertain?.[face] === 1 ? tone.uncertain : mark === 0 ? tone.none : mark === GINGIVA ? tone.gum : mark > 100 ? tone.cervical : tone.tooth;
-      for (let k = 0; k < 3; k += 1) { out.set([c.r, c.g, c.b], local * 9 + k * 3); }
-    }
-    colors.set(part.label, out);
-    owners.set(part.label, owner);
-  }
-  return { colors, owners };
 }
 
 /** Cervical vote of one tooth across both arches.
