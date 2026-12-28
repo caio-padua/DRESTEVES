@@ -125,4 +125,8 @@
 - [ ] Liberar pacote de entrega de dente real — bloqueado pela margem cervical do motor (0 de 16 na vistoria de 28/12); depende de resolver a referência cervical
 - [x] Cor da arcada real vinda da pintura por IA salva no exame (Mapa do caso e Prova na boca), com faixa INCERTO e aviso de exame sem pintura
 - [ ] Estúdio de lentes sem cor por código no exame sem pintura — mexe no visualizador do odontograma
-- [ ] Levar a borda cervical da pintura para a separação do motor — 32 de 32 dentes discordam (cerca de 1.000 mm² por arcada)
+- [x] Pintura como dona da separação gengiva × dente no Mapa do caso, cervical por voto e conferência por dente exigida pela entrega
+- [ ] Medir a margem da lente depois do recorte de contato em vez de descartá-la — trava 11 de 16 dentes
+- [ ] Usar a linha votada como margem de referência do Estúdio e alisar a borda da pintura — margem com mais que o dobro do comprimento da borda da lente
+- [ ] Passar a Prova na boca para a separação comandada pela pintura
+

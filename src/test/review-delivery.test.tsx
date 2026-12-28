@@ -6,18 +6,19 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReviewDelivery } from "@/components/odontogram/ReviewDelivery";
 import { closedCrown } from "@/lib/basal-cap";
-import { confirmCervical, emptyDraft, exampleLockDefaults, fromCaseMap, setDecision, toCaseMap } from "@/lib/case-map";
+import { confirmCervical, emptyDraft, exampleLockDefaults, setDecision, toCaseMap } from "@/lib/case-map";
 import type { CaseMap } from "@/lib/case-map";
-import { openCaseMap, resetCaseMap } from "@/lib/case-map-store";
+import { NO_CERVICAL_CHECK } from "@/lib/review-delivery";
 import type { ReviewInput } from "@/lib/review-delivery";
 import { validateDeliveryMesh } from "@/lib/review-geometry";
 import { prepareReview } from "@/lib/review-package";
 import { solidFromStl } from "@/lib/stl-solid";
 import { measureMeshMargin } from "@/lib/veneer-coverage";
 
-// Mapa confirmado inventado: lente no 11, com a cervical desse dente conferida. Sem isso nenhum pacote sai.
+// Mapa confirmado inventado: lentes no 11 e no 21, com a cervical dos dois conferida. O 12 está no plano, mas sem conferência.
 function checkedMap(): CaseMap {
-  const draft = confirmCervical(setDecision(emptyDraft(), 11, "lente_nova", exampleLockDefaults), { fdi: 11, por: "dentista", em: "2026-12-28T09:00:00.000Z", teste: false });
+  const planned = [11, 21, 12].reduce((draft, fdi) => setDecision(draft, fdi, "lente_nova", exampleLockDefaults), emptyDraft());
+  const draft = [11, 21].reduce((d, fdi) => confirmCervical(d, { fdi, por: "dentista", em: "2026-12-28T09:00:00.000Z", teste: false }), planned);
   return toCaseMap(draft, { versao: 1, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" });
 }
 
@@ -143,6 +144,15 @@ describe("Pacote local de revisão", (): void => {
         },
       ),
     );
+  });
+  it("dente sem a cervical conferida continua bloqueado, mesmo com uma autorização antiga em mãos", async (): Promise<void> => {
+    const input = fixture();
+    const confirmedDigest = await check(input);
+    const unchecked = { ...input, tooth: 12 };
+    const review = await prepareReview({ input: unchecked, action: { kind: "check" } });
+    expect(review).toMatchObject({ bytes: null, digest: null, blocker: NO_CERVICAL_CHECK });
+    const lab = await prepareReview({ input: unchecked, action: { kind: "lab", confirmedDigest } });
+    expect("error" in lab && lab.error).toBe(NO_CERVICAL_CHECK);
   });
   it("impede liberação de sobreposições, lacunas e avisos, mantendo o STL de revisão", async (): Promise<void> => {
     const input = fixture();

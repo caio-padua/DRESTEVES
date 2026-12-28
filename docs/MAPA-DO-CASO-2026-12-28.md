@@ -178,3 +178,51 @@ Nenhuma imagem no repositório. Números MEDIDOS na tela com o exame aberto. Con
 - Estúdio de lentes: o aviso aparece, mas no exame sem pintura a arcada dessa tela ainda mostra a aparência antiga do odontograma. A troca completa mexe no motor de visualização do odontograma e não foi feita nesta rodada.
 - Na Prova na boca, quando o caso traz a sua própria arcada preparada, essa arcada não tem pintura por triângulo e segue com cor única.
 - 7.871 e 6.001 triângulos continuam sem cor: regiões que nenhuma das 7 vistas alcançou.
+
+## Rodada da cervical de 28/12/2026 — a pintura manda na separação; cervical por voto; conferência por dente
+
+Vistorias feitas no espaço privado do dono que já tem a pintura por IA com câmeras. Nada foi copiado entre espaços e nada foi apagado. Nenhuma IA paga, nada publicado. Nenhuma peça foi declarada validada: conferência de teste não é aval clínico.
+
+### O que mudou no código
+
+| Item | Como ficou |
+| --- | --- |
+| Quem separa gengiva de dente | com pintura salva, as marcas da pintura entram no compilador pelo caminho de faces revisadas (`src/lib/paint-separation.ts`); o motor afina e divide dente de dente |
+| Salpico da pintura | ilha de um tecido menor que 1,5 mm² cercada pelo outro tecido assume o tecido em volta (`cleanSpeckle`); vale no Mapa do caso e na projeção do odontograma |
+| Dente inteiro | no Mapa do caso a peça de cada dente inclui o terço cervical; contorno da decisão e toque valem nela |
+| Cervical por voto | `src/lib/cervical-vote.ts`: três fontes (pintura, geometria do motor, referência R12), 96 setores por dente, concordância a até 0,25 mm; trecho concordado = referência ESTIMADO, trecho sem dupla = INCERTO em âmbar |
+| Conferência | botão "Conferi a cervical deste dente" por dente, com quem e quando, guardado no mapa (`cervicalConferida`); opção "Conferência de TESTE" |
+| Entrega | só dente conferido libera pacote ("Falta conferir a cervical deste dente no Mapa do caso."); limite de 0,25 mm e demais bloqueios inalterados; a conferência vai escrita em `designLock.cervicalCheck` do manifesto |
+| Mapa com conferência de TESTE | não é gravado no exame: a tela diz "Mapa com conferência de TESTE · não é gravado no exame" e o botão de gravar some |
+| Cache | separação e votos guardados no navegador por arquivo do exame (`src/lib/separation-cache.ts`, IndexedDB, sem tabela nova) |
+| Central de exames | envio de arquivo JSON falhava (recusado pelo tipo); corrigido |
+| Referência R12 no espaço pintado | gerada a partir das arcadas desse próprio espaço (16 + 16 dentes, sem avisos) e enviada pela Central como `separacao-r12-superior.json` e `separacao-r12-inferior.json`; são dois arquivos novos no espaço do dono |
+
+### Números medidos
+
+| Item | Resultado |
+| --- | --- |
+| 2 · faixa INCERTO depois da mudança, pintura contra a separação em uso | em cima 0 triângulos, 0 mm², 0 dentes; embaixo 0 triângulos, 0 mm², 0 dentes. É zero por construção: a separação em uso agora parte da pintura. Contra a geometria do motor sozinha, a discordância medida antes (cerca de 1.000 mm² por arcada, 32 de 32 dentes) continua existindo e aparece no voto abaixo |
+| 2 · votos da pintura | em cima 192.178 de 235.075 triângulos com voto; embaixo 135.635 de 170.106 (iguais à medida anterior) |
+| 2 · toque e contorno no terço cervical | não medido por clique; conferido só na imagem da arcada, com os dentes inteiros |
+| 4a · cervical de referência completa por voto | 0 de 16 dentes (0 de 32 na boca toda) |
+| 4a · referência / INCERTO por dente, em mm | 15: 6,6 / 43,6 · 14: 5,2 / 26,4 · 13: 4,3 / 29,4 · 22: 3,7 / 23,3 · 23: 3,6 / 26,6 · 24: 2,4 / 50,4 · 25: 3,3 / 34,6 · 44: 3,0 / 37,1 · 43: 2,5 / 30,2 · 42: 5,8 / 29,3 · 41: 1,5 / 24,4 · 31: 9,3 / 12,9 · 32: 7,0 / 25,3 · 33: 9,8 / 30,2 · 34: 2,4 / 54,7 · 35: 5,6 / 38,9. Soma nos 16: 76 mm de referência, 517 mm INCERTO |
+| 4a · distância mediana pintura × R12 por dente | de 0,20 mm (dente 31) a 4,05 mm; mediana entre 31 dentes 1,64 mm. Melhores: 31 (0,20), 21 (0,33), 32 (0,37), 11 (0,54), 12 (0,55) |
+| 4b · pacotes v2 com conferência de TESTE | 0 de 16 |
+| 4c · motivo por dente | 11 dentes (14, 23, 44, 43, 42, 41, 31, 32, 33, 34 e o 24 também) têm o contato recortado contra os vizinhos, o que descarta a medida da margem: "Falta o traçado cervical de referência." · 24: além disso, "Revise a separação e a numeração FDI na arcada." · 15: 81,54 mm de 218,19 mm, desvio máximo 4,98 mm · 35: 99,70 mm de 231,40 mm, desvio máximo 3,75 mm · 13, 22 e 25: o painel de entrega não abriu em 90 s |
+| 4d · abrir o Mapa do caso | primeira abertura 11,6 a 13,0 s (antes cerca de 40 s); segunda abertura, do cache, 2,6 a 4,5 s em seis medidas (meta: menos de 5 s) |
+| Mapa de teste | "Versão 1" confirmada com 16 conferências de TESTE; botão de gravar no exame: 0; nada gravado no exame do dono |
+| 5 · preenchimento atual (`reconstructArch`), separação do motor sem a pintura | 32 de 32 coroas fechadas e 32 de 32 dentes com raiz fechados |
+| 5 · distância da coroa preenchida até a superfície escaneada | em cima mediana 0,416 mm, p95 2,674 mm; embaixo mediana 0,235 mm, p95 1,754 mm |
+| 5 · pontos idênticos ao escaneamento a mais de 0,5 mm da divisa | em cima 0,2% (72 de 31.123); embaixo 0,3% (60 de 22.895). O preenchimento atual redesenha a coroa em 48 gomos; não guarda os pontos do escaneamento |
+| 5 · mesma medida com a separação comandada pela pintura | não medido |
+
+### O que falhou ou ficou de fora
+
+- O arquivo do laboratório ainda não sai: 0 de 16. A pintura passou a mandar na separação, mas a entrega continua travada por três causas medidas: o recorte de contato descarta a medida da margem (11 dentes), a margem de referência do Estúdio tem mais que o dobro do comprimento da borda da lente (218 e 231 mm contra 82 e 100 mm) e três painéis não abriram em 90 s.
+- O voto não fecha em nenhum dente dentro de 0,25 mm. As três fontes ficam a 0,2 a 4 mm umas das outras; só nos incisivos a pintura e a R12 chegam perto do limite. O limite não foi afrouxado.
+- A margem que o Estúdio mede ainda é a da separação (agora comandada pela pintura), não a linha votada. A linha votada é mostrada e conferida no Mapa do caso; as duas ainda não são a mesma linha.
+- A carta pediu levar o trecho INCERTO ao pincel. Não liguei o pincel: a regra registrada do dono é nunca propor pincel manual. O trecho aparece em âmbar e o dentista confere ou não.
+- Quem conferiu sai como "dentista": a identidade nominal depende do acesso PaxMed.
+- Prova na boca continua com a separação do motor e a cor da pintura por cima; não passou para a separação comandada pela pintura nesta rodada.
+- Os comprimentos por dente (referência + INCERTO) passam do perímetro real em vários dentes: a linha da pintura ainda é irregular, mesmo depois da limpeza do salpico.
