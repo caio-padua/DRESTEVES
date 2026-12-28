@@ -28,6 +28,10 @@ export type CatalogPrices = {
   connector: number;
   crownMaterial: Record<string, number>;
   crownShade: Record<string, number>;
+  /** Bridge price per element: abutment (pilar) and pontic. 0 = price not defined yet. */
+  bridge: Record<string, number>;
+  /** Removal of one existing lens. 0 = price not defined yet. */
+  lensRemoval: number;
 };
 
 const fill = (keys: ReadonlyArray<string | number>, value: number): Record<string, number> =>
@@ -54,6 +58,8 @@ export const defaultCatalogPrices: CatalogPrices = {
   connector: 60_000,
   crownMaterial: reais({ "Zircônia": 2200, "Dissilicato de lítio": 2400, "Porcelana feldspática": 2600, "Metalocerâmica": 1600, "Resina provisória": 550 }),
   crownShade: reais(shadeExtras),
+  bridge: { abutment: 0, pontic: 0 },
+  lensRemoval: 0,
 };
 
 /**
@@ -78,6 +84,8 @@ export function mergeCatalog(saved: Partial<CatalogPrices> | undefined): Catalog
     connector: s.connector ?? d.connector,
     crownMaterial: { ...d.crownMaterial, ...s.crownMaterial },
     crownShade: { ...d.crownShade, ...s.crownShade },
+    bridge: { ...d.bridge, ...s.bridge },
+    lensRemoval: s.lensRemoval ?? d.lensRemoval,
   };
 }
 
@@ -143,6 +151,30 @@ export function implantPrice(c: CatalogPrices, i: ImplantChoice): Priced {
 export function crownPrice(c: CatalogPrices, material: string, shade: string): Priced {
   const lines: Array<PriceLine> = [{ label: `Coroa ${material}`, cents: at(c.crownMaterial, material) }, { label: `Cor da coroa ${shade}`, cents: at(c.crownShade, shade) }];
   return { lines, total: lines.reduce((s, x): number => s + x.cents, 0) };
+}
+
+/**
+ * Bridge as one item, priced per element. A price of 0 means the clinic has not defined it.
+ * @param c Catalog.
+ * @param abutments Number of abutments.
+ * @param pontics Number of pontics.
+ * @returns Breakdown and total.
+ */
+export function bridgePrice(c: CatalogPrices, abutments: number, pontics: number): Priced {
+  const lines: Array<PriceLine> = [
+    { label: `${String(abutments)} pilar(es)`, cents: at(c.bridge, "abutment") * abutments },
+    { label: `${String(pontics)} pôntico(s)`, cents: at(c.bridge, "pontic") * pontics },
+  ];
+  return { lines, total: lines.reduce((s, x): number => s + x.cents, 0) };
+}
+
+/**
+ * Removal of one existing lens before a new one.
+ * @param c Catalog.
+ * @returns Breakdown and total.
+ */
+export function lensRemovalPrice(c: CatalogPrices): Priced {
+  return { lines: [{ label: "Remoção da lente existente", cents: c.lensRemoval }], total: c.lensRemoval };
 }
 
 export type LensMatrixRow = LensChoice & Priced;

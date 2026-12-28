@@ -9,6 +9,7 @@ import type { PricingConfig } from "@/lib/pricing-config";
 import { CatalogPriceSettings } from "@/components/CatalogPriceSettings";
 import { veneerMaterials } from "@/lib/veneer-materials";
 import { FitDefaultSettings } from "@/components/FitDefaultSettings";
+import { DesignLockSettings } from "@/components/DesignLockSettings";
 
 const field = "h-10 w-full rounded-md border border-border bg-background px-3 text-right text-sm";
 const panel = "bevel-panel rounded-lg bg-card/70 p-5 sm:p-6";
@@ -107,6 +108,7 @@ export function PricingSettings(): ReactNode {
             <ul className="mt-3 grid gap-1 text-xs text-muted-foreground"><li>Valores iniciais: média de mercado 2025</li><li>Parcelas arredondadas para cima, em reais</li></ul>
           </section>
           <CatalogPriceSettings catalog={draft.catalog} prices={draft.prices} onChange={(catalog): void => { edit({ ...draft, catalog }); }} />
+          <DesignLockSettings locks={draft.locks} onChange={(locks): void => { edit({ ...draft, locks }); }} />
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">

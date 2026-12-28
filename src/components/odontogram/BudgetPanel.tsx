@@ -6,7 +6,7 @@ import { complexities, crownMaterials, designContours, designModes, designWraps,
 import type { Complexity } from "@/lib/treatment-catalog";
 import { fitsMaterial, implantMaterials, implantTypes } from "@/lib/implants";
 import type { PlanInput, QuoteItem, Totals } from "@/lib/treatment-quote";
-import { brl, conflicts, isFdi, itemPrice, manualKey, parseMoney, planItems, planSignature, syncItems, totals } from "@/lib/treatment-quote";
+import { brl, conflicts, isFdi, itemPrice, itemTitle, manualKey, parseMoney, planItems, planSignature, syncItems, totals } from "@/lib/treatment-quote";
 
 type PricedItem = { item: QuoteItem; unit: number; total: number };
 type Header = { patient: string; professional: string; date: string; validityDays: number };
@@ -42,6 +42,8 @@ function describe(item: QuoteItem): string {
     return `Lente ${l.material} · ${l.shade} · ${String(l.thicknessMm).replace(".", ",")} mm · ${mode} · quina ${contour}${l.wrap === 0 ? "" : ` · abraço ${String(l.wrap).replace(".", ",")} mm`}`;
   }
   if (item.kind === "crown") { return `Coroa ${item.crown.material} · ${item.crown.shade} (sem implante)`; }
+  if (item.kind === "bridge") { return `${itemTitle(item)} · pilares ${item.bridge.abutments.join(", ")} · pônticos ${item.bridge.pontics.join(", ")}`; }
+  if (item.kind === "lens_removal") { return itemTitle(item); }
   const i = item.implant;
   const type = implantTypes.find((t): boolean => t.id === i.type)?.label ?? i.type;
   const material = implantMaterials.find((m): boolean => m.id === i.material)?.label ?? i.material;
@@ -69,6 +71,7 @@ function ItemEditor({ item, onChange }: { item: QuoteItem; onChange: (next: Quot
       <label className="budget-field"><span>Cor da coroa</span><select aria-label={`Cor da coroa ${String(item.tooth)}`} className={sel} value={c.shade} onChange={(e): void => { onChange({ ...item, crown: { ...c, shade: e.target.value } }); }}>{lensShades.map((m): ReactNode => <option key={m}>{m}</option>)}</select></label>
     </div>;
   }
+  if (item.kind !== "implant") { return <p className="pax-hint">Preço definido em Configuração</p>; }
   const i = item.implant;
   const set = (patch: Partial<typeof i>): void => { onChange({ ...item, implant: { ...i, ...patch } }); };
   return <div className="budget-fields">
@@ -182,7 +185,7 @@ export function BudgetPanel({ plan }: { plan: PlanInput }): ReactNode {
     <ul className="grid gap-2">
       {priced.map(({ item, unit, total }): ReactNode => <li key={item.key} className="grid gap-1 border-b pb-2">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-          <span className="min-w-0 text-xs font-semibold">Dente {item.tooth} · {item.kind === "lens" ? "Lente" : item.kind === "crown" ? "Coroa sem implante" : item.implant.crown ? "Implante com coroa" : "Implante sem coroa"}{item.source === "manual" ? " · manual" : ""}</span>
+          <span className="min-w-0 text-xs font-semibold">Dente {item.tooth} · {itemTitle(item)}{item.source === "manual" ? " · manual" : ""}</span>
           <span className="shrink-0 text-xs">{brl(total)}</span>
         </div>
         <ItemEditor item={item} onChange={(next): void => { setItems(items.map((i): QuoteItem => (i.key === item.key ? next : i))); }} />

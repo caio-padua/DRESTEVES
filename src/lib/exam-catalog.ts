@@ -56,7 +56,7 @@ export function classifyExam(name: string): ExamSuggestion {
  */
 export function validateExamFile(name: string, size: number): string | null {
   if (size <= 0 || size > maxExamBytes) { return "Envie um arquivo de até 50 MB, não vazio."; }
-  if (!/\.(pdf|zip|stl|ply|obj|dcm|jpg|jpeg|png|webp)$/iu.test(name)) { return "Formato aceito: PDF, ZIP, STL, PLY, OBJ, DICOM, JPG, PNG ou WebP."; }
+  if (!/\.(pdf|zip|stl|ply|obj|dcm|jpg|jpeg|png|webp|json)$/iu.test(name)) { return "Formato aceito: PDF, ZIP, STL, PLY, OBJ, DICOM, JPG, PNG, WebP ou JSON."; }
   return null;
 }
 

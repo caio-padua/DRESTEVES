@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import type { JawScan } from "./real-tooth";
 import { useDesignedLens } from "./reformed-lens";
 import { ReviewDelivery } from "./ReviewDelivery";
+import { allowsLens } from "@/lib/case-map";
+import { useConfirmedCaseMap } from "@/lib/case-map-store";
 import { draftVersion } from "./piece-state";
 import type { Draft } from "./piece-state";
 import type { VeneerReform } from "@/lib/veneer-reform";
@@ -62,7 +64,7 @@ type Props = {
   draft: Draft;
   onChange: (draft: Draft) => void;
 };
-export default function LensStudio({
+function Studio({
   scan,
   tooth,
   color,
@@ -249,4 +251,16 @@ export default function LensStudio({
       )}
     </section>
   );
+}
+
+/** Lens studio under the confirmed case map: a tooth left alone gets no lens, no package and spends no credit.
+ * @param props Scan, tooth and draft of the lens.
+ * @returns The studio, or a notice when the tooth is outside the confirmed plan.
+ */
+export default function LensStudio(props: Props): ReactNode {
+  const map = useConfirmedCaseMap();
+  if (map !== null && !allowsLens(map, props.tooth)) {
+    return <section className="pax-well pax-stack p-3 text-xs" role="status" data-testid="lens-out-of-plan"><p className="font-semibold">Dente {props.tooth} fora do plano confirmado</p><p className="pax-hint">Mapa do caso versão {map.versao} · este dente não recebe lente. Mude a decisão no Mapa do caso para desenhar aqui.</p></section>;
+  }
+  return <Studio {...props} />;
 }

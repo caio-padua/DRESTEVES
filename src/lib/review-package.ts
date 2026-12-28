@@ -158,7 +158,7 @@ async function prepare({ input, action }: ReviewRequest): Promise<ReviewResponse
   const glb = await coloredGlb(mesh, input);
   const file = "lente-" + String(input.tooth);
   const manifest = {
-    schema: "paxmed.veneer.review.v1",
+    schema: input.caseLock === undefined ? "paxmed.veneer.review.v1" : "paxmed.veneer.review.v2",
     purpose: "Revisão técnica pelo protético",
     toothFDI: input.tooth,
     version: input.version,
@@ -189,16 +189,23 @@ async function prepare({ input, action }: ReviewRequest): Promise<ReviewResponse
       [file + ".glb"]: { sha256: await sha256(glb), unit: "m", worldFromStl: "[x, z, -y] / 1000" },
     },
   };
-  const bytes = Uint8Array.from(
-    zipSync(
-      {
-        [file + ".stl"]: stl,
-        [file + ".glb"]: glb,
-        "manifesto.json": encode(JSON.stringify(manifest, null, 2)),
-      },
-      { level: 3 },
-    ),
-  );
+  const models = { [file + ".stl"]: stl, [file + ".glb"]: glb };
+  let zipped: Uint8Array;
+  if (input.caseLock === undefined) {
+    zipped = zipSync({ ...models, "manifesto.json": encode(JSON.stringify(manifest, null, 2)) }, { level: 3 });
+  } else {
+    // v2 adds the design lock and carries the same case-map JSON the clinic recorded.
+    const lock = input.caseLock;
+    const designLock = {
+      caseMap: { contrato: lock.map.contrato, versao: lock.map.versao, criadoEm: lock.map.criadoEm, file: "mapa-do-caso.json" },
+      trava: lock.trava,
+      limites: lock.limites,
+      rule: "fechado: só fabricar · parcial: ajuste dentro da tolerância, itens trancados não mudam · delegado: o protético desenha e o dentista aprova por dente",
+      limitCheck: "desvio máximo e p95 da peça inteira contra este STL; conferência por região ainda não disponível",
+    };
+    zipped = zipSync({ ...models, "manifesto.json": encode(JSON.stringify({ ...manifest, designLock }, null, 2)), "mapa-do-caso.json": encode(JSON.stringify(lock.map, null, 2)) }, { level: 3 });
+  }
+  const bytes = Uint8Array.from(zipped);
   return { bytes, digest, blocker: null };
 }
 

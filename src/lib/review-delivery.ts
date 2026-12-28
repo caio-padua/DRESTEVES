@@ -2,6 +2,10 @@ import type { MarginCoverage } from "./veneer-coverage";
 import type { VeneerReform } from "./veneer-reform";
 import type { SolidMesh } from "./tooth-reconstruction";
 import type { FitPlan } from "./fit-planning";
+import type { CaseMap, Limits, LockMode } from "./case-map";
+
+/** Confirmed case map and the design lock of this piece, carried into the laboratory package. */
+export type CaseLock = { map: CaseMap; trava: LockMode; limites: Limits | null };
 
 export type ReviewInput = {
   mesh: SolidMesh;
@@ -14,6 +18,7 @@ export type ReviewInput = {
   version: string;
   color: string;
   plan?: FitPlan;
+  caseLock?: CaseLock;
 };
 
 export type ReviewAction = { kind: "check" | "review" } | { kind: "lab"; confirmedDigest: string };
@@ -28,7 +33,7 @@ export type ReviewResponse =
 
 export function reviewKey(input: ReviewInput): string {
   const { toArch, tooth, coverage, warning, design, thickness, version, color } = input;
-  return JSON.stringify({ toArch, tooth, coverage, warning, design, thickness, version, color, plan: input.plan ?? null });
+  return JSON.stringify({ toArch, tooth, coverage, warning, design, thickness, version, color, plan: input.plan ?? null, caseLock: input.caseLock ?? null });
 }
 
 export function pendingReview(input: ReviewInput): string | null {

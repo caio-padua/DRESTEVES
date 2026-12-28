@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
+import { teethInPlan } from "@/lib/case-map";
+import { useConfirmedCaseMap } from "@/lib/case-map-store";
 import { useExamAccess } from "@/lib/exam-access";
 import { scanPair } from "@/lib/exam-catalog";
 import type { ClinicalExam } from "@/lib/exam-catalog";
@@ -41,6 +43,9 @@ function Toggle({ on, label, change, disabled = false }: { on: boolean; label: s
 }
 
 function CasePanel({ cases, chosen, choose, fitCase, piece, pick }: { cases: ReadonlyArray<ClinicalExam>; chosen: string | null; choose: (id: string | null) => void; fitCase: FitCase | null; piece: number; pick: (index: number) => void }): ReactNode {
+  const map = useConfirmedCaseMap();
+  const planned = map === null ? null : teethInPlan(map);
+  const outside = (teeth: ReadonlyArray<number>): boolean => planned !== null && !teeth.some((t) => planned.includes(t));
   return (
     <aside className="grid min-w-0 content-start gap-4">
       <section className="pax-panel min-w-0">
@@ -60,7 +65,8 @@ function CasePanel({ cases, chosen, choose, fitCase, piece, pick }: { cases: Rea
               <dt className="pax-hint">Origem</dt><dd>{fitCase.origem}</dd>
               <dt className="pax-hint">Data</dt><dd>{fitCase.data.split("-").toReversed().join("/")}</dd>
             </dl>
-            {fitCase.pecas.length > 1 ? <div className="mt-3 grid grid-cols-5 gap-1" role="group" aria-label="Peça em foco">{fitCase.pecas.map((item, index) => <button key={item.no} type="button" aria-pressed={index === piece} aria-label={item.rotulo} className={index === piece ? "pax-key pax-primary px-1" : "pax-key px-1"} onClick={() => { pick(index); }}>{item.dentes.join("-")}</button>)}</div> : null}
+            {fitCase.pecas.length > 1 ? <div className="mt-3 grid grid-cols-5 gap-1" role="group" aria-label="Peça em foco">{fitCase.pecas.map((item, index) => <button key={item.no} type="button" aria-pressed={index === piece} aria-label={outside(item.dentes) ? `${item.rotulo} · fora do plano` : item.rotulo} className={`${index === piece ? "pax-key pax-primary px-1" : "pax-key px-1"} ${outside(item.dentes) ? "opacity-40" : ""}`} onClick={() => { pick(index); }}>{item.dentes.join("-")}</button>)}</div> : null}
+            {map === null ? null : <p className="pax-hint mt-2" data-testid="proof-scope">Mapa do caso versão {map.versao} · {fitCase.pecas.filter((item) => outside(item.dentes)).length} peça(s) fora do plano · não entram em pacote</p>}
           </section>
           <section className="pax-panel min-w-0">
             <h2 className="pax-plate">Medidas</h2>

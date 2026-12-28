@@ -4,8 +4,8 @@ import type { VeneerProfileId } from "./scan-restorations";
 import { veneerProfile } from "./scan-restorations";
 import type { VeneerReform } from "./veneer-reform";
 import { BASE_REFORM } from "./veneer-reform";
-import type { CatalogPrices, ImplantChoice, LensChoice, PriceLine } from "./treatment-catalog";
-import { crownPrice, implantPrice, lensPrice } from "./treatment-catalog";
+import type { CatalogPrices, ImplantChoice, LensChoice, PriceLine, Priced } from "./treatment-catalog";
+import { bridgePrice, crownPrice, implantPrice, lensPrice, lensRemovalPrice } from "./treatment-catalog";
 
 export type CrownChoice = { material: string; shade: string };
 type Base = { key: string; tooth: number; source: "plan" | "manual"; quantity: number };
@@ -13,7 +13,10 @@ type Base = { key: string; tooth: number; source: "plan" | "manual"; quantity: n
 export type QuoteItem =
   | (Base & { kind: "lens"; lens: LensChoice; origin?: LensChoice })
   | (Base & { kind: "implant"; implant: ImplantChoice; origin?: ImplantChoice })
-  | (Base & { kind: "crown"; crown: CrownChoice });
+  | (Base & { kind: "crown"; crown: CrownChoice })
+  /** One bridge as a single item; `tooth` is its first abutment. */
+  | (Base & { kind: "bridge"; bridge: { abutments: Array<number>; pontics: Array<number> } })
+  | (Base & { kind: "lens_removal" });
 
 const lensKeys: ReadonlyArray<keyof LensChoice> = ["material", "shade", "thicknessMm", "mode", "contour", "wrap"];
 const implantKeys: ReadonlyArray<keyof ImplantChoice> = ["type", "material", "diameterMm", "lengthMm", "complexity", "connector", "crown", "crownMaterial", "crownShade"];
@@ -82,7 +85,8 @@ export function planSignature(items: ReadonlyArray<QuoteItem>): string {
     if (i.source !== "plan") { return []; }
     if (i.kind === "lens") { return [JSON.stringify([i.key, i.origin ?? i.lens])]; }
     if (i.kind === "implant") { return [JSON.stringify([i.key, i.origin ?? i.implant])]; }
-    return [JSON.stringify([i.key, i.crown])];
+    if (i.kind === "crown") { return [JSON.stringify([i.key, i.crown])]; }
+    return [JSON.stringify([i.key, i.kind === "bridge" ? i.bridge : null])];
   });
   return parts.toSorted().join("|");
 }
@@ -147,6 +151,27 @@ export function manualKey(tooth: number, kind: QuoteItem["kind"]): string {
   return `${String(tooth)}:${kind}`;
 }
 
+function priceOf(item: QuoteItem, base: Record<string, number>, c: CatalogPrices): Priced {
+  if (item.kind === "lens") { return lensPrice(base, c, item.lens); }
+  if (item.kind === "implant") { return implantPrice(c, item.implant); }
+  if (item.kind === "crown") { return crownPrice(c, item.crown.material, item.crown.shade); }
+  if (item.kind === "bridge") { return bridgePrice(c, item.bridge.abutments.length, item.bridge.pontics.length); }
+  return lensRemovalPrice(c);
+}
+
+/**
+ * Short name of an item for lists and totals.
+ * @param item Quote item.
+ * @returns Title in Portuguese.
+ */
+export function itemTitle(item: QuoteItem): string {
+  if (item.kind === "lens") { return "Lente"; }
+  if (item.kind === "crown") { return "Coroa sem implante"; }
+  if (item.kind === "implant") { return item.implant.crown ? "Implante com coroa" : "Implante sem coroa"; }
+  if (item.kind === "bridge") { return `Ponte ${[...item.bridge.abutments, ...item.bridge.pontics].toSorted((a, b): number => a - b).join("-")}`; }
+  return "Remoção da lente existente";
+}
+
 export type ItemPrice = { lines: Array<PriceLine>; unit: number; total: number };
 /**
  * Unit and line price of one item.
@@ -156,7 +181,7 @@ export type ItemPrice = { lines: Array<PriceLine>; unit: number; total: number }
  * @returns Price breakdown.
  */
 export function itemPrice(item: QuoteItem, base: Record<string, number>, c: CatalogPrices): ItemPrice {
-  const p = item.kind === "lens" ? lensPrice(base, c, item.lens) : item.kind === "implant" ? implantPrice(c, item.implant) : crownPrice(c, item.crown.material, item.crown.shade);
+  const p = priceOf(item, base, c);
   return { lines: p.lines, unit: p.total, total: p.total * item.quantity };
 }
 

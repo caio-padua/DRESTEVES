@@ -5,6 +5,7 @@ import type { ReactNode, SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { EvaluationLocation, evaluationFieldClass } from "@/components/EvaluationLocation";
 import { EvaluationMedia } from "@/components/EvaluationMedia";
+import { PatientToothReport } from "@/components/case-map/PatientToothReport";
 import { evaluationData, evaluationMedia } from "@/lib/evaluation";
 import { WhatsAppIcon } from "@/components/SocialLinks";
 import { clinicContact } from "@/lib/clinic-contact";
@@ -236,6 +237,7 @@ function EvaluationRequest(): ReactNode {
                   className={`${evaluationFieldClass} resize-y`}
                 />
               </label>
+              <PatientToothReport />
             </div>
           </section>
           <section data-step="1" hidden={step !== 1} aria-label="Fotos e vídeo">

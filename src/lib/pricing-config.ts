@@ -3,6 +3,8 @@ import { defaultCardConfig, defaultToothPrices, paymentModes, volumeTiers } from
 import { defaultCatalogPrices, mergeCatalog } from "@/lib/treatment-catalog";
 import type { CatalogPrices } from "@/lib/treatment-catalog";
 import type { CardConfig, PaymentMode, VolumeTier } from "@/lib/veneer-pricing";
+import { exampleLockDefaults } from "@/lib/case-map";
+import type { LockDefaults } from "@/lib/case-map";
 
 export type PricingConfig = {
   prices: Record<string, number>;
@@ -10,10 +12,12 @@ export type PricingConfig = {
   modes: Array<PaymentMode>;
   card: CardConfig;
   catalog: CatalogPrices;
+  /** Dentist's starting design lock per piece type. */
+  locks: LockDefaults;
 };
 
 const KEY = "dr-esteves-pricing-config";
-export const defaultPricingConfig: PricingConfig = { prices: { ...defaultToothPrices }, tiers: [...volumeTiers], modes: [...paymentModes], card: { ...defaultCardConfig, rates: [...defaultCardConfig.rates] }, catalog: defaultCatalogPrices };
+export const defaultPricingConfig: PricingConfig = { prices: { ...defaultToothPrices }, tiers: [...volumeTiers], modes: [...paymentModes], card: { ...defaultCardConfig, rates: [...defaultCardConfig.rates] }, catalog: defaultCatalogPrices, locks: exampleLockDefaults };
 
 let cache: PricingConfig = defaultPricingConfig;
 let loaded = false;

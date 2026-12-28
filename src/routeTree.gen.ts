@@ -18,6 +18,7 @@ import { Route as ClinicaConfiguracaoRouteImport } from './routes/clinica.config
 import { Route as ClinicaConsultaRouteImport } from './routes/clinica.consulta'
 import { Route as ClinicaExamesRouteImport } from './routes/clinica.exames'
 import { Route as ClinicaFotosRouteImport } from './routes/clinica.fotos'
+import { Route as ClinicaMapaDoCasoRouteImport } from './routes/clinica.mapa-do-caso'
 import { Route as ClinicaMarcacaoRouteImport } from './routes/clinica.marcacao'
 import { Route as ClinicaMedidasRouteImport } from './routes/clinica.medidas'
 import { Route as ClinicaOdontogramaRouteImport } from './routes/clinica.odontograma'
@@ -72,6 +73,11 @@ const ClinicaFotosRoute = ClinicaFotosRouteImport.update({
   path: '/clinica/fotos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaMapaDoCasoRoute = ClinicaMapaDoCasoRouteImport.update({
+  id: '/clinica/mapa-do-caso',
+  path: '/clinica/mapa-do-caso',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicaMarcacaoRoute = ClinicaMarcacaoRouteImport.update({
   id: '/clinica/marcacao',
   path: '/clinica/marcacao',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
   '/clinica/fotos': typeof ClinicaFotosRoute
+  '/clinica/mapa-do-caso': typeof ClinicaMapaDoCasoRoute
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
   '/clinica/fotos': typeof ClinicaFotosRoute
+  '/clinica/mapa-do-caso': typeof ClinicaMapaDoCasoRoute
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   '/clinica/consulta': typeof ClinicaConsultaRoute
   '/clinica/exames': typeof ClinicaExamesRoute
   '/clinica/fotos': typeof ClinicaFotosRoute
+  '/clinica/mapa-do-caso': typeof ClinicaMapaDoCasoRoute
   '/clinica/marcacao': typeof ClinicaMarcacaoRoute
   '/clinica/medidas': typeof ClinicaMedidasRoute
   '/clinica/odontograma': typeof ClinicaOdontogramaRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/clinica/consulta'
     | '/clinica/exames'
     | '/clinica/fotos'
+    | '/clinica/mapa-do-caso'
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/clinica/consulta'
     | '/clinica/exames'
     | '/clinica/fotos'
+    | '/clinica/mapa-do-caso'
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/clinica/consulta'
     | '/clinica/exames'
     | '/clinica/fotos'
+    | '/clinica/mapa-do-caso'
     | '/clinica/marcacao'
     | '/clinica/medidas'
     | '/clinica/odontograma'
@@ -241,6 +253,7 @@ export interface RootRouteChildren {
   ClinicaConsultaRoute: typeof ClinicaConsultaRoute
   ClinicaExamesRoute: typeof ClinicaExamesRoute
   ClinicaFotosRoute: typeof ClinicaFotosRoute
+  ClinicaMapaDoCasoRoute: typeof ClinicaMapaDoCasoRoute
   ClinicaMarcacaoRoute: typeof ClinicaMarcacaoRoute
   ClinicaMedidasRoute: typeof ClinicaMedidasRoute
   ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaFotosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/mapa-do-caso': {
+      id: '/clinica/mapa-do-caso'
+      path: '/clinica/mapa-do-caso'
+      fullPath: '/clinica/mapa-do-caso'
+      preLoaderRoute: typeof ClinicaMapaDoCasoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinica/marcacao': {
       id: '/clinica/marcacao'
       path: '/clinica/marcacao'
@@ -385,6 +405,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicaConsultaRoute: ClinicaConsultaRoute,
   ClinicaExamesRoute: ClinicaExamesRoute,
   ClinicaFotosRoute: ClinicaFotosRoute,
+  ClinicaMapaDoCasoRoute: ClinicaMapaDoCasoRoute,
   ClinicaMarcacaoRoute: ClinicaMarcacaoRoute,
   ClinicaMedidasRoute: ClinicaMedidasRoute,
   ClinicaOdontogramaRoute: ClinicaOdontogramaRoute,

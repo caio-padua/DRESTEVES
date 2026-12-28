@@ -9,7 +9,7 @@ function Breakdown({ lines }: { lines: ReadonlyArray<PriceLine> }): ReactNode {
 }
 import { brl } from "@/lib/treatment-quote";
 
-type Table = Exclude<keyof CatalogPrices, "connector">;
+type Table = Exclude<keyof CatalogPrices, "connector" | "lensRemoval">;
 const field = "h-9 w-full rounded-md border border-border bg-background px-2 text-right text-sm";
 const sel = "h-9 rounded-md border border-border bg-background px-2 text-sm";
 const panel = "bevel-panel rounded-lg bg-card/70 p-5 sm:p-6 lg:col-span-3";
@@ -61,6 +61,15 @@ export function CatalogPriceSettings({ catalog, prices, onChange }: Props): Reac
         <label className="grid max-w-xs grid-cols-[minmax(0,1fr)_6rem] items-center gap-1 text-xs">Conector<input type="number" min="0" step="50" value={catalog.connector / 100} onChange={(e): void => { onChange({ ...catalog, connector: Math.max(0, Math.round(Number(e.target.value) * 100) || 0) }); }} className={field} /></label>
         <Group name="Coroa por material" table="crownMaterial" entries={crownMaterials.map((m): [string, string] => [m, m])} {...g} />
         <Group name="Cor da coroa (diferencial)" table="crownShade" entries={lensShades.map((s): [string, string] => [s, s])} {...g} />
+      </div>
+    </section>
+    <section aria-labelledby="cfg-bridge-table" className={panel}>
+      <h2 id="cfg-bridge-table" className="font-display text-2xl">Ponte e remoção de lente (R$)</h2>
+      <ul className="mt-1 grid gap-1 text-xs text-muted-foreground"><li>Ponte: preço por elemento</li><li>Valor 0 aparece no orçamento como “definir preço”</li></ul>
+      {catalog.lensRemoval === 0 || Object.values(catalog.bridge).includes(0) ? <p role="status" className="mt-2 text-sm font-semibold text-primary">Definir preço</p> : null}
+      <div className="mt-4 grid gap-4">
+        <Group name="Ponte por elemento" table="bridge" entries={[["abutment", "Pilar"], ["pontic", "Pôntico"]]} {...g} />
+        <label className="grid max-w-xs grid-cols-[minmax(0,1fr)_6rem] items-center gap-1 text-xs">Remoção de lente existente<input type="number" min="0" step="50" value={catalog.lensRemoval / 100} onChange={(e): void => { onChange({ ...catalog, lensRemoval: Math.max(0, Math.round(Number(e.target.value) * 100) || 0) }); }} className={field} /></label>
       </div>
     </section>
     <section aria-labelledby="cfg-matrix" className={panel}>
