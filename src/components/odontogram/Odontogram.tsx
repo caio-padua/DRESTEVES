@@ -34,6 +34,7 @@ import type { Simulation } from "@/lib/scan-simulation";
 import { expectedFamily } from "@/lib/tooth-landmarks";
 import { ScanStructures } from "./ScanStructures";
 import { ArchPaint } from "./ArchPaint";
+import { SavedPaintStart } from "../paint/SavedPaintStart";
 import type { JawReport } from "./ScanStructures";
 import { fitsMaterial, fitsTooth, implantMaterials, implantTypes, recommendedImplant } from "@/lib/implants";
 import type { ImplantAdjustment, PlacedImplant } from "@/lib/implants";
@@ -110,6 +111,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   const [scanReady, setScanReady] = useState(false);
   const [scanSurface, setScanSurface] = useState("#e7ddc8");
   const [simulation, setSimulation] = useState<Simulation>({ ...(initialSimulation ?? defaultSimulation), enabled: false });
+  const applySavedColors = useCallback((gumColor: string, toothColor: string): void => { setSimulation((previous): Simulation => ({ ...previous, gumColor, toothColor })); }, []);
   const [presentation, setPresentation] = useState(false);
   const realScan = source !== "basic";
   useEffect((): void => { if (access.token !== null) { setSource("patient"); } }, [access.token]);
@@ -656,6 +658,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
             <DecoyTerminal reduced={reducedMotion} />
             {realScan && access.token !== null && scanReady ? <ArchPaint key={JSON.stringify([access.token, simulation.gumColor, simulation.toothColor, extracted.toSorted((a,b): number => a-b)])} photosOpen={photosOpen} onPhotosOpen={setPhotosOpen} hasFixtures={Object.keys(implants).length > 0} inspectingTissue={gumXray || tissueView !== "arcada"} comparing={split !== undefined} implantMode={implantMode} gumColor={simulation.gumColor} onGumColor={(color): void => { setNatural(true); setSimulation((previous): Simulation => ({ ...previous, gumColor: color })); }} token={access.token} pose={{ yaw: archYaw, pitch: archPitch, jaw: scanJaw }} missing={extracted} toothColor={simulation.toothColor} onToothColor={(color): void => { setSimulation({ ...simulation, toothColor: color }); }} onPose={(p): void => { setArchYaw(p.yaw); setArchPitch(p.pitch); setScanJaw(p.jaw); setTissueView("arcada"); setResetKey((k): number => k + 1); }} captureMask={(): ReturnType<ScanMaskCapture> => maskCapture.current.current?.() ?? null} onPlanVeneers={planVisibleVeneers} projector={(): TissueProjector | null => maskCapture.current.project ?? null} onProjected={(): void => { setTissueVersion((v): number => v + 1); }} /> : null}
           </div>
+          {realScan && access.token !== null ? <SavedPaintStart token={access.token} onColors={applySavedColors} /> : null}
           {realScan && scanReady ? <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" className={split === undefined ? "pax-key" : "pax-well"} aria-pressed={split !== undefined} onClick={(): void =>{  setSplit(split === undefined ? 50 : undefined); }}>Antes × Depois</button>
             {split === undefined ? null : <label>STL original <input type="range" min={0} max={100} value={split} aria-label="Divisão entre original e reconstruído" onChange={(e): void =>{  setSplit(e.target.valueAsNumber); }} /> Reconstruído</label>}

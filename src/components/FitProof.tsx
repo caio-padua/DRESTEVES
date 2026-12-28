@@ -15,6 +15,10 @@ import type { FitCase, FitView } from "@/lib/fit-case";
 import type { SceneState } from "./fit-proof/FitScene";
 import { FitPlanSummary } from "./FitPlanSummary";
 
+import { PaintNotice } from "./paint/PaintNotice";
+import { useSavedPaint } from "./paint/painted-mouth";
+import type { PaintedMouth } from "./paint/painted-mouth";
+
 const FitScene = lazy(() => import("./fit-proof/FitScene"));
 const SEAT_MS = 1500;
 const MOUTH_MS = 1200;
@@ -91,6 +95,9 @@ function Workspace({ token }: { token: string }): ReactNode {
   const list = useServerFn(listExams);
   const fileUrl = useServerFn(examFileUrl);
   const { data } = useSuspenseQuery({ queryKey: ["exams", token], queryFn: (): ReturnType<typeof list> => list({ data: { token } }) });
+  const paint = useSavedPaint(token);
+  const [doubt, setDoubt] = useState(true);
+  const [mouth, setMouth] = useState<PaintedMouth | null>(null);
   const pair = scanPair(data.exams);
   const cases = caseExams(data.exams);
   const [chosen, setChosen] = useState<string | null>(cases[0]?.id ?? null);
@@ -141,10 +148,11 @@ function Workspace({ token }: { token: string }): ReactNode {
       <section className="pax-panel grid min-w-0 gap-3">
         <div className="relative h-[62vh] max-h-[46rem] min-h-80 overflow-hidden rounded-md" data-testid="fit-canvas">
           <Suspense fallback={<p role="status" className="p-3">Abrindo a arcada…</p>}>
-            <FitScene upper={scans.data.upper} lower={scans.data.lower} caseBuffer={chosen === null ? null : (loaded.data?.buffer ?? null)} fitCase={fitCase} state={state} onPick={setPiece} onReady={setReady} />
+            <FitScene upper={scans.data.upper} lower={scans.data.lower} caseBuffer={chosen === null ? null : (loaded.data?.buffer ?? null)} fitCase={fitCase} state={state} onPick={setPiece} onReady={setReady} paint={paint.status === "ready" ? paint.paint : null} doubt={doubt} onPainted={setMouth} />
           </Suspense>
           <p role="status" className="pax-well absolute left-2 top-2">{ready && !loaded.isFetching ? "Dentes separados · pronto" : "Separando dentes e gengiva…"}</p>
         </div>
+        <PaintNotice state={paint} mouth={mouth} doubt={doubt} onDoubt={setDoubt} />
         {loaded.error === null ? null : <p role="alert">{loaded.error.message}</p>}
         <div className="grid gap-2 sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-center">
           <span className="pax-hint">Peça</span>

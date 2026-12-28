@@ -10,6 +10,9 @@ import { updateCaseDraft } from "@/lib/case-map-store";
 import { scanPair } from "@/lib/exam-catalog";
 import { examFileUrl, listExams } from "@/lib/exams.functions";
 import type { ArchTone } from "./RealArchScene";
+import { PaintNotice } from "../paint/PaintNotice";
+import { useSavedPaint } from "../paint/painted-mouth";
+import type { PaintedMouth } from "../paint/painted-mouth";
 
 const RealArchScene = lazy(() => import("./RealArchScene"));
 type Scans = { upper: ArrayBuffer | null; lower: ArrayBuffer | null };
@@ -48,6 +51,9 @@ export function ExamArch(props: Props): ReactNode {
   const [view, setView] = useState<{ id: ArchView; tick: number }>({ id: "frente", tick: 0 });
   const [numbers, setNumbers] = useState(true);
   const [found, setFound] = useState<ExamTeeth | null>(null);
+  const paint = useSavedPaint(token);
+  const [doubt, setDoubt] = useState(true);
+  const [mouth, setMouth] = useState<PaintedMouth | null>(null);
   const receive = useCallback((next: ExamTeeth | null): void => {
     setFound(next);
     if (next !== null) { updateCaseDraft((d) => startFromExam(d, exam, next)); }
@@ -60,10 +66,11 @@ export function ExamArch(props: Props): ReactNode {
     <div className="grid gap-2">
       <div className="relative h-[62vh] max-h-[46rem] min-h-80 touch-none overflow-hidden rounded-md" data-testid="case-arch" data-arch="exame">
         <Suspense fallback={<p role="status" className="p-3">Abrindo a arcada do exame…</p>}>
-          <RealArchScene upper={scans.data.upper} lower={scans.data.lower} view={view.id} tick={view.tick} numbers={numbers} selected={selected} tone={tone} onPick={onPick} onFound={receive} />
+          <RealArchScene upper={scans.data.upper} lower={scans.data.lower} view={view.id} tick={view.tick} numbers={numbers} selected={selected} tone={tone} onPick={onPick} onFound={receive} paint={paint.status === "ready" ? paint.paint : null} doubt={doubt} onPainted={setMouth} />
         </Suspense>
         <p role="status" className="pax-well absolute left-2 top-2" data-testid="exam-arch-status">{found === null ? "Separando dentes e gengiva…" : "Arcada do exame · toque num dente"}</p>
       </div>
+      <PaintNotice state={paint} mouth={mouth} doubt={doubt} onDoubt={setDoubt} />
       {found === null ? null : <p className="text-sm" data-testid="exam-teeth">Dentes clicáveis · em cima {count(found.upper)} · embaixo {count(found.lower)}</p>}
       {draft.examStart !== null && draft.examStart !== exam ? <p role="alert" className="pax-well pax-stack border-[#ffb454] p-2 text-sm">Este mapa começou em outro exame · use Novo mapa para partir deste</p> : null}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Vista da arcada">

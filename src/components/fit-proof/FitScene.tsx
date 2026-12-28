@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { BackSide, Box3, BufferAttribute, BufferGeometry, CatmullRomCurve3, DoubleSide, Plane, TOUCH, TubeGeometry, Vector3 } from "three";
+import { BackSide, Box3, CatmullRomCurve3, DoubleSide, Plane, TOUCH, TubeGeometry, Vector3 } from "three";
+import type { BufferGeometry } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
-import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { ArchCompilation } from "@/lib/arch-compiler";
 import { validBinaryStl } from "@/lib/exam-catalog";
 import { cutPlane, jawLift, unit, viewPose } from "@/lib/fit-case";
@@ -15,11 +15,13 @@ import type { SimJaw } from "@/lib/scan-simulation";
 import { isMesh } from "../odontogram/anatomy-materials";
 import { StudioLights } from "../odontogram/scene-parts";
 import { useArchCompilation } from "../odontogram/use-arch-compilation";
+import { partGeometry, usePaintedMouth } from "../paint/painted-mouth";
+import type { PaintedMouth, ReadyPaint } from "../paint/painted-mouth";
 
 export type SceneState = { lift: number; closed: number; line: boolean; cut: boolean; before: boolean; view: FitView; viewTick: number; piece: number };
-type Props = { upper: ArrayBuffer | null; lower: ArrayBuffer | null; caseBuffer: ArrayBuffer | null; fitCase: FitCase | null; state: SceneState; onPick: (index: number) => void; onReady: (ready: boolean) => void };
+type Props = { upper: ArrayBuffer | null; lower: ArrayBuffer | null; caseBuffer: ArrayBuffer | null; fitCase: FitCase | null; state: SceneState; onPick: (index: number) => void; onReady: (ready: boolean) => void; paint: ReadyPaint | null; doubt: boolean; onPainted: (mouth: PaintedMouth | null) => void };
 type Kind = "gum" | "tooth" | "plaster" | "piece" | "stump";
-type Surface = { key: string; geometry: BufferGeometry; kind: Kind };
+type Surface = { key: string; geometry: BufferGeometry; kind: Kind; painted?: boolean };
 
 const tones: Readonly<Record<Kind, { color: string; cap: string; roughness: number; clearcoat: number; clearcoatRoughness: number }>> = {
   gum: { color: "#de8d92", cap: "#7c1d27", roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.2 },
@@ -42,23 +44,19 @@ function parseStl(buffer: ArrayBuffer | null): BufferGeometry | null {
   return geometry;
 }
 
-function smooth(positions: Float32Array): BufferGeometry {
-  const soup = new BufferGeometry();
-  soup.setAttribute("position", new BufferAttribute(positions, 3));
-  const welded = mergeVertices(soup, 1e-4);
-  welded.computeVertexNormals();
-  welded.computeBoundingBox();
-  return welded;
-}
 
-function scanSurfaces(jaw: SimJaw, raw: BufferGeometry | null, compiled: ArchCompilation | null): Array<Surface> {
+function scanSurfaces(jaw: SimJaw, raw: BufferGeometry | null, compiled: ArchCompilation | null, colors: Map<number, Float32Array> | undefined): Array<Surface> {
   if (raw === null) {
     return [];
   }
   if (compiled === null) {
     return [{ key: `${jaw}-gesso`, geometry: raw, kind: "plaster" }];
   }
-  return compiled.parts.map((part): Surface => ({ key: `${jaw}-${String(part.label)}`, geometry: smooth(part.positions), kind: part.label > GINGIVA ? "tooth" : "gum" }));
+  // The scan wears the saved painting; without one it stays plaster, never a colour chosen by code.
+  return compiled.parts.map((part): Surface => {
+    const own = colors?.get(part.label);
+    return { key: `${jaw}-${String(part.label)}`, geometry: partGeometry(part.positions, own), kind: own === undefined ? "plaster" : part.label > GINGIVA ? "tooth" : "gum", painted: own !== undefined };
+  });
 }
 
 function centre(geometry: BufferGeometry): Vec {
@@ -74,7 +72,7 @@ function Solid({ surface, planes, cut, onClick }: { surface: Surface; planes: Ar
   return (
     <>
       <mesh geometry={surface.geometry} {...(onClick === undefined ? {} : { onClick: (event): void => { if (event.delta <= 6) { event.stopPropagation(); onClick(); } } })}>
-        <meshPhysicalMaterial color={tone.color} roughness={tone.roughness} clearcoat={tone.clearcoat} clearcoatRoughness={tone.clearcoatRoughness} side={DoubleSide} clippingPlanes={planes} />
+        <meshPhysicalMaterial key={surface.painted === true ? "pintura" : "liso"} color={surface.painted === true ? "#ffffff" : tone.color} vertexColors={surface.painted === true} roughness={tone.roughness} clearcoat={tone.clearcoat} clearcoatRoughness={tone.clearcoatRoughness} side={DoubleSide} clippingPlanes={planes} />
       </mesh>
       {cut ? <mesh geometry={surface.geometry} raycast={(): void => {}}><meshBasicMaterial color={tone.cap} side={BackSide} clippingPlanes={planes} /></mesh> : null}
     </>
@@ -123,13 +121,15 @@ function useCaseMeshes(buffer: ArrayBuffer | null): Map<string, BufferGeometry> 
   return loaded !== null && loaded.buffer === buffer ? loaded.meshes : null;
 }
 
-function Mouth({ upper, lower, caseBuffer, fitCase, state, onPick, onReady }: Props): ReactNode {
+function Mouth({ upper, lower, caseBuffer, fitCase, state, onPick, onReady, paint, doubt, onPainted }: Props): ReactNode {
   const rawUpper = useMemo((): BufferGeometry | null => parseStl(upper), [upper]);
   const rawLower = useMemo((): BufferGeometry | null => parseStl(lower), [lower]);
   const compiledUpper = useArchCompilation(rawUpper, "upper", 0.45);
   const compiledLower = useArchCompilation(rawLower, "lower", 0.45);
-  const upperScan = useMemo((): Array<Surface> => scanSurfaces("upper", rawUpper, compiledUpper), [rawUpper, compiledUpper]);
-  const lowerScan = useMemo((): Array<Surface> => scanSurfaces("lower", rawLower, compiledLower), [rawLower, compiledLower]);
+  const mouth = usePaintedMouth(compiledUpper, compiledLower, paint, doubt);
+  useEffect((): void => { onPainted(mouth); }, [mouth, onPainted]);
+  const upperScan = useMemo((): Array<Surface> => scanSurfaces("upper", rawUpper, compiledUpper, mouth?.upper?.colors), [rawUpper, compiledUpper, mouth]);
+  const lowerScan = useMemo((): Array<Surface> => scanSurfaces("lower", rawLower, compiledLower, mouth?.lower?.colors), [rawLower, compiledLower, mouth]);
   const meshes = useCaseMeshes(caseBuffer);
   const ready = (rawUpper === null || compiledUpper !== null) && (rawLower === null || compiledLower !== null) && (caseBuffer === null || meshes !== null);
   useEffect((): void => { onReady(ready); }, [ready, onReady]);

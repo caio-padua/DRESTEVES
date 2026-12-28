@@ -274,7 +274,7 @@ export function CaseMap(): ReactNode {
     const guess = draft.estimated.includes(fdi);
     return { color: toothColor(t), locked: out, label: `${stateLabels[t.estadoAtual]} · ${decisionLabels[t.decisao]}${guess ? " · ESTIMADO" : ""}`, flag: draft.reported.includes(fdi) || guess };
   };
-  const archTone = (fdi: number): ArchTone => { const t = toothOf(draft, fdi); return { color: t === undefined ? "#8b93a1" : toothColor(t), locked: !plan.includes(fdi) }; };
+  const archTone = (fdi: number): ArchTone => { const t = toothOf(draft, fdi); return { color: t === undefined ? "#8b93a1" : toothColor(t), decided: plan.includes(fdi), locked: !plan.includes(fdi) }; };
   const real = access.ready && access.token !== null;
   const model = (reason: string): ReactNode => <Arch draft={draft} selected={selected} onPick={setSelected} reason={reason} />;
   function confirm(): void {

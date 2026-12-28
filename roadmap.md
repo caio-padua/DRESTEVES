@@ -123,3 +123,6 @@
 - [ ] Documento único para o Replit, arquivo por arquivo — depois da separação e da ponte incorporadas
 - [x] Mapa do caso na arcada real do exame, com aviso de arcada de modelo quando não há exame aberto
 - [ ] Liberar pacote de entrega de dente real — bloqueado pela margem cervical do motor (0 de 16 na vistoria de 28/12); depende de resolver a referência cervical
+- [x] Cor da arcada real vinda da pintura por IA salva no exame (Mapa do caso e Prova na boca), com faixa INCERTO e aviso de exame sem pintura
+- [ ] Estúdio de lentes sem cor por código no exame sem pintura — mexe no visualizador do odontograma
+- [ ] Levar a borda cervical da pintura para a separação do motor — 32 de 32 dentes discordam (cerca de 1.000 mm² por arcada)

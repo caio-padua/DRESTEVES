@@ -127,3 +127,54 @@ Imagens e arquivos da vistoria não entram no repositório. Todos os números ab
 - Dente ausente não tem peça para tocar na arcada real; escolhe-se pelo bloco numerado.
 - Conferência de limite por região continua de fora: mede a peça inteira.
 - A versão 1 gravada no espaço privado do dono é de teste (observação no dente 13 diz isso). "Novo mapa" começa do zero.
+
+## Adendo de 28/12/2026 — coloração por IA na arcada real
+
+Regra do dono: a coloração é feita por IA. Na arcada do exame, a cor de gengiva, dente e cervical vem só da pintura por IA já salva no exame. A regra está no `AGENTS.md` e na memória do projeto.
+
+### O que mudou
+
+| Item | Como ficou |
+| --- | --- |
+| Origem da cor | as 7 vistas pintadas e as câmeras salvas no exame são lidas (`src/lib/painted-arch.functions.ts`, só leitura) e cada pixel pintado vota no triângulo do escaneamento que a mesma câmera viu (`src/lib/painted-tissue.ts`, mesmas regras de voto do odontograma em `tissue-projection.ts`) |
+| Cobrança | nenhuma: a leitura não pinta e não lança crédito |
+| Papel do código | só afina: triângulo pequeno entre pixels herda a pintura dos vizinhos (até 2 anéis); região que nenhuma vista alcançou fica sem cor, à vista |
+| Faixa INCERTO | onde a pintura e a separação do motor discordam sobre gengiva ou dente, a faixa aparece em âmbar; botão "Faixa INCERTO" liga e desliga; fica ligada por padrão |
+| Decisão por cima | lente, coroa, ponte, implante e ortodontia entram como tom leve e contorno sobre o dente pintado; dente fora do plano fica com a aparência pintada e cadeado na etiqueta |
+| Toque | no trecho que o motor chama de gengiva e a pintura chama de dente, o toque seleciona o dente indicado pela pintura |
+| Exame sem pintura | aviso "Este exame ainda não foi colorido por IA.", custo e saldo à vista, botão "Pintar 7 fotos · 10 créditos" que leva ao odontograma; a arcada aparece sem cor (cor do escaneamento), nunca em cor escolhida por código; nada dispara sozinho |
+| Onde vale | Mapa do caso e Prova na boca (mesma projeção); Estúdio de lentes parte das cores do conjunto salvo, para reaproveitá-lo em vez de pintar outro |
+
+Arquivos: `src/lib/painted-tissue.ts`, `src/lib/painted-arch.ts`, `src/lib/painted-arch.functions.ts`, `src/components/paint/`, `src/components/case-map/RealArchScene.tsx`, `src/components/case-map/ExamArch.tsx`, `src/components/fit-proof/FitScene.tsx`, `src/components/FitProof.tsx`, `src/components/odontogram/Odontogram.tsx`, `src/test/painted-tissue.test.ts`.
+
+### Vistoria na arcada do dono — item h) (espaço privado, navegador, sem IA paga, sem publicar)
+
+Nenhuma imagem no repositório. Números MEDIDOS na tela com o exame aberto. Conjunto salvo: Rosa claro · BL2 · 7 vistas com câmera.
+
+| Item | Em cima | Embaixo |
+| --- | --- | --- |
+| Triângulos da arcada | 235.075 | 170.106 |
+| Receberam voto da pintura | 192.178 (81,8%) | 135.635 (79,7%) |
+| Ficaram sem voto | 42.897 | 34.471 |
+| Sem voto coloridos pela vizinhança | 45.790 (inclui os de voto sem maioria) | 34.644 |
+| Continuam sem cor | 7.871 | 6.001 |
+| Faixa INCERTO | 46.044 triângulos · 1.034 mm² | 43.824 triângulos · 1.010 mm² |
+| Dentes em que pintura e geometria discordam na cervical | 16 de 16 | 16 de 16 |
+
+| Conferência | Resultado |
+| --- | --- |
+| Pintura salva carregou sem cobrança nova | sim: extrato com 15 lançamentos e soma 490 antes e depois; saldo do espaço continuou 90 |
+| Mesmos números em Mapa do caso e Prova na boca | sim, idênticos |
+| Estúdio de lentes no exame pintado | partiu em Rosa claro · BL2, botão "Fotos prontas", "3D pintado pelas fotos · 181.580 triângulos de dente · 13.139 cervicais" |
+| Decisão por cima | lente no 11 e coroa no 13 aparecem como tom e contorno sobre o dente pintado |
+| Toque no terço cervical do 21 | selecionou o 21 em 4 de 5 alturas; a mais alta caiu fora do dente |
+| Exame sem pintura (o outro espaço do dono) | aviso, "colorir custa 10 créditos · saldo 100", nada disparado; arcada sem cor |
+
+### O que falhou ou ficou de fora
+
+- Pintura e geometria discordam em TODOS os 32 dentes, cerca de 1.000 mm² por arcada. A pintura segue o contorno real da gengiva; o corte do motor passa reto no meio da coroa. É a mesma causa das margens cervicais incompletas (0 de 20) das vistorias de 26 e 27/12, agora medida em área.
+- O contorno da decisão cobre só a parte da coroa que o motor separou; o terço cervical que o motor chama de gengiva fica na faixa INCERTO, sem o contorno.
+- O dono tem dois espaços privados com as mesmas 5 arcadas. A pintura com câmeras está em um; o outro, aberto nas vistorias anteriores, tem 9 fotos pintadas sem câmera, que não podem ser levadas ao 3D. Nada foi copiado entre os espaços.
+- Estúdio de lentes: o aviso aparece, mas no exame sem pintura a arcada dessa tela ainda mostra a aparência antiga do odontograma. A troca completa mexe no motor de visualização do odontograma e não foi feita nesta rodada.
+- Na Prova na boca, quando o caso traz a sua própria arcada preparada, essa arcada não tem pintura por triângulo e segue com cor única.
+- 7.871 e 6.001 triângulos continuam sem cor: regiões que nenhuma das 7 vistas alcançou.
