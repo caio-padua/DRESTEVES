@@ -622,6 +622,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
             <button type="button" aria-pressed={source === "patient"} onClick={(): void => { setSource("patient"); archReset(); }} className={source === "patient" ? "pax-well" : "pax-key"}>Minha arcada</button>
             <button type="button" aria-pressed={source === "premium"} onClick={(): void => { setSource("premium"); }} className={source === "premium" ? "pax-well" : "pax-key"}>Arcada premium</button>
           </div>
+          {source === "basic" ? <p role="alert" data-testid="model-warning" className="pax-well pax-stack mb-3 border-2 border-[#ffb454] p-2 text-sm font-semibold">{access.token === null ? "Sem exame aberto: arcada de modelo. Abra o exame para planejar na arcada real." : "Arcada de modelo na tela. O exame está aberto: toque em Minha arcada para planejar na arcada real."}</p> : null}
           {source === "premium" ? <p className="pax-well mb-3 p-2 text-xs">Serviço pago · ainda não ativado · nenhuma cobrança · exibindo o escaneamento original</p> : null}
           {realScan ? <div className="mb-3 grid grid-cols-3 gap-2" role="group" aria-label="Arcada do escaneamento">{[{ id: "both", label: "Ambas" }, { id: "upper", label: "Superior" }, { id: "lower", label: "Inferior" }].map((j): ReactNode => <button key={j.id} type="button" aria-pressed={scanJaw === j.id} onClick={(): void => { setScanJaw(j.id); }} className={scanJaw === j.id ? "pax-well" : "pax-key"}>{j.label}</button>)}</div> : null}
           <div className="pax-head">

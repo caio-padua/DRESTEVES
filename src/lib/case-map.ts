@@ -27,8 +27,9 @@ export type CaseMap = {
   pontes: Array<Bridge>;
 };
 
-/** Working copy on screen: 32 teeth, the smile zone and the teeth the patient reported and nobody confirmed yet. */
-export type CaseDraft = { teeth: ReadonlyArray<CaseTooth>; smileZone: ReadonlyArray<number>; reported: ReadonlyArray<number> };
+/** Working copy on screen: 32 teeth, the smile zone, the teeth the patient reported and the absences the exam suggested that nobody confirmed yet.
+ * `examStart` names the exam scans the map started from, so the suggestion is made once per exam. */
+export type CaseDraft = { teeth: ReadonlyArray<CaseTooth>; smileZone: ReadonlyArray<number>; reported: ReadonlyArray<number>; estimated: ReadonlyArray<number>; examStart: string | null };
 
 export type PieceKind = "lens" | "crown" | "bridge";
 export type LockDefault = { trava: LockMode; limites: Limits };
@@ -101,7 +102,7 @@ function lockFor(decision: Decision, defaults: LockDefaults): Pick<CaseTooth, "t
  */
 export function emptyDraft(): CaseDraft {
   const teeth = [...upperRow, ...lowerRow].map((fdi): CaseTooth => ({ fdi, estadoAtual: "natural", decisao: "nao_mexer", trava: null, limites: null, observacao: "" }));
-  return { teeth, smileZone: defaultSmileZone, reported: [] };
+  return { teeth, smileZone: defaultSmileZone, reported: [], estimated: [], examStart: null };
 }
 
 /**
@@ -127,7 +128,38 @@ function patch(draft: CaseDraft, fdi: number, change: (tooth: CaseTooth) => Case
  */
 export function setState(draft: CaseDraft, fdi: number, state: ToothState): CaseDraft {
   const next = patch(draft, fdi, (t): CaseTooth => ({ ...t, estadoAtual: state, decisao: restingDecision(state), trava: null, limites: null }));
-  return { ...next, reported: draft.reported.filter((t): boolean => t !== fdi) };
+  return { ...next, reported: draft.reported.filter((t): boolean => t !== fdi), estimated: draft.estimated.filter((t): boolean => t !== fdi) };
+}
+
+/** Teeth the separation of the exam found in each scanned arch; null for an arch the exam does not have. */
+export type ExamTeeth = { upper: ReadonlyArray<number> | null; lower: ReadonlyArray<number> | null };
+
+/**
+ * Starts the map from the exam, once per exam: a tooth the separation did not find becomes a suggested absence (ESTIMADO) for the dentist to confirm.
+ * A found tooth stays natural, and a tooth somebody already described is never overwritten.
+ * @param draft Working copy.
+ * @param exam Name of the exam scans, so the same exam never suggests twice.
+ * @param found Teeth found per scanned arch.
+ * @returns Updated copy; unchanged when this map already started from an exam.
+ */
+export function startFromExam(draft: CaseDraft, exam: string, found: ExamTeeth): CaseDraft {
+  if (draft.examStart !== null) { return draft; }
+  const missing = archRows.flatMap((row, index): Array<number> => {
+    const present = index === 0 ? found.upper : found.lower;
+    return present === null ? [] : row.filter((fdi): boolean => !present.includes(fdi));
+  });
+  const untouched = missing.filter((fdi): boolean => { const t = toothOf(draft, fdi); return t !== undefined && t.estadoAtual === "natural" && t.decisao === "nao_mexer" && !draft.reported.includes(fdi); });
+  const next = untouched.reduce((d, fdi): CaseDraft => setState(d, fdi, "ausente"), draft);
+  return { ...next, estimated: untouched, examStart: exam };
+}
+
+/**
+ * The dentist accepts the absences the exam suggested.
+ * @param draft Working copy.
+ * @returns Copy with no estimated absence waiting.
+ */
+export function confirmEstimated(draft: CaseDraft): CaseDraft {
+  return { ...draft, estimated: [] };
 }
 
 /**
@@ -316,6 +348,7 @@ export function draftIssues(draft: CaseDraft): Array<string> {
   const issues = draft.teeth.flatMap((t): Array<string> => toothIssues(t));
   issues.push(...assembleBridges(draft.teeth).issues);
   if (draft.reported.length > 0) { issues.push(`Informado pelo paciente, confirmar: ${draft.reported.join(", ")}.`); }
+  if (draft.estimated.length > 0) { issues.push(`Ausência estimada pelo exame, confirmar: ${draft.estimated.join(", ")}.`); }
   return issues;
 }
 
@@ -349,7 +382,7 @@ export const caseMapSchema = z.object({
   pontes: z.array(z.object({ pilares: z.array(fdiSchema), ponticos: z.array(fdiSchema) })),
 });
 /** Shape of the working copy the browser keeps: the 32 teeth, each once. */
-export const caseDraftSchema = z.object({ teeth: z.array(toothSchema).length(32).refine((teeth): boolean => new Set(teeth.map((t): number => t.fdi)).size === 32, "Dente repetido"), smileZone: z.array(fdiSchema).max(32), reported: z.array(fdiSchema).max(32) });
+export const caseDraftSchema = z.object({ teeth: z.array(toothSchema).length(32).refine((teeth): boolean => new Set(teeth.map((t): number => t.fdi)).size === 32, "Dente repetido"), smileZone: z.array(fdiSchema).max(32), reported: z.array(fdiSchema).max(32), estimated: z.array(fdiSchema).max(32).default([]), examStart: z.string().max(200).nullable().default(null) });
 
 export type CaseMapCheck = { ok: true; map: CaseMap } | { ok: false; errors: Array<string> };
 
@@ -392,7 +425,7 @@ export function readCaseMap(text: string): CaseMapCheck {
  */
 export function fromCaseMap(map: CaseMap, smileZone: ReadonlyArray<number>): CaseDraft {
   const base = emptyDraft();
-  return { teeth: base.teeth.map((t): CaseTooth => map.dentes.find((d): boolean => d.fdi === t.fdi) ?? t), smileZone, reported: [] };
+  return { teeth: base.teeth.map((t): CaseTooth => map.dentes.find((d): boolean => d.fdi === t.fdi) ?? t), smileZone, reported: [], estimated: [], examStart: null };
 }
 
 export const patientStates = ["lente", "coroa", "implante", "ausente"] as const;

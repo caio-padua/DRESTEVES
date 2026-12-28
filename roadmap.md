@@ -121,3 +121,5 @@
 - [x] Tela Gengiva e dentes separados com troca entre motor e referência e comparação medida na boca real
 - [ ] Reescrever no motor o separador Claude — código R12 recebido e comparação executada; aguarda solução da cobertura cervical e referência clínica independente.
 - [ ] Documento único para o Replit, arquivo por arquivo — depois da separação e da ponte incorporadas
+- [x] Mapa do caso na arcada real do exame, com aviso de arcada de modelo quando não há exame aberto
+- [ ] Liberar pacote de entrega de dente real — bloqueado pela margem cervical do motor (0 de 16 na vistoria de 28/12); depende de resolver a referência cervical

@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import type ArchSceneComponent from "@/components/odontogram/ArchScene";
 import { ResultBar } from "@/components/ResultBar";
 import { supabase } from "@/integrations/supabase/client";
-import { allowedDecisions, applyPatientReport, assembleBridges, confirmReported, draftIssues, fromCaseMap, keepAndComplete, lockAll, lockItems, lockModes, pieceKind, referenceTeeth, replaceAllLenses, setDecision, setLock, setState, teethInPlan, readCaseMap, toCaseMap, toothOf, toothStates } from "@/lib/case-map";
+import { allowedDecisions, applyPatientReport, assembleBridges, confirmEstimated, confirmReported, draftIssues, fromCaseMap, keepAndComplete, lockAll, lockItems, lockModes, pieceKind, referenceTeeth, replaceAllLenses, setDecision, setLock, setState, teethInPlan, readCaseMap, toCaseMap, toothOf, toothStates } from "@/lib/case-map";
 import type { CaseDraft, CaseMap as CaseMapContract, CaseTooth, LockDefault, LockItem, LockMode, PatientReport } from "@/lib/case-map";
 import { caseTotals } from "@/lib/case-map-quote";
 import type { CaseTotals } from "@/lib/case-map-quote";
@@ -18,6 +18,8 @@ import { usePricingConfig } from "@/lib/pricing-config";
 import { crownMaterials, lensMaterials, lensShades } from "@/lib/treatment-catalog";
 import { brl } from "@/lib/treatment-quote";
 import { decisionLabels, lockHints, lockItemLabels, lockLabels, planLegend, stateLabels, toothColor } from "./legend";
+import { ExamArch } from "./ExamArch";
+import type { ArchTone } from "./RealArchScene";
 import { ToothPad } from "./ToothPad";
 import type { PadTone } from "./ToothPad";
 
@@ -51,7 +53,7 @@ function saveFile(name: string, map: CaseMapContract): void {
   setTimeout(() => { URL.revokeObjectURL(url); }, 30_000);
 }
 
-function Arch({ draft, selected, onPick }: { draft: CaseDraft; selected: number | null; onPick: (fdi: number) => void }): ReactNode {
+function Arch({ draft, selected, onPick, reason }: { draft: CaseDraft; selected: number | null; onPick: (fdi: number) => void; reason: string }): ReactNode {
   const [open, setOpen] = useState(false);
   const [yaw, setYaw] = useState(0);
   const reduced = useReducedMotion();
@@ -59,7 +61,12 @@ function Arch({ draft, selected, onPick }: { draft: CaseDraft; selected: number 
   const loading = <p role="status" className="pax-hint">Preparando a arcada…</p>;
   return (
     <div>
-      <div className="pax-stage h-[300px] touch-none sm:h-[380px]" data-testid="case-arch">
+      <div role="alert" data-testid="model-warning" className="pax-well pax-stack mb-2 border-2 border-[#ffb454] p-3">
+        <p className="text-base font-semibold sm:text-lg">{reason}</p>
+        <p className="mt-1 text-sm">Nada planejado ou conferido na arcada de modelo vale como teste.</p>
+        <Link to="/clinica/exames" className="pax-key pax-primary mt-2">Central de exames</Link>
+      </div>
+      <div className="pax-stage h-[300px] touch-none sm:h-[380px]" data-testid="case-arch" data-arch="modelo">
         <ClientOnly fallback={loading}><Suspense fallback={loading}>
           <ArchScene open={open} xray={false} selected={null} reducedMotion={reduced} yaw={yaw} pitch={0} resetKey={0} landmarks={false} crownOpen={false} implants={{}}
             structures={{ gingiva: true, bone: false, sinus: false, nerves: false }}
@@ -110,9 +117,16 @@ function ToothPanel({ draft, fdi }: { draft: CaseDraft; fdi: number | null }): R
   const tooth = fdi === null ? undefined : toothOf(draft, fdi);
   if (tooth === undefined) { return <section className="pax-panel min-w-0"><h2 className="pax-plate">Dente</h2><p className="pax-hint mt-3">Toque num dente da arcada</p></section>; }
   const reported = draft.reported.includes(tooth.fdi);
+  const estimated = draft.estimated.includes(tooth.fdi);
   return (
     <section className="pax-panel grid min-w-0 content-start gap-3" aria-label={`Dente ${String(tooth.fdi)}`}>
-      <div className="pax-head"><h2 className="pax-plate">Dente {tooth.fdi}</h2>{reported ? <span className="pax-well pax-mini">Informado pelo paciente · confirmar</span> : null}</div>
+      <div className="pax-head"><h2 className="pax-plate">Dente {tooth.fdi}</h2>{reported ? <span className="pax-well pax-mini">Informado pelo paciente · confirmar</span> : null}{estimated ? <span className="pax-well pax-mini" data-testid="tooth-estimated">ESTIMADO pelo exame · confirmar</span> : null}</div>
+      {estimated ? (
+        <div className="pax-well pax-stack p-2 text-sm">
+          <p>A separação do exame não encontrou este dente. Confirme a ausência ou diga o que existe hoje.</p>
+          <button type="button" className="pax-key pax-primary mt-2" onClick={() => { updateCaseDraft((d) => ({ ...d, estimated: d.estimated.filter((t) => t !== tooth.fdi) })); }}>Confirmar ausência</button>
+        </div>
+      ) : null}
       <div>
         <p className="pax-label">O que existe hoje</p>
         <div className="grid grid-cols-3 gap-1" role="group" aria-label="Estado atual">
@@ -218,7 +232,7 @@ function PrivateCopy({ token, confirmed, inSync }: { token: string; confirmed: C
     const response = await fetch(url);
     const check = readCaseMap(await response.text());
     if (!check.ok) { throw new Error(`Arquivo recusado: ${check.errors[0] ?? "formato inválido"}`); }
-    openCaseMap(check.map, fromCaseMap(check.map, draft.smileZone));
+    openCaseMap(check.map, { ...fromCaseMap(check.map, draft.smileZone), examStart: draft.examStart });
   } });
   const recorded = confirmed !== null && stored.some((s) => s.version === confirmed.versao);
   return (
@@ -257,8 +271,12 @@ export function CaseMap(): ReactNode {
     const t = toothOf(draft, fdi);
     if (t === undefined) { return { color: null, locked: false, label: "" }; }
     const out = !plan.includes(fdi);
-    return { color: toothColor(t), locked: out, label: `${stateLabels[t.estadoAtual]} · ${decisionLabels[t.decisao]}`, flag: draft.reported.includes(fdi) };
+    const guess = draft.estimated.includes(fdi);
+    return { color: toothColor(t), locked: out, label: `${stateLabels[t.estadoAtual]} · ${decisionLabels[t.decisao]}${guess ? " · ESTIMADO" : ""}`, flag: draft.reported.includes(fdi) || guess };
   };
+  const archTone = (fdi: number): ArchTone => { const t = toothOf(draft, fdi); return { color: t === undefined ? "#8b93a1" : toothColor(t), locked: !plan.includes(fdi) }; };
+  const real = access.ready && access.token !== null;
+  const model = (reason: string): ReactNode => <Arch draft={draft} selected={selected} onPick={setSelected} reason={reason} />;
   function confirm(): void {
     const check = confirmCaseMap(new Date());
     setMessage(check.ok ? `Mapa confirmado · versão ${String(check.map.versao)} · ${day(check.map.criadoEm)}` : (check.errors[0] ?? "Há pendências."));
@@ -297,6 +315,7 @@ export function CaseMap(): ReactNode {
             <button type="button" className="pax-key" aria-pressed={selected !== null} onClick={() => { setSelected(selected ?? 11); }}>Escolher dente a dente</button>
             <button type="button" className="pax-key" aria-expanded={zoneOpen} onClick={() => { setZoneOpen(!zoneOpen); }}>Zona do sorriso · {draft.smileZone.length} dentes</button>
             {draft.reported.length > 0 ? <button type="button" className="pax-key pax-primary" onClick={() => { updateCaseDraft(confirmReported); }}>Conferi o que o paciente informou</button> : null}
+            {draft.estimated.length > 0 ? <button type="button" className="pax-key pax-primary" onClick={() => { updateCaseDraft(confirmEstimated); }}>Conferi as ausências estimadas · {draft.estimated.length}</button> : null}
           </div>
           {zoneOpen ? (
             <div>
@@ -309,8 +328,10 @@ export function CaseMap(): ReactNode {
 
         <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <section className="pax-panel grid min-w-0 content-start gap-3" aria-label="Arcada">
-            <div className="pax-head"><h2 className="pax-plate">Arcada</h2><span className="pax-hint">Arcada de referência · a do paciente abre no estúdio</span></div>
-            <Arch draft={draft} selected={selected} onPick={setSelected} />
+            <div className="pax-head"><h2 className="pax-plate">Arcada</h2><span className="pax-hint">{real ? "Arcada do exame aberto" : "Arcada de modelo"}</span></div>
+            {access.ready ? null : <p role="status" className="pax-hint">Preparando acesso privado…</p>}
+            {access.ready && access.token === null ? model("Sem exame aberto: arcada de modelo. Abra o exame para planejar na arcada real.") : null}
+            {access.ready && access.token !== null ? <ExamArch token={access.token} draft={draft} selected={selected} tone={archTone} onPick={setSelected} model={model} /> : null}
             <ToothPad name="Dentes do mapa" selected={selected} tone={tone} onPick={setSelected} />
             <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">{planLegend.map(([name, color]) => <li key={name} className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />{name}</li>)}</ul>
           </section>

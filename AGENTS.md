@@ -94,3 +94,5 @@ them unused.
 - AI views keep cameras; tissue-projection.ts maps them onto the 3D; credits: exam_credit_ledger. Why: pay-per-scan.
 - Quotes: prices in treatment-catalog.ts (cents, pricing-config `catalog`), plan sync in treatment-quote.ts, PDF in quote-pdf.ts. Why: one price source for the 3D plan.
 - fit-planning.tsx holds request-local React planning state across navigation, never authorization or permanent clinic storage; generation and review cache keys include the full plan. Why: changed targets cannot inherit old geometry or approvals.
+- Every screen with teeth shows the open private exam's scanned arch; the model arch appears only without an open exam (or without scans), under the warning "Sem exame aberto: arcada de modelo. Abra o exame para planejar na arcada real.". Checks and inspections count only on the exam arch. Why: the owner rejects anything tested on a model tooth.
+- Case map: RealArchScene paints decisions on the engine's per-tooth parts and frames them with case-arch.ts; startFromExam suggests absences once per exam as ESTIMADO, pending dentist confirmation. Why: the plan starts from the real mouth without auto-diagnosis.

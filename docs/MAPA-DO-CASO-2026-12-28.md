@@ -87,3 +87,43 @@ MEDIDO: régua geométrica sobre os dois arquivos. SIMULADO: casos inventados do
 - Compilação: build OK.
 
 Nenhuma peça foi liberada para fabricação por esta rodada. Restrições cervicais anteriores continuam em vigor.
+
+## Correção de 28/12/2026 — Mapa do caso na arcada real
+
+Regra do dono: nada é testado em dente de modelo. Com exame privado aberto, toda tela com dentes mostra a arcada do exame; a arcada de modelo só aparece sem exame, sob o aviso "Sem exame aberto: arcada de modelo. Abra o exame para planejar na arcada real.". A regra está no `AGENTS.md` e na memória do projeto.
+
+### O que mudou
+
+| Item | Como ficou |
+| --- | --- |
+| Arcada da tela | `/clinica/mapa-do-caso` carrega as duas arcadas escaneadas do exame aberto (mesmo caminho da Prova na boca) |
+| Dentes clicáveis | cada dente separado pelo motor é uma peça tocável; o toque abre o mesmo painel de estado, decisão e trava |
+| Cor | a decisão pinta o dente real; fora do plano fica apagado, com cadeado na etiqueta do número |
+| Enquadramento | `src/lib/case-arch.ts` calcula a distância para a arcada ocupar de 90% a 94% do quadro; vistas Frente, Arcada de cima, Arcada de baixo; giro e aproximação |
+| Partida pelo exame | dente não encontrado pela separação entra como "ausente" ESTIMADO e bloqueia a confirmação até o dentista conferir; sugerido uma vez por exame |
+| Bloco numerado | continua embaixo, sincronizado com a arcada real |
+| Sem exame | arcada de modelo com aviso grande; o odontograma ganhou o mesmo aviso |
+
+Arquivos: `src/lib/case-arch.ts`, `src/components/case-map/RealArchScene.tsx`, `src/components/case-map/ExamArch.tsx`, `src/lib/case-map.ts` (`startFromExam`, `confirmEstimated`), `src/components/case-map/CaseMap.tsx`, `src/components/odontogram/Odontogram.tsx`, `src/test/case-arch.test.ts`.
+
+### Vistoria na arcada do dono (espaço privado, navegador, sem IA paga, sem publicar)
+
+Imagens e arquivos da vistoria não entram no repositório. Todos os números abaixo são MEDIDOS na tela com o exame aberto.
+
+| Item | Resultado |
+| --- | --- |
+| a) dentes clicáveis | 16 em cima e 16 embaixo; nenhuma ausência estimada; por toque direto na arcada: 16 de 16 na vista de cima, 16 de 16 na de baixo, 22 de 32 na de frente (os molares ficam atrás nessa vista) |
+| b) manter e completar | lentes existentes marcadas em 11, 21 e 12 (marcação de teste); entram 17 dentes, ficam fora 15 |
+| c) ponte | trecho 45-46-47: com o pôntico sozinho a tela avisou os dois apoios que faltavam; com os pilares virou um item só, "Ponte 45-46-47"; plano foi a 19 dentes. O 46 existe no escaneamento: foi marcado ausente só para o exercício |
+| d) trava, gravar, reabrir | dente 13 parcial, tolerância 0,15 mm, margem e cor trancadas; versão 1 confirmada, gravada no espaço privado e reaberta em navegador limpo: arquivo idêntico, 19 dentes no plano, nenhuma ausência sugerida de novo |
+| e) Estúdio de lentes | 16 dentes oferecidos para lente; 11, 21 e 12 (mantidos) não são oferecidos; lente colocada no 13 real |
+| f) pacote v2 com trava | FALHOU na arcada real: 0 de 16 dentes liberados. 7 sem traçado cervical de referência (14, 13, 24, 42, 41, 31, 32), 7 com trechos cervicais pendentes ou acima de 0,25 mm (15, 22, 23, 44, 43, 33, 34), o 35 pede revisão da separação e o 25 não abriu o painel de entrega em 60 s. A trava aparece na entrega de 15 dentes, mas nenhum pacote foi gerado |
+| g) conferência de limite | lente real do 13 (6.142 triângulos): o mesmo STL deu 0,000 mm, "Dentro do limite", aceite livre; a cópia deslocada 0,30 mm deu máximo 0,300 mm e p95 0,284 mm contra limite 0,150 mm, "Fora do limite", aceite bloqueado e "Pedir liberação ao dentista" |
+
+### O que falhou ou ficou de fora
+
+- Pacote de entrega v2 de dente real: bloqueado pela margem cervical em todos os dentes testados. A regra de bloqueio está certa; o que falta é a margem cervical do motor, a mesma pendência das vistorias de 26 e 27/12.
+- A separação usada é a do motor do sistema, para o mapa e o Estúdio falarem do mesmo dente. A separação guardada de referência (R12) não foi usada aqui.
+- Dente ausente não tem peça para tocar na arcada real; escolhe-se pelo bloco numerado.
+- Conferência de limite por região continua de fora: mede a peça inteira.
+- A versão 1 gravada no espaço privado do dono é de teste (observação no dente 13 diz isso). "Novo mapa" começa do zero.
