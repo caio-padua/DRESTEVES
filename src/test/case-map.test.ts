@@ -86,6 +86,15 @@ describe("mapa do caso · ponte", () => {
 const price = (d: CaseDraft): ReturnType<typeof caseTotals> => caseTotals(d, defaultCaseChoice, defaultToothPrices, defaultCatalogPrices);
 
 describe("mapa do caso · orçamento", () => {
+  it("lentes novas nas duas arcadas excluem as lentes mantidas do plano e orçamento", () => {
+    const draft = decide(withStates({ 21: "lente", 41: "lente" }), { 11: "lente_nova", 31: "lente_nova" });
+    const map = toCaseMap(draft, meta);
+    expect(teethInPlan(map)).toEqual([11, 31]);
+    expect(referenceTeeth(map)).toEqual([21, 41]);
+    expect([11, 31].map((fdi) => allowsLens(map, fdi))).toEqual([true, true]);
+    expect([21, 41].map((fdi) => allowsLens(map, fdi))).toEqual([false, false]);
+    expect(price(draft).lines.map((line) => line.tooth)).toEqual([11, 31]);
+  });
   it("dente fora do plano nunca gera linha", () => {
     expect(price(withStates({ 11: "lente", 16: "coroa", 36: "implante", 46: "ausente" })).lines).toEqual([]);
   });

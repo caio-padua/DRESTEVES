@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Conferir na arcada real colocar/remover lentes e exclusão dos dentes mantidos do plano e orçamento; navegador PASS, regressão explícita e registro datado sem dados privados no repositório.
 - [x] Mapa do caso: decisões/pontes/travas, orçamento, JSON e gravação privada, ligação à avaliação/estúdio/prova e pacote v2; testes e lint.
 - [ ] Mapa do caso: transporte autenticado entre paciente e clínica, assinatura/aceite e envio ao laboratório — aguardam contrato Manager.
 - [ ] Trava por região e transferência automática de referência de lente mantida — aguardam contrato de regiões e integração geométrica.
