@@ -8,7 +8,6 @@ import {
   Building2,
   Eye,
   EyeOff,
-  KeyRound,
   LockKeyhole,
   ShieldCheck,
   UserRound,
@@ -22,7 +21,7 @@ import { emptyPaxMedAccess } from "@/lib/paxmed-access";
 import type { PaxMedLoginInput } from "@/lib/paxmed-access";
 import { getPaxMedAccess, paxmedLogin, paxmedLogout } from "@/lib/paxmed-access.functions";
 import { PaxMedAccountPanel } from "@/components/PaxMedAccountPanel";
-import { ProvisionalAccessPanel } from "@/components/ProvisionalAccessPanel";
+import { DirectArchEntry } from "@/components/DirectArchEntry";
 import logo from "@/assets/dr-esteves-logo.png.asset.json";
 import backdrop from "@/assets/access-mogilar-sunset-wide.jpg.asset.json";
 import mobileBackdrop from "@/assets/access-mogilar-sunset-mobile.jpg.asset.json";
@@ -52,11 +51,8 @@ export const Route = createFileRoute("/acesso")({
 const fieldClass =
   "mt-2 h-11 w-full rounded-control border border-input bg-background/70 px-4 text-sm bevel-inset outline-hidden transition-colors placeholder:text-muted-foreground/70 focus:border-primary";
 
-type AccessTab = AccessProfile | "arcada";
-
 function Acesso(): ReactNode {
-  const [tab, setTab] = useState<AccessTab>("arcada");
-  const profile: AccessProfile = tab === "clinica" ? "clinica" : "paciente";
+  const [profile, setProfile] = useState<AccessProfile>("paciente");
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -129,8 +125,8 @@ function Acesso(): ReactNode {
     loginMutation.mutate({ profile, identifier, password: currentPassword });
   }
 
-  function changeTab(value: AccessTab): void {
-    setTab(value);
+  function changeProfile(value: AccessProfile): void {
+    setProfile(value);
     setIdentifier("");
     setPassword("");
     setShowPassword(false);
@@ -192,12 +188,11 @@ function Acesso(): ReactNode {
         <div
           role="tablist"
           aria-label="Perfil de acesso"
-          className="bevel-panel mx-auto grid grid-cols-3 gap-2 rounded-control bg-card/80 p-2 backdrop-blur-md"
+          className="bevel-panel mx-auto grid grid-cols-2 gap-2 rounded-control bg-card/80 p-2 backdrop-blur-md"
         >
-          {(["arcada", "paciente", "clinica"] as const).map((p) => {
-            const Icon = p === "arcada" ? KeyRound : p === "paciente" ? UserRound : Building2;
-            const label = p === "arcada" ? "Minha arcada" : accessProfiles[p].label;
-            const selected = tab === p;
+          {(["paciente", "clinica"] as const).map((p) => {
+            const Icon = p === "paciente" ? UserRound : Building2;
+            const selected = profile === p;
             return (
               <Button
                 variant="ghost"
@@ -206,11 +201,11 @@ function Acesso(): ReactNode {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => {
-                  changeTab(p);
+                  changeProfile(p);
                 }}
                 className={`bevel-button inline-flex ${controlClass} ${selected ? "bevel-gold" : "text-muted-foreground"}`}
               >
-                <Icon className="h-3.5 w-3.5" /> {label}
+                <Icon className="h-3.5 w-3.5" /> {accessProfiles[p].label}
               </Button>
             );
           })}
@@ -219,22 +214,18 @@ function Acesso(): ReactNode {
         <div className="access-login-panel mt-4 rounded-control px-5 py-7 sm:px-8 sm:py-8">
           <div className="text-center">
             <p className="text-[0.62rem] tracking-[0.4em] text-primary uppercase">
-              {tab === "arcada" ? "Acesso provisório" : "Área restrita"}
+              Área restrita
             </p>
             <h1 className="mt-3 font-display text-4xl">
-              {tab === "arcada" ? "Minha arcada" : copy.title}
+              {copy.title}
             </h1>
             <div className="mx-auto mt-4 h-px w-24 bg-gold" />
             <p className="mx-auto mt-4 max-w-sm text-sm text-muted-foreground">
-              {tab === "arcada"
-                ? "Entre com seu acesso provisório para abrir a arcada escaneada e acompanhar as evoluções."
-                : copy.subtitle}
+              {copy.subtitle}
             </p>
           </div>
 
-          {tab === "arcada" ? (
-            <ProvisionalAccessPanel />
-          ) : accessQuery.isPending ? (
+          {accessQuery.isPending ? (
             <p role="status" className="mt-6 text-center text-sm text-muted-foreground">
               Verificando acesso…
             </p>
@@ -329,7 +320,7 @@ function Acesso(): ReactNode {
             />
           )}
 
-          {tab !== "arcada" && activeAccount === null &&
+          {activeAccount === null &&
             (profile === "paciente" ? (
               <p className="mt-6 text-center text-xs text-muted-foreground">
                 Ainda não é paciente?{" "}
@@ -351,11 +342,12 @@ function Acesso(): ReactNode {
                 </Link>
               </p>
             ))}
-          {tab !== "arcada" && activeAccount !== null && message !== "" && (
+          {activeAccount !== null && message !== "" && (
             <p role="status" className="mt-4 text-center text-sm text-primary">
               {message}
             </p>
           )}
+          <DirectArchEntry />
         </div>
 
         <div className="mt-8">
