@@ -16,6 +16,7 @@ import type { MarkJaw, MarkStore } from "@/lib/scan-marking";
 import { useArchCompilation } from "./use-arch-compilation";
 import { editableFaces, reviewedFaces, scanReview, setReviewedFaces } from "@/lib/tissue-review";
 import { addVotes, shadeSaturation, votesToMarks } from "@/lib/tissue-projection";
+import { cleanSpeckle } from "@/lib/painted-tissue";
 import type { ViewCamera } from "@/lib/tissue-projection";
 import { fitBox, PAINT_SIZE } from "@/lib/paint-frame";
 import { ScanLayer } from "./ScanLayer";
@@ -332,6 +333,8 @@ function MaskCapture({ captureRef, geometries }: { captureRef: ScanMaskCaptureRe
           source.faces.forEach((face, local): void => { auto[face] = source.faceTooth[local] ?? 0; });
         }
         const result = votesToMarks(votes[jaw], auto, faceCentroids(geometry.getAttribute("position").array));
+        // Paint speckle is removed so the cervical line is one line; the painting still decides each side.
+        cleanSpeckle(Float32Array.from(geometry.getAttribute("position").array), result.marks);
         setReviewedFaces(key, result.marks);
         total.faces += counts[jaw]; total.gum += result.gum; total.tooth += result.tooth; total.cervical += result.cervical;
       }

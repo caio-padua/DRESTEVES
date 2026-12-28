@@ -2,40 +2,36 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
-import { BackSide, Box3, BufferAttribute, CanvasTexture, DoubleSide, SRGBColorSpace, TOUCH, Vector3 } from "three";
-import type { BufferGeometry } from "three";
-import { STLLoader } from "three/addons/loaders/STLLoader.js";
-import type { ArchCompilation } from "@/lib/arch-compiler";
+import { BackSide, Box3, BufferAttribute, BufferGeometry, CanvasTexture, DoubleSide, SRGBColorSpace, TOUCH, Vector3 } from "three";
 import { isFdi } from "@/lib/arch-split";
 import { framePose, FRONT_GAP_MM } from "@/lib/case-arch";
 import type { ArchView, Box, Vec } from "@/lib/case-arch";
-import type { ExamTeeth } from "@/lib/case-map";
+import type { Point, ToothVote } from "@/lib/cervical-vote";
+import type { PaintSet } from "@/lib/painted-tissue";
 import type { SimJaw } from "@/lib/scan-simulation";
 import { StudioLights } from "../odontogram/scene-parts";
-import { useArchCompilation } from "../odontogram/use-arch-compilation";
-import { usePaintedMouth, usePartGeometry } from "../paint/painted-mouth";
-import type { PaintedMouth, ReadyPaint } from "../paint/painted-mouth";
+import { jawColours } from "../paint/exam-mouth";
+import type { JawColours, MouthJaw } from "../paint/exam-mouth";
+import { UNCERTAIN, usePartGeometry } from "../paint/painted-mouth";
 
 /** Colour of a tooth's decision, whether it has one, and whether it is outside the plan. */
 export type ArchTone = { color: string; decided: boolean; locked: boolean };
 type Props = {
-  upper: ArrayBuffer | null;
-  lower: ArrayBuffer | null;
+  upper: MouthJaw | null;
+  lower: MouthJaw | null;
+  set: PaintSet | null;
   view: ArchView;
   tick: number;
   numbers: boolean;
   selected: number | null;
   tone: (fdi: number) => ArchTone;
   onPick: (fdi: number) => void;
-  onFound: (found: ExamTeeth | null) => void;
-  paint: ReadyPaint | null;
   doubt: boolean;
-  onPainted: (mouth: PaintedMouth | null) => void;
 };
 type Tooth = { fdi: number; positions: Float32Array; bounds: Box3; centre: Vec };
 type Gum = { label: number; positions: Float32Array; bounds: Box3 };
 type Framing = { box: Box; front: Vec };
-type Jaw = { jaw: SimJaw; raw: BufferGeometry; gum: Array<Gum>; teeth: Array<Tooth>; ready: boolean };
+type Jaw = { jaw: SimJaw; gum: Array<Gum>; teeth: Array<Tooth>; votes: ReadonlyArray<ToothVote>; uncertain: Array<Point> };
 
 const FOV = 24;
 const PLASTER = "#bdb9b1";
@@ -43,30 +39,17 @@ const SELECTED = "#fff3c4";
 const OUTLINE = 1.045;
 const still = (): void => {};
 
-function parseStl(buffer: ArrayBuffer | null): BufferGeometry | null {
-  if (buffer === null) {
-    return null;
-  }
-  const geometry = new STLLoader().parse(buffer);
-  geometry.computeVertexNormals();
-  geometry.computeBoundingBox();
-  return geometry;
-}
-
 function boundsOf(positions: Float32Array): Box3 {
   return new Box3().setFromBufferAttribute(new BufferAttribute(positions, 3));
 }
 
-function jawParts(jaw: SimJaw, raw: BufferGeometry | null, compiled: ArchCompilation | null): Jaw | null {
-  if (raw === null) {
+function jawParts(jaw: SimJaw, separated: MouthJaw | null): Jaw | null {
+  if (separated === null) {
     return null;
-  }
-  if (compiled === null) {
-    return { jaw, raw, gum: [], teeth: [], ready: false };
   }
   const gum: Array<Gum> = [];
   const teeth: Array<Tooth> = [];
-  for (const part of compiled.parts) {
+  for (const part of separated.compiled.parts) {
     const bounds = boundsOf(part.positions);
     if (isFdi(part.label)) {
       const c = bounds.getCenter(new Vector3());
@@ -75,7 +58,18 @@ function jawParts(jaw: SimJaw, raw: BufferGeometry | null, compiled: ArchCompila
       gum.push({ label: part.label, positions: part.positions, bounds });
     }
   }
-  return { jaw, raw, gum, teeth, ready: true };
+  return { jaw, gum, teeth, votes: separated.votes, uncertain: separated.votes.flatMap((vote) => vote.uncertain) };
+}
+
+// Cervical stretches drawn as dots over the surface: amber where no two sources agree, teal for the proposed reference.
+function Dots({ points, color, size }: { points: ReadonlyArray<Point>; color: string; size: number }): ReactNode {
+  const geometry = useMemo((): BufferGeometry => {
+    const g = new BufferGeometry();
+    g.setAttribute("position", new BufferAttribute(Float32Array.from(points.flat()), 3));
+    return g;
+  }, [points]);
+  useEffect((): (() => void) => (): void => { geometry.dispose(); }, [geometry]);
+  return points.length === 0 ? null : <points geometry={geometry} raycast={still} renderOrder={5}><pointsMaterial color={color} size={size} sizeAttenuation depthTest={false} transparent opacity={0.95} /></points>;
 }
 
 // The surface wears the saved painting; without one it stays the colour of the scan, never a colour chosen by code.
@@ -170,18 +164,10 @@ function Redraw({ signal }: { signal: unknown }): ReactNode {
   return null;
 }
 
-function Mouth({ upper, lower, view, tick, numbers, selected, tone, onPick, onFound, paint, doubt, onPainted }: Props): ReactNode {
-  const rawUpper = useMemo((): BufferGeometry | null => parseStl(upper), [upper]);
-  const rawLower = useMemo((): BufferGeometry | null => parseStl(lower), [lower]);
-  const compiledUpper = useArchCompilation(rawUpper, "upper", 0.45);
-  const compiledLower = useArchCompilation(rawLower, "lower", 0.45);
-  const up = useMemo((): Jaw | null => jawParts("upper", rawUpper, compiledUpper), [rawUpper, compiledUpper]);
-  const low = useMemo((): Jaw | null => jawParts("lower", rawLower, compiledLower), [rawLower, compiledLower]);
-  const ready = (up === null || up.ready) && (low === null || low.ready);
-  const found = useMemo((): ExamTeeth | null => (ready ? { upper: up === null ? null : up.teeth.map((t) => t.fdi), lower: low === null ? null : low.teeth.map((t) => t.fdi) } : null), [ready, up, low]);
-  useEffect((): void => { onFound(found); }, [found, onFound]);
-  const mouth = usePaintedMouth(compiledUpper, compiledLower, paint, doubt);
-  useEffect((): void => { onPainted(mouth); }, [mouth, onPainted]);
+function Mouth({ upper, lower, set, view, tick, numbers, selected, tone, onPick, doubt }: Props): ReactNode {
+  const up = useMemo((): Jaw | null => jawParts("upper", upper), [upper]);
+  const low = useMemo((): Jaw | null => jawParts("lower", lower), [lower]);
+  const paint = useMemo((): Record<SimJaw, JawColours | null> => ({ upper: upper === null || set === null ? null : jawColours(upper, set, doubt), lower: lower === null || set === null ? null : jawColours(lower, set, doubt) }), [upper, lower, set, doubt]);
 
   // One arch alone in its bite view; both, slightly open, in the front view.
   const shown: SimJaw | "both" = view === "cima" && up !== null ? "upper" : view === "baixo" && low !== null ? "lower" : "both";
@@ -190,12 +176,11 @@ function Mouth({ upper, lower, view, tick, numbers, selected, tone, onPick, onFo
     const union = new Box3();
     const whole = new Box3();
     for (const jaw of [up, low]) {
-      if (jaw === null || jaw.raw.boundingBox === null) { continue; }
-      whole.union(jaw.raw.boundingBox);
-      if (shown !== "both" && shown !== jaw.jaw) { continue; }
-      // The teeth and the gum around them fill the picture; the scan's base is left out once the parts exist.
+      if (jaw === null) { continue; }
       const own = new Box3();
-      if (jaw.ready) { for (const part of [...jaw.teeth, ...jaw.gum]) { own.union(part.bounds); } } else { own.union(jaw.raw.boundingBox); }
+      for (const part of [...jaw.teeth, ...jaw.gum]) { own.union(part.bounds); }
+      whole.union(own);
+      if (shown !== "both" && shown !== jaw.jaw) { continue; }
       if (jaw.jaw === "upper") { own.translate(new Vector3(0, 0, lift)); }
       union.union(own);
     }
@@ -211,17 +196,16 @@ function Mouth({ upper, lower, view, tick, numbers, selected, tone, onPick, onFo
 
   return (
     <>
-      <Pose box={box} view={view} front={front} signal={`${String(tick)}-${String(ready)}-${shown}`} onApplied={bump} />
-      <Redraw signal={[selected, tone, numbers, up, low, shown, mouth]} />
+      <Pose box={box} view={view} front={front} signal={`${String(tick)}-${shown}`} onApplied={bump} />
+      <Redraw signal={[selected, tone, numbers, up, low, shown, paint]} />
       {[up, low].map((jaw) => jaw === null || (shown !== "both" && shown !== jaw.jaw) ? null : (
         // A hidden arch is not drawn at all: an invisible mesh would still take the tap.
         <group key={jaw.jaw} position={[0, 0, jaw.jaw === "upper" ? lift : 0]}>
-          {jaw.ready ? null : <mesh geometry={jaw.raw}><meshPhysicalMaterial color={PLASTER} roughness={0.85} side={DoubleSide} /></mesh>}
           {jaw.gum.map((part) => (
             // The gum takes the tap so a tooth hidden behind it is never picked.
-            <Surface key={`gum-${String(part.label)}`} positions={part.positions} colors={mouth?.[jaw.jaw]?.colors.get(part.label)} onTap={(delta, face): void => {
+            <Surface key={`gum-${String(part.label)}`} positions={part.positions} colors={paint[jaw.jaw]?.colors.get(part.label)} onTap={(delta, face): void => {
               // Where the painting gives this gum triangle to a tooth, the tap picks that tooth.
-              const owner = mouth?.[jaw.jaw]?.owners.get(part.label)?.[face] ?? 0;
+              const owner = paint[jaw.jaw]?.owners.get(part.label)?.[face] ?? 0;
               if (delta <= 6 && jaw.teeth.some((t) => t.fdi === owner)) { onPick(owner); }
             }} />
           ))}
@@ -230,7 +214,7 @@ function Mouth({ upper, lower, view, tick, numbers, selected, tone, onPick, onFo
             const chosen = tooth.fdi === selected;
             return (
               <group key={tooth.fdi}>
-                <Surface positions={tooth.positions} colors={mouth?.[jaw.jaw]?.colors.get(tooth.fdi)} name={`dente-${String(tooth.fdi)}`} onTap={(delta): void => { if (delta <= 6) { onPick(tooth.fdi); } }} />
+                <Surface positions={tooth.positions} colors={paint[jaw.jaw]?.colors.get(tooth.fdi)} name={`dente-${String(tooth.fdi)}`} onTap={(delta): void => { if (delta <= 6) { onPick(tooth.fdi); } }} />
                 {chosen ? <Decision tooth={tooth} color={SELECTED} strong /> : t.decided && !t.locked ? <Decision tooth={tooth} color={t.color} strong={false} /> : null}
                 {numbers ? (
                   <sprite position={[tooth.centre[0], tooth.centre[1], tooth.centre[2] + (jaw.jaw === "upper" ? -3.2 : 3.2)]} scale={[3.9, 1.85, 1]} renderOrder={10} raycast={still}>
@@ -240,6 +224,8 @@ function Mouth({ upper, lower, view, tick, numbers, selected, tone, onPick, onFo
               </group>
             );
           })}
+          {doubt ? <Dots points={jaw.uncertain} color={UNCERTAIN} size={0.32} /> : null}
+          {jaw.votes.filter((vote) => vote.tooth === selected).map((vote) => <Dots key={vote.tooth} points={vote.reference} color="#19d3c5" size={0.26} />)}
         </group>
       ))}
       <OrbitControls key={applied} target={target} touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }} enableDamping={false} minDistance={10} maxDistance={600} />

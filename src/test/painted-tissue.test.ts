@@ -73,3 +73,21 @@ describe("vizinhança e conjunto salvo", () => {
     expect(paintSetOf("cam-rosa-claro_bl2_../x")).toBeNull();
   });
 });
+
+describe("limpeza do salpico da pintura", () => {
+  // Faixa inventada de 12 quadrados de 1 mm (dois triângulos cada), em linha.
+  const strip = Float32Array.from(Array.from({ length: 12 }, (_, i) => [i, 0, 0, i + 1, 0, 0, i + 1, 1, 0, i, 0, 0, i + 1, 1, 0, i, 1, 0]).flat());
+  it("ilha de gengiva de 1 mm² cercada de dente vira dente; a divisa grande não se move", async () => {
+    const { cleanSpeckle } = await import("@/lib/painted-tissue");
+    const marks = Uint8Array.from({ length: 24 }, (_, f) => (f < 8 ? 1 : 11));
+    marks[16] = 1; marks[17] = 1;
+    expect(cleanSpeckle(strip, marks)).toBe(2);
+    expect([...marks]).toEqual(Array.from({ length: 24 }, (_, f) => (f < 8 ? 1 : 11)));
+  });
+  it("ilha encostada em triângulo sem voto não é mexida", async () => {
+    const { cleanSpeckle } = await import("@/lib/painted-tissue");
+    const marks = Uint8Array.from({ length: 24 }, () => 11);
+    marks[16] = 1; marks[17] = 1; marks[19] = 0;
+    expect(cleanSpeckle(strip, marks)).toBe(0);
+  });
+});

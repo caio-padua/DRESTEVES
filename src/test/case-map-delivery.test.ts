@@ -2,7 +2,9 @@ import { webcrypto } from "node:crypto";
 import { unzipSync } from "fflate";
 import { Matrix4 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { emptyDraft, exampleLockDefaults, setDecision, readCaseMap, toCaseMap } from "@/lib/case-map";
+import { confirmCervical, emptyDraft, exampleLockDefaults, setDecision, readCaseMap, toCaseMap } from "@/lib/case-map";
+import type { CaseDraft, CaseMap } from "@/lib/case-map";
+import { NO_CERVICAL_CHECK } from "@/lib/review-delivery";
 import type { ReviewInput } from "@/lib/review-delivery";
 import { prepareReview } from "@/lib/review-package";
 import { measureMeshMargin } from "@/lib/veneer-coverage";
@@ -26,26 +28,45 @@ async function manifestOf(input: ReviewInput): Promise<{ manifest: unknown; file
   return { manifest, files };
 }
 
+const meta = { versao: 3, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" } as const;
+const planned = (): CaseDraft => setDecision(emptyDraft(), 11, "lente_nova", exampleLockDefaults);
+const checkedMap = (teste: boolean): CaseMap => toCaseMap(confirmCervical(planned(), { fdi: 11, por: "dentista", em: "2026-12-28T09:00:00.000Z", teste }), meta);
+
 describe("pacote da entrega com mapa do caso", (): void => {
   beforeEach((): void => { vi.stubGlobal("crypto", webcrypto); });
   afterEach((): void => { vi.unstubAllGlobals(); });
 
-  it("sem mapa confirmado o pacote continua na v1, com três arquivos", async (): Promise<void> => {
-    const { manifest, files } = await manifestOf(fixture());
-    expect(manifest).toMatchObject({ schema: "paxmed.veneer.review.v1" });
-    expect(manifest).not.toHaveProperty("designLock");
-    expect(Object.keys(files)).toHaveLength(3);
+  it("sem mapa confirmado nenhum pacote sai: falta a conferência da cervical", async (): Promise<void> => {
+    const checked = await prepareReview({ input: fixture(), action: { kind: "check" } });
+    expect(checked).toMatchObject({ bytes: null, digest: null, blocker: NO_CERVICAL_CHECK });
   });
 
-  it("com mapa confirmado vira v2 e leva a trava, os limites e o mesmo JSON do mapa", async (): Promise<void> => {
-    const map = toCaseMap(setDecision(emptyDraft(), 11, "lente_nova", exampleLockDefaults), { versao: 3, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" });
+  it("mapa confirmado sem a cervical do dente conferida continua bloqueado", async (): Promise<void> => {
+    const map = toCaseMap(confirmCervical(planned(), { fdi: 21, por: "dentista", em: "2026-12-28T09:00:00.000Z", teste: false }), meta);
+    const checked = await prepareReview({ input: { ...fixture(), caseLock: { map, trava: "parcial", limites: { toleranciaMm: 0.1, trancados: [] } } }, action: { kind: "check" } });
+    expect(checked).toMatchObject({ bytes: null, blocker: NO_CERVICAL_CHECK });
+  });
+
+  it("cervical fora do limite continua bloqueando mesmo com o dente conferido", async (): Promise<void> => {
+    const base = fixture();
+    const checked = await prepareReview({ input: { ...base, coverage: null, caseLock: { map: checkedMap(false), trava: "parcial", limites: null } }, action: { kind: "check" } });
+    expect(checked).toMatchObject({ bytes: null, blocker: "Falta o traçado cervical de referência." });
+  });
+
+  it("dente conferido vira pacote v2 com a trava, os limites, quem conferiu e o mesmo JSON do mapa", async (): Promise<void> => {
+    const map = checkedMap(false);
     const { manifest, files } = await manifestOf({ ...fixture(), caseLock: { map, trava: "parcial", limites: { toleranciaMm: 0.1, trancados: ["margem", "cor"] } } });
-    expect(manifest).toMatchObject({ schema: "paxmed.veneer.review.v2", toothFDI: 11, designLock: { caseMap: { contrato: "pax-mapa-caso/1", versao: 3, file: "mapa-do-caso.json" }, trava: "parcial", limites: { toleranciaMm: 0.1, trancados: ["margem", "cor"] } } });
+    expect(manifest).toMatchObject({ schema: "paxmed.veneer.review.v2", toothFDI: 11, designLock: { caseMap: { contrato: "pax-mapa-caso/1", versao: 3, file: "mapa-do-caso.json" }, trava: "parcial", limites: { toleranciaMm: 0.1, trancados: ["margem", "cor"] }, cervicalCheck: { por: "dentista", em: "2026-12-28T09:00:00.000Z", teste: false } } });
     expect(readCaseMap(new TextDecoder().decode(files["mapa-do-caso.json"]))).toEqual({ ok: true, map });
   });
 
+  it("conferência de teste sai escrita como TESTE no pacote", async (): Promise<void> => {
+    const { manifest } = await manifestOf({ ...fixture(), caseLock: { map: checkedMap(true), trava: "fechado", limites: null } });
+    expect(manifest).toMatchObject({ designLock: { cervicalCheck: { teste: true, aviso: "CONFERÊNCIA DE TESTE · não é aval clínico" } } });
+  });
+
   it("mudar a trava depois da conferência invalida a liberação", async (): Promise<void> => {
-    const map = toCaseMap(setDecision(emptyDraft(), 11, "lente_nova", exampleLockDefaults), { versao: 1, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" });
+    const map = checkedMap(false);
     const input: ReviewInput = { ...fixture(), caseLock: { map, trava: "parcial", limites: { toleranciaMm: 0.1, trancados: [] } } };
     const checked = await prepareReview({ input, action: { kind: "check" } });
     if ("error" in checked || checked.digest === null) { throw new Error("conferência falhou"); }

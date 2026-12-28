@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedDecisions, allowsLens, applyPatientReport, assembleBridges, confirmReported, decisions, draftIssues, emptyDraft, exampleLockDefaults, isAllowed, keepAndComplete, referenceTeeth, replaceAllLenses, setDecision, setLock, setState, teethInPlan, toCaseMap, toothOf, toothStates, checkCaseMap, readCaseMap } from "@/lib/case-map";
+import { allowedDecisions, allowsLens, applyPatientReport, assembleBridges, confirmReported, decisions, draftIssues, emptyDraft, exampleLockDefaults, isAllowed, keepAndComplete, referenceTeeth, replaceAllLenses, setDecision, setLock, setState, teethInPlan, toCaseMap, toothOf, toothStates, checkCaseMap, readCaseMap, cervicalCheckOf, confirmCervical, fromCaseMap, hasTestCheck } from "@/lib/case-map";
 import type { CaseDraft, Decision, ToothState } from "@/lib/case-map";
 import { caseQuoteItems, caseTotals, defaultCaseChoice } from "@/lib/case-map-quote";
 import { defaultCatalogPrices } from "@/lib/treatment-catalog";
@@ -160,3 +160,24 @@ describe("mapa do caso · informado pelo paciente", () => {
     expect(setState(d, 11, "natural").reported).toEqual([36]);
   });
 });
+
+describe("conferência da cervical no mapa", () => {
+  it("guarda quem conferiu e quando, viaja no mapa confirmado e volta ao reabrir", () => {
+    const check = { fdi: 13, por: "dentista", em: "2026-12-28T09:00:00.000Z", teste: false };
+    const map = toCaseMap(confirmCervical(emptyDraft(), check), { versao: 1, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" });
+    expect(cervicalCheckOf(map, 13)).toEqual(check);
+    expect(cervicalCheckOf(map, 11)).toBeUndefined();
+    expect(hasTestCheck(map)).toBe(false);
+    const read = readCaseMap(JSON.stringify(map));
+    expect(read.ok && fromCaseMap(read.map, []).cervical).toEqual([check]);
+  });
+  it("mudar o estado do dente derruba a conferência dele; mapa antigo sem o campo continua válido", () => {
+    const draft = confirmCervical(emptyDraft(), { fdi: 13, por: "dentista", em: "2026-12-28T09:00:00.000Z", teste: true });
+    expect(hasTestCheck(toCaseMap(draft, { versao: 1, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" }))).toBe(true);
+    expect(setState(draft, 13, "coroa").cervical).toEqual([]);
+    const old = toCaseMap(emptyDraft(), { versao: 1, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" });
+    expect(old).not.toHaveProperty("cervicalConferida");
+    expect(readCaseMap(JSON.stringify(old)).ok).toBe(true);
+  });
+});
+

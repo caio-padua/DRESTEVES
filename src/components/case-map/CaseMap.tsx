@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import type ArchSceneComponent from "@/components/odontogram/ArchScene";
 import { ResultBar } from "@/components/ResultBar";
 import { supabase } from "@/integrations/supabase/client";
-import { allowedDecisions, applyPatientReport, assembleBridges, confirmEstimated, confirmReported, draftIssues, fromCaseMap, keepAndComplete, lockAll, lockItems, lockModes, pieceKind, referenceTeeth, replaceAllLenses, setDecision, setLock, setState, teethInPlan, readCaseMap, toCaseMap, toothOf, toothStates } from "@/lib/case-map";
+import { allowedDecisions, applyPatientReport, clearCervical, confirmCervical, hasTestCheck, assembleBridges, confirmEstimated, confirmReported, draftIssues, fromCaseMap, keepAndComplete, lockAll, lockItems, lockModes, pieceKind, referenceTeeth, replaceAllLenses, setDecision, setLock, setState, teethInPlan, readCaseMap, toCaseMap, toothOf, toothStates } from "@/lib/case-map";
 import type { CaseDraft, CaseMap as CaseMapContract, CaseTooth, LockDefault, LockItem, LockMode, PatientReport } from "@/lib/case-map";
 import { caseTotals } from "@/lib/case-map-quote";
 import type { CaseTotals } from "@/lib/case-map-quote";
@@ -20,6 +20,7 @@ import { brl } from "@/lib/treatment-quote";
 import { decisionLabels, lockHints, lockItemLabels, lockLabels, planLegend, stateLabels, toothColor } from "./legend";
 import { ExamArch } from "./ExamArch";
 import type { ArchTone } from "./RealArchScene";
+import type { ToothVote, VoteSource } from "@/lib/cervical-vote";
 import { ToothPad } from "./ToothPad";
 import type { PadTone } from "./ToothPad";
 
@@ -41,7 +42,7 @@ function useReducedMotion(): boolean {
 }
 
 function sameAsConfirmed(draft: CaseDraft, confirmed: CaseMapContract | null): boolean {
-  return confirmed !== null && JSON.stringify(toCaseMap(draft, confirmed).dentes) === JSON.stringify(confirmed.dentes);
+  return confirmed !== null && JSON.stringify(toCaseMap(draft, confirmed).dentes) === JSON.stringify(confirmed.dentes) && JSON.stringify(draft.cervical) === JSON.stringify(confirmed.cervicalConferida ?? []);
 }
 
 function saveFile(name: string, map: CaseMapContract): void {
@@ -112,7 +113,40 @@ function LockEditor({ tooth, change, applyAll }: { tooth: CaseTooth; change: (lo
   );
 }
 
-function ToothPanel({ draft, fdi }: { draft: CaseDraft; fdi: number | null }): ReactNode {
+const sourceNames: Readonly<Record<VoteSource, string>> = { pintura: "pintura", motor: "geometria", referencia: "referência R12" };
+const mm = (value: number): string => value.toFixed(1).replace(".", ",");
+
+// Proposed cervical line of one tooth and the dentist's check of it; only a checked tooth releases a laboratory package.
+function CervicalCheckBox({ draft, fdi, vote }: { draft: CaseDraft; fdi: number; vote: ToothVote | undefined }): ReactNode {
+  const [test, setTest] = useState(false);
+  const check = draft.cervical.find((c) => c.fdi === fdi);
+  return (
+    <div data-testid="cervical-box">
+      <p className="pax-label">Cervical de referência</p>
+      {vote === undefined ? <p className="pax-hint">Sem leitura de cervical deste dente no exame aberto</p> : (
+        <ul className="m-0 grid list-none gap-0.5 p-0 text-sm" data-testid="cervical-vote">
+          <li><span className="pax-well pax-mini">ESTIMADO</span> {mm(vote.referenceMm)} mm por voto · fontes {vote.traced.map((source) => sourceNames[source]).join(", ")}</li>
+          {vote.pairs.map((pair) => <li key={`${pair.a}-${pair.b}`} className="text-xs">{sourceNames[pair.a]} × {sourceNames[pair.b]} · distância mediana {pair.medianMm.toFixed(2).replace(".", ",")} mm em {String(pair.sectors)} de 96 setores · limite 0,25 mm</li>)}
+          <li>{vote.uncertain.length === 0 ? "Nenhum trecho INCERTO" : <><span className="pax-well pax-mini border-[#ffb454]">INCERTO</span> {mm(vote.uncertainMm)} mm · em âmbar na arcada</>}</li>
+        </ul>
+      )}
+      {check === undefined ? (
+        <div className="mt-2 grid gap-1.5">
+          <button type="button" className="pax-key pax-primary justify-self-start" disabled={vote === undefined} onClick={() => { updateCaseDraft((d) => confirmCervical(d, { fdi, por: "dentista", em: new Date().toISOString(), teste: test })); }}>Conferi a cervical deste dente</button>
+          <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={test} onChange={() => { setTest(!test); }} />Conferência de TESTE · sai escrita no pacote e não é gravada no exame</label>
+        </div>
+      ) : (
+        <div className="mt-2 grid gap-1.5 text-sm">
+          <p role="status" data-testid="cervical-checked">{check.teste ? "Conferida · TESTE" : "Conferida"} · {check.por} · {day(check.em)}</p>
+          <button type="button" className="pax-key pax-mini justify-self-start" onClick={() => { updateCaseDraft((d) => clearCervical(d, fdi)); }}>Desfazer conferência</button>
+        </div>
+      )}
+      <p className="pax-hint mt-1">Só dente conferido libera pacote · conferir não é validar a peça</p>
+    </div>
+  );
+}
+
+function ToothPanel({ draft, fdi, vote }: { draft: CaseDraft; fdi: number | null; vote: ToothVote | undefined }): ReactNode {
   const { locks } = usePricingConfig();
   const tooth = fdi === null ? undefined : toothOf(draft, fdi);
   if (tooth === undefined) { return <section className="pax-panel min-w-0"><h2 className="pax-plate">Dente</h2><p className="pax-hint mt-3">Toque num dente da arcada</p></section>; }
@@ -143,6 +177,7 @@ function ToothPanel({ draft, fdi }: { draft: CaseDraft; fdi: number | null }): R
         <p className="pax-label">Trava do design</p>
         <LockEditor tooth={tooth} change={(lock) => { updateCaseDraft((d) => setLock(d, tooth.fdi, lock)); }} applyAll={(lock) => { updateCaseDraft((d) => lockAll(d, lock)); }} />
       </div>
+      <CervicalCheckBox key={tooth.fdi} draft={draft} fdi={tooth.fdi} vote={vote} />
       <label className="grid gap-1"><span className="pax-label">Observação</span>
         <input className="pax-field" maxLength={500} value={tooth.observacao} onChange={(e) => { const value = e.target.value; updateCaseDraft((d) => ({ ...d, teeth: d.teeth.map((t) => (t.fdi === tooth.fdi ? { ...t, observacao: value } : t)) })); }} />
       </label>
@@ -239,7 +274,8 @@ function PrivateCopy({ token, confirmed, inSync }: { token: string; confirmed: C
     <div className="grid gap-2 text-sm" data-testid="case-private">
       <p role="status">{recorded ? `Versão ${String(confirmed.versao)} gravada no espaço privado do exame` : exams.isError ? "Espaço privado indisponível · salvo só neste aparelho" : "Espaço privado do exame aberto"}</p>
       <div className="flex flex-wrap gap-2">
-        {confirmed !== null && inSync && !recorded ? <button type="button" className="pax-key pax-primary" disabled={save.isPending} onClick={() => { save.mutate(confirmed); }}>{save.isPending ? "Gravando…" : `Gravar versão ${String(confirmed.versao)} no espaço privado`}</button> : null}
+        {confirmed !== null && hasTestCheck(confirmed) ? <p role="status" data-testid="test-not-saved">Mapa com conferência de TESTE · não é gravado no exame</p> : null}
+        {confirmed !== null && inSync && !recorded && !hasTestCheck(confirmed) ? <button type="button" className="pax-key pax-primary" disabled={save.isPending} onClick={() => { save.mutate(confirmed); }}>{save.isPending ? "Gravando…" : `Gravar versão ${String(confirmed.versao)} no espaço privado`}</button> : null}
         {latest !== undefined && (confirmed === null || latest.version !== confirmed.versao) ? <button type="button" className="pax-key" disabled={open.isPending} onClick={() => { open.mutate(latest.id); }}>Abrir versão {latest.version} gravada</button> : null}
       </div>
       {save.error === null ? null : <p role="alert">{save.error.message}</p>}
@@ -259,6 +295,7 @@ export function CaseMap(): ReactNode {
   const [zoneOpen, setZoneOpen] = useState(false);
   const [report, setReport] = useState<PatientReport | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [votes, setVotes] = useState<ReadonlyMap<number, ToothVote>>(new Map());
   useEffect(() => { setReport(readPatientReport()); }, []);
 
   const totals = useMemo(() => caseTotals(draft, choice, config.prices, config.catalog), [draft, choice, config]);
@@ -331,11 +368,11 @@ export function CaseMap(): ReactNode {
             <div className="pax-head"><h2 className="pax-plate">Arcada</h2><span className="pax-hint">{real ? "Arcada do exame aberto" : "Arcada de modelo"}</span></div>
             {access.ready ? null : <p role="status" className="pax-hint">Preparando acesso privado…</p>}
             {access.ready && access.token === null ? model("Sem exame aberto: arcada de modelo. Abra o exame para planejar na arcada real.") : null}
-            {access.ready && access.token !== null ? <ExamArch token={access.token} draft={draft} selected={selected} tone={archTone} onPick={setSelected} model={model} /> : null}
+            {access.ready && access.token !== null ? <ExamArch token={access.token} draft={draft} selected={selected} tone={archTone} onPick={setSelected} model={model} onVotes={setVotes} /> : null}
             <ToothPad name="Dentes do mapa" selected={selected} tone={tone} onPick={setSelected} />
             <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">{planLegend.map(([name, color]) => <li key={name} className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />{name}</li>)}</ul>
           </section>
-          <ToothPanel draft={draft} fdi={selected} />
+          <ToothPanel draft={draft} fdi={selected} vote={selected === null ? undefined : votes.get(selected)} />
         </div>
 
         <div className="grid min-w-0 gap-4 lg:grid-cols-2">

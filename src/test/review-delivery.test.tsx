@@ -6,11 +6,20 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReviewDelivery } from "@/components/odontogram/ReviewDelivery";
 import { closedCrown } from "@/lib/basal-cap";
+import { confirmCervical, emptyDraft, exampleLockDefaults, fromCaseMap, setDecision, toCaseMap } from "@/lib/case-map";
+import type { CaseMap } from "@/lib/case-map";
+import { openCaseMap, resetCaseMap } from "@/lib/case-map-store";
 import type { ReviewInput } from "@/lib/review-delivery";
 import { validateDeliveryMesh } from "@/lib/review-geometry";
 import { prepareReview } from "@/lib/review-package";
 import { solidFromStl } from "@/lib/stl-solid";
 import { measureMeshMargin } from "@/lib/veneer-coverage";
+
+// Mapa confirmado inventado: lente no 11, com a cervical desse dente conferida. Sem isso nenhum pacote sai.
+function checkedMap(): CaseMap {
+  const draft = confirmCervical(setDecision(emptyDraft(), 11, "lente_nova", exampleLockDefaults), { fdi: 11, por: "dentista", em: "2026-12-28T09:00:00.000Z", teste: false });
+  return toCaseMap(draft, { versao: 1, criadoEm: "2026-12-28T10:00:00.000Z", confirmadoPeloDentista: true, origem: "dentista" });
+}
 
 function fixture(): ReviewInput {
   const mesh = {
@@ -42,6 +51,7 @@ function fixture(): ReviewInput {
     thickness: 0.4,
     version: "V1",
     color: "#f8f6f0",
+    caseLock: { map: checkedMap(), trava: exampleLockDefaults.lens.trava, limites: exampleLockDefaults.lens.limites },
   };
 }
 
@@ -71,7 +81,7 @@ describe("Pacote local de revisão", (): void => {
       throw new Error("error" in lab ? lab.error : "ZIP vazio");
     }
     const files = unzipSync(lab.bytes);
-    expect(Object.keys(files)).toHaveLength(3);
+    expect(Object.keys(files)).toHaveLength(4);
     const stl = files["lente-11.stl"];
     const glb = files["lente-11.glb"];
     if (!stl || !glb) {

@@ -228,3 +228,75 @@ export function fillUnvoted(positions: Float32Array, marks: Uint8Array, rings = 
 
 /** A saved painted set as its storage folder names it. */
 export type PaintSet = { gum: string; tooth: string; gumColor: string; toothColor: string; missing: string };
+
+// Corner ids shared by coincident vertices, and for every triangle its three neighbours across an edge (-1 at an open border).
+function neighbours(positions: Float32Array, faces: number): Int32Array {
+  const corner = new Uint32Array(faces * 3);
+  const known = new Map<string, number>();
+  for (let v = 0; v < corner.length; v += 1) {
+    const key = `${String(positions[v * 3] ?? 0)},${String(positions[v * 3 + 1] ?? 0)},${String(positions[v * 3 + 2] ?? 0)}`;
+    const id = known.get(key) ?? known.size;
+    if (id === known.size) { known.set(key, id); }
+    corner[v] = id;
+  }
+  const across = new Int32Array(faces * 3).fill(-1);
+  const open = new Map<number, number>();
+  const size = known.size;
+  for (let f = 0; f < faces; f += 1) {
+    for (let k = 0; k < 3; k += 1) {
+      const a = corner[f * 3 + k] ?? 0; const b = corner[f * 3 + ((k + 1) % 3)] ?? 0;
+      const key = a < b ? a * size + b : b * size + a;
+      const other = open.get(key);
+      if (other === undefined) { open.set(key, f * 3 + k); continue; }
+      across[f * 3 + k] = Math.floor(other / 3);
+      across[other] = f;
+      open.delete(key);
+    }
+  }
+  return across;
+}
+
+const tissueOf = (mark: number): number => (mark === 0 ? 0 : mark === GINGIVA ? 1 : 2);
+
+/** Smallest patch of gum inside tooth, or of tooth inside gum, that the painting is trusted on; smaller ones are paint speckle. */
+export const SPECKLE_MM2 = 1.5;
+
+/**
+ * Refines the painted border without moving it: a patch of one tissue smaller than SPECKLE_MM2 and enclosed by the other tissue takes the tissue around it.
+ * The painting still decides which side is gum and which is tooth; only paint speckle is removed, so the border becomes one line instead of hundreds of islands.
+ * @param positions Nine numbers per triangle.
+ * @param marks Painted tissue per triangle; changed in place.
+ * @returns How many triangles changed tissue.
+ */
+export function cleanSpeckle(positions: Float32Array, marks: Uint8Array): number {
+  const faces = marks.length;
+  const across = neighbours(positions, faces);
+  const seen = new Uint8Array(faces);
+  let changed = 0;
+  for (let start = 0; start < faces; start += 1) {
+    const tissue = tissueOf(marks[start] ?? 0);
+    if (seen[start] === 1 || tissue === 0) { continue; }
+    const patch = [start];
+    seen[start] = 1;
+    let area = 0;
+    let border: number | null = null;
+    let mixed = false;
+    for (let at = 0; at < patch.length; at += 1) {
+      const f = patch[at] ?? 0;
+      area += faceArea(positions, f * 9);
+      for (let k = 0; k < 3; k += 1) {
+        const n = across[f * 3 + k] ?? -1;
+        const mark = n < 0 ? -1 : marks[n] ?? 0;
+        const same = mark >= 0 && tissueOf(mark) === tissue;
+        if (same && seen[n] === 0) { seen[n] = 1; patch.push(n); }
+        if (mark === 0) { mixed = true; }
+        if (mark > 0 && !same) { border ??= mark; }
+      }
+    }
+    if (area < SPECKLE_MM2 && !mixed && border !== null) {
+      for (const f of patch) { marks[f] = border; }
+      changed += patch.length;
+    }
+  }
+  return changed;
+}

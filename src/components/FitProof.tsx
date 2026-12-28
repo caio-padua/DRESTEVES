@@ -152,7 +152,7 @@ function Workspace({ token }: { token: string }): ReactNode {
           </Suspense>
           <p role="status" className="pax-well absolute left-2 top-2">{ready && !loaded.isFetching ? "Dentes separados · pronto" : "Separando dentes e gengiva…"}</p>
         </div>
-        <PaintNotice state={paint} mouth={mouth} doubt={doubt} onDoubt={setDoubt} />
+        <PaintNotice state={paint} mouth={mouth === null ? null : { upper: mouth.upper ?? null, lower: mouth.lower ?? null }} doubt={doubt} onDoubt={setDoubt} />
         {loaded.error === null ? null : <p role="alert">{loaded.error.message}</p>}
         <div className="grid gap-2 sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-center">
           <span className="pax-hint">Peça</span>

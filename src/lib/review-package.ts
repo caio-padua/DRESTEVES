@@ -8,7 +8,7 @@ import { signedVolume } from "./tooth-reconstruction";
 import type { SolidMesh } from "./tooth-reconstruction";
 import { veneerRim } from "./veneer-rim";
 import { validateDeliveryMesh } from "./review-geometry";
-import { pendingReview, reviewKey } from "./review-delivery";
+import { cervicalCheck, pendingReview, reviewKey } from "./review-delivery";
 import type { ReviewInput, ReviewRequest, ReviewResponse } from "./review-delivery";
 
 function inArch(input: ReviewInput): SolidMesh {
@@ -196,7 +196,10 @@ async function prepare({ input, action }: ReviewRequest): Promise<ReviewResponse
   } else {
     // v2 adds the design lock and carries the same case-map JSON the clinic recorded.
     const lock = input.caseLock;
+    const check = cervicalCheck(input);
     const designLock = {
+      // Who checked this tooth's cervical line and when; a test check is written as TESTE and is not a clinical approval.
+      cervicalCheck: check === undefined ? null : { por: check.por, em: check.em, teste: check.teste, aviso: check.teste ? "CONFERÊNCIA DE TESTE · não é aval clínico" : "Conferência do dentista · não é validação da peça" },
       caseMap: { contrato: lock.map.contrato, versao: lock.map.versao, criadoEm: lock.map.criadoEm, file: "mapa-do-caso.json" },
       trava: lock.trava,
       limites: lock.limites,

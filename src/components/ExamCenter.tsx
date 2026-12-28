@@ -75,7 +75,9 @@ function PrivateCenter({ token }: { token: string }): ReactNode {
       setProgress(`Enviando ${index + 1} de ${pending.length} · ${f.name}`);
       const target = await prepare({ data: { token, name: f.name, size: f.size } });
       const contentType = /\.pdf$/iu.test(f.name) ? "application/pdf" : /\.(jpg|jpeg|png|webp)$/iu.test(f.name) ? f.type : "application/octet-stream";
-      const result = await supabase.storage.from("clinical-exams").uploadToSignedUrl(target.path, target.uploadToken, f, { contentType });
+      // The private bucket refuses the type a browser gives a JSON or scan file; those travel as plain bytes.
+      const body = contentType === "application/octet-stream" ? new Blob([await f.arrayBuffer()], { type: contentType }) : f;
+      const result = await supabase.storage.from("clinical-exams").uploadToSignedUrl(target.path, target.uploadToken, body, { contentType });
       if (result.error !== null) { throw new Error(`Não foi possível enviar ${f.name}.`); }
       const suggestion = classifyExam(f.name);
       const extracted = !files.some((original) => original.name === f.name);

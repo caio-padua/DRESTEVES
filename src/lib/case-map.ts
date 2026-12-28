@@ -25,11 +25,15 @@ export type CaseMap = {
   origem: "paciente" | "dentista";
   dentes: Array<CaseTooth>;
   pontes: Array<Bridge>;
+  /** Teeth whose proposed cervical line the dentist checked; absent in maps recorded before this existed. */
+  cervicalConferida?: Array<CervicalCheck> | undefined;
 };
 
 /** Working copy on screen: 32 teeth, the smile zone, the teeth the patient reported and the absences the exam suggested that nobody confirmed yet.
  * `examStart` names the exam scans the map started from, so the suggestion is made once per exam. */
-export type CaseDraft = { teeth: ReadonlyArray<CaseTooth>; smileZone: ReadonlyArray<number>; reported: ReadonlyArray<number>; estimated: ReadonlyArray<number>; examStart: string | null };
+export type CaseDraft = { teeth: ReadonlyArray<CaseTooth>; smileZone: ReadonlyArray<number>; reported: ReadonlyArray<number>; estimated: ReadonlyArray<number>; examStart: string | null; cervical: ReadonlyArray<CervicalCheck> };
+/** The dentist looked at one tooth's proposed cervical line and accepted it: who, when, and whether it was only a test of the screen. */
+export type CervicalCheck = { fdi: number; por: string; em: string; teste: boolean };
 
 export type PieceKind = "lens" | "crown" | "bridge";
 export type LockDefault = { trava: LockMode; limites: Limits };
@@ -102,7 +106,7 @@ function lockFor(decision: Decision, defaults: LockDefaults): Pick<CaseTooth, "t
  */
 export function emptyDraft(): CaseDraft {
   const teeth = [...upperRow, ...lowerRow].map((fdi): CaseTooth => ({ fdi, estadoAtual: "natural", decisao: "nao_mexer", trava: null, limites: null, observacao: "" }));
-  return { teeth, smileZone: defaultSmileZone, reported: [], estimated: [], examStart: null };
+  return { teeth, smileZone: defaultSmileZone, reported: [], estimated: [], examStart: null, cervical: [] };
 }
 
 /**
@@ -128,7 +132,7 @@ function patch(draft: CaseDraft, fdi: number, change: (tooth: CaseTooth) => Case
  */
 export function setState(draft: CaseDraft, fdi: number, state: ToothState): CaseDraft {
   const next = patch(draft, fdi, (t): CaseTooth => ({ ...t, estadoAtual: state, decisao: restingDecision(state), trava: null, limites: null }));
-  return { ...next, reported: draft.reported.filter((t): boolean => t !== fdi), estimated: draft.estimated.filter((t): boolean => t !== fdi) };
+  return { ...next, reported: draft.reported.filter((t): boolean => t !== fdi), estimated: draft.estimated.filter((t): boolean => t !== fdi), cervical: draft.cervical.filter((c): boolean => c.fdi !== fdi) };
 }
 
 /** Teeth the separation of the exam found in each scanned arch; null for an arch the exam does not have. */
@@ -359,7 +363,9 @@ export function draftIssues(draft: CaseDraft): Array<string> {
  * @returns The pax-mapa-caso/1 object.
  */
 export function toCaseMap(draft: CaseDraft, meta: Pick<CaseMap, "versao" | "criadoEm" | "confirmadoPeloDentista" | "origem">): CaseMap {
-  return { contrato: CASE_MAP_CONTRACT, ...meta, dentes: draft.teeth.map((t): CaseTooth => ({ ...t, limites: t.limites === null ? null : { ...t.limites, trancados: [...t.limites.trancados] } })), pontes: assembleBridges(draft.teeth).bridges };
+  const map: CaseMap = { contrato: CASE_MAP_CONTRACT, ...meta, dentes: draft.teeth.map((t): CaseTooth => ({ ...t, limites: t.limites === null ? null : { ...t.limites, trancados: [...t.limites.trancados] } })), pontes: assembleBridges(draft.teeth).bridges };
+  if (draft.cervical.length > 0) { map.cervicalConferida = [...draft.cervical]; }
+  return map;
 }
 
 const fdiSchema = z.number().int().refine((v): boolean => { const q = Math.floor(v / 10); const p = v % 10; return q >= 1 && q <= 4 && p >= 1 && p <= 8; }, "Dente FDI inválido");
@@ -371,6 +377,7 @@ const toothSchema = z.object({
   limites: z.object({ toleranciaMm: z.number(), trancados: z.array(z.enum(lockItems)) }).nullable(),
   observacao: z.string().max(500),
 });
+const cervicalSchema = z.object({ fdi: fdiSchema, por: z.string().min(1).max(120), em: z.string().refine((v): boolean => !Number.isNaN(Date.parse(v)), "Data inválida"), teste: z.boolean() });
 /** Shape of a pax-mapa-caso/1 file; the clinical rules are checked by checkCaseMap. */
 export const caseMapSchema = z.object({
   contrato: z.literal(CASE_MAP_CONTRACT),
@@ -380,9 +387,10 @@ export const caseMapSchema = z.object({
   origem: z.enum(["paciente", "dentista"]),
   dentes: z.array(toothSchema).min(1).max(32),
   pontes: z.array(z.object({ pilares: z.array(fdiSchema), ponticos: z.array(fdiSchema) })),
+  cervicalConferida: z.array(cervicalSchema).max(32).optional(),
 });
 /** Shape of the working copy the browser keeps: the 32 teeth, each once. */
-export const caseDraftSchema = z.object({ teeth: z.array(toothSchema).length(32).refine((teeth): boolean => new Set(teeth.map((t): number => t.fdi)).size === 32, "Dente repetido"), smileZone: z.array(fdiSchema).max(32), reported: z.array(fdiSchema).max(32), estimated: z.array(fdiSchema).max(32).default([]), examStart: z.string().max(200).nullable().default(null) });
+export const caseDraftSchema = z.object({ teeth: z.array(toothSchema).length(32).refine((teeth): boolean => new Set(teeth.map((t): number => t.fdi)).size === 32, "Dente repetido"), smileZone: z.array(fdiSchema).max(32), reported: z.array(fdiSchema).max(32), estimated: z.array(fdiSchema).max(32).default([]), examStart: z.string().max(200).nullable().default(null), cervical: z.array(cervicalSchema).max(32).default([]) });
 
 export type CaseMapCheck = { ok: true; map: CaseMap } | { ok: false; errors: Array<string> };
 
@@ -425,7 +433,7 @@ export function readCaseMap(text: string): CaseMapCheck {
  */
 export function fromCaseMap(map: CaseMap, smileZone: ReadonlyArray<number>): CaseDraft {
   const base = emptyDraft();
-  return { teeth: base.teeth.map((t): CaseTooth => map.dentes.find((d): boolean => d.fdi === t.fdi) ?? t), smileZone, reported: [], estimated: [], examStart: null };
+  return { teeth: base.teeth.map((t): CaseTooth => map.dentes.find((d): boolean => d.fdi === t.fdi) ?? t), smileZone, reported: [], estimated: [], examStart: null, cervical: [...(map.cervicalConferida ?? [])] };
 }
 
 export const patientStates = ["lente", "coroa", "implante", "ausente"] as const;
@@ -463,4 +471,43 @@ export function applyPatientReport(draft: CaseDraft, report: PatientReport): Cas
  */
 export function confirmReported(draft: CaseDraft): CaseDraft {
   return { ...draft, reported: [] };
+}
+
+/**
+ * Records that the dentist checked one tooth's cervical line.
+ * @param draft Working copy.
+ * @param check Tooth, who checked, when, and whether it is only a test.
+ * @returns Copy with that tooth checked; an earlier check of the same tooth is replaced.
+ */
+export function confirmCervical(draft: CaseDraft, check: CervicalCheck): CaseDraft {
+  return { ...draft, cervical: [...draft.cervical.filter((c): boolean => c.fdi !== check.fdi), check].toSorted((a, b): number => a.fdi - b.fdi) };
+}
+
+/**
+ * Withdraws the cervical check of one tooth.
+ * @param draft Working copy.
+ * @param fdi FDI number.
+ * @returns Copy without that check.
+ */
+export function clearCervical(draft: CaseDraft, fdi: number): CaseDraft {
+  return { ...draft, cervical: draft.cervical.filter((c): boolean => c.fdi !== fdi) };
+}
+
+/**
+ * The cervical check a confirmed map carries for one tooth.
+ * @param map Confirmed map.
+ * @param fdi FDI number.
+ * @returns The check, or undefined when the dentist has not checked that tooth.
+ */
+export function cervicalCheckOf(map: Pick<CaseMap, "cervicalConferida">, fdi: number): CervicalCheck | undefined {
+  return map.cervicalConferida?.find((c): boolean => c.fdi === fdi);
+}
+
+/**
+ * Whether a map carries a cervical check made only to test the screen; such a map is never recorded in the patient's exam.
+ * @param map Confirmed map.
+ * @returns True when any check is a test.
+ */
+export function hasTestCheck(map: Pick<CaseMap, "cervicalConferida">): boolean {
+  return (map.cervicalConferida ?? []).some((c): boolean => c.teste);
 }
