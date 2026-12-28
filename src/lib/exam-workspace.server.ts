@@ -2,6 +2,33 @@ import { z } from "zod";
 import type { ClinicalExam } from "./exam-catalog";
 import { examSchema } from "./exam-catalog";
 
+export type WorkspaceLookupRow = { id: string; expires_at: string } | null;
+export type MemberLookupRow = { workspace_id: string; session_expires_at: string | null } | null;
+
+/** Pure resolution rule: accepts a non-expired workspace link or a non-expired member session.
+ * @param workspace Row matched on exam_workspaces.access_hash.
+ * @param member Row matched on exam_workspace_members.session_hash.
+ * @param nowMs Current epoch milliseconds.
+ * @returns Authorized workspace ID or null.
+ */
+export function resolveWorkspaceAccess(
+  workspace: WorkspaceLookupRow,
+  member: MemberLookupRow,
+  nowMs: number,
+): string | null {
+  if (workspace !== null && Date.parse(workspace.expires_at) > nowMs) {
+    return workspace.id;
+  }
+  if (
+    member !== null &&
+    member.session_expires_at !== null &&
+    Date.parse(member.session_expires_at) > nowMs
+  ) {
+    return member.workspace_id;
+  }
+  return null;
+}
+
 /** Resolves only the workspace whose private capability was supplied, and rejects expired links.
  * @param token Private capability.
  * @returns Authorized workspace ID.
@@ -10,8 +37,98 @@ export async function authorizedWorkspace(token: string): Promise<string> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const hash = await hashAccess(token);
   const result = await supabaseAdmin.from("exam_workspaces").select("id, expires_at").eq("access_hash", hash).maybeSingle();
-  if (result.error !== null || result.data === null || Date.parse(result.data.expires_at) <= Date.now()) { throw new Error("Link privado inválido ou expirado."); }
-  return result.data.id;
+  const member = await supabaseAdmin
+    .from("exam_workspace_members")
+    .select("workspace_id, session_expires_at")
+    .eq("session_hash", hash)
+    .maybeSingle();
+  const workspaceId = resolveWorkspaceAccess(
+    result.error === null ? result.data : null,
+    member.error === null ? member.data : null,
+    Date.now(),
+  );
+  if (workspaceId === null) {
+    throw new Error("Link privado inválido ou expirado.");
+  }
+  return workspaceId;
+}
+
+const MEMBER_SESSION_MS = 12 * 60 * 60 * 1000;
+
+/** Issues a fresh tab-scoped capability for an already-verified workspace member row.
+ * @param membershipId Verified exam_workspace_members row ID.
+ * @param workspaceId Authorized workspace ID.
+ * @returns Fresh capability token and workspace label.
+ */
+export async function issueMemberWorkspaceToken(
+  membershipId: string,
+  workspaceId: string,
+): Promise<{ token: string; patient: string }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (v) => v.toString(16).padStart(2, "0")).join("");
+  const expires = new Date(Date.now() + MEMBER_SESSION_MS).toISOString();
+  const updated = await supabaseAdmin
+    .from("exam_workspace_members")
+    .update({ session_hash: await hashAccess(token), session_expires_at: expires })
+    .eq("id", membershipId);
+  if (updated.error !== null) {
+    throw new Error("Não foi possível liberar o acesso à arcada.");
+  }
+  const workspace = await supabaseAdmin.from("exam_workspaces").select("patient_label").eq("id", workspaceId).single();
+  if (workspace.error !== null) {
+    throw new Error("Não foi possível carregar o espaço da arcada.");
+  }
+  return { token, patient: workspace.data.patient_label };
+}
+
+/** Revokes the active member capability for a signed-out user.
+ * @param userId Authenticated user ID.
+ */
+export async function revokeMemberWorkspaceToken(userId: string): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  await supabaseAdmin
+    .from("exam_workspace_members")
+    .update({ session_hash: null, session_expires_at: null })
+    .eq("user_id", userId);
+}
+
+/** Links an authenticated user to a workspace after verifying possession of the workspace capability.
+ * @param userId Authenticated user ID.
+ * @param rawLink Full private link or 64-hex capability token.
+ * @returns Fresh member session token and workspace label.
+ */
+export async function linkMemberWorkspaceByCapability(
+  userId: string,
+  rawLink: string,
+): Promise<{ token: string; patient: string }> {
+  const token = extractAccessToken(rawLink);
+  if (token === null) {
+    throw new Error("Link privado inválido.");
+  }
+  const workspaceId = await authorizedWorkspace(token);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const upserted = await supabaseAdmin
+    .from("exam_workspace_members")
+    .upsert({ workspace_id: workspaceId, user_id: userId }, { onConflict: "workspace_id,user_id" })
+    .select("id")
+    .single();
+  if (upserted.error !== null) {
+    throw new Error("Não foi possível vincular a arcada.");
+  }
+  return issueMemberWorkspaceToken(upserted.data.id, workspaceId);
+}
+
+/** Extracts a 64-hex capability token from either a full private link or raw token string.
+ * @param raw User-pasted link or token.
+ * @returns Valid 64-hex token or null.
+ */
+export function extractAccessToken(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (/^[a-f0-9]{64}$/u.test(trimmed)) {
+    return trimmed;
+  }
+  const match = /(?:#|&)acesso=([a-f0-9]{64})\b/u.exec(trimmed);
+  return match?.[1] ?? null;
 }
 
 /** Stores a one-way digest, not the workspace bearer credential.

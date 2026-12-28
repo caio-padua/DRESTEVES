@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AcessoRouteImport } from './routes/acesso'
 import { Route as AvaliacaoRouteImport } from './routes/avaliacao'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ClinicaAvaliacaoRouteImport } from './routes/clinica.avaliacao'
 import { Route as ClinicaConfiguracaoRouteImport } from './routes/clinica.configuracao'
@@ -41,6 +42,11 @@ const AcessoRoute = AcessoRouteImport.update({
 const AvaliacaoRoute = AvaliacaoRouteImport.update({
   id: '/avaliacao',
   path: '/avaliacao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acesso': typeof AcessoRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acesso': typeof AcessoRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
@@ -164,6 +172,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/acesso': typeof AcessoRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
   '/clinica/configuracao': typeof ClinicaConfiguracaoRoute
@@ -186,6 +195,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acesso'
     | '/avaliacao'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
     | '/clinica/configuracao'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acesso'
     | '/avaliacao'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
     | '/clinica/configuracao'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acesso'
     | '/avaliacao'
+    | '/reset-password'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
     | '/clinica/configuracao'
@@ -247,6 +259,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AcessoRoute: typeof AcessoRoute
   AvaliacaoRoute: typeof AvaliacaoRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ClinicaAvaliacaoRoute: typeof ClinicaAvaliacaoRoute
   ClinicaConfiguracaoRoute: typeof ClinicaConfiguracaoRoute
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       path: '/avaliacao'
       fullPath: '/avaliacao'
       preLoaderRoute: typeof AvaliacaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -399,6 +419,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AcessoRoute: AcessoRoute,
   AvaliacaoRoute: AvaliacaoRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ClinicaAvaliacaoRoute: ClinicaAvaliacaoRoute,
   ClinicaConfiguracaoRoute: ClinicaConfiguracaoRoute,

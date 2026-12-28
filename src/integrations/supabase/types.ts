@@ -101,6 +101,42 @@ export type Database = {
           },
         ]
       }
+      exam_workspace_members: {
+        Row: {
+          created_at: string
+          id: string
+          session_expires_at: string | null
+          session_hash: string | null
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          session_expires_at?: string | null
+          session_hash?: string | null
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          session_expires_at?: string | null
+          session_hash?: string | null
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exam_workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "exam_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exam_workspaces: {
         Row: {
           access_hash: string

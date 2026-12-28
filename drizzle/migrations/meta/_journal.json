@@ -36,6 +36,13 @@
       "when": 1798256772369,
       "tag": "0004_add_photo_view_to_clinical_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798480385975,
+      "tag": "0005_exam_workspace_members",
+      "breakpoints": true
     }
   ]
 }
