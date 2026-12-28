@@ -3,6 +3,8 @@
 Repositório: **https://github.com/caio-padua/DRESTEVES** (ramo `main`). Este arquivo: https://github.com/caio-padua/DRESTEVES/blob/main/docs/DOCUMENTO-MESTRE.md
 
 Este é o ponto de partida do Replit. Leia este arquivo primeiro, depois os arquivos que ele cita.
+
+**28/12/2026 · Mapa do caso:** `/clinica/mapa-do-caso` na prévia, estado/decisão por dente, orçamento, ponte, trava, JSON e gravação no espaço privado existente. Leia `docs/MAPA-DO-CASO-2026-12-28.md` para limites de integração e verificação. Não publicado.
 **R12 · situação atual:** comparação executada; 20/20 lentes com encaixe de bancada no candidato, cobertura cervical completa ainda não comprovada. Manter o motor atual. Leia `docs/R12-MISSAO-1-2026-12-27.md` e o índice `docs/PACOTE-REPLIT.md`.
 
 **Antes de qualquer etapa nova: `docs/CONSOLIDACAO-BASE-MANAGER-2026-12-26.md` (ordem única atual), depois `docs/TRANSFERENCIA-MOTOR.md` (inventário do motor).**
@@ -341,3 +343,5 @@ Em Minha arcada, esta revisão sobre `997d49f` substitui o comportamento legado 
 | 27/12/2026 | R12 recebido em `bea6703`: documento real removido do teste; Python repetido nas duas arcadas com rótulos idênticos, 16 dentes por arcada e nenhum aviso. Vistoria de 20 lentes: atual 19 ENCAIXA/1 AJUSTA; candidato 20 ENCAIXA, mas nenhuma margem completa e duas não avaliáveis. Régua de concavidade e navegador privados conferidos; medidas e quatro capturas no exame privado. Objetivo cervical não atingido: separador oficial preservado e missões dependentes suspensas pela prova, não por burocracia. Índice de transferência em docs/PACOTE-REPLIT.md; detalhe em docs/R12-MISSAO-1-2026-12-27.md. Sem publicação nem IA paga. |
 
 | 27/12/2026 | Verificação final R12: 427 testes PASS, 9 pulados na suíte padrão; as duas vistorias reais executadas separadamente. Qualidade sem erros, build OK; sete novos registros privados confirmados, relatório e quatro fotos relidos. CPF removido do estado atual; histórico anterior preservado. Nenhum exame ou geometria novo no repositório. |
+
+| 28/12/2026 | Mapa do caso construído: regras puras, comparação de planos, trava por peça, preço de remoção e ponte, confirmação/versionamento e JSON no espaço privado. Studio e prova recebem escopo; pacote v2 leva mapa/trava preservando v1. Sem IA paga/publicação. Régua do ajuste cobre peça inteira, não regiões. Ver `docs/MAPA-DO-CASO-2026-12-28.md`. |

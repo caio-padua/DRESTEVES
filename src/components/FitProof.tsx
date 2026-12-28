@@ -1,5 +1,5 @@
 import { ClientOnly, Link } from "@tanstack/react-router";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useMemo } from "react";
 import type { ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -111,7 +111,13 @@ function Workspace({ token }: { token: string }): ReactNode {
     queryFn: async (): Promise<{ buffer: ArrayBuffer; fitCase: FitCase } | null> => { const buffer = await load(chosen ?? undefined); return buffer === null ? null : { buffer, fitCase: readCase(buffer) }; },
     staleTime: Infinity, gcTime: 0,
   });
-  const fitCase = chosen === null ? null : (loaded.data?.fitCase ?? null);
+  const map = useConfirmedCaseMap();
+  const fitCase = useMemo((): FitCase | null => {
+    const original = chosen === null ? null : (loaded.data?.fitCase ?? null);
+    if (original === null || map === null) { return original; }
+    const planned = teethInPlan(map);
+    return { ...original, pecas: original.pecas.filter((piece): boolean => piece.dentes.every((fdi): boolean => planned.includes(fdi))) };
+  }, [chosen, loaded.data, map]);
   const [lift, setLift] = useState(0);
   const [closed, setClosed] = useState(0);
   const [shut, setShut] = useState(false);
@@ -126,7 +132,7 @@ function Workspace({ token }: { token: string }): ReactNode {
   const look = (id: FitView): void => { setView((current) => ({ id, tick: current.tick + 1 })); };
   const choose = (id: string | null): void => { setChosen(id); setPiece(0); setLift(0); setCut(false); setBefore(false); look(id === null ? "arcada" : "lado"); };
   const state: SceneState = { lift, closed, line, cut, before, view: view.id, viewTick: view.tick, piece };
-  const hasCase = fitCase !== null;
+  const hasCase = fitCase !== null && fitCase.pecas.length > 0;
   if (scans.data.upper === null && scans.data.lower === null) {
     return <p className="pax-panel">Envie as arcadas superior e inferior na central de exames.</p>;
   }

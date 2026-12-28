@@ -45,3 +45,7 @@ Não enviar campos de arquivo vazios; os anexos são opcionais. Nenhuma foto de 
 Revisados o cadastro e os estilos de paciente do projeto PAXMED: campos em duas colunas, controles amplos, títulos com serifa, acabamento grafite/champagne, consentimento e estados claros. Nenhum código de login, token ou backend foi copiado.
 
 Orientações de fotos também consultadas em https://www.eliteorthodonticsstudio.com/virtual-assessment/ e https://bidmybrace.ai/patient-video-guides/; adaptadas para um pedido preliminar de estética do sorriso.
+
+## Mapa do caso · 28/12/2026
+
+`existingDentalWork` é um campo JSON com lista `{ fdi, estado }`; estado é lente, coroa, implante ou ausente. Sem marcação envia lista vazia. O dentista recebe como informado pelo paciente, confirmar. Nesta rodada a resposta passa apenas na mesma aba. O Manager deve transportar a declaração ao atendimento correto e revalidar FDI e estados; não constitui diagnóstico nem autorização de tratamento.

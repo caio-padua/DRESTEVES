@@ -1,4 +1,7 @@
 # Roadmap
+- [x] Mapa do caso: decisões/pontes/travas, orçamento, JSON e gravação privada, ligação à avaliação/estúdio/prova e pacote v2; testes e lint.
+- [ ] Mapa do caso: transporte autenticado entre paciente e clínica, assinatura/aceite e envio ao laboratório — aguardam contrato Manager.
+- [ ] Trava por região e transferência automática de referência de lente mantida — aguardam contrato de regiões e integração geométrica.
 - [x] R12 · privacidade: substituir documento real no teste de acesso por dado fictício.
 - [x] R12 · missão 1 comparada e registrada: Python repetível, 20/20 ENCAIXA; cobertura cervical não comprovada, motor oficial preservado.
 - [ ] R12 · incorporação e missões dependentes: aguardam margem independente de dentista/protético; o candidato não atingiu o objetivo cervical. Índice Replit criado.

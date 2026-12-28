@@ -1,3 +1,5 @@
+import { allowsLens } from "@/lib/case-map";
+import { useConfirmedCaseMap } from "@/lib/case-map-store";
 import { WEAR_FLATTER, WEAR_MIRROR } from "./WearMark";
 import { crownSite } from "./anatomical-proposal";
 import { PiecePicker } from "./PiecePicker";
@@ -154,7 +156,9 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
   const [anchorTooth, setAnchorTooth] = useState<number | null>(null);
   const [gumCuts, setGumCuts] = useState<Record<number, number>>({});
   const [veneerProfile, setVeneerProfile] = useState<VeneerProfileId>("porcelana");
-  const [veneers, setVeneers] = useState<Record<number, VeneerProfileId>>({});
+  const map = useConfirmedCaseMap();
+  const [storedVeneers, setVeneers] = useState<Record<number, VeneerProfileId>>({});
+  const veneers = useMemo((): Record<number, VeneerProfileId> => Object.fromEntries(Object.entries(storedVeneers).filter(([id]): boolean => map === null || allowsLens(map, Number(id)))), [storedVeneers, map]);
   const maskCapture = useRef<ScanMaskCaptureRef>({ current: null, sources: new Map() });
   const [implantType, setImplantType] = useState("conico");
   const [implantMaterial, setImplantMaterial] = useState("ti4");
@@ -349,7 +353,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
     for (const scan of Object.values(scans)) {
       if (scan === undefined || (scanJaw!=="both" && scanJaw!==scan.jaw)) { continue; }
       for (const id of scan.bodies.keys()) {
-        if (implants[id]===undefined && !extracted.includes(id)) { planned[id] ??= veneerProfile; }
+        if (implants[id]===undefined && !extracted.includes(id) && (map === null || allowsLens(map, id))) { planned[id] ??= veneerProfile; }
       }
     }
     setVeneers(planned);
@@ -700,7 +704,7 @@ function ClinicalOdontogram({ subscribeFinalTranscript, initialSimulation, initi
                   setVeneers({...veneers,[selected]:profile});
                   if(!showingLens){inspectLens(selected);}
                 }
-              }} veneers={veneers} onVeneers={(planned):void=>{setChoice(null);setVeneers(planned);}} disabledTeeth={[...extracted,...Object.keys(implants).map(Number)]} visibleJaw={scanJaw} onAll={planVisibleVeneers} /> : null}
+              }} veneers={veneers} onVeneers={(planned):void=>{setChoice(null);setVeneers(planned);}} disabledTeeth={[...extracted,...Object.keys(implants).map(Number),...(map === null ? [] : teeth.filter((t): boolean => !allowsLens(map, t.id)).map((t): number => t.id))]} visibleJaw={scanJaw} onAll={planVisibleVeneers} /> : null}
           </div>
           <button type="button" aria-pressed={presentation} className="pax-key mt-3 w-full" onClick={(): void => { setPresentation(!presentation); }}>{presentation ? "Sair da apresentação" : "Modo apresentação"}</button>
           <div className="mt-3 grid gap-2">
