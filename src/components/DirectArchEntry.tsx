@@ -28,7 +28,7 @@ export function DirectArchEntry(): ReactNode {
     const result = await openAccess();
     if (result.status === "ok") {
       accept(result.token);
-      await navigate({ to: "/clinica/mapa-do-caso" });
+      await navigate({ to: "/clinica/resultado" });
       return;
     }
     setMessage("Esta conta ainda não está vinculada a uma arcada privada.");
