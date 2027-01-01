@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { ResultBar } from "@/components/ResultBar";
 import { supabase } from "@/integrations/supabase/client";
 import { intercanineOf, measureArch } from "@/lib/arch-measure";
-import type { CrownInput } from "@/lib/arch-measure";
 import { pieceKind, toothOf } from "@/lib/case-map";
 import type { CaseDraft } from "@/lib/case-map";
 import { useCaseMapState } from "@/lib/case-map-store";
@@ -18,7 +17,7 @@ import type { Anchor, ArchProposal, LensProposalRecord, ProposalProfile, Proposa
 import { lensShades } from "@/lib/treatment-catalog";
 import { SharedArch } from "../odontogram/SharedArch";
 import type { ArchScans } from "../odontogram/SharedArch";
-import type { JawScan } from "../odontogram/real-tooth";
+import { crownsOf } from "./crowns";
 import { exampleMeasures } from "./example";
 import { MidlinePhoto } from "./MidlinePhoto";
 import { ProposalDiagram } from "./ProposalDiagram";
@@ -34,15 +33,6 @@ const order = (fdi: number): number => (Math.floor(fdi / 10) === 1 || Math.floor
 const limits: ReadonlyArray<{ key: "midlineLimit" | "gumLimit" | "lengthLimit" | "maxThickness"; label: string; max: number }> = [
   { key: "midlineLimit", label: "Linha média até", max: 3 }, { key: "gumLimit", label: "Gengiva até", max: 3 }, { key: "lengthLimit", label: "Borda até", max: 3 }, { key: "maxThickness", label: "Lente até", max: 2.5 },
 ];
-
-function crownsOf(scan: JawScan | undefined): Array<CrownInput> {
-  if (scan?.surfaces === undefined) { return []; }
-  return [...scan.bodies].flatMap(([fdi, body]): Array<CrownInput> => {
-    const points = scan.surfaces?.get(fdi);
-    const frame = body.solid.frame;
-    return points === undefined ? [] : [{ fdi, points, origin: frame.origin, x: frame.x, y: frame.y, z: frame.z }];
-  });
-}
 
 // The case map decides each tooth; while it has decided nothing for the arch, the smile zone is suggested and existing pieces are kept.
 function roleOf(draft: CaseDraft, fdi: number, decided: boolean): ToothRole {

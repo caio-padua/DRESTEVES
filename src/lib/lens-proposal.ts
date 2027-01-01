@@ -144,7 +144,7 @@ function findStumps(teeth: ReadonlyArray<ToothInput>, ratio: number): Set<number
 function pairOf(work: ReadonlyArray<Work>, p: number): Array<Work> { return work.filter((w): boolean => position(w.input.fdi) === p); }
 
 // Incisal level each position should reach: kept pieces set it, otherwise the longer tooth of the mirrored pair, then the smile curve.
-function incisalTargets(work: ReadonlyArray<Work>, style: ProposalStyle, settings: ProposalSettings, guide: ArchGuide | undefined): Map<number, number> {
+function incisalTargets(work: ReadonlyArray<Work>, style: ProposalStyle, settings: ProposalSettings, guide: ArchGuide | undefined, canineStep: number): Map<number, number> {
   const out = new Map<number, number>();
   const follows = guide !== undefined && style !== "conservadora";
   for (let p = 1; p <= 8; p += 1) {
@@ -176,7 +176,41 @@ function incisalTargets(work: ReadonlyArray<Work>, style: ProposalStyle, setting
     const near = [out.get(p - 1), out.get(p + 1)].filter((v): v is number => v !== undefined);
     if (near.length > 0) { out.set(p, near.reduce((sum, v): number => sum + v, 0) / near.length); }
   }
+  if (style !== "conservadora") { edgeLine(out, work, settings.lengthLimit, canineStep); }
   return out;
+}
+
+// A lens is never left out of line. The two teeth of a pair end level, at what the shorter one can reach; in the lower arch the four incisors share one plane,
+// the canine tip rises at most one step above it and the line never climbs again toward the back.
+function edgeLine(out: Map<number, number>, work: ReadonlyArray<Work>, lengthLimit: number, canineStep: number): void {
+  const open = (p: number): boolean => { const pair = pairOf(work, p); return pair.length > 0 && pair.every((w): boolean => w.piece !== "mantida"); };
+  for (const [p, target] of out) {
+    if (!open(p)) { continue; }
+    const reach = Math.min(...pairOf(work, p).flatMap((w): Array<number> => (w.piece === "lente" ? [w.input.incisal + lengthLimit] : [])));
+    out.set(p, Math.min(target, reach));
+  }
+  if (!work.some((w): boolean => w.input.fdi >= 30)) { return; }
+  const incisors = [1, 2].filter((p): boolean => out.has(p));
+  const free = incisors.filter(open);
+  let plane = Math.min(...incisors.map((p): number => out.get(p) ?? 0));
+  if (free.length > 0) {
+    // The plane sits where no incisor has to be cut, unless a lens cannot reach that far.
+    const tallest = Math.max(...free.flatMap((p): Array<number> => pairOf(work, p).map((w): number => w.input.incisal)));
+    const reach = Math.min(...free.map((p): number => out.get(p) ?? 0));
+    plane = Math.min(Math.max(plane, tallest), incisors.length === free.length ? reach : plane);
+  }
+  const canine = out.get(3);
+  if (canine !== undefined && open(3) && incisors.length > 0) {
+    const tip = Math.min(canine, plane + canineStep);
+    out.set(3, tip);
+    if (tip < plane && free.length === incisors.length) { plane = Math.max(tip, Math.max(...free.flatMap((p): Array<number> => pairOf(work, p).map((w): number => w.input.incisal)))); }
+  }
+  for (const p of free) { out.set(p, plane); }
+  for (const p of [4, 5]) {
+    const own = out.get(p);
+    const before = out.get(p - 1);
+    if (own !== undefined && before !== undefined && open(p)) { out.set(p, Math.min(own, before)); }
+  }
 }
 
 type Gum = { cut: number; cover: number; capped: boolean };
@@ -288,7 +322,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
   else if (Math.abs(midline) > settings.midlineLimit + 1e-6 && style !== "conservadora") { midlineNote = `Linha média pedida ${mm(midline)} · usada ${mm(shift)} pelo limite`; }
 
   const widths = widthPlan(work, style, settings, shift);
-  const incisal = incisalTargets(work, style, tuned, guide);
+  const incisal = incisalTargets(work, style, tuned, guide, settings.lateralStep);
   const gums = gumPlan(work, style, tuned, incisal, new Map([...widths].map(([fdi, span]): [number, number] => [fdi, span.width])));
   const active = work.filter((w): boolean => w.piece !== "mantida");
   const faces = active.map((w): number => w.input.facial);

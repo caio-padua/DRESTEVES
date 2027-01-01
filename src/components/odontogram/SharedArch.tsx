@@ -17,7 +17,25 @@ const logLabels: Readonly<Record<LogState, string>> = { gravado: "Reconstrução
 
 /** Teeth the engine separated in each arch; null for an arch not reconstructed yet. */
 export type ArchTeeth = { upper: Array<number> | null; lower: Array<number> | null };
-type Props = { token: string; screen: string; selected: number | null; onPick: (fdi: number) => void; onTeeth?: (teeth: ArchTeeth) => void; onScans?: (scans: ArchScans) => void };
+/** Planned pieces that stand in place of their scanned teeth, per arch, already brought to the line. */
+export type ArchPieces = Partial<Record<"upper" | "lower", ReadonlyMap<number, Float32Array>>>;
+type Props = { token: string; screen: string; selected: number | null; onPick: (fdi: number) => void; onTeeth?: (teeth: ArchTeeth) => void; onScans?: (scans: ArchScans) => void; pieces?: ArchPieces | undefined; pieceColor?: string | undefined; presets?: boolean; frame?: number };
+type JawId = (typeof jaws)[number]["id"];
+/** Fixed views of the result: mouth closed all the way round, the lower arch alone all the way round and from above, then the mouth open. */
+export const archViews: ReadonlyArray<{ group: string; views: ReadonlyArray<{ id: string; label: string; yaw: number; pitch: number; open: boolean; jaw: JawId }> }> = [
+  { group: "Boca fechada", views: [0, 30, 60, 90, -30, -60, -90].map((yaw) => ({ id: `fechada-${String(yaw)}`, label: yaw === 0 ? "Frente" : `${yaw > 0 ? "Direita" : "Esquerda"} ${String(Math.abs(yaw))}°`, yaw, pitch: 0, open: false, jaw: "both" })) },
+  { group: "Só embaixo", views: [
+    ...[0, 30, 60, 90, -30, -60, -90].map((yaw) => ({ id: `baixo-${String(yaw)}`, label: yaw === 0 ? "Frente" : `${yaw > 0 ? "Direita" : "Esquerda"} ${String(Math.abs(yaw))}°`, yaw, pitch: 0, open: false, jaw: "lower" as const })),
+    { id: "baixo-inclinada", label: "De cima, inclinada", yaw: 0, pitch: 40, open: false, jaw: "lower" },
+    { id: "baixo-cima", label: "De cima", yaw: 0, pitch: 80, open: false, jaw: "lower" },
+  ] },
+  { group: "Boca aberta", views: [
+    { id: "aberta-0", label: "Frente", yaw: 0, pitch: 0, open: true, jaw: "both" },
+    { id: "aberta-30", label: "Direita 30°", yaw: 30, pitch: 0, open: true, jaw: "both" },
+    { id: "aberta--30", label: "Esquerda 30°", yaw: -30, pitch: 0, open: true, jaw: "both" },
+    { id: "cima-baixo", label: "Em cima, vista de baixo", yaw: 0, pitch: -80, open: false, jaw: "upper" },
+  ] },
+];
 /** The reconstructed arches themselves, for a screen that measures the crowns. */
 export type ArchScans = Partial<Record<"upper" | "lower", JawScan>>;
 
@@ -32,10 +50,10 @@ function teethOf(scan: JawScan | undefined): Array<number> | null {
  * @returns The arch with its view controls.
  */
 export function SharedArch(props: Props): ReactNode {
-  const { token, screen, selected, onPick, onTeeth, onScans } = props;
+  const { token, screen, selected, onPick, onTeeth, onScans, pieces, pieceColor, presets = false, frame } = props;
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0);
-  const [jaw, setJaw] = useState<(typeof jaws)[number]["id"]>("both");
+  const [jaw, setJaw] = useState<JawId>("both");
   const [open, setOpen] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [ready, setReady] = useState(false);
@@ -100,13 +118,22 @@ export function SharedArch(props: Props): ReactNode {
       <div className="pax-stage relative h-[62vh] max-h-[46rem] min-h-80 touch-none overflow-hidden rounded-md" data-testid="case-arch" data-arch="exame" tabIndex={0} role="application" aria-label="Arcada do exame: arraste para girar, role para aproximar, setas giram" onKeyDown={key} onPointerDown={down} onPointerMove={move} onPointerUpCapture={up} onPointerCancelCapture={up} onContextMenu={(event): void => { event.preventDefault(); }}>
         <ClientOnly fallback={null}>
           <Suspense fallback={<p role="status" className="p-3">Abrindo a arcada do exame…</p>}>
-            <ScannedArch token={token} screen={screen} onLogged={setLogged} yaw={yaw} pitch={pitch} open={open} resetKey={resetKey} reducedMotion={reduced} jaw={jaw} surface={PLASTER} natural={set !== null} simulation={simulation} onReady={setReady} selected={selected} hovered={hover} onHoverTooth={setHover} onPickTooth={onPick} onScan={onScan} />
+            <ScannedArch pieces={pieces} pieceColor={pieceColor} frame={frame} token={token} screen={screen} onLogged={setLogged} yaw={yaw} pitch={pitch} open={open} resetKey={resetKey} reducedMotion={reduced} jaw={jaw} surface={PLASTER} natural={set !== null} simulation={simulation} onReady={setReady} selected={selected} hovered={hover} onHoverTooth={setHover} onPickTooth={onPick} onScan={onScan} />
           </Suspense>
         </ClientOnly>
         <p role="status" className="pax-well absolute left-2 top-2" data-testid="exam-arch-status">{ready ? (found === 0 ? "Separando e preenchendo os dentes…" : "Arcada do exame · toque num dente") : "Abrindo a arcada do exame…"}</p>
       </div>
       <p className="text-sm" data-testid="exam-teeth">{found === 0 ? "Dentes ainda em separação" : `${String(found)} dentes separados · ${String(filled)} preenchidos · em cima ${String(teethOf(upper)?.length ?? 0)} · embaixo ${String(teethOf(lower)?.length ?? 0)}`}</p>
       <p className="text-sm" data-testid="reconstruction-log">{logged === null ? "Registro datado · aguardando a reconstrução" : logLabels[logged]} · <Link to="/clinica/vistorias" className="underline">Ver histórico por data</Link></p>
+      {presets ? archViews.map(({ group, views }) => (
+        <div key={group} className="flex flex-wrap items-center gap-2" role="group" aria-label={group}>
+          <span className="pax-label w-28">{group}</span>
+          {views.map((view) => {
+            const on = yaw === view.yaw && pitch === view.pitch && open === view.open && jaw === view.jaw;
+            return <button key={view.id} type="button" data-testid={`view-${view.id}`} aria-pressed={on} className={on ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { inertia.stop(); setYaw(view.yaw); setPitch(view.pitch); setOpen(view.open); setJaw(view.jaw); setResetKey((k) => k + 1); }}>{view.label}</button>;
+          })}
+        </div>
+      )) : null}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Vista da arcada">
         {jaws.map((item) => <button key={item.id} type="button" aria-pressed={jaw === item.id} className={jaw === item.id ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setJaw(item.id); }}>{item.label}</button>)}
         <button type="button" aria-pressed={open} className={open ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setOpen(!open); }}>Abrir a boca</button>

@@ -11,8 +11,13 @@ function quantile(sorted: ReadonlyArray<number>, fraction: number): number {
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(fraction * (sorted.length - 1))))] ?? 0;
 }
 
-// Least squares through a small basis, by normal equations and elimination.
-function fit(rows: ReadonlyArray<ReadonlyArray<number>>, values: ReadonlyArray<number>): Array<number> {
+/**
+ * Least squares through a small basis, by normal equations and elimination.
+ * @param rows - Basis terms of each sample.
+ * @param values - Value of each sample.
+ * @returns One coefficient per basis term; zeros when the system is singular.
+ */
+export function fit(rows: ReadonlyArray<ReadonlyArray<number>>, values: ReadonlyArray<number>): Array<number> {
   const n = rows[0]?.length ?? 0;
   const a = Array.from({ length: n }, (_, i): Array<number> => Array.from({ length: n + 1 }, (__, j): number => rows.reduce((sum, row, k): number => sum + (row[i] ?? 0) * (j === n ? (values[k] ?? 0) : (row[j] ?? 0)), 0)));
   for (let col = 0; col < n; col += 1) {
@@ -70,17 +75,14 @@ function read(crown: CrownInput): Read | null {
 
 const mean = (list: ReadonlyArray<Read>, axis: 0 | 1): number => list.reduce((sum, r): number => sum + r.centre[axis], 0) / list.length;
 
-/**
- * Reads every crown of one arch and places it against the smooth curve of that arch.
- * @param crowns - Crowns of one arch, as the engine separated them.
- * @returns Width, gap to the mesial neighbour, edge and gum heights, and how far each face is in front of the curve.
- */
-export function measureArch(crowns: ReadonlyArray<CrownInput>): Array<ToothMeasure> {
+type Layout = { reads: Array<Read>; flat: (p: readonly [number, number]) => [number, number]; unflat: (p: readonly [number, number]) => [number, number]; value: (x: number) => number };
+
+// Left and right of the patient come from the teeth themselves, so the scan may sit at any angle. The curve is the smooth arch through the faces of the smile teeth.
+function layoutOf(crowns: ReadonlyArray<CrownInput>): Layout | null {
   const reads = crowns.flatMap((crown): Array<Read> => { const r = read(crown); return r === null ? [] : [r]; });
   const rights = reads.filter((r): boolean => !isLeft(r.fdi));
   const lefts = reads.filter((r): boolean => isLeft(r.fdi));
-  if (rights.length === 0 || lefts.length === 0) { return []; }
-  // Left and right of the patient come from the teeth themselves, so the scan may sit at any angle.
+  if (rights.length === 0 || lefts.length === 0) { return null; }
   const sx = mean(lefts, 0) - mean(rights, 0);
   const sy = mean(lefts, 1) - mean(rights, 1);
   const span = Math.hypot(sx, sy);
@@ -92,11 +94,37 @@ export function measureArch(crowns: ReadonlyArray<CrownInput>): Array<ToothMeasu
   const cx = mean(reads, 0);
   const cy = mean(reads, 1);
   const flat = (p: readonly [number, number]): [number, number] => [(p[0] - cx) * ux[0] + (p[1] - cy) * ux[1], (p[0] - cx) * uy[0] + (p[1] - cy) * uy[1]];
+  const unflat = (p: readonly [number, number]): [number, number] => [cx + p[0] * ux[0] + p[1] * uy[0], cy + p[0] * ux[1] + p[1] * uy[1]];
   const smile = reads.filter((r): boolean => r.fdi % 10 <= 5);
   const basis = (x: number): Array<number> => (smile.length >= 8 ? [x ** 4, x * x, x, 1] : [x * x, x, 1]);
   const faces = smile.map((r): [number, number] => flat(r.face));
   const curve = fit(faces.map(([x]): Array<number> => basis(x)), faces.map(([, y]): number => y));
   const value = (x: number): number => basis(x).reduce((sum, term, i): number => sum + term * (curve[i] ?? 0), 0);
+  return { reads, flat, unflat, value };
+}
+
+/** The smooth curve of one arch seen from above: `flat` turns scan x,y into arch coordinates (x toward the patient's left, y forward), `value` is the curve there. */
+export type ArchCurve = Omit<Layout, "reads">;
+
+/**
+ * Smooth horseshoe of one arch, through the faces of its smile teeth.
+ * @param crowns - Crowns of one arch, as the engine separated them.
+ * @returns The curve and the change of coordinates, or null without teeth on both sides.
+ */
+export function archCurve(crowns: ReadonlyArray<CrownInput>): ArchCurve | null {
+  const layout = layoutOf(crowns);
+  return layout === null ? null : { flat: layout.flat, unflat: layout.unflat, value: layout.value };
+}
+
+/**
+ * Reads every crown of one arch and places it against the smooth curve of that arch.
+ * @param crowns - Crowns of one arch, as the engine separated them.
+ * @returns Width, gap to the mesial neighbour, edge and gum heights, and how far each face is in front of the curve.
+ */
+export function measureArch(crowns: ReadonlyArray<CrownInput>): Array<ToothMeasure> {
+  const layout = layoutOf(crowns);
+  if (layout === null) { return []; }
+  const { reads, flat, value } = layout;
   const order = reads.toSorted((p, q): number => flat(p.centre)[0] - flat(q.centre)[0]);
   return reads.map((r): ToothMeasure => {
     const [x, y] = flat(r.face);

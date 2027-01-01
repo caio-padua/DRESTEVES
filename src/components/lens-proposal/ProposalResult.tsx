@@ -1,14 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useExamAccess } from "@/lib/exam-access";
 import { examFileUrl, listExams } from "@/lib/exams.functions";
 import { lensProposalSchema, profileHints, profileLabels, styleLabels } from "@/lib/lens-proposal";
 import type { LensProposalRecord, ToothProposal } from "@/lib/lens-proposal";
+import { alignArch } from "@/lib/aligned-arch";
+import type { AlignedArch } from "@/lib/aligned-arch";
+import { GINGIVA } from "@/lib/scan-marking";
+import { toothSwatches } from "@/lib/scan-simulation";
 import { SharedArch } from "../odontogram/SharedArch";
-import { SmileDrawing } from "./SmileDrawing";
+import type { ArchPieces, ArchScans } from "../odontogram/SharedArch";
+import { crownsOf } from "./crowns";
 
 const jaws = [{ id: "upper", label: "Em cima", file: "superior" }, { id: "lower", label: "Embaixo", file: "inferior" }] as const;
 type Stored = Array<{ jaw: (typeof jaws)[number]; record: LensProposalRecord }>;
@@ -36,6 +41,10 @@ export function ProposalResult(): ReactNode {
   const access = useExamAccess();
   const token = access.token;
   const [selected, setSelected] = useState<number | null>(null);
+  const [scans, setScans] = useState<ArchScans>({});
+  const [proposed, setProposed] = useState(true);
+  const [picked, setPicked] = useState<string | null>(null);
+  const onScans = useCallback((next: ArchScans): void => { setScans(next); }, []);
   const listFn = useServerFn(listExams);
   const urlFn = useServerFn(examFileUrl);
   const stored = useQuery({
@@ -59,6 +68,15 @@ export function ProposalResult(): ReactNode {
   });
   const records = stored.data ?? [];
   const first = records[0]?.record;
+  // The pieces are the owner's own scanned teeth, brought to the line the stored proposal asks for.
+  const aligned = useMemo((): Array<{ jaw: (typeof jaws)[number]; result: AlignedArch }> => records.flatMap(({ jaw, record }) => {
+    const result = alignArch(crownsOf(scans[jaw.id]), record.dentes, scans[jaw.id]?.surfaces?.get(GINGIVA));
+    return result.pieces.size === 0 ? [] : [{ jaw, result }];
+  }), [records, scans]);
+  const pieces = useMemo((): ArchPieces => Object.fromEntries(aligned.map(({ jaw, result }): [string, ReadonlyMap<number, Float32Array>] => [jaw.id, result.gum === null ? result.pieces : new Map([...result.pieces, [GINGIVA, result.gum]])])), [aligned]);
+  const recorded = first?.cor;
+  const shade = picked ?? toothSwatches.find((swatch): boolean => swatch.label === recorded)?.label ?? "BL2";
+  const shadeColor = toothSwatches.find((swatch): boolean => swatch.label === shade)?.color ?? "#f2ead8";
 
   return (
     <main className="pax-console min-h-screen px-4 py-4 sm:px-6 sm:py-6">
@@ -107,37 +125,45 @@ export function ProposalResult(): ReactNode {
           </section>
         )}
 
+        {token === null ? null : (
+          <section className="pax-panel grid gap-3" aria-label="Simulação na sua arcada">
+            <div className="pax-head"><h2 className="pax-plate">Simulação nos seus dentes</h2><span className="pax-hint">É a sua arcada escaneada · cada peça é o seu próprio dente levado à linha</span></div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Antes e depois">
+                <button type="button" data-testid="show-today" aria-pressed={!proposed} className={proposed ? "pax-key" : "pax-key pax-primary"} onClick={(): void => { setProposed(false); }}>Hoje</button>
+                <button type="button" data-testid="show-proposal" aria-pressed={proposed} className={proposed ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setProposed(true); }}>Com a proposta</button>
+              </div>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Cor das peças novas">
+                {toothSwatches.map((swatch) => <button key={swatch.label} type="button" data-testid={`shade-${swatch.label}`} aria-pressed={shade === swatch.label} className={shade === swatch.label ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setPicked(swatch.label); }}>{swatch.label}</button>)}
+              </div>
+            </div>
+            <SharedArch token={token} screen="Resultado" selected={selected} onPick={setSelected} onScans={onScans} pieces={proposed ? pieces : undefined} pieceColor={shadeColor} presets frame={19} />
+            <p className="text-sm" role="status" data-testid="alignment">
+              {aligned.length === 0 ? (first === undefined ? "Sem proposta gravada para simular" : "Peças entram quando a arcada terminar de separar os dentes…") : aligned.map(({ jaw, result }): string => `${jaw.label}: ${String(result.report.pieces)} peças nos seus dentes · face fora da curva ${num(result.report.faceBefore)} → ${num(result.report.faceAfter)} mm · degrau das bordas ${num(result.report.edgeBefore)} → ${num(result.report.edgeAfter)} mm`).join(" · ")}
+            </p>
+          </section>
+        )}
+
         {records.map(({ jaw, record }) => {
-          const pieces = fresh(record);
-          if (pieces.length === 0) {
+          const fresher = fresh(record);
+          if (fresher.length === 0) {
             return <section key={jaw.id} className="pax-panel grid gap-1" aria-label={`${jaw.label}: sem troca`}><h2 className="pax-plate w-fit">{jaw.label}</h2><p className="text-base">Nada troca · {list(record.dentes)} ficam como estão e servem de referência</p></section>;
           }
           return (
-            <section key={jaw.id} className="pax-panel grid gap-3" aria-label={`${jaw.label}: antes e depois`}>
-              <div className="pax-head"><h2 className="pax-plate">{jaw.label} · antes e depois</h2><span className="pax-hint">Desenho feito dos números gravados · ESTIMADO</span></div>
-              <div className="grid gap-3 lg:grid-cols-2">
-                <figure className="min-w-0"><figcaption className="pax-label">Hoje</figcaption><SmileDrawing jaw={jaw.id} teeth={record.dentes} proposed={false} shade={record.cor} label={`${jaw.label} hoje`} /></figure>
-                <figure className="min-w-0"><figcaption className="pax-label">Proposta · {record.cor}</figcaption><SmileDrawing jaw={jaw.id} teeth={record.dentes} proposed shade={record.cor} label={`${jaw.label} com a proposta`} /></figure>
-              </div>
+            <section key={jaw.id} className="pax-panel grid gap-3" aria-label={`${jaw.label}: peças`}>
+              <div className="pax-head"><h2 className="pax-plate">{jaw.label} · peças</h2><span className="pax-hint">Números gravados · ESTIMADO</span></div>
               <ul className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-3" data-testid={`pieces-${jaw.id}`}>
-                {pieces.toSorted((a, b): number => a.fdi - b.fdi).map((t) => <li key={t.fdi} className="tabular-nums"><strong>{t.fdi}</strong> · {t.piece === "coroa" ? "Coroa" : "Lente"} · altura {num(t.heightNow)} → {num(t.height)} mm</li>)}
+                {fresher.toSorted((a, b): number => a.fdi - b.fdi).map((t) => <li key={t.fdi} className="tabular-nums"><strong>{t.fdi}</strong> · {t.piece === "coroa" ? "Coroa" : "Lente"} · altura {num(t.heightNow)} → {num(t.height)} mm</li>)}
               </ul>
             </section>
           );
         })}
 
-        {token === null ? null : (
-          <section className="pax-panel grid gap-3" aria-label="Arcada em 3D">
-            <div className="pax-head"><h2 className="pax-plate">Sua arcada em 3D</h2><span className="pax-hint">É a arcada escaneada de hoje · as peças novas ainda não são desenhadas nela</span></div>
-            <SharedArch token={token} screen="Resultado" selected={selected} onPick={setSelected} />
-          </section>
-        )}
-
         {first === undefined ? null : (
           <footer className="flex flex-wrap items-center gap-2">
             <Link to="/clinica/proposta-de-lentes" className="pax-key">Mudar a proposta</Link>
             <Link to="/clinica/mapa-do-caso" className="pax-key">Mapa do caso</Link>
-            <span className="pax-hint">Alturas estimadas pela arcada · confirmar em boca · mordida e osso não medidos</span>
+            <span className="pax-hint">Simulação de apresentação · alturas estimadas · confirmar em boca · mordida e osso não medidos</span>
           </footer>
         )}
       </div>

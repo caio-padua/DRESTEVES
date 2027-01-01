@@ -1,4 +1,5 @@
 import { WearMark } from "./WearMark";
+import { ProposedPiece } from "./ProposedPiece";
 import { CaptureMark } from "./CaptureMark";
 import { useCapture } from "@/lib/oral-scan-store";
 import { setCrownAnchor, crownSite } from "./anatomical-proposal";
@@ -44,7 +45,7 @@ import { useDesignedLens, useLensGeometry } from "./reformed-lens";
 import { warmScan, useScanImplantSeat } from "./filled-tooth";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-export type Props = { screen?: string; onLogged?: (state: "gravado" | "igual" | "falhou") => void; drafts?: DraftBook; split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef; tissueVersion?: number };
+export type Props = { pieces?: Partial<Record<SimJaw, ReadonlyMap<number, Float32Array>>> | undefined; pieceColor?: string | undefined; frame?: number | undefined; screen?: string; onLogged?: (state: "gravado" | "igual" | "falhou") => void; drafts?: DraftBook; split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef; tissueVersion?: number };
 const reviewKeys = new WeakMap<BufferGeometry, string>();
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
@@ -143,7 +144,10 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
       const isTooth = id > GINGIVA;
       const body = bodies.get(id);
       const pulp = isTooth && body !== undefined && (sim?.pulp === true || (props.selected === id && props.showPulp === true));
-      const visible = isTooth ? view !== "gengiva" && !out.includes(id) && implants[id] === undefined : view !== "dentes" && (view !== "gengiva" || id === GINGIVA);
+      const piece = props.pieces?.[jaw]?.get(id);
+      const shown = isTooth ? view !== "gengiva" && !out.includes(id) && implants[id] === undefined : view !== "dentes" && (view !== "gengiva" || id === GINGIVA);
+      // A planned piece stands in the place of its tooth: the same surface, brought to the line.
+      const visible = shown && piece === undefined;
       const tint = natural ? (id === GINGIVA ? sim?.gumColor ?? "#d9828f" : isTooth ? sim?.toothColor ?? "#f8f6f0" : props.surface) : props.surface;
       const inspection = data.inspections.get(id);
       return <SeatPulse key={id} feedback={props.feedback?.tooth === id ? props.feedback : undefined} direction={jaw === "upper" ? -1 : 1}>
@@ -151,6 +155,7 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
           <mesh key={i} name={id + " · " + m.name} position={m.point} onPointerOver={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }} onPointerOut={(): void => props.onHoverLandmark?.(null)} onClick={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }}><sphereGeometry args={[0.32, 10, 8]} /><meshBasicMaterial color="#674615" /></mesh>) : null}
         {visible && props.landmarks === true && inspection?.wear !== undefined ? <WearMark tooth={id} wear={inspection.wear} onHover={props.onHoverLandmark} /> : null}
         {visible && isTooth && props.landmarks === true && capture !== null ? <CaptureMark tooth={id} packet={capture} positions={part.positions} onHover={props.onHoverLandmark} /> : null}
+        {shown && piece !== undefined ? <ProposedPiece tooth={id} jaw={jaw} positions={piece} gum={!isTooth} color={isTooth ? props.pieceColor ?? sim?.toothColor ?? "#f2ead8" : tint} onPick={props.onPickTooth} /> : null}
         <ScanLayer reviewed={reviewedFaces(reviewKeys.get(geometry))} part={part} jaw={jaw} color={tint} natural={natural} visible={visible} translucent={id === GINGIVA ? gumTransparent : pulp}
           selected={props.selected === id} cuts={removed} capture={props.captureRef} onPick={props.onPickTooth} onHover={props.onHoverTooth} onAnchor={canAnchor ? setAnchor : undefined} />
         {visible && body !== undefined && (pulp || sim?.roots === true) ? <group matrixAutoUpdate={false} matrix={body.matrix}>
@@ -209,14 +214,14 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
   </group>;
 }
 
-function ResponsiveCamera({ resetKey }: { resetKey: number }): ReactNode {
+function ResponsiveCamera({ resetKey, minimum }: { resetKey: number; minimum: number }): ReactNode {
   const { camera, size, invalidate } = useThree();
   useEffect((): void => {
-    camera.position.set(0, 2, archCameraDistance(size.width, size.height, 27, 36));
+    camera.position.set(0, 2, archCameraDistance(size.width, size.height, minimum, 36));
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     invalidate();
-  }, [camera, size.width, size.height, resetKey, invalidate]);
+  }, [camera, size.width, size.height, resetKey, invalidate, minimum]);
   useFrame(({ gl }): void => { gl.domElement.dataset["cameraZ"] = String(camera.position.z); });
   return null;
 }
@@ -415,5 +420,5 @@ export function ScanCanvas({ props, buffers }: { props: Props; buffers: { upper:
     return { upper, lower, center: box.getCenter(new Vector3()), scale: 13 / Math.max(size.x, size.y, size.z, 1) };
   }, [buffers]);
   useEffect((): () => void => (): void => { geometries.upper?.dispose(); geometries.lower?.dispose(); }, [geometries]);
-  return <Canvas frameloop="demand" camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} onContextMenu={(e): void => { e.preventDefault(); }}><ResponsiveCamera resetKey={props.resetKey} /><StudioLights /><Meshes geometries={geometries} props={props} /><MaskCapture captureRef={props.captureRef} geometries={geometries} /><OrbitControls key={props.resetKey} touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }} enablePan={false} enableRotate={false} enableDamping={false} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
+  return <Canvas frameloop="demand" camera={{ position: [0, 2, 27], fov: 36 }} dpr={[1, 2]} gl={{ alpha: true, antialias: true, preserveDrawingBuffer: true }} onContextMenu={(e): void => { e.preventDefault(); }}><ResponsiveCamera resetKey={props.resetKey} minimum={props.frame ?? 27} /><StudioLights /><Meshes geometries={geometries} props={props} /><MaskCapture captureRef={props.captureRef} geometries={geometries} /><OrbitControls key={props.resetKey} touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }} enablePan={false} enableRotate={false} enableDamping={false} zoomSpeed={0.6} minDistance={12} maxDistance={90} /><Finish /></Canvas>;
 }
