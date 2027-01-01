@@ -158,7 +158,7 @@ function gumPlan(work: ReadonlyArray<Work>, style: ProposalStyle, settings: Prop
     if (pair.length === 0) { continue; }
     const kept = pairOf(work, p).filter((w): boolean => w.piece === "mantida");
     let level = Math.min(...pair.map((w): number => w.input.gingival), ...kept.map((w): number => w.input.gingival));
-    if (style === "gengivoplastia" && p <= 5) {
+    if (style === "gengivoplastia" && p <= 3) {
       const wanted = pair.reduce((sum, w): number => sum + (incisal.get(p) ?? w.input.incisal) - (widths.get(w.input.fdi) ?? w.input.width) / settings.ratio, 0) / pair.length;
       level = Math.min(level, wanted);
     }
@@ -260,7 +260,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
       return { fdi: t.fdi, piece: "mantida", widthNow: round(t.width), heightNow: round(heightNow), width: round(t.width), height: round(heightNow), incisalAdd: 0, incisalCut: 0, gumCut: 0, cervicalCover: 0, thickness: 0, prepFacial: 0, mesialAdd: 0, distalAdd: 0, prepProximal: 0, edge: edgeFor(t.fdi, false), notes: ["Peça mantida · referência de forma e altura"] };
     }
     const notes: Array<string> = [];
-    const target = incisal.get(position(t.fdi)) ?? t.incisal;
+    const target = style === "conservadora" ? t.incisal : incisal.get(position(t.fdi)) ?? t.incisal;
     const wanted = target - t.incisal;
     const lengthLimit = w.stump ? Number.POSITIVE_INFINITY : settings.lengthLimit;
     const incisalAdd = clamp(wanted, 0, lengthLimit);

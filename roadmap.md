@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Proposição de lentes: mesma arcada, três cenários, medidas, âncoras fotográficas, diagrama estético, coroa/peças mantidas e histórico JSON privado; blueprint e PDF para Replit/Claude; navegador real, testes e lint.
+- [ ] Proposta → malha CAD estética sobre a interface interna, mordida/contato, comparação congelada por SHA e padrões permanentes por clínica — dependem de margem revisada, aquisição adequada e contrato PaxMed; esta rodada entrega planejamento, não fabricação.
 - [x] Conferir na arcada real colocar/remover lentes e exclusão dos dentes mantidos do plano e orçamento; navegador PASS, regressão explícita e registro datado sem dados privados no repositório.
 - [x] Mapa do caso: decisões/pontes/travas, orçamento, JSON e gravação privada, ligação à avaliação/estúdio/prova e pacote v2; testes e lint.
 - [ ] Mapa do caso: transporte autenticado entre paciente e clínica, assinatura/aceite e envio ao laboratório — aguardam contrato Manager.

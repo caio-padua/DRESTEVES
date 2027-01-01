@@ -100,3 +100,5 @@ them unused.
 - Each exam-arch reconstruction stores a dated `pax-reconstrucao/1` record in private exam storage (reconstruction-log.ts, from ScannedArch), listed at /clinica/vistorias; bump ENGINE_STAMP when separation or fill changes. Why: compare by date.
 - cervical-vote.ts proposes the reference where two sources agree within the delivery limit; a package leaves only for a tooth whose cervical check is in the confirmed case map, and a test check is never recorded in the exam. Why: the engine alone cut mid-crown and no package could leave.
 - Case map: decisions show on the numbered pad beside the shared arch; startFromExam suggests absences once per exam as ESTIMADO, pending dentist confirmation. Why: the plan starts from the real mouth without auto-diagnosis.
+
+- Lens proposals: see src/components/lens-proposal/AGENTS.md. Why: keep estimated design separate.

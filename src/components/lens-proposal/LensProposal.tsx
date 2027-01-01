@@ -22,6 +22,7 @@ import type { JawScan } from "../odontogram/real-tooth";
 import { exampleMeasures } from "./example";
 import { MidlinePhoto } from "./MidlinePhoto";
 import { ProposalDiagram } from "./ProposalDiagram";
+import { ProposalHistory } from "./ProposalHistory";
 
 type Jaw = "upper" | "lower";
 const jawLabels: Readonly<Record<Jaw, string>> = { upper: "Arcada de cima", lower: "Arcada de baixo" };
@@ -70,6 +71,10 @@ function download(name: string, record: LensProposalRecord): void {
  */
 export function LensProposal(): ReactNode {
   const access = useExamAccess();
+  return <ProposalWorkspace key={access.token ?? "sem-exame"} access={access} />;
+}
+
+function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess> }): ReactNode {
   const { draft, choice } = useCaseMapState();
   const [jaw, setJaw] = useState<Jaw>("upper");
   const [style, setStyle] = useState<ProposalStyle>("nivelada");
@@ -77,6 +82,7 @@ export function LensProposal(): ReactNode {
   const [shade, setShade] = useState<string>("BL2");
   const [selected, setSelected] = useState<number | null>(null);
   const [scans, setScans] = useState<ArchScans>({});
+  const [scale, setScale] = useState(0);
   const [anchors, setAnchors] = useState<Array<Anchor>>([]);
   const [typed, setTyped] = useState(0);
   const [override, setOverride] = useState<Readonly<Record<number, ToothRole>>>({});
@@ -87,13 +93,13 @@ export function LensProposal(): ReactNode {
   const client = useQueryClient();
   const token = access.token;
   const onScans = useCallback((next: ArchScans): void => { setScans(next); }, []);
-  const onAnchors = useCallback((next: Array<Anchor>): void => { setAnchors(next); }, []);
+  const onAnchors = useCallback((next: Array<Anchor>): void => { setAnchors(next); setSaved(null); }, []);
 
   const scan = scans[jaw];
   const real = token !== null;
   const measured = useMemo((): Array<ToothMeasure> => measureArch(crownsOf(scan)), [scan]);
   const measures = useMemo((): Array<ToothMeasure> => (real ? measured : exampleMeasures(jaw)).toSorted((a, b): number => order(a.fdi) - order(b.fdi)), [real, measured, jaw]);
-  const intercanine = useMemo((): number => intercanineOf(crownsOf(scans.upper)) ?? 35, [scans.upper]);
+  const intercanine = useMemo((): number | null => intercanineOf(crownsOf(scans.upper)), [scans.upper]);
   const decided = measures.some((m): boolean => { const t = toothOf(draft, m.fdi); return t !== undefined && (pieceKind(t.decisao) !== null || t.decisao === "manter"); });
   const inputs = useMemo((): Array<ToothInput> => measures.map((m): ToothInput => ({ ...m, role: override[m.fdi] ?? roleOf(draft, m.fdi, decided) })), [measures, override, draft, decided]);
   const line = useMemo(() => facialMidline(anchors, settings.midlineLimit), [anchors, settings.midlineLimit]);
@@ -198,16 +204,21 @@ export function LensProposal(): ReactNode {
           </dl>
           {current?.midlineNote === null || current === undefined ? null : <p role="status" className="pax-well pax-stack border-[#ffb454] p-2 text-sm">{current.midlineNote}</p>}
           {anchors.length === 0 ? null : <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">{anchors.map((a) => <li key={a.id} className={line.dropped.includes(a.id) ? "line-through opacity-60" : ""}>{anchorLabels[a.id]} · {signed(a.x)} mm</li>)}</ul>}
-          <p className="pax-hint">Positivo = para a esquerda do paciente · a escala da foto vem da distância entre os caninos do escaneamento ({num(intercanine)} mm)</p>
-          <MidlinePhoto token={token} intercanine={intercanine} onAnchors={onAnchors} />
+          <p className="pax-hint">Positivo = para a esquerda do paciente · sem escala, pontos da foto não viram milímetros</p>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="grid gap-1"><span className="pax-label">Distância entre caninos desta foto (mm)</span><input type="number" className="pax-field w-36" min={0} max={60} step={0.1} value={scale} onChange={(event): void => { const v = Number(event.target.value); if (Number.isFinite(v)) { setScale(Math.min(60, Math.max(0, v))); setSaved(null); } }} /></label>
+            {intercanine === null ? null : <button type="button" className="pax-key" onClick={(): void => { setScale(intercanine); setSaved(null); }}>Foto do mesmo exame · usar {num(intercanine)} mm</button>}
+          </div>
+          <p className="pax-hint">Foto e exame devem ser da mesma pessoa · perspectiva, pose e caninos desalinhados deixam a escala estimada</p>
+          <MidlinePhoto token={token} intercanine={scale} onAnchors={onAnchors} />
         </section>
 
         <section className="pax-panel grid min-w-0 gap-3" aria-label="Dente a dente">
           <div className="pax-head"><h2 className="pax-plate">Dente a dente</h2><span className="pax-hint">Milímetros · ESTIMADO pela arcada · confirmar em boca</span></div>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Peças da arcada inteira">
             <span className="pax-label">{jawLabels[jaw]}</span>
-            <button type="button" className="pax-key" onClick={(): void => { setOverride({ ...override, ...Object.fromEntries(measures.map((m): [number, ToothRole] => [m.fdi, "mantida"])) }); setSaved(null); }}>Manter todas as peças</button>
-            <button type="button" className="pax-key" onClick={(): void => { setOverride({ ...override, ...Object.fromEntries(measures.map((m): [number, ToothRole] => [m.fdi, "lente"])) }); setSaved(null); }}>Lente nova em todos</button>
+            <button type="button" className="pax-key" onClick={(): void => { setOverride({ ...override, ...Object.fromEntries(inputs.flatMap((m): Array<[number, ToothRole]> => (m.role === "fora" ? [] : [[m.fdi, "mantida"]]))) }); setSaved(null); }}>Manter todas as peças</button>
+            <button type="button" className="pax-key" onClick={(): void => { setOverride({ ...override, ...Object.fromEntries(measures.flatMap((m): Array<[number, ToothRole]> => (draft.smileZone.includes(m.fdi) ? [[m.fdi, "lente"]] : []))) }); setSaved(null); }}>Lente nova em todos</button>
             <button type="button" className="pax-key" disabled={Object.keys(override).length === 0} onClick={(): void => { setOverride({}); setSaved(null); }}>Voltar ao Mapa do caso</button>
           </div>
           {selected === null || pickedRole === undefined ? <p className="pax-hint">Toque num dente para trocar a peça ou tirar da proposta</p> : (
@@ -250,9 +261,14 @@ export function LensProposal(): ReactNode {
             <li>Osso e raiz só se veem na sondagem e no ato</li>
           </ul>
         </section>
+        {token === null ? null : <ProposalHistory token={token} jaw={jaw} onOpen={(record): void => {
+          setJaw(record.arcada); setStyle(record.estilo); setSettings(record.padroes); setShade(record.cor); setTyped(record.linhaMedia.planejada); setScale(0);
+          setOverride({ ...Object.fromEntries(measures.map((m): [number, ToothRole] => [m.fdi, "fora"])), ...Object.fromEntries(record.dentes.map((t): [number, ToothRole] => [t.fdi, t.piece === "mantida" ? "mantida" : t.piece])) });
+          setSaved(`Proposta de ${new Date(record.feitoEm).toLocaleString("pt-BR")} reaberta · escolhas aplicadas à arcada de hoje`);
+        }} />}
       </div>
       <ResultBar teeth={current?.summary.pieces ?? 0} value="No Mapa do caso" valueNote={(current?.summary.gumTeeth ?? 0) > 0 ? "Gengivoplastia sem preço · definir" : `Cor ${shade} · ${choice.lensMaterial}`} files={saved === null ? 0 : 1} filesNote={failed ? "Não foi possível gravar · reabra o exame" : saved ?? "Grave para gerar"}
-        next={<button type="button" className="pax-key pax-primary" data-testid="store-proposal" disabled={(current?.summary.pieces ?? 0) === 0 || store.isPending} onClick={(): void => { store.mutate(); }}>{store.isPending ? "Gravando…" : "Gravar proposta"}</button>} />
+        next={<button type="button" className="pax-key pax-primary" data-testid="store-proposal" disabled={teeth.length === 0 || store.isPending} onClick={(): void => { store.mutate(); }}>{store.isPending ? "Gravando…" : "Gravar proposta"}</button>} />
     </main>
   );
 }

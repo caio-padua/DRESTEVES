@@ -24,6 +24,7 @@ describe("proposição de lentes", () => {
     expect(t.thickness).toBe(0.3);
     expect(t.gumCut).toBe(0);
     expect(t.width).toBe(8.5);
+    expect(t.incisalAdd).toBe(0);
     expect(out.summary.midlineShift).toBe(0);
   });
 
