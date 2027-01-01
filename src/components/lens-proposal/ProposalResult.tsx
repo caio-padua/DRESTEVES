@@ -70,10 +70,12 @@ export function ProposalResult(): ReactNode {
   const first = records[0]?.record;
   // The pieces are the owner's own scanned teeth, brought to the line the stored proposal asks for.
   const aligned = useMemo((): Array<{ jaw: (typeof jaws)[number]; result: AlignedArch }> => records.flatMap(({ jaw, record }) => {
-    const result = alignArch(crownsOf(scans[jaw.id]), record.dentes, scans[jaw.id]?.surfaces?.get(GINGIVA));
-    return result.pieces.size === 0 ? [] : [{ jaw, result }];
+    // The gum and every other surface that is not a tooth follow the teeth they touch.
+    const soft = new Map([...(scans[jaw.id]?.surfaces ?? [])].filter(([label]): boolean => label <= GINGIVA));
+    const result = alignArch(crownsOf(scans[jaw.id]), record.dentes, soft);
+    return result.report.pieces === 0 ? [] : [{ jaw, result }];
   }), [records, scans]);
-  const pieces = useMemo((): ArchPieces => Object.fromEntries(aligned.map(({ jaw, result }): [string, ReadonlyMap<number, Float32Array>] => [jaw.id, result.gum === null ? result.pieces : new Map([...result.pieces, [GINGIVA, result.gum]])])), [aligned]);
+  const pieces = useMemo((): ArchPieces => Object.fromEntries(aligned.map(({ jaw, result }): [string, ReadonlyMap<number, Float32Array>] => [jaw.id, result.pieces])), [aligned]);
   const recorded = first?.cor;
   const shade = picked ?? toothSwatches.find((swatch): boolean => swatch.label === recorded)?.label ?? "BL2";
   const shadeColor = toothSwatches.find((swatch): boolean => swatch.label === shade)?.color ?? "#f2ead8";

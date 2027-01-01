@@ -191,7 +191,7 @@ function edgeLine(out: Map<number, number>, work: ReadonlyArray<Work>, lengthLim
   }
   if (!work.some((w): boolean => w.input.fdi >= 30)) { return; }
   const incisors = [1, 2].filter((p): boolean => out.has(p));
-  const free = incisors.filter(open);
+  const free = incisors.filter((p): boolean => open(p));
   let plane = Math.min(...incisors.map((p): number => out.get(p) ?? 0));
   if (free.length > 0) {
     // The plane sits where no incisor has to be cut, unless a lens cannot reach that far.

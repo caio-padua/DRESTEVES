@@ -8,7 +8,13 @@ type Props = { tooth: number; jaw: string; positions: Float32Array; color: strin
 
 /**
  * A planned piece shown in place of its scanned tooth: the same tooth surface, already brought to the line, in the chosen shade. The gum that follows those teeth is drawn the same way.
- * @param props - Tooth or gum, its moved surface in scan millimetres, the colour and what a tap does.
+ * @param props - What to draw.
+ * @param props.tooth - Label of the surface: an FDI number, or the gum.
+ * @param props.jaw - Arch it belongs to.
+ * @param props.positions - The moved surface, as loose triangles in scan millimetres.
+ * @param props.color - Shade of the piece, or the gum colour.
+ * @param props.gum - Whether it is gum, which is matte and is not tapped.
+ * @param props.onPick - What a tap on a tooth does.
  * @returns The piece mesh.
  */
 export function ProposedPiece({ tooth, jaw, positions, color, gum, onPick }: Props): ReactNode {

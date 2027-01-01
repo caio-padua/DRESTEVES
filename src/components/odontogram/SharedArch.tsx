@@ -21,14 +21,15 @@ export type ArchTeeth = { upper: Array<number> | null; lower: Array<number> | nu
 export type ArchPieces = Partial<Record<"upper" | "lower", ReadonlyMap<number, Float32Array>>>;
 type Props = { token: string; screen: string; selected: number | null; onPick: (fdi: number) => void; onTeeth?: (teeth: ArchTeeth) => void; onScans?: (scans: ArchScans) => void; pieces?: ArchPieces | undefined; pieceColor?: string | undefined; presets?: boolean; frame?: number };
 type JawId = (typeof jaws)[number]["id"];
+/** One fixed view of the result. */
+export type ArchView = { id: string; label: string; yaw: number; pitch: number; open: boolean; jaw: JawId };
+function around(prefix: string, jaw: JawId): Array<ArchView> {
+  return [0, 30, 60, 90, -30, -60, -90].map((yaw): ArchView => ({ id: `${prefix}-${String(yaw)}`, label: yaw === 0 ? "Frente" : `${yaw > 0 ? "Direita" : "Esquerda"} ${String(Math.abs(yaw))}°`, yaw, pitch: 0, open: false, jaw }));
+}
 /** Fixed views of the result: mouth closed all the way round, the lower arch alone all the way round and from above, then the mouth open. */
-export const archViews: ReadonlyArray<{ group: string; views: ReadonlyArray<{ id: string; label: string; yaw: number; pitch: number; open: boolean; jaw: JawId }> }> = [
-  { group: "Boca fechada", views: [0, 30, 60, 90, -30, -60, -90].map((yaw) => ({ id: `fechada-${String(yaw)}`, label: yaw === 0 ? "Frente" : `${yaw > 0 ? "Direita" : "Esquerda"} ${String(Math.abs(yaw))}°`, yaw, pitch: 0, open: false, jaw: "both" })) },
-  { group: "Só embaixo", views: [
-    ...[0, 30, 60, 90, -30, -60, -90].map((yaw) => ({ id: `baixo-${String(yaw)}`, label: yaw === 0 ? "Frente" : `${yaw > 0 ? "Direita" : "Esquerda"} ${String(Math.abs(yaw))}°`, yaw, pitch: 0, open: false, jaw: "lower" as const })),
-    { id: "baixo-inclinada", label: "De cima, inclinada", yaw: 0, pitch: 40, open: false, jaw: "lower" },
-    { id: "baixo-cima", label: "De cima", yaw: 0, pitch: 80, open: false, jaw: "lower" },
-  ] },
+export const archViews: ReadonlyArray<{ group: string; views: ReadonlyArray<ArchView> }> = [
+  { group: "Boca fechada", views: around("fechada", "both") },
+  { group: "Só embaixo", views: [...around("baixo", "lower"), { id: "baixo-inclinada", label: "De cima, inclinada", yaw: 0, pitch: 40, open: false, jaw: "lower" }, { id: "baixo-cima", label: "De cima", yaw: 0, pitch: 80, open: false, jaw: "lower" }] },
   { group: "Boca aberta", views: [
     { id: "aberta-0", label: "Frente", yaw: 0, pitch: 0, open: true, jaw: "both" },
     { id: "aberta-30", label: "Direita 30°", yaw: 30, pitch: 0, open: true, jaw: "both" },
