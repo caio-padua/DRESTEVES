@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode, SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { useExamAccess } from "@/lib/exam-access";
+import { readOwnerArchKey, useExamAccess } from "@/lib/exam-access";
 import { openProvisionalExamAccess } from "@/lib/provisional-access.functions";
 
 const fieldClass =
@@ -38,6 +38,12 @@ export function DirectArchEntry(): ReactNode {
     setBusy(true);
     setMessage("");
     try {
+      const ownerKey = readOwnerArchKey();
+      if (ownerKey !== null) {
+        accept(ownerKey);
+        await navigate({ to: "/clinica/mapa-do-caso" });
+        return;
+      }
       const { data } = await supabase.auth.getSession();
       if (data.session === null) {
         setNeedsSignIn(true);

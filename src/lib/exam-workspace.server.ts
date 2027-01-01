@@ -47,10 +47,22 @@ export async function authorizedWorkspace(token: string): Promise<string> {
     member.error === null ? member.data : null,
     Date.now(),
   );
-  if (workspaceId === null) {
-    throw new Error("Link privado inválido ou expirado.");
+  if (workspaceId !== null) {
+    return workspaceId;
   }
-  return workspaceId;
+  const ownerKey = await supabaseAdmin
+    .from("exam_workspace_keys")
+    .select("workspace_id, expires_at")
+    .eq("key_hash", hash)
+    .maybeSingle();
+  if (
+    ownerKey.error === null &&
+    ownerKey.data !== null &&
+    Date.parse(ownerKey.data.expires_at) > Date.now()
+  ) {
+    return ownerKey.data.workspace_id;
+  }
+  throw new Error("Link privado inválido ou expirado.");
 }
 
 const MEMBER_SESSION_MS = 12 * 60 * 60 * 1000;

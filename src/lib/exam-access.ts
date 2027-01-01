@@ -6,6 +6,27 @@ import { openProvisionalExamAccess } from "./provisional-access.functions";
 
 const accessKey = "paxmed-test-exam-access";
 const tokenPattern = /^[a-f0-9]{64}$/u;
+const ownerKeyStorage = "paxmed-owner-arch-key";
+
+/** Reads the durable owner key kept in this browser, if it was ever opened here.
+ * @returns 64-hex owner key or null.
+ */
+export function readOwnerArchKey(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  const value = window.localStorage.getItem(ownerKeyStorage);
+  return value !== null && tokenPattern.test(value) ? value : null;
+}
+
+/** Keeps the owner key in this browser so the direct button opens the arch without a password.
+ * @param value 64-hex owner key.
+ */
+export function rememberOwnerArchKey(value: string): void {
+  if (typeof window !== "undefined" && tokenPattern.test(value)) {
+    window.localStorage.setItem(ownerKeyStorage, value);
+  }
+}
 
 type ExamAccess = {
   token: string | null;
@@ -40,8 +61,16 @@ export function useExamAccess(): ExamAccess {
   useEffect(() => {
     let active = true;
     const fragment = new URLSearchParams(window.location.hash.slice(1)).get("acesso");
+    if (fragment !== null && tokenPattern.test(fragment)) {
+      rememberOwnerArchKey(fragment);
+    }
     const existing = sessionStorage.getItem(accessKey);
-    const value = fragment !== null && tokenPattern.test(fragment) ? fragment : existing;
+    const value =
+      fragment !== null && tokenPattern.test(fragment)
+        ? fragment
+        : existing !== null && tokenPattern.test(existing)
+          ? existing
+          : readOwnerArchKey();
     if (fragment !== null) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
