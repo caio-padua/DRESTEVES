@@ -17,7 +17,9 @@ const logLabels: Readonly<Record<LogState, string>> = { gravado: "Reconstrução
 
 /** Teeth the engine separated in each arch; null for an arch not reconstructed yet. */
 export type ArchTeeth = { upper: Array<number> | null; lower: Array<number> | null };
-type Props = { token: string; screen: string; selected: number | null; onPick: (fdi: number) => void; onTeeth?: (teeth: ArchTeeth) => void };
+type Props = { token: string; screen: string; selected: number | null; onPick: (fdi: number) => void; onTeeth?: (teeth: ArchTeeth) => void; onScans?: (scans: ArchScans) => void };
+/** The reconstructed arches themselves, for a screen that measures the crowns. */
+export type ArchScans = Partial<Record<"upper" | "lower", JawScan>>;
 
 function teethOf(scan: JawScan | undefined): Array<number> | null {
   return scan === undefined ? null : [...(scan.surfaces?.keys() ?? [])].filter((label) => isFdi(label)).toSorted((a, b) => a - b);
@@ -30,7 +32,7 @@ function teethOf(scan: JawScan | undefined): Array<number> | null {
  * @returns The arch with its view controls.
  */
 export function SharedArch(props: Props): ReactNode {
-  const { token, screen, selected, onPick, onTeeth } = props;
+  const { token, screen, selected, onPick, onTeeth, onScans } = props;
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0);
   const [jaw, setJaw] = useState<(typeof jaws)[number]["id"]>("both");
@@ -89,6 +91,7 @@ export function SharedArch(props: Props): ReactNode {
     if (upper === undefined && lower === undefined) { return; }
     onTeeth?.({ upper: teethOf(upper), lower: teethOf(lower) });
   }, [upper, lower, onTeeth]);
+  useEffect((): void => { onScans?.(scans); }, [scans, onScans]);
   const found = (teethOf(upper)?.length ?? 0) + (teethOf(lower)?.length ?? 0);
   const filled = (upper?.bodies.size ?? 0) + (lower?.bodies.size ?? 0);
 

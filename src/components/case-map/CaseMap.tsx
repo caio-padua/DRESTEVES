@@ -332,6 +332,7 @@ export function CaseMap(): ReactNode {
           <div className="flex flex-wrap gap-2">
             <Link to="/clinica/exames" className="pax-key"><ArrowLeft size={14} aria-hidden />Central de exames</Link>
             <Link to="/clinica/configuracao" className="pax-key">Preços e travas</Link>
+            <Link to="/clinica/proposta-de-lentes" className="pax-key">Proposição de lentes</Link>
           </div>
         </header>
 
