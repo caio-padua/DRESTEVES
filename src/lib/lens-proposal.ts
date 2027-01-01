@@ -78,18 +78,28 @@ function median(values: ReadonlyArray<number>): number {
   return sorted.length % 2 === 1 ? (sorted[mid] ?? 0) : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
 }
 
+export const profiles = ["masculino", "feminino"] as const;
+/** Smile character the dentist picks: it shapes corners and the lateral step, never sizes read from the mouth. */
+export type ProposalProfile = (typeof profiles)[number];
+export const profileLabels: Readonly<Record<ProposalProfile, string>> = { masculino: "Homem", feminino: "Mulher" };
+export const profileHints: Readonly<Record<ProposalProfile, string>> = { masculino: "Quinas mais retas · borda mais plana · canino marcado", feminino: "Quinas arredondadas · lateral mais curto · borda em curva" };
+/** How much of the corner rounding and of the lateral step the masculine profile keeps. Example values, adjustable. */
+export const masculineEdge = { chamfer: 0.5, lateralStep: 0.5 } as const;
+
 /**
  * Edge and contact pattern of a tooth position: chamfered corners, a finely serrated edge and a contact that only touches.
  * @param fdi - FDI number.
  * @param biteClear - Whether the bite was measured and leaves room for the edge to wrap.
+ * @param profile - Smile character; the masculine one squares the corners.
  * @returns Pattern of the piece.
  */
-export function edgeFor(fdi: number, biteClear: boolean): EdgeDesign {
+export function edgeFor(fdi: number, biteClear: boolean, profile: ProposalProfile = "feminino"): EdgeDesign {
   const p = position(fdi);
   const wrap = biteClear && p <= 3 ? "envolve" : "topo";
-  if (p === 1) { return { chamferMesial: 0.3, chamferDistal: 0.6, lobes: 3, serration: 0.1, translucency: 1.5, wrap, contact: "ponto" }; }
-  if (p === 2) { return { chamferMesial: 0.4, chamferDistal: 0.9, lobes: 3, serration: 0.08, translucency: 1.2, wrap, contact: "ponto" }; }
-  if (p === 3) { return { chamferMesial: 0.5, chamferDistal: 0.8, lobes: 1, serration: 0.05, translucency: 0.8, wrap, contact: "ponto" }; }
+  const k = profile === "masculino" ? masculineEdge.chamfer : 1;
+  if (p === 1) { return { chamferMesial: round(0.3 * k), chamferDistal: round(0.6 * k), lobes: 3, serration: 0.1, translucency: 1.5, wrap, contact: "ponto" }; }
+  if (p === 2) { return { chamferMesial: round(0.4 * k), chamferDistal: round(0.9 * k), lobes: 3, serration: 0.08, translucency: 1.2, wrap, contact: "ponto" }; }
+  if (p === 3) { return { chamferMesial: round(0.5 * k), chamferDistal: round(0.8 * k), lobes: 1, serration: 0.05, translucency: 0.8, wrap, contact: "ponto" }; }
   return { chamferMesial: 0.3, chamferDistal: 0.3, lobes: 0, serration: 0, translucency: 0, wrap: "topo", contact: "ponto" };
 }
 
@@ -259,9 +269,11 @@ function widthPlan(teeth: ReadonlyArray<Work>, style: ProposalStyle, settings: P
  * @param midline - Planned midline against the dental one, millimetres toward the patient's left.
  * @param biteClear - Whether the bite was measured and leaves room at the edges.
  * @param guide - Crown heights taken from the other arch, when this arch follows its proportion.
+ * @param profile - Smile character chosen by the dentist.
  * @returns What each piece adds, removes and covers, with the alerts the dentist decides on.
  */
-export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalStyle, settings: ProposalSettings, midline: number, biteClear: boolean, guide?: ArchGuide): ArchProposal {
+export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalStyle, settings: ProposalSettings, midline: number, biteClear: boolean, guide?: ArchGuide, profile: ProposalProfile = "feminino"): ArchProposal {
+  const tuned: ProposalSettings = profile === "masculino" ? { ...settings, lateralStep: round(settings.lateralStep * masculineEdge.lateralStep) } : settings;
   const stumps = findStumps(teeth, settings.stumpRatio);
   const work = teeth.flatMap((input): Array<Work> => {
     if (input.role === "fora") { return []; }
@@ -276,8 +288,8 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
   else if (Math.abs(midline) > settings.midlineLimit + 1e-6 && style !== "conservadora") { midlineNote = `Linha média pedida ${mm(midline)} · usada ${mm(shift)} pelo limite`; }
 
   const widths = widthPlan(work, style, settings, shift);
-  const incisal = incisalTargets(work, style, settings, guide);
-  const gums = gumPlan(work, style, settings, incisal, new Map([...widths].map(([fdi, span]): [number, number] => [fdi, span.width])));
+  const incisal = incisalTargets(work, style, tuned, guide);
+  const gums = gumPlan(work, style, tuned, incisal, new Map([...widths].map(([fdi, span]): [number, number] => [fdi, span.width])));
   const active = work.filter((w): boolean => w.piece !== "mantida");
   const faces = active.map((w): number => w.input.facial);
   const keptFace = work.flatMap((w): Array<number> => (w.piece === "mantida" ? [w.input.facial] : []));
@@ -287,7 +299,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
     const t = w.input;
     const heightNow = heightOf(t);
     if (w.piece === "mantida") {
-      return { fdi: t.fdi, piece: "mantida", widthNow: round(t.width), heightNow: round(heightNow), width: round(t.width), height: round(heightNow), incisalAdd: 0, incisalCut: 0, gumCut: 0, cervicalCover: 0, thickness: 0, prepFacial: 0, mesialAdd: 0, distalAdd: 0, prepProximal: 0, edge: edgeFor(t.fdi, false), notes: ["Peça mantida · referência de forma e altura"] };
+      return { fdi: t.fdi, piece: "mantida", widthNow: round(t.width), heightNow: round(heightNow), width: round(t.width), height: round(heightNow), incisalAdd: 0, incisalCut: 0, gumCut: 0, cervicalCover: 0, thickness: 0, prepFacial: 0, mesialAdd: 0, distalAdd: 0, prepProximal: 0, edge: edgeFor(t.fdi, false, profile), notes: ["Peça mantida · referência de forma e altura"] };
     }
     const notes: Array<string> = [];
     const target = style === "conservadora" ? t.incisal : incisal.get(position(t.fdi)) ?? t.incisal;
@@ -317,7 +329,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
     return {
       fdi: t.fdi, piece: w.piece, widthNow: round(t.width), heightNow: round(heightNow), width: round(span.width), height: round(heightNow + incisalAdd - incisalCut + gum.cut),
       incisalAdd: round(incisalAdd), incisalCut: round(incisalCut), gumCut: round(gum.cut), cervicalCover: round(gum.cover), thickness: round(thickness), prepFacial: round(prepFacial),
-      mesialAdd: round(span.mesialAdd), distalAdd: round(span.distalAdd), prepProximal: round(prepProximal), edge: edgeFor(t.fdi, biteClear), notes,
+      mesialAdd: round(span.mesialAdd), distalAdd: round(span.distalAdd), prepProximal: round(prepProximal), edge: edgeFor(t.fdi, biteClear, profile), notes,
     };
   });
   const pieces = out.filter((t): boolean => t.piece !== "mantida");
@@ -418,6 +430,7 @@ export const lensProposalSchema = z.object({
   padroes: settingsSchema,
   dentes: z.array(toothSchema),
   escolhidaPeloDentista: z.boolean(),
+  perfil: z.enum(profiles).optional(),
   guia: z.object({ origem: z.literal("arcada de cima"), alturas: z.array(z.object({ posicao: z.number(), altura: z.number() })) }).optional(),
 });
 export type LensProposalRecord = z.infer<typeof lensProposalSchema>;

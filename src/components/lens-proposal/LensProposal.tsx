@@ -13,8 +13,8 @@ import type { CaseDraft } from "@/lib/case-map";
 import { useCaseMapState } from "@/lib/case-map-store";
 import { useExamAccess } from "@/lib/exam-access";
 import { finishExamUpload, prepareExamUpload } from "@/lib/exams.functions";
-import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, proposalFile, proposeArch, roles, styleHints, styleLabels, styles } from "@/lib/lens-proposal";
-import type { Anchor, ArchProposal, LensProposalRecord, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
+import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, profileHints, profileLabels, profiles, proposalFile, proposeArch, roles, styleHints, styleLabels, styles } from "@/lib/lens-proposal";
+import type { Anchor, ArchProposal, LensProposalRecord, ProposalProfile, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
 import { lensShades } from "@/lib/treatment-catalog";
 import { SharedArch } from "../odontogram/SharedArch";
 import type { ArchScans } from "../odontogram/SharedArch";
@@ -87,6 +87,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   const [typed, setTyped] = useState(0);
   const [override, setOverride] = useState<Readonly<Record<number, ToothRole>>>({});
   const [follow, setFollow] = useState(true);
+  const [profile, setProfile] = useState<ProposalProfile>("feminino");
   const [saved, setSaved] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const prepare = useServerFn(prepareExamUpload);
@@ -108,7 +109,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   // The lower arch follows the upper one as it is today: the owner keeps the upper pieces and wants the lower in their proportion.
   const upperNow = useMemo((): Array<ToothMeasure> => (real ? measureArch(crownsOf(scans.upper)) : exampleMeasures("upper")), [real, scans.upper]);
   const guide = useMemo(() => (jaw === "lower" && follow && upperNow.length > 0 ? guideFromUpper(upperNow) : undefined), [jaw, follow, upperNow]);
-  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => proposeArch(inputs, s, settings, planned, false, guide)), [inputs, settings, planned, guide]);
+  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => proposeArch(inputs, s, settings, planned, false, guide, profile)), [inputs, settings, planned, guide, profile]);
   const current = all.find((p): boolean => p.style === style);
   const teeth = current?.teeth ?? [];
   const picked = teeth.find((t): boolean => t.fdi === selected);
@@ -121,7 +122,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
       const record: LensProposalRecord = {
         versao: LENS_PROPOSAL_CONTRACT, feitoEm: now, arcada: jaw, estilo: style, cor: shade, origemDasMedidas: real ? "exame" : "exemplo", origemDosNumeros: "estimado",
         linhaMedia: { planejada: planned, usada: current.summary.midlineShift, ancoras: anchors, confianca: anchors.length === 0 ? "informada pelo dentista" : line.confidence },
-        padroes: settings, dentes: current.teeth, escolhidaPeloDentista: true,
+        padroes: settings, dentes: current.teeth, escolhidaPeloDentista: true, perfil: profile,
       };
       if (guide !== undefined) { record.guia = { origem: "arcada de cima", alturas: [...guide].map(([posicao, altura]) => ({ posicao, altura })) }; }
       const name = proposalFile(now, jaw);
@@ -145,6 +146,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
       <div className="mx-auto grid max-w-[1500px] gap-4 pb-6">
         <header className="flex flex-wrap items-center gap-3">
           <Link to="/clinica/mapa-do-caso" className="pax-key" aria-label="Voltar ao Mapa do caso"><ArrowLeft size={16} aria-hidden />Mapa do caso</Link>
+          <Link to="/clinica/resultado" className="pax-key pax-primary">Ver o resultado</Link>
           <h1 className="pax-title text-2xl sm:text-3xl">Proposição de lentes</h1>
           <span className="pax-hint">A lente propõe o sorriso · o dentista decide na consulta e no ato</span>
         </header>
@@ -175,6 +177,13 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
                 <p className="pax-hint">{guide === undefined ? "Desligado · cada dente de baixo segue o próprio par" : `Altura pedida · ${[...guide].map(([p, h]): string => `${String(p)}º ${num(h)}`).join(" · ")} mm · ESTIMADO`}</p>
               </div>
             ) : null}
+            <div className="grid gap-1">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Perfil do sorriso">
+                <span className="pax-label">Perfil</span>
+                {profiles.map((id) => <button key={id} type="button" aria-pressed={profile === id} data-testid={`profile-${id}`} className={profile === id ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setProfile(id); setSaved(null); }}>{profileLabels[id]}</button>)}
+              </div>
+              <p className="pax-hint">{profileHints[profile]}</p>
+            </div>
             <div className="grid gap-2" role="radiogroup" aria-label="Proposta">
               {all.map((p) => (
                 <button key={p.style} type="button" role="radio" aria-checked={style === p.style} data-testid={`style-${p.style}`} className={`pax-panel grid gap-1 text-left ${style === p.style ? "pax-panel-active" : ""}`} onClick={(): void => { setStyle(p.style); setSaved(null); }}>
@@ -275,6 +284,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
         {token === null ? null : <ProposalHistory token={token} jaw={jaw} ready={measures.length > 0} onOpen={(record): void => {
           setJaw(record.arcada); setStyle(record.estilo); setSettings(record.padroes); setShade(record.cor); setTyped(record.linhaMedia.planejada); setScale(0);
           if (record.arcada === "lower") { setFollow(record.guia !== undefined); }
+          setProfile(record.perfil ?? "feminino");
           setOverride({ ...override, ...Object.fromEntries(measures.map((m): [number, ToothRole] => [m.fdi, "fora"])), ...Object.fromEntries(record.dentes.map((t): [number, ToothRole] => [t.fdi, t.piece === "mantida" ? "mantida" : t.piece])) });
           setSaved(`Proposta de ${new Date(record.feitoEm).toLocaleString("pt-BR")} reaberta · escolhas aplicadas à arcada de hoje`);
         }} />}

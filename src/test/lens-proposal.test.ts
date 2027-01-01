@@ -184,4 +184,16 @@ describe("leituras que pedem conferência", () => {
     expect(proposeArch(lower, "conservadora", exampleSettings, 0, false, guide).teeth.every((t): boolean => t.incisalAdd === 0)).toBe(true);
     expect(proposeArch(mouth("mantida"), "nivelada", exampleSettings, 0, false, guide).summary.pieces).toBe(0);
   });
+
+  it("perfil de homem deixa as quinas mais retas e o lateral mais perto do central", () => {
+    const teeth = [13, 12, 11, 21, 22, 23].map((fdi): ToothInput => ({ fdi, width: 8, gapMesial: 0, incisal: fdi % 10 === 2 ? 8 : 10, gingival: 0, facial: 0, role: "lente" }));
+    const woman = proposeArch(teeth, "nivelada", exampleSettings, 0, false, undefined, "feminino");
+    const man = proposeArch(teeth, "nivelada", exampleSettings, 0, false, undefined, "masculino");
+    const of = (out: typeof man, fdi: number): (typeof man.teeth)[number] | undefined => out.teeth.find((t): boolean => t.fdi === fdi);
+    expect(of(woman, 11)?.edge.chamferDistal).toBe(0.6);
+    expect(of(man, 11)?.edge.chamferDistal).toBe(0.3);
+    expect(of(woman, 12)?.height).toBe(9.5);
+    expect(of(man, 12)?.height).toBe(9.75);
+    expect(of(man, 11)?.height).toBe(of(woman, 11)?.height);
+  });
 });

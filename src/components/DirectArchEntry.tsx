@@ -41,7 +41,7 @@ export function DirectArchEntry(): ReactNode {
       const ownerKey = readOwnerArchKey();
       if (ownerKey !== null) {
         accept(ownerKey);
-        await navigate({ to: "/clinica/mapa-do-caso" });
+        await navigate({ to: "/clinica/resultado" });
         return;
       }
       const { data } = await supabase.auth.getSession();

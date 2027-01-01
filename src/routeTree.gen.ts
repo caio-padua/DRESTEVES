@@ -26,6 +26,7 @@ import { Route as ClinicaOdontogramaRouteImport } from './routes/clinica.odontog
 import { Route as ClinicaOralScanRouteImport } from './routes/clinica.oral-scan'
 import { Route as ClinicaPropostaDeLentesRouteImport } from './routes/clinica.proposta-de-lentes'
 import { Route as ClinicaProvaRouteImport } from './routes/clinica.prova'
+import { Route as ClinicaResultadoRouteImport } from './routes/clinica.resultado'
 import { Route as ClinicaSeparacaoRouteImport } from './routes/clinica.separacao'
 import { Route as ClinicaTomografiaRouteImport } from './routes/clinica.tomografia'
 import { Route as ClinicaVistoriasRouteImport } from './routes/clinica.vistorias'
@@ -115,6 +116,11 @@ const ClinicaProvaRoute = ClinicaProvaRouteImport.update({
   path: '/clinica/prova',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaResultadoRoute = ClinicaResultadoRouteImport.update({
+  id: '/clinica/resultado',
+  path: '/clinica/resultado',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClinicaSeparacaoRoute = ClinicaSeparacaoRouteImport.update({
   id: '/clinica/separacao',
   path: '/clinica/separacao',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/clinica/oral-scan': typeof ClinicaOralScanRoute
   '/clinica/proposta-de-lentes': typeof ClinicaPropostaDeLentesRoute
   '/clinica/prova': typeof ClinicaProvaRoute
+  '/clinica/resultado': typeof ClinicaResultadoRoute
   '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
@@ -171,6 +178,7 @@ export interface FileRoutesByTo {
   '/clinica/oral-scan': typeof ClinicaOralScanRoute
   '/clinica/proposta-de-lentes': typeof ClinicaPropostaDeLentesRoute
   '/clinica/prova': typeof ClinicaProvaRoute
+  '/clinica/resultado': typeof ClinicaResultadoRoute
   '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/clinica/oral-scan': typeof ClinicaOralScanRoute
   '/clinica/proposta-de-lentes': typeof ClinicaPropostaDeLentesRoute
   '/clinica/prova': typeof ClinicaProvaRoute
+  '/clinica/resultado': typeof ClinicaResultadoRoute
   '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/clinica/oral-scan'
     | '/clinica/proposta-de-lentes'
     | '/clinica/prova'
+    | '/clinica/resultado'
     | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/clinica/oral-scan'
     | '/clinica/proposta-de-lentes'
     | '/clinica/prova'
+    | '/clinica/resultado'
     | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/clinica/oral-scan'
     | '/clinica/proposta-de-lentes'
     | '/clinica/prova'
+    | '/clinica/resultado'
     | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
@@ -285,6 +297,7 @@ export interface RootRouteChildren {
   ClinicaOralScanRoute: typeof ClinicaOralScanRoute
   ClinicaPropostaDeLentesRoute: typeof ClinicaPropostaDeLentesRoute
   ClinicaProvaRoute: typeof ClinicaProvaRoute
+  ClinicaResultadoRoute: typeof ClinicaResultadoRoute
   ClinicaSeparacaoRoute: typeof ClinicaSeparacaoRoute
   ClinicaTomografiaRoute: typeof ClinicaTomografiaRoute
   ClinicaVistoriasRoute: typeof ClinicaVistoriasRoute
@@ -411,6 +424,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ClinicaProvaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/resultado': {
+      id: '/clinica/resultado'
+      path: '/clinica/resultado'
+      fullPath: '/clinica/resultado'
+      preLoaderRoute: typeof ClinicaResultadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/clinica/separacao': {
       id: '/clinica/separacao'
       path: '/clinica/separacao'
@@ -453,6 +473,7 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicaOralScanRoute: ClinicaOralScanRoute,
   ClinicaPropostaDeLentesRoute: ClinicaPropostaDeLentesRoute,
   ClinicaProvaRoute: ClinicaProvaRoute,
+  ClinicaResultadoRoute: ClinicaResultadoRoute,
   ClinicaSeparacaoRoute: ClinicaSeparacaoRoute,
   ClinicaTomografiaRoute: ClinicaTomografiaRoute,
   ClinicaVistoriasRoute: ClinicaVistoriasRoute,
