@@ -13,7 +13,7 @@ import type { CaseDraft } from "@/lib/case-map";
 import { useCaseMapState } from "@/lib/case-map-store";
 import { useExamAccess } from "@/lib/exam-access";
 import { finishExamUpload, prepareExamUpload } from "@/lib/exams.functions";
-import { anchorLabels, exampleSettings, facialMidline, LENS_PROPOSAL_CONTRACT, proposalFile, proposeArch, roles, styleHints, styleLabels, styles } from "@/lib/lens-proposal";
+import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, proposalFile, proposeArch, roles, styleHints, styleLabels, styles } from "@/lib/lens-proposal";
 import type { Anchor, ArchProposal, LensProposalRecord, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
 import { lensShades } from "@/lib/treatment-catalog";
 import { SharedArch } from "../odontogram/SharedArch";
@@ -86,6 +86,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   const [anchors, setAnchors] = useState<Array<Anchor>>([]);
   const [typed, setTyped] = useState(0);
   const [override, setOverride] = useState<Readonly<Record<number, ToothRole>>>({});
+  const [follow, setFollow] = useState(true);
   const [saved, setSaved] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const prepare = useServerFn(prepareExamUpload);
@@ -104,7 +105,10 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   const inputs = useMemo((): Array<ToothInput> => measures.map((m): ToothInput => ({ ...m, role: override[m.fdi] ?? roleOf(draft, m.fdi, decided) })), [measures, override, draft, decided]);
   const line = useMemo(() => facialMidline(anchors, settings.midlineLimit), [anchors, settings.midlineLimit]);
   const planned = anchors.length === 0 ? typed : line.target;
-  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => proposeArch(inputs, s, settings, planned, false)), [inputs, settings, planned]);
+  // The lower arch follows the upper one as it is today: the owner keeps the upper pieces and wants the lower in their proportion.
+  const upperNow = useMemo((): Array<ToothMeasure> => (real ? measureArch(crownsOf(scans.upper)) : exampleMeasures("upper")), [real, scans.upper]);
+  const guide = useMemo(() => (jaw === "lower" && follow && upperNow.length > 0 ? guideFromUpper(upperNow) : undefined), [jaw, follow, upperNow]);
+  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => proposeArch(inputs, s, settings, planned, false, guide)), [inputs, settings, planned, guide]);
   const current = all.find((p): boolean => p.style === style);
   const teeth = current?.teeth ?? [];
   const picked = teeth.find((t): boolean => t.fdi === selected);
@@ -119,6 +123,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
         linhaMedia: { planejada: planned, usada: current.summary.midlineShift, ancoras: anchors, confianca: anchors.length === 0 ? "informada pelo dentista" : line.confidence },
         padroes: settings, dentes: current.teeth, escolhidaPeloDentista: true,
       };
+      if (guide !== undefined) { record.guia = { origem: "arcada de cima", alturas: [...guide].map(([posicao, altura]) => ({ posicao, altura })) }; }
       const name = proposalFile(now, jaw);
       download(name, record);
       if (token === null) { return `${name} baixado · sem exame aberto, nada gravado no exame`; }
@@ -164,6 +169,12 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
             <div className="flex flex-wrap gap-2" role="group" aria-label="Arcada da proposta">
               {(["upper", "lower"] as const).map((id) => <button key={id} type="button" aria-pressed={jaw === id} className={jaw === id ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setJaw(id); setSelected(null); setSaved(null); }}>{jawLabels[id]}</button>)}
             </div>
+            {jaw === "lower" && upperNow.length > 0 ? (
+              <div className="grid gap-1">
+                <button type="button" aria-pressed={follow} data-testid="follow-upper" className={follow ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setFollow(!follow); setSaved(null); }}>Seguir a proporção dos dentes de cima</button>
+                <p className="pax-hint">{guide === undefined ? "Desligado · cada dente de baixo segue o próprio par" : `Altura pedida · ${[...guide].map(([p, h]): string => `${String(p)}º ${num(h)}`).join(" · ")} mm · ESTIMADO`}</p>
+              </div>
+            ) : null}
             <div className="grid gap-2" role="radiogroup" aria-label="Proposta">
               {all.map((p) => (
                 <button key={p.style} type="button" role="radio" aria-checked={style === p.style} data-testid={`style-${p.style}`} className={`pax-panel grid gap-1 text-left ${style === p.style ? "pax-panel-active" : ""}`} onClick={(): void => { setStyle(p.style); setSaved(null); }}>
@@ -261,9 +272,10 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
             <li>Osso e raiz só se veem na sondagem e no ato</li>
           </ul>
         </section>
-        {token === null ? null : <ProposalHistory token={token} jaw={jaw} onOpen={(record): void => {
+        {token === null ? null : <ProposalHistory token={token} jaw={jaw} ready={measures.length > 0} onOpen={(record): void => {
           setJaw(record.arcada); setStyle(record.estilo); setSettings(record.padroes); setShade(record.cor); setTyped(record.linhaMedia.planejada); setScale(0);
-          setOverride({ ...Object.fromEntries(measures.map((m): [number, ToothRole] => [m.fdi, "fora"])), ...Object.fromEntries(record.dentes.map((t): [number, ToothRole] => [t.fdi, t.piece === "mantida" ? "mantida" : t.piece])) });
+          if (record.arcada === "lower") { setFollow(record.guia !== undefined); }
+          setOverride({ ...override, ...Object.fromEntries(measures.map((m): [number, ToothRole] => [m.fdi, "fora"])), ...Object.fromEntries(record.dentes.map((t): [number, ToothRole] => [t.fdi, t.piece === "mantida" ? "mantida" : t.piece])) });
           setSaved(`Proposta de ${new Date(record.feitoEm).toLocaleString("pt-BR")} reaberta · escolhas aplicadas à arcada de hoje`);
         }} />}
       </div>

@@ -93,6 +93,27 @@ export function edgeFor(fdi: number, biteClear: boolean): EdgeDesign {
   return { chamferMesial: 0.3, chamferDistal: 0.3, lobes: 0, serration: 0, translucency: 0, wrap: "topo", contact: "ponto" };
 }
 
+/** Crown height each position should reach, taken from another arch. */
+export type ArchGuide = ReadonlyMap<number, number>;
+
+/** Lower crown height for each millimetre of upper crown width at the same position, central to second premolar. Textbook averages used as an example, not measures.
+ * The upper width carries the proportion because the gum line read on the scan is not reliable enough to carry the upper height. */
+export const lowerHeightPerUpperWidth: ReadonlyArray<number> = [1.06, 1.46, 1.47, 1.21, 1.14];
+
+/**
+ * Heights the lower teeth should reach so the lower arch follows the proportion of the upper one.
+ * @param upper - Crowns of the upper arch as they are today, kept pieces included.
+ * @returns Wanted crown height for each lower position that has an upper tooth to follow.
+ */
+export function guideFromUpper(upper: ReadonlyArray<ToothMeasure>): Map<number, number> {
+  const out = new Map<number, number>();
+  for (const [index, factor] of lowerHeightPerUpperWidth.entries()) {
+    const widths = upper.flatMap((t): Array<number> => (Math.floor(t.fdi / 10) <= 2 && position(t.fdi) === index + 1 && t.width > 0 ? [t.width] : []));
+    if (widths.length > 0) { out.set(index + 1, round((widths.reduce((sum, v): number => sum + v, 0) / widths.length) * factor)); }
+  }
+  return out;
+}
+
 type Work = { input: ToothInput; piece: ToothProposal["piece"]; stump: boolean };
 
 function heightOf(tooth: ToothMeasure): number { return tooth.incisal - tooth.gingival; }
@@ -113,8 +134,9 @@ function findStumps(teeth: ReadonlyArray<ToothInput>, ratio: number): Set<number
 function pairOf(work: ReadonlyArray<Work>, p: number): Array<Work> { return work.filter((w): boolean => position(w.input.fdi) === p); }
 
 // Incisal level each position should reach: kept pieces set it, otherwise the longer tooth of the mirrored pair, then the smile curve.
-function incisalTargets(work: ReadonlyArray<Work>, style: ProposalStyle, settings: ProposalSettings): Map<number, number> {
+function incisalTargets(work: ReadonlyArray<Work>, style: ProposalStyle, settings: ProposalSettings, guide: ArchGuide | undefined): Map<number, number> {
   const out = new Map<number, number>();
+  const follows = guide !== undefined && style !== "conservadora";
   for (let p = 1; p <= 8; p += 1) {
     const pair = pairOf(work, p);
     const kept = pair.filter((w): boolean => w.piece === "mantida");
@@ -122,8 +144,15 @@ function incisalTargets(work: ReadonlyArray<Work>, style: ProposalStyle, setting
     if (kept.length > 0) { out.set(p, kept.reduce((sum, w): number => sum + w.input.incisal, 0) / kept.length); }
     else if (sound.length > 0) { out.set(p, Math.max(...sound.map((w): number => w.input.incisal))); }
   }
+  if (follows) {
+    // The other arch gives the height; the mirrored pair shares one gum level, so both edges end level.
+    for (const [p, height] of guide) {
+      const pair = pairOf(work, p);
+      if (pair.length > 0 && pair.every((w): boolean => w.piece !== "mantida")) { out.set(p, pair.reduce((sum, w): number => sum + w.input.gingival, 0) / pair.length + height); }
+    }
+  }
   const central = out.get(1);
-  if (style !== "conservadora" && central !== undefined) {
+  if (style !== "conservadora" && central !== undefined && !follows) {
     for (const p of [2, 3]) {
       const own = out.get(p);
       const keptHere = pairOf(work, p).some((w): boolean => w.piece === "mantida");
@@ -229,9 +258,10 @@ function widthPlan(teeth: ReadonlyArray<Work>, style: ProposalStyle, settings: P
  * @param settings - Clinic defaults.
  * @param midline - Planned midline against the dental one, millimetres toward the patient's left.
  * @param biteClear - Whether the bite was measured and leaves room at the edges.
+ * @param guide - Crown heights taken from the other arch, when this arch follows its proportion.
  * @returns What each piece adds, removes and covers, with the alerts the dentist decides on.
  */
-export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalStyle, settings: ProposalSettings, midline: number, biteClear: boolean): ArchProposal {
+export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalStyle, settings: ProposalSettings, midline: number, biteClear: boolean, guide?: ArchGuide): ArchProposal {
   const stumps = findStumps(teeth, settings.stumpRatio);
   const work = teeth.flatMap((input): Array<Work> => {
     if (input.role === "fora") { return []; }
@@ -246,7 +276,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
   else if (Math.abs(midline) > settings.midlineLimit + 1e-6 && style !== "conservadora") { midlineNote = `Linha média pedida ${mm(midline)} · usada ${mm(shift)} pelo limite`; }
 
   const widths = widthPlan(work, style, settings, shift);
-  const incisal = incisalTargets(work, style, settings);
+  const incisal = incisalTargets(work, style, settings, guide);
   const gums = gumPlan(work, style, settings, incisal, new Map([...widths].map(([fdi, span]): [number, number] => [fdi, span.width])));
   const active = work.filter((w): boolean => w.piece !== "mantida");
   const faces = active.map((w): number => w.input.facial);
@@ -262,7 +292,8 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
     const notes: Array<string> = [];
     const target = style === "conservadora" ? t.incisal : incisal.get(position(t.fdi)) ?? t.incisal;
     const wanted = target - t.incisal;
-    const lengthLimit = w.stump ? Number.POSITIVE_INFINITY : settings.lengthLimit;
+    // A crown rebuilds the tooth, so the lens limit does not hold its edge.
+    const lengthLimit = w.piece === "coroa" ? Number.POSITIVE_INFINITY : settings.lengthLimit;
     const incisalAdd = clamp(wanted, 0, lengthLimit);
     const incisalCut = wanted < -0.1 ? -wanted : 0;
     const gum = gums.get(t.fdi) ?? { cut: 0, cover: 0, capped: false };
@@ -270,6 +301,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
     const thickness = style === "conservadora" ? settings.minThickness : settings.minThickness + Math.max(0, face - t.facial);
     const prepFacial = style === "conservadora" ? 0 : Math.max(0, t.facial - face);
     const prepProximal = Math.max(0, -span.mesialAdd) + Math.max(0, -span.distalAdd);
+    if (guide?.has(position(t.fdi)) === true && style !== "conservadora") { notes.push(`Altura pela proporção dos dentes de cima · ${mm(guide.get(position(t.fdi)) ?? 0)}`); }
     if (w.stump) { notes.push("Dente em toco · coroa, não lente · altura pelo dente espelhado"); }
     if (wanted > lengthLimit + 1e-6) { notes.push(`Borda pedia ${mm(wanted)} · limitada a ${mm(lengthLimit)}`); }
     if (incisalCut > 0) { notes.push(`Borda ${mm(incisalCut)} acima da linha · ajuste de borda a decidir`); }
@@ -386,6 +418,7 @@ export const lensProposalSchema = z.object({
   padroes: settingsSchema,
   dentes: z.array(toothSchema),
   escolhidaPeloDentista: z.boolean(),
+  guia: z.object({ origem: z.literal("arcada de cima"), alturas: z.array(z.object({ posicao: z.number(), altura: z.number() })) }).optional(),
 });
 export type LensProposalRecord = z.infer<typeof lensProposalSchema>;
 

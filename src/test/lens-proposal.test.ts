@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { measureArch } from "@/lib/arch-measure";
 import type { CrownInput } from "@/lib/arch-measure";
-import { anchorsFromPhoto, exampleSettings, facialMidline, proposeArch } from "@/lib/lens-proposal";
+import { anchorsFromPhoto, exampleSettings, facialMidline, guideFromUpper, proposeArch } from "@/lib/lens-proposal";
 import type { ToothInput, ToothProposal } from "@/lib/lens-proposal";
 
 const widths = [7, 8.5, 6.5, 7.5, 7, 6.5];
 function tooth(fdi: number, change: Partial<ToothInput> = {}): ToothInput {
   return { fdi, width: widths[fdi % 10] ?? 7, gapMesial: 0, incisal: 10, gingival: 0, facial: 0, role: "lente", ...change };
+}
+function mouth(role: ToothInput["role"]): Array<ToothInput> {
+  return [41, 31, 42, 32].map((fdi): ToothInput => ({ fdi, width: 5.5, gapMesial: 0, incisal: fdi === 41 ? 7 : 7.6, gingival: 0, facial: 0, role }));
 }
 function arch(changes: Readonly<Record<number, Partial<ToothInput>>> = {}): Array<ToothInput> {
   return [15, 14, 13, 12, 11, 21, 22, 23, 24, 25].map((fdi): ToothInput => tooth(fdi, changes[fdi]));
@@ -166,5 +169,19 @@ describe("leituras que pedem conferência", () => {
   it("o canino mais comprido que o central guarda a própria ponta", () => {
     const out = proposeArch([13, 12, 11, 21, 22, 23].map((fdi): ToothInput => ({ fdi, width: 8, gapMesial: 0, incisal: fdi % 10 === 3 ? 11 : 10, gingival: 0, facial: 0, role: "lente" })), "nivelada", exampleSettings, 0, false);
     expect(out.teeth.find((t): boolean => t.fdi === 13)?.incisalCut).toBe(0);
+  });
+
+  it("leva a proporção dos dentes de cima para a arcada de baixo", () => {
+    const upper = [11, 21, 12, 22].map((fdi) => ({ fdi, width: 8, gapMesial: 0, incisal: 10, gingival: 0, facial: 0 }));
+    const guide = guideFromUpper(upper);
+    expect(guide.get(1)).toBe(8.48);
+    expect(guide.get(2)).toBe(11.68);
+    const lower = mouth("lente");
+    const out = proposeArch(lower, "nivelada", exampleSettings, 0, false, guide);
+    const height = (fdi: number): number => out.teeth.find((t): boolean => t.fdi === fdi)?.height ?? 0;
+    expect(height(41)).toBe(8.48);
+    expect(height(31)).toBe(8.48);
+    expect(proposeArch(lower, "conservadora", exampleSettings, 0, false, guide).teeth.every((t): boolean => t.incisalAdd === 0)).toBe(true);
+    expect(proposeArch(mouth("mantida"), "nivelada", exampleSettings, 0, false, guide).summary.pieces).toBe(0);
   });
 });
