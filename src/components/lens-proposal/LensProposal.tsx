@@ -14,9 +14,12 @@ import { useExamAccess } from "@/lib/exam-access";
 import { finishExamUpload, prepareExamUpload } from "@/lib/exams.functions";
 import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, profileHints, profileLabels, profiles, proposalFile, proposeArch, roles, styleHints, styleLabels, styles } from "@/lib/lens-proposal";
 import type { Anchor, ArchProposal, LensProposalRecord, ProposalProfile, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
+import { alignArch } from "@/lib/aligned-arch";
+import { GINGIVA } from "@/lib/scan-marking";
+import { toothSwatches } from "@/lib/scan-simulation";
 import { lensShades } from "@/lib/treatment-catalog";
 import { SharedArch } from "../odontogram/SharedArch";
-import type { ArchScans } from "../odontogram/SharedArch";
+import type { ArchPieces, ArchScans } from "../odontogram/SharedArch";
 import { crownsOf } from "./crowns";
 import { exampleMeasures } from "./example";
 import { MidlinePhoto } from "./MidlinePhoto";
@@ -102,6 +105,15 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => proposeArch(inputs, s, settings, planned, false, guide, profile)), [inputs, settings, planned, guide, profile]);
   const current = all.find((p): boolean => p.style === style);
   const teeth = current?.teeth ?? [];
+  // The chosen proposal is shown on the exam's own scanned teeth, brought to the line; the arch of today is one tap away.
+  const [onArch, setOnArch] = useState(true);
+  const pieces = useMemo((): ArchPieces | undefined => {
+    if (!onArch || scan === undefined || current === undefined) { return undefined; }
+    const soft = new Map([...(scan.surfaces ?? [])].filter(([label]): boolean => label <= GINGIVA));
+    const result = alignArch(crownsOf(scan), current.teeth, soft);
+    return result.report.pieces === 0 ? undefined : { [jaw]: result.pieces };
+  }, [onArch, scan, current, jaw]);
+  const shadeColor = toothSwatches.find((swatch): boolean => swatch.label === shade)?.color ?? "#f2ead8";
   const picked = teeth.find((t): boolean => t.fdi === selected);
   const pickedRole = inputs.find((t): boolean => t.fdi === selected)?.role;
 
@@ -152,7 +164,13 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
                 <Link to="/clinica/exames" className="pax-key pax-primary mt-2">Central de exames</Link>
               </div>
             ) : null}
-            {token === null ? null : <SharedArch token={token} screen="Proposição de lentes" selected={selected} onPick={setSelected} onScans={onScans} />}
+            {token === null ? null : <>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Arcada mostrada" data-testid="arch-pieces" data-pieces={String(current?.summary.pieces ?? 0)} data-shown={pieces === undefined ? "hoje" : "proposta"}>
+                <button type="button" data-testid="arch-today" aria-pressed={!onArch} className={onArch ? "pax-key" : "pax-key pax-primary"} onClick={(): void => { setOnArch(false); }}>Hoje</button>
+                <button type="button" data-testid="arch-proposal" aria-pressed={onArch} className={onArch ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setOnArch(true); }}>Com a proposta</button>
+              </div>
+              <SharedArch token={token} screen="Proposição de lentes" selected={selected} onPick={setSelected} onScans={onScans} pieces={pieces} pieceColor={shadeColor} presets />
+            </>}
             {real && measures.length === 0 ? <p role="status" className="text-sm">Medindo os dentes assim que a arcada terminar de separar…</p> : null}
           </section>
 
