@@ -45,6 +45,17 @@ function faceAt(points: Float32Array, low: number, high: number): number {
 }
 const topOf = (points: Float32Array): number => points.reduce((max, v, i): number => (i % 3 === 2 ? Math.max(max, v) : max), Number.NEGATIVE_INFINITY);
 
+// Extent, across the arch, of the piece itself: the triangles the alignment marks as piece.
+function shellRange(out: ReturnType<typeof alignArch>, fdi: number): [number, number] {
+  const points = out.pieces.get(fdi) ?? new Float32Array(0);
+  const tone = out.tones.get(fdi) ?? new Uint8Array(0);
+  let low = Number.POSITIVE_INFINITY;
+  let high = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < points.length; i += 3) { if (tone[Math.floor(i / 9)] === 2) { low = Math.min(low, points[i] ?? 0); high = Math.max(high, points[i] ?? 0); } }
+  return [low, high];
+}
+
+
 describe("peças alinhadas na arcada do exame", () => {
   it("a lente não fica desalinhada: o dente recuado e curto chega à face e à borda dos vizinhos", () => {
     const out = alignArch(crowns, plan);
@@ -75,15 +86,6 @@ describe("peças alinhadas na arcada do exame", () => {
     expect(drift).toBeLessThan(0.05);
   });
 
-  const shellRange = (out: ReturnType<typeof alignArch>, fdi: number): [number, number] => {
-    const points = out.pieces.get(fdi) ?? new Float32Array(0);
-    const tone = out.tones.get(fdi) ?? new Uint8Array(0);
-    let low = Number.POSITIVE_INFINITY;
-    let high = Number.NEGATIVE_INFINITY;
-    for (let i = 0; i < points.length; i += 3) { if (tone[Math.floor(i / 9)] === 2) { low = Math.min(low, points[i] ?? 0); high = Math.max(high, points[i] ?? 0); } }
-    return [low, high];
-  };
-
   it("não sobra espaço entre uma peça e a seguinte: as duas terminam no mesmo contato", () => {
     const out = alignArch(crowns, plan);
     for (const [left, right] of [[42, 41], [41, 31], [31, 32], [32, 33]] as const) {
@@ -102,8 +104,8 @@ describe("peças alinhadas na arcada do exame", () => {
   });
 
   it("a coroa sobre toco vem do dente do outro lado, espelhado, e fica na altura dele", () => {
-    const stump = boxes.map((box): CrownInput => crown(box.fdi === 35 ? { ...box, top: 3 } : box));
-    const withCrown = plan.map((t): ToothProposal => (t.fdi === 35 ? { ...t, piece: "coroa" } : t));
+    const stump = boxes.map((box): CrownInput => crown({ fdi: box.fdi, x: box.x, y: box.y, width: box.width, top: box.fdi === 35 ? 3 : box.top }));
+    const withCrown = order.map((fdi): ToothProposal => piece(fdi, fdi === 35 ? { piece: "coroa" } : {}));
     const out = alignArch(stump, withCrown);
     const own = stump.find((c): boolean => c.fdi === 35)?.points.length ?? 0;
     expect(out.report.pieces).toBe(10);
