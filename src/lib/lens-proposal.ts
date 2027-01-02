@@ -86,17 +86,38 @@ export const profileHints: Readonly<Record<ProposalProfile, string>> = { masculi
 /** How much of the corner rounding and of the lateral step the masculine profile keeps. Example values, adjustable. */
 export const masculineEdge = { chamfer: 0.5, lateralStep: 0.5 } as const;
 
+export const models = ["suave", "natural", "marcante", "oval", "jovem"] as const;
+/** Lens design the dentist picks from the menu: it shapes the corners and how far the centrals stand over the laterals, never sizes read from the mouth. */
+export type ProposalModel = (typeof models)[number];
+export const modelLabels: Readonly<Record<ProposalModel, string>> = { suave: "Suave", natural: "Natural", marcante: "Marcante", oval: "Oval clássico", jovem: "Jovem" };
+export const modelHints: Readonly<Record<ProposalModel, string>> = {
+  suave: "Cantos redondos · transição contínua",
+  natural: "Proporção intermediária · combina com os outros dentes",
+  marcante: "Borda mais reta · ângulos definidos",
+  oval: "Contorno alongado · quinas em curva",
+  jovem: "Centrais um pouco mais compridos que os laterais",
+};
+/** Corner rounding kept by each model and the extra step, in millimetres, between central and lateral. Menu values shared with the Manager; examples, adjustable. */
+export const modelEdge: Readonly<Record<ProposalModel, { corner: number; central: number }>> = {
+  suave: { corner: 1.15, central: 0 }, natural: { corner: 1, central: 0 }, marcante: { corner: 0.75, central: 0 }, oval: { corner: 1.3, central: 0 }, jovem: { corner: 0.9, central: 0.25 },
+};
+/** Order in which the models are offered for each smile profile; the profile never hides a model. */
+export const modelOrder: Readonly<Record<ProposalProfile, ReadonlyArray<ProposalModel>>> = {
+  masculino: ["marcante", "natural", "jovem", "oval", "suave"], feminino: ["suave", "oval", "jovem", "natural", "marcante"],
+};
+
 /**
  * Edge and contact pattern of a tooth position: chamfered corners, a finely serrated edge and a contact that only touches.
  * @param fdi - FDI number.
  * @param biteClear - Whether the bite was measured and leaves room for the edge to wrap.
  * @param profile - Smile character; the masculine one squares the corners.
+ * @param model - Lens design from the menu; it scales the corner rounding.
  * @returns Pattern of the piece.
  */
-export function edgeFor(fdi: number, biteClear: boolean, profile: ProposalProfile = "feminino"): EdgeDesign {
+export function edgeFor(fdi: number, biteClear: boolean, profile: ProposalProfile = "feminino", model: ProposalModel = "natural"): EdgeDesign {
   const p = position(fdi);
   const wrap = biteClear && p <= 3 ? "envolve" : "topo";
-  const k = profile === "masculino" ? masculineEdge.chamfer : 1;
+  const k = (profile === "masculino" ? masculineEdge.chamfer : 1) * modelEdge[model].corner;
   if (p === 1) { return { chamferMesial: round(0.3 * k), chamferDistal: round(0.6 * k), lobes: 3, serration: 0.1, translucency: 1.5, wrap, contact: "ponto" }; }
   if (p === 2) { return { chamferMesial: round(0.4 * k), chamferDistal: round(0.9 * k), lobes: 3, serration: 0.08, translucency: 1.2, wrap, contact: "ponto" }; }
   if (p === 3) { return { chamferMesial: round(0.5 * k), chamferDistal: round(0.8 * k), lobes: 1, serration: 0.05, translucency: 0.8, wrap, contact: "ponto" }; }
@@ -311,11 +332,12 @@ function widthPlan(teeth: ReadonlyArray<Work>, style: ProposalStyle, settings: P
  * @param guide - Crown heights taken from the other arch, when this arch follows its proportion.
  * @param profile - Smile character chosen by the dentist.
  * @param bite - Room read on the scan between each edge and the opposing arch; an edge never rises past it.
+ * @param model - Lens design from the menu; it shapes corners and the step of the lateral.
  * @returns What each piece adds, removes and covers, with the alerts the dentist decides on.
  */
-export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalStyle, settings: ProposalSettings, midline: number, biteClear: boolean, guide?: ArchGuide, profile: ProposalProfile = "feminino", bite?: ReadonlyMap<number, number>): ArchProposal {
+export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalStyle, settings: ProposalSettings, midline: number, biteClear: boolean, guide?: ArchGuide, profile: ProposalProfile = "feminino", bite?: ReadonlyMap<number, number>, model: ProposalModel = "natural"): ArchProposal {
   const cap: BiteCap = (fdi): number => Math.max(0, (bite?.get(fdi) ?? Number.POSITIVE_INFINITY) - BITE_CLEARANCE);
-  const tuned: ProposalSettings = profile === "masculino" ? { ...settings, lateralStep: round(settings.lateralStep * masculineEdge.lateralStep) } : settings;
+  const tuned: ProposalSettings = { ...settings, lateralStep: round(settings.lateralStep * (profile === "masculino" ? masculineEdge.lateralStep : 1) + modelEdge[model].central) };
   const stumps = findStumps(teeth, settings.stumpRatio);
   const work = teeth.flatMap((input): Array<Work> => {
     if (input.role === "fora") { return []; }
@@ -341,7 +363,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
     const t = w.input;
     const heightNow = heightOf(t);
     if (w.piece === "mantida") {
-      return { fdi: t.fdi, piece: "mantida", widthNow: round(t.width), heightNow: round(heightNow), width: round(t.width), height: round(heightNow), incisalAdd: 0, incisalCut: 0, gumCut: 0, cervicalCover: 0, thickness: 0, prepFacial: 0, mesialAdd: 0, distalAdd: 0, prepProximal: 0, edge: edgeFor(t.fdi, false, profile), notes: ["Peça mantida · referência de forma e altura"] };
+      return { fdi: t.fdi, piece: "mantida", widthNow: round(t.width), heightNow: round(heightNow), width: round(t.width), height: round(heightNow), incisalAdd: 0, incisalCut: 0, gumCut: 0, cervicalCover: 0, thickness: 0, prepFacial: 0, mesialAdd: 0, distalAdd: 0, prepProximal: 0, edge: edgeFor(t.fdi, false, profile, model), notes: ["Peça mantida · referência de forma e altura"] };
     }
     const notes: Array<string> = [];
     const target = style === "conservadora" ? t.incisal : incisal.get(position(t.fdi)) ?? t.incisal;
@@ -376,7 +398,7 @@ export function proposeArch(teeth: ReadonlyArray<ToothInput>, style: ProposalSty
     return {
       fdi: t.fdi, piece: w.piece, widthNow: round(t.width), heightNow: round(heightNow), width: round(span.width), height: round(heightNow + incisalAdd - incisalCut + gum.cut),
       incisalAdd: round(incisalAdd), incisalCut: round(incisalCut), gumCut: round(gum.cut), cervicalCover: round(gum.cover), thickness: round(thickness), prepFacial: round(prepFacial),
-      mesialAdd: round(span.mesialAdd), distalAdd: round(span.distalAdd), prepProximal: round(prepProximal), edge: edgeFor(t.fdi, clear, profile), notes,
+      mesialAdd: round(span.mesialAdd), distalAdd: round(span.distalAdd), prepProximal: round(prepProximal), edge: edgeFor(t.fdi, clear, profile, model), notes,
     };
   });
   const pieces = out.filter((t): boolean => t.piece !== "mantida");
@@ -498,6 +520,7 @@ export const lensProposalSchema = z.object({
   dentes: z.array(toothSchema),
   escolhidaPeloDentista: z.boolean(),
   perfil: z.enum(profiles).optional(),
+  modelo: z.enum(models).optional(),
   guia: z.object({ origem: z.literal("arcada de cima"), alturas: z.array(z.object({ posicao: z.number(), altura: z.number() })) }).optional(),
 });
 export type LensProposalRecord = z.infer<typeof lensProposalSchema>;

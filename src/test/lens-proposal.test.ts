@@ -20,6 +20,8 @@ function pick(teeth: ReadonlyArray<ToothProposal>, fdi: number): ToothProposal {
   return found;
 }
 
+const pieceOf = (out: ReturnType<typeof proposeArch>, fdi: number): ToothProposal | undefined => out.teeth.find((t): boolean => t.fdi === fdi);
+
 describe("proposição de lentes", () => {
   it("só lente segue o dente: espessura mínima, sem gengiva, sem mudar largura", () => {
     const out = proposeArch(arch({ 21: { facial: -1, incisal: 9 } }), "conservadora", exampleSettings, 1.5, false);
@@ -195,5 +197,16 @@ describe("leituras que pedem conferência", () => {
     expect(of(woman, 12)?.height).toBe(9.5);
     expect(of(man, 12)?.height).toBe(9.75);
     expect(of(man, 11)?.height).toBe(of(woman, 11)?.height);
+  });
+
+  it("modelo da lente muda as quinas e o degrau do lateral, sem mexer no central", () => {
+    const teeth = [13, 12, 11, 21, 22, 23].map((fdi): ToothInput => ({ fdi, width: 8, gapMesial: 0, incisal: fdi % 10 === 2 ? 8 : 10, gingival: 0, facial: 0, role: "lente" }));
+    const run = (model: "suave" | "natural" | "marcante" | "jovem"): ReturnType<typeof proposeArch> => proposeArch(teeth, "nivelada", exampleSettings, 0, false, undefined, "feminino", undefined, model);
+    expect(pieceOf(run("natural"), 11)?.edge.chamferDistal).toBe(0.6);
+    expect(pieceOf(run("marcante"), 11)?.edge.chamferDistal).toBe(0.45);
+    expect(pieceOf(run("suave"), 11)?.edge.chamferDistal).toBe(0.69);
+    expect(pieceOf(run("natural"), 12)?.height).toBe(9.5);
+    expect(pieceOf(run("jovem"), 12)?.height).toBe(9.25);
+    expect(pieceOf(run("jovem"), 11)?.height).toBe(pieceOf(run("natural"), 11)?.height);
   });
 });

@@ -12,8 +12,8 @@ import type { CaseDraft } from "@/lib/case-map";
 import { useCaseMapState } from "@/lib/case-map-store";
 import { useExamAccess } from "@/lib/exam-access";
 import { finishExamUpload, prepareExamUpload } from "@/lib/exams.functions";
-import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, profileHints, profileLabels, profiles, proposalFile, proposeArch, roles, styleHints, styleLabels, styles, withGumCuts } from "@/lib/lens-proposal";
-import type { Anchor, ArchProposal, LensProposalRecord, ProposalProfile, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
+import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, modelHints, modelLabels, modelOrder, profileHints, profileLabels, profiles, proposalFile, proposeArch, roles, styleHints, styleLabels, styles, withGumCuts } from "@/lib/lens-proposal";
+import type { Anchor, ArchProposal, LensProposalRecord, ProposalModel, ProposalProfile, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
 import { alignArch } from "@/lib/aligned-arch";
 import { biteRoom } from "@/lib/bite-room";
 import type { AlignedArch } from "@/lib/aligned-arch";
@@ -83,6 +83,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   const [follow, setFollow] = useState(true);
   const [gumCuts, setGumCuts] = useState<Readonly<Record<number, number>>>({});
   const [profile, setProfile] = useState<ProposalProfile>("feminino");
+  const [model, setModel] = useState<ProposalModel>("natural");
   const [saved, setSaved] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const prepare = useServerFn(prepareExamUpload);
@@ -111,7 +112,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
     const room = biteRoom(crownsOf(scan), [...other.surfaces.values()]);
     return room.size === 0 ? undefined : room;
   }, [scan, other]);
-  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => withGumCuts(proposeArch(inputs, s, settings, planned, false, guide, profile, bite), gumCuts, settings.gumLimit)), [inputs, settings, planned, guide, profile, bite, gumCuts]);
+  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => withGumCuts(proposeArch(inputs, s, settings, planned, false, guide, profile, bite, model), gumCuts, settings.gumLimit)), [inputs, settings, planned, guide, profile, bite, model, gumCuts]);
   const current = all.find((p): boolean => p.style === style);
   const teeth = current?.teeth ?? [];
   // The chosen proposal is shown on the exam's own scanned teeth, brought to the line; the arch of today is one tap away.
@@ -135,7 +136,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
       const record: LensProposalRecord = {
         versao: LENS_PROPOSAL_CONTRACT, feitoEm: now, arcada: jaw, estilo: style, cor: shade, origemDasMedidas: real ? "exame" : "exemplo", origemDosNumeros: "estimado",
         linhaMedia: { planejada: planned, usada: current.summary.midlineShift, ancoras: anchors, confianca: anchors.length === 0 ? "informada pelo dentista" : line.confidence },
-        padroes: settings, dentes: current.teeth, escolhidaPeloDentista: true, perfil: profile,
+        padroes: settings, dentes: current.teeth, escolhidaPeloDentista: true, perfil: profile, modelo: model,
       };
       if (guide !== undefined) { record.guia = { origem: "arcada de cima", alturas: [...guide].map(([posicao, altura]) => ({ posicao, altura })) }; }
       const name = proposalFile(now, jaw);
@@ -202,6 +203,13 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
                 {profiles.map((id) => <button key={id} type="button" aria-pressed={profile === id} data-testid={`profile-${id}`} className={profile === id ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setProfile(id); setSaved(null); }}>{profileLabels[id]}</button>)}
               </div>
               <p className="pax-hint">{profileHints[profile]}</p>
+            </div>
+            <div className="grid gap-1">
+              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Modelo da lente">
+                <span className="pax-label">Modelo</span>
+                {modelOrder[profile].map((id) => <button key={id} type="button" aria-pressed={model === id} data-testid={`model-${id}`} className={model === id ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setModel(id); setSaved(null); }}>{modelLabels[id]}</button>)}
+              </div>
+              <p className="pax-hint">{modelHints[model]} · muda quinas e degrau do lateral, nunca a medida lida</p>
             </div>
             <div className="grid gap-2" role="radiogroup" aria-label="Proposta">
               {all.map((p) => (
@@ -309,6 +317,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
           setJaw(record.arcada); setStyle(record.estilo); setSettings(record.padroes); setShade(record.cor); setTyped(record.linhaMedia.planejada); setScale(0);
           if (record.arcada === "lower") { setFollow(record.guia !== undefined); }
           setProfile(record.perfil ?? "feminino");
+          setModel(record.modelo ?? "natural");
           setOverride({ ...override, ...Object.fromEntries(measures.map((m): [number, ToothRole] => [m.fdi, "fora"])), ...Object.fromEntries(record.dentes.map((t): [number, ToothRole] => [t.fdi, t.piece === "mantida" ? "mantida" : t.piece])) });
           setSaved(`Proposta de ${new Date(record.feitoEm).toLocaleString("pt-BR")} reaberta · escolhas aplicadas à arcada de hoje`);
         }} />}

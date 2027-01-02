@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useExamAccess } from "@/lib/exam-access";
 import { examFileUrl, listExams } from "@/lib/exams.functions";
-import { lensProposalSchema, profileHints, profileLabels, styleLabels } from "@/lib/lens-proposal";
+import { lensProposalSchema, modelLabels, profileHints, profileLabels, styleLabels } from "@/lib/lens-proposal";
 import type { LensProposalRecord, ToothProposal } from "@/lib/lens-proposal";
 import { alignArch } from "@/lib/aligned-arch";
 import { biteRoom } from "@/lib/bite-room";
@@ -133,6 +133,7 @@ export function ProposalResult(): ReactNode {
               <span className="pax-label">Perfil do sorriso</span>
               <span className="pax-num text-xl">{records.map(({ record }): string => (record.perfil === undefined ? "Não escolhido" : profileLabels[record.perfil])).filter((v, i, all): boolean => all.indexOf(v) === i).join(" · ")}</span>
               <span className="pax-hint">{first.perfil === undefined ? "Escolha na Proposição de lentes" : profileHints[first.perfil]}</span>
+              <span className="pax-hint" data-testid="summary-model">Modelo da lente · {first.modelo === undefined ? "Natural (não escolhido)" : modelLabels[first.modelo]}</span>
             </div>
             <div className="pax-panel grid content-start gap-1">
               <span className="pax-label">Cor</span>

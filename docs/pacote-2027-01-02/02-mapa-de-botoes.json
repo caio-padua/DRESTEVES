@@ -1,0 +1,4919 @@
+{
+ "versao": "pax-mapa-botoes/1",
+ "commit": "de3f5a0",
+ "telas": [
+  {
+   "rota": "/clinica/exames",
+   "botaoDaBarra": "Exame",
+   "dica": "Arquivos do paciente",
+   "arquivoDaRota": "src/routes/clinica.exames.tsx",
+   "componentes": [
+    "src/components/ExamCenter.tsx"
+   ],
+   "motor": {
+    "src/integrations/supabase/client.ts": [
+     "supabase"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exam-catalog.ts": [
+     "classifyExam",
+     "examCategories",
+     "scanPair",
+     "validateExamFile"
+    ],
+    "src/lib/exams.functions.ts": [
+     "createExamWorkspace",
+     "examFileUrl",
+     "finishExamUpload",
+     "listExams",
+     "prepareExamUpload",
+     "requestExam"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 16,
+     "tipo": "button",
+     "texto": "{title} {open ? : }",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setOpen(!open); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 34,
+     "tipo": "button",
+     "texto": "Preparar download",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { download.mutate(); }",
+     "funcoesLocais": [
+      "download (linha 26)"
+     ],
+     "ligaEm": [
+      "examCategories → src/lib/exam-catalog.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 35,
+     "tipo": "a",
+     "texto": "Baixar arquivo",
+     "aria": null,
+     "testid": null,
+     "destino": "download.data.url",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 36,
+     "tipo": "button",
+     "texto": "Visualizar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { preview.mutate(); }",
+     "funcoesLocais": [
+      "preview (linha 27)"
+     ],
+     "ligaEm": [
+      "examCategories → src/lib/exam-catalog.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 38,
+     "tipo": "a",
+     "texto": "Abrir documento",
+     "aria": null,
+     "testid": null,
+     "destino": "preview.data.url",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Apresentar arcada 3D",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Mapa do caso",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/mapa-do-caso",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Ver o resultado",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/resultado",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Proposição de lentes",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/proposta-de-lentes",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Arcada separada",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/separacao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Prova na boca",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/prova",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Fotos da arcada",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/fotos",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Oral Scan",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/oral-scan",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "Link",
+     "texto": "Vistorias do motor",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/vistorias",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 97,
+     "tipo": "button",
+     "texto": "{copied ? \"Link copiado\" : \"Copiar link privado\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { void navigator.clipboard.writeText(`${window.location.origin}/clinica/exames#acesso=${token}`).then(() => { setCopied(true); return true; }); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 103,
+     "tipo": "button",
+     "texto": "{upload.isPending ? \"Enviando…\" : \"Enviar arquivos\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { upload.mutate(); }",
+     "funcoesLocais": [
+      "upload (linha 59)"
+     ],
+     "ligaEm": [
+      "validateExamFile → src/lib/exam-catalog.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 108,
+     "tipo": "button",
+     "texto": "Salvar pedido",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 108,
+     "tipo": "button",
+     "texto": "Baixar pedido",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { const blob = new Blob([`SOLICITAÇÃO DE EXAME\\nPaciente: ${data.patient}\\n${e.title}\\n${examCategories.find((c) => c.id === e.category)?.label ?? e.category}\\n${e.notes}\\nSem assinatura digital",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "examCategories → src/lib/exam-catalog.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 120,
+     "tipo": "button",
+     "texto": "Criar espaço privado",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 124,
+     "tipo": "Link",
+     "texto": "Voltar à avaliação clínica",
+     "aria": "Voltar à avaliação clínica",
+     "testid": null,
+     "destino": "/clinica/avaliacao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ExamCenter.tsx",
+     "linha": 124,
+     "tipo": "Link",
+     "texto": "Simulação de tomografia",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/tomografia",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/fotos",
+   "botaoDaBarra": "Fotos",
+   "dica": "Fotos da arcada",
+   "arquivoDaRota": "src/routes/clinica.fotos.tsx",
+   "componentes": [
+    "src/components/ArchPhotos.tsx"
+   ],
+   "motor": {
+    "src/integrations/supabase/client.ts": [
+     "supabase"
+    ],
+    "src/lib/arch-pipeline.ts": [
+     "archPipelineStatus"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exam-catalog.ts": [
+     "scanPair",
+     "validateExamFile"
+    ],
+    "src/lib/exams.functions.ts": [
+     "finishExamUpload",
+     "listExams",
+     "photoUrls",
+     "prepareExamUpload",
+     "setPhotoView"
+    ],
+    "src/lib/photo-views.ts": [
+     "isPatientPhoto",
+     "photoCoverage",
+     "photoGroups"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/ArchPhotos.tsx",
+     "linha": 21,
+     "tipo": "button",
+     "texto": "{url === undefined ? : }",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { pick(photo.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ArchPhotos.tsx",
+     "linha": 111,
+     "tipo": "Link",
+     "texto": "Abrir arcada 3D",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ArchPhotos.tsx",
+     "linha": 112,
+     "tipo": "Link",
+     "texto": "Exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ArchPhotos.tsx",
+     "linha": 139,
+     "tipo": "button",
+     "texto": "Fechar foto",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setSelected(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ArchPhotos.tsx",
+     "linha": 187,
+     "tipo": "Link",
+     "texto": "Abrir central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ArchPhotos.tsx",
+     "linha": 198,
+     "tipo": "Link",
+     "texto": "Voltar à central de exames",
+     "aria": "Voltar à central de exames",
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/odontograma",
+   "botaoDaBarra": "Arcada 3D",
+   "dica": "Dente a dente",
+   "arquivoDaRota": "src/routes/clinica.odontograma.tsx",
+   "componentes": [
+    "src/components/odontogram/Odontogram.tsx",
+    "src/components/odontogram/WearMark.tsx",
+    "src/components/odontogram/PiecePicker.tsx",
+    "src/components/odontogram/BudgetPanel.tsx",
+    "src/components/odontogram/DecoyTerminal.tsx",
+    "src/components/odontogram/ClinicalListener.tsx",
+    "src/components/odontogram/ScanStructures.tsx",
+    "src/components/odontogram/ArchPaint.tsx",
+    "src/components/paint/SavedPaintStart.tsx",
+    "src/components/odontogram/ToothFaceButtons.tsx",
+    "src/components/odontogram/ImplantCrownExport.tsx",
+    "src/components/odontogram/DesignCrown.tsx",
+    "src/components/odontogram/Implant3D.tsx",
+    "src/components/FitPlanSummary.tsx",
+    "src/components/odontogram/ClinicalDesignPanels.tsx"
+   ],
+   "motor": {
+    "src/lib/arch-teeth.ts": [
+     "buccolingual"
+    ],
+    "src/lib/arch-view-store.ts": [
+     "loadArchViews",
+     "saveArchViews"
+    ],
+    "src/lib/case-map-store.ts": [
+     "useConfirmedCaseMap"
+    ],
+    "src/lib/case-map.ts": [
+     "allowsLens"
+    ],
+    "src/lib/clinical-views.ts": [
+     "CLINICAL_VIEWS",
+     "paintKey"
+    ],
+    "src/lib/clinical-workspace.ts": [
+     "clinicalWorkspaceKey",
+     "unconnectedWorkspace"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exam-credits.ts": [
+     "CREDITS_PER_EXAM"
+    ],
+    "src/lib/fit-defaults.ts": [
+     "fitDefaultOrigins"
+    ],
+    "src/lib/fit-planning.tsx": [
+     "useFitPlanning"
+    ],
+    "src/lib/implant-crown-frame.ts": [
+     "buildPlannedCrownInArch"
+    ],
+    "src/lib/implant-exit.ts": [
+     "implantAxisExit"
+    ],
+    "src/lib/implant-fit.ts": [
+     "adjustedImplantSeat"
+    ],
+    "src/lib/implant-geometry.ts": [
+     "implantCollarGeometry",
+     "implantFixtureGeometry"
+    ],
+    "src/lib/implant-placement.ts": [
+     "PLATFORM_BELOW_CEJ_MM",
+     "extractionAfterImplant",
+     "implantConnection",
+     "implantCrownOpacity",
+     "implantSide"
+    ],
+    "src/lib/implants.ts": [
+     "crownSize",
+     "fitsMaterial",
+     "fitsTooth",
+     "implantMaterials",
+     "implantTypes",
+     "recommendedImplant"
+    ],
+    "src/lib/odontogram.ts": [
+     "budgetPhases",
+     "findingKinds",
+     "normalizeAngle",
+     "priorities",
+     "priorityOf",
+     "regionAt",
+     "teeth",
+     "toothPriority"
+    ],
+    "src/lib/paint-frame.ts": [
+     "PAINT_SIZE",
+     "fitBox"
+    ],
+    "src/lib/painted-arch.ts": [
+     "NOT_PAINTED"
+    ],
+    "src/lib/pricing-config.ts": [
+     "usePricingConfig"
+    ],
+    "src/lib/scan-restorations.ts": [
+     "aestheticCutMm",
+     "downloadGingiva",
+     "downloadStl",
+     "measureScanCrown",
+     "veneerProfile",
+     "veneerProfiles"
+    ],
+    "src/lib/scan-simulation.functions.ts": [
+     "loadCreditBalance",
+     "loadPaintCameras",
+     "loadPaintedViews",
+     "simulateScanGingiva"
+    ],
+    "src/lib/scan-simulation.ts": [
+     "defaultSimulation",
+     "gumSwatches",
+     "toothSwatches"
+    ],
+    "src/lib/stl-solid.ts": [
+     "solidFromStl"
+    ],
+    "src/lib/tooth-landmarks.ts": [
+     "expectedFamily"
+    ],
+    "src/lib/tooth-view-presets.ts": [
+     "toothFaceAngles"
+    ],
+    "src/lib/treatment-catalog.ts": [
+     "complexities",
+     "crownMaterials",
+     "designContours",
+     "designModes",
+     "designWraps",
+     "implantDiameters",
+     "implantLengths",
+     "lensMaterials",
+     "lensShades",
+     "lensThicknesses"
+    ],
+    "src/lib/treatment-quote.ts": [
+     "brl",
+     "conflicts",
+     "isFdi",
+     "itemPrice",
+     "itemTitle",
+     "manualKey",
+     "parseMoney",
+     "planItems",
+     "planSignature",
+     "syncItems",
+     "totals"
+    ],
+    "src/lib/viewer-navigation.ts": [
+     "arrowAngles",
+     "draggedAngles",
+     "wheelZoom"
+    ],
+    "src/lib/voice-commander.ts": [
+     "parseClinicalVoice",
+     "parseTranscriptionResponse"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 594,
+     "tipo": "Link",
+     "texto": "Voltar à avaliação clínica",
+     "aria": "Voltar à avaliação clínica",
+     "testid": null,
+     "destino": "/clinica/avaliacao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 596,
+     "tipo": "Link",
+     "texto": "Marcar dentes",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/marcacao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 597,
+     "tipo": "Link",
+     "texto": "Fotos e exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 598,
+     "tipo": "Link",
+     "texto": "Tomografia",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/tomografia",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 602,
+     "tipo": "button",
+     "texto": "Protocolos · em preparação",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 603,
+     "tipo": "button",
+     "texto": "HOF / DICOM · futuro módulo",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 608,
+     "tipo": "button",
+     "texto": "Todos",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setFilter(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "allowsLens (pelo estado filter) → src/lib/case-map.ts",
+      "priorityOf (pelo estado filter) → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 610,
+     "tipo": "button",
+     "texto": "{p.level} · {p.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setFilter(filter === p.level ? null : p.level); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "allowsLens (pelo estado filter) → src/lib/case-map.ts",
+      "priorityOf (pelo estado filter) → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 623,
+     "tipo": "button",
+     "texto": "Arcada básica",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setSource(\"basic\"); archReset(); }",
+     "funcoesLocais": [
+      "archReset (linha 522)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 624,
+     "tipo": "button",
+     "texto": "Minha arcada",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setSource(\"patient\"); archReset(); }",
+     "funcoesLocais": [
+      "archReset (linha 522)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 625,
+     "tipo": "button",
+     "texto": "Arcada premium",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setSource(\"premium\"); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 629,
+     "tipo": "button",
+     "texto": "{j.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setScanJaw(j.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 631,
+     "tipo": "button",
+     "texto": "{expandedPanel === \"arch\" ? : }{expandedPanel === \"arch\" ? \"Restaurar\" : \"Expandir\"}",
+     "aria": "Expandir painel de arcadas",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setExpandedPanel(expandedPanel === \"arch\" ? null : \"arch\"); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 632,
+     "tipo": "button",
+     "texto": "{realScan ? (open ? \"Separadas\" : \"Encaixadas\") : (open ? \"Boca aberta\" : \"Boca fechada\")}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOpen(!open); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 634,
+     "tipo": "button",
+     "texto": "Estruturas",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setStructuresMenu(!structuresMenu); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 637,
+     "tipo": "button",
+     "texto": "{xray ? : }Raízes",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setXray(!xray); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 638,
+     "tipo": "button",
+     "texto": "{structures.gingiva ? : }Gengiva",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setStructures({ ...structures, gingiva: !structures.gingiva }); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 639,
+     "tipo": "button",
+     "texto": "{structures.bone ? : }Osso",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setStructures({ ...structures, bone: !structures.bone }); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 640,
+     "tipo": "button",
+     "texto": "{structures.sinus ? : }Seio maxilar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setStructures({ ...structures, sinus: !structures.sinus }); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 641,
+     "tipo": "button",
+     "texto": "{structures.nerves ? : }Nervos · referência",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setStructures({ ...structures, nerves: !structures.nerves }); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 645,
+     "tipo": "button",
+     "texto": "Acidentes",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setLandmarks(!landmarks); setHovered(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 656,
+     "tipo": "Link",
+     "texto": "Abrir central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 663,
+     "tipo": "button",
+     "texto": "Antes × Depois",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void =>{ setSplit(split === undefined ? 50 : undefined); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 665,
+     "tipo": "button",
+     "texto": "Cores por tecido",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setNatural(!natural); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 666,
+     "tipo": "button",
+     "texto": "Translucidez manual da gengiva",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setGumXray(!gumXray); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 667,
+     "tipo": "button",
+     "texto": "{anchorTooth === selected ? \"Clique no rebordo para posicionar\" : \"Posicionar sítio no reb",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setAnchorTooth(anchorTooth === selected ? null : selected); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 671,
+     "tipo": "button",
+     "texto": "Vista frontal",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { archReset(); }",
+     "funcoesLocais": [
+      "archReset (linha 522)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 672,
+     "tipo": "button",
+     "texto": "Vista oclusal",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setArchYaw(0); setArchPitch(80); setResetKey((k): number => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado archPitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado archYaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 673,
+     "tipo": "button",
+     "texto": "Vista lateral",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setArchYaw(90); setArchPitch(0); setResetKey((k): number => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado archPitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado archYaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 674,
+     "tipo": "button",
+     "texto": "← 15°",
+     "aria": "Girar arcada à esquerda",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setArchYaw((v): number => v - 15); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado archYaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 675,
+     "tipo": "Link",
+     "texto": "STL para impressão",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 676,
+     "tipo": "button",
+     "texto": "15° →",
+     "aria": "Girar arcada à direita",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setArchYaw((v): number => v + 15); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado archYaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 685,
+     "tipo": "button",
+     "texto": "{t.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { chooseImplant({ type: t.id }); }",
+     "funcoesLocais": [
+      "chooseImplant (linha 330)"
+     ],
+     "ligaEm": [
+      "allowsLens → src/lib/case-map.ts",
+      "extractionAfterImplant → src/lib/implant-placement.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 689,
+     "tipo": "button",
+     "texto": "{m.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { chooseImplant({ material: m.id }); }",
+     "funcoesLocais": [
+      "chooseImplant (linha 330)"
+     ],
+     "ligaEm": [
+      "allowsLens → src/lib/case-map.ts",
+      "extractionAfterImplant → src/lib/implant-placement.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 692,
+     "tipo": "button",
+     "texto": "Com coroa nova",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { chooseImplant({ crown: true }); }",
+     "funcoesLocais": [
+      "chooseImplant (linha 330)"
+     ],
+     "ligaEm": [
+      "allowsLens → src/lib/case-map.ts",
+      "extractionAfterImplant → src/lib/implant-placement.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 693,
+     "tipo": "button",
+     "texto": "Só implante",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { chooseImplant({ crown: false }); }",
+     "funcoesLocais": [
+      "chooseImplant (linha 330)"
+     ],
+     "ligaEm": [
+      "allowsLens → src/lib/case-map.ts",
+      "extractionAfterImplant → src/lib/implant-placement.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 696,
+     "tipo": "button",
+     "texto": "Coroa fechada",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setCrownOpen(false); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 697,
+     "tipo": "button",
+     "texto": "Coroa vazada",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setCrownOpen(true); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 713,
+     "tipo": "button",
+     "texto": "{presentation ? \"Sair da apresentação\" : \"Modo apresentação\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setPresentation(!presentation); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 721,
+     "tipo": "button",
+     "texto": "↑",
+     "aria": "Subir conteúdo do painel 1",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { scrollPanel(\"arch\", -1); }",
+     "funcoesLocais": [
+      "scrollPanel (linha 204)"
+     ],
+     "ligaEm": [
+      "regionAt → src/lib/odontogram.ts",
+      "teeth → src/lib/odontogram.ts",
+      "wheelZoom → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 722,
+     "tipo": "button",
+     "texto": "↓",
+     "aria": "Descer conteúdo do painel 1",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { scrollPanel(\"arch\", 1); }",
+     "funcoesLocais": [
+      "scrollPanel (linha 204)"
+     ],
+     "ligaEm": [
+      "regionAt → src/lib/odontogram.ts",
+      "teeth → src/lib/odontogram.ts",
+      "wheelZoom → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 724,
+     "tipo": "button",
+     "texto": "←",
+     "aria": "Girar painel 1 à esquerda",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { rotateArch(-12, 0); }",
+     "funcoesLocais": [
+      "rotateArch (linha 272)"
+     ],
+     "ligaEm": [
+      "draggedAngles → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 725,
+     "tipo": "button",
+     "texto": "Frente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "archReset",
+     "funcoesLocais": [
+      "archReset (linha 522)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 726,
+     "tipo": "button",
+     "texto": "→",
+     "aria": "Girar painel 1 à direita",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { rotateArch(12, 0); }",
+     "funcoesLocais": [
+      "rotateArch (linha 272)"
+     ],
+     "ligaEm": [
+      "draggedAngles → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 729,
+     "tipo": "button",
+     "texto": "Implante",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setImplantMenu(!implantMenu); setGumMenu(false); setVeneerMenu(false); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 730,
+     "tipo": "button",
+     "texto": "Gengiva",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setGumMenu(!gumMenu); setImplantMenu(false); setVeneerMenu(false); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 731,
+     "tipo": "button",
+     "texto": "Lentes",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setVeneerMenu(!veneerMenu); setImplantMenu(false); setGumMenu(false); setTissueView(\"arcada\"); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 732,
+     "tipo": "button",
+     "texto": "{implantMode ? \"Implante · ligado\" : \"Colocar implante\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setImplantMode(!implantMode); lastClick.current = null; }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 734,
+     "tipo": "button",
+     "texto": "Estúdio de Lentes{selected === null ? \" · dente 11\" : ` · dente ${String(selected)}`}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "openLensStudio",
+     "funcoesLocais": [
+      "openLensStudio (linha 254)"
+     ],
+     "ligaEm": [
+      "draggedAngles → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 735,
+     "tipo": "button",
+     "texto": "Orçamento",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setBudgetOpen(!budgetOpen); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 744,
+     "tipo": "button",
+     "texto": "{expandedPanel === \"tooth\" ? : }{expandedPanel === \"tooth\" ? \"Restaurar\" : \"Expandir\"}",
+     "aria": "Expandir painel do dente",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setExpandedPanel(expandedPanel === \"tooth\" ? null : \"tooth\"); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 746,
+     "tipo": "button",
+     "texto": "{s}°",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setStep(s); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado step) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 785,
+     "tipo": "button",
+     "texto": "Restaurar posição",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "resetImplantAdjustment",
+     "funcoesLocais": [
+      "resetImplantAdjustment (linha 457)"
+     ],
+     "ligaEm": [
+      "arrowAngles → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 790,
+     "tipo": "button",
+     "texto": "−",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { adjustImplant(item.key, -item.step); }",
+     "funcoesLocais": [
+      "adjustImplant (linha 447)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 792,
+     "tipo": "button",
+     "texto": "+",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { adjustImplant(item.key, item.step); }",
+     "funcoesLocais": [
+      "adjustImplant (linha 447)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 801,
+     "tipo": "button",
+     "texto": "↑",
+     "aria": "Subir conteúdo do painel 2",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { scrollPanel(\"tooth\", -1); }",
+     "funcoesLocais": [
+      "scrollPanel (linha 204)"
+     ],
+     "ligaEm": [
+      "regionAt → src/lib/odontogram.ts",
+      "teeth → src/lib/odontogram.ts",
+      "wheelZoom → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 802,
+     "tipo": "button",
+     "texto": "↓",
+     "aria": "Descer conteúdo do painel 2",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { scrollPanel(\"tooth\", 1); }",
+     "funcoesLocais": [
+      "scrollPanel (linha 204)"
+     ],
+     "ligaEm": [
+      "regionAt → src/lib/odontogram.ts",
+      "teeth → src/lib/odontogram.ts",
+      "wheelZoom → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 804,
+     "tipo": "button",
+     "texto": "←",
+     "aria": "Girar painel 2 à esquerda",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { rotateTooth(-12, 0); }",
+     "funcoesLocais": [
+      "rotateTooth (linha 277)"
+     ],
+     "ligaEm": [
+      "draggedAngles → src/lib/viewer-navigation.ts",
+      "wheelZoom → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 805,
+     "tipo": "button",
+     "texto": "Frente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setYaw(0); setPitch(0); setFaceChoice(null); setToothZoom(1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado pitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado yaw) → src/lib/viewer-navigation.ts",
+      "regionAt (pelo estado pitch) → src/lib/odontogram.ts",
+      "regionAt (pelo estado yaw) → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 806,
+     "tipo": "button",
+     "texto": "→",
+     "aria": "Girar painel 2 à direita",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { rotateTooth(12, 0); }",
+     "funcoesLocais": [
+      "rotateTooth (linha 277)"
+     ],
+     "ligaEm": [
+      "draggedAngles → src/lib/viewer-navigation.ts",
+      "wheelZoom → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 809,
+     "tipo": "button",
+     "texto": "{layers ? : }Polpa e canais",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { if(realScan && piece!==\"root\"){showPiece(\"root\");setLayers(true);}else{setLayers(!layers);} }",
+     "funcoesLocais": [
+      "showPiece (linha 238)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 811,
+     "tipo": "button",
+     "texto": "{selected !== null && extracted.includes(selected) ? \"Recolocar dente\" : \"Manter fora\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { if (selected !== null) { setExtracted((all): Array<number> => (all.includes(selected) ? all.filter((t): boolean => t !== selected) : [...all, selected])); if (extracted.includes(selected",
+     "funcoesLocais": [
+      "removeImplant (linha 323)"
+     ],
+     "ligaEm": [
+      "extractionAfterImplant → src/lib/implant-placement.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 812,
+     "tipo": "button",
+     "texto": "{selected !== null && implants[selected] !== undefined ? \"Tirar implante\" : \"Pôr implante\"",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { if (selected !== null) { if (implants[selected] === undefined) { placeImplant(selected); } else { removeImplant(selected); } } }",
+     "funcoesLocais": [
+      "placeImplant (linha 309)",
+      "removeImplant (linha 323)"
+     ],
+     "ligaEm": [
+      "extractionAfterImplant → src/lib/implant-placement.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 827,
+     "tipo": "button",
+     "texto": "{v.split(\"-\").toReversed().join(\"/\")} · {String((dated[v] ?? []).length)}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setVisit(v); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 828,
+     "tipo": "button",
+     "texto": "Avaliação de hoje",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "newVisit",
+     "funcoesLocais": [
+      "newVisit (linha 563)"
+     ],
+     "ligaEm": [
+      "budgetPhases → src/lib/odontogram.ts",
+      "priorityOf → src/lib/odontogram.ts",
+      "toothPriority → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 845,
+     "tipo": "button",
+     "texto": "{wearNoted ? \"Achado registrado\" : \"Registrar achado visual\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "noteWear",
+     "funcoesLocais": [
+      "noteWear (linha 551)"
+     ],
+     "ligaEm": [
+      "priorityOf → src/lib/odontogram.ts",
+      "toothPriority → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 857,
+     "tipo": "button",
+     "texto": "{k.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { toggleFinding(k.id); }",
+     "funcoesLocais": [
+      "toggleFinding (linha 556)"
+     ],
+     "ligaEm": [
+      "budgetPhases → src/lib/odontogram.ts",
+      "priorityOf → src/lib/odontogram.ts",
+      "toothPriority → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 874,
+     "tipo": "button",
+     "texto": "Remover",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { remove(index); }",
+     "funcoesLocais": [
+      "remove (linha 568)"
+     ],
+     "ligaEm": [
+      "budgetPhases → src/lib/odontogram.ts",
+      "priorityOf → src/lib/odontogram.ts",
+      "toothPriority → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/Odontogram.tsx",
+     "linha": 875,
+     "tipo": "button",
+     "texto": "Confirmar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { remove(index); }",
+     "funcoesLocais": [
+      "remove (linha 568)"
+     ],
+     "ligaEm": [
+      "budgetPhases → src/lib/odontogram.ts",
+      "priorityOf → src/lib/odontogram.ts",
+      "toothPriority → src/lib/odontogram.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/PiecePicker.tsx",
+     "linha": 34,
+     "tipo": "button",
+     "texto": "Peça anterior",
+     "aria": "Peça anterior",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { move(-1); }",
+     "funcoesLocais": [
+      "move (linha 24)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/PiecePicker.tsx",
+     "linha": 46,
+     "tipo": "button",
+     "texto": "{label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { onChange(piece); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/PiecePicker.tsx",
+     "linha": 63,
+     "tipo": "button",
+     "texto": "Próxima peça",
+     "aria": "Próxima peça",
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { move(1); }",
+     "funcoesLocais": [
+      "move (linha 24)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 180,
+     "tipo": "button",
+     "texto": "Importar plano 3D",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setItems(syncItems(items, planned)); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "conflicts (pelo estado items) → src/lib/treatment-quote.ts",
+      "itemPrice (pelo estado items) → src/lib/treatment-quote.ts",
+      "planSignature (pelo estado items) → src/lib/treatment-quote.ts",
+      "syncItems → src/lib/treatment-quote.ts",
+      "totals (pelo estado items) → src/lib/treatment-quote.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 181,
+     "tipo": "a",
+     "texto": "Tabela de preços (nova aba)",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao#cfg-matrix",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 195,
+     "tipo": "button",
+     "texto": "Remover",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setItems(items.filter((i): boolean => i.key !== item.key)); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "conflicts (pelo estado items) → src/lib/treatment-quote.ts",
+      "itemPrice (pelo estado items) → src/lib/treatment-quote.ts",
+      "planSignature (pelo estado items) → src/lib/treatment-quote.ts",
+      "totals (pelo estado items) → src/lib/treatment-quote.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 202,
+     "tipo": "button",
+     "texto": "Adicionar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "add",
+     "funcoesLocais": [
+      "add (linha 118)"
+     ],
+     "ligaEm": [
+      "implantTypes → src/lib/implants.ts",
+      "isFdi → src/lib/treatment-quote.ts",
+      "manualKey → src/lib/treatment-quote.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 219,
+     "tipo": "button",
+     "texto": "Salvar revisão {revision}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "saveVersion",
+     "funcoesLocais": [
+      "saveVersion (linha 146)"
+     ],
+     "ligaEm": [
+      "totals → src/lib/treatment-quote.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 220,
+     "tipo": "button",
+     "texto": "Baixar PDF",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { void download(); }",
+     "funcoesLocais": [
+      "download (linha 165)"
+     ],
+     "ligaEm": [
+      "syncItems → src/lib/treatment-quote.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 222,
+     "tipo": "button",
+     "texto": "Abrir",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { restore(v); }",
+     "funcoesLocais": [
+      "restore (linha 157)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/BudgetPanel.tsx",
+     "linha": 222,
+     "tipo": "button",
+     "texto": "PDF",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { void print(v.header, v.revision, v.rows, v.totals); }",
+     "funcoesLocais": [
+      "print (linha 161)"
+     ],
+     "ligaEm": [
+      "totals → src/lib/treatment-quote.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/DecoyTerminal.tsx",
+     "linha": 91,
+     "tipo": "button",
+     "texto": "{stopped ? \"Retomar texto\" : \"Pausar texto\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setPaused(!stopped); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalListener.tsx",
+     "linha": 140,
+     "tipo": "button",
+     "texto": "{listening ? \"Concluir ditado\" : \"Ouvinte Clínico\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "toggle",
+     "funcoesLocais": [
+      "toggle (linha 73)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalListener.tsx",
+     "linha": 164,
+     "tipo": "button",
+     "texto": "Executar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ScanStructures.tsx",
+     "linha": 59,
+     "tipo": "button",
+     "texto": "{item.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { props.onSurface(item.color); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ScanStructures.tsx",
+     "linha": 69,
+     "tipo": "button",
+     "texto": "{tooth.id}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { props.onSelect(tooth.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ScanStructures.tsx",
+     "linha": 73,
+     "tipo": "button",
+     "texto": "Dente com raiz",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { props.onLayers(false); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ScanStructures.tsx",
+     "linha": 74,
+     "tipo": "button",
+     "texto": "Polpa e canais",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { props.onLayers(true); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ScanStructures.tsx",
+     "linha": 81,
+     "tipo": "button",
+     "texto": "{item.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { props.onPlan(item.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 263,
+     "tipo": "button",
+     "texto": "{p}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setPayer(p); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 265,
+     "tipo": "button",
+     "texto": "{progress === null ? (done === total ? \"Fotos prontas\" : ready ? `Continuar · faltam ${Str",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { void generate(); }",
+     "funcoesLocais": [
+      "generate (linha 202)"
+     ],
+     "ligaEm": [
+      "CLINICAL_VIEWS → src/lib/clinical-views.ts",
+      "loadArchViews → src/lib/arch-view-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 266,
+     "tipo": "button",
+     "texto": "{photoVisible ? \"Voltar ao 3D\" : \"Fotos salvas\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "togglePhoto",
+     "funcoesLocais": [
+      "togglePhoto (linha 238)"
+     ],
+     "ligaEm": [
+      "CLINICAL_VIEWS → src/lib/clinical-views.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 267,
+     "tipo": "button",
+     "texto": "Criar lentes",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { props.onPhotosOpen(false); props.onPlanVeneers(); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 279,
+     "tipo": "button",
+     "texto": "{isHidden ? \"Restaurar esta foto\" : \"Ocultar esta foto\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "toggleHidden",
+     "funcoesLocais": [
+      "toggleHidden (linha 246)"
+     ],
+     "ligaEm": [
+      "CLINICAL_VIEWS → src/lib/clinical-views.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 282,
+     "tipo": "button",
+     "texto": "{v.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { choosePhoto(k); }",
+     "funcoesLocais": [
+      "choosePhoto (linha 232)"
+     ],
+     "ligaEm": [
+      "CLINICAL_VIEWS → src/lib/clinical-views.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 286,
+     "tipo": "button",
+     "texto": "{s.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { props.onGumColor(s.color); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ArchPaint.tsx",
+     "linha": 289,
+     "tipo": "button",
+     "texto": "{s.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { onToothColor(s.color); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothFaceButtons.tsx",
+     "linha": 18,
+     "tipo": "button",
+     "texto": "{viewer && face === \"apical\" ? \"Apical / implante\" : face}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { onSelect(face); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ImplantCrownExport.tsx",
+     "linha": 296,
+     "tipo": "button",
+     "texto": "{busy ? \"Preparando coroa…\" : \"Baixar coroa com canal · STL\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { void download(); }",
+     "funcoesLocais": [
+      "download (linha 136)"
+     ],
+     "ligaEm": [
+      "buildPlannedCrownInArch → src/lib/implant-crown-frame.ts",
+      "downloadStl → src/lib/scan-restorations.ts",
+      "solidFromStl → src/lib/stl-solid.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/FitPlanSummary.tsx",
+     "linha": 18,
+     "tipo": "Link",
+     "texto": "Ajustar padrões de geração",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 63,
+     "tipo": "button",
+     "texto": "{item.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { props.onView(item.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 79,
+     "tipo": "button",
+     "texto": "{row.tooth}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { props.onSelect(row.tooth); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 107,
+     "tipo": "button",
+     "texto": "0,1 mm",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setCut(current.tooth, cut - 0.1); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 119,
+     "tipo": "button",
+     "texto": "0,1 mm",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setCut(current.tooth, cut + 0.1); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 134,
+     "tipo": "button",
+     "texto": "Propor contorno estético",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "propose",
+     "funcoesLocais": [
+      "propose (linha 54)"
+     ],
+     "ligaEm": [
+      "aestheticCutMm → src/lib/scan-restorations.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 151,
+     "tipo": "button",
+     "texto": "Gengiva {jaw === \"upper\" ? \"superior\" : \"inferior\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { if (scan !== undefined) { downloadGingiva(scan); } }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "downloadGingiva → src/lib/scan-restorations.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 207,
+     "tipo": "button",
+     "texto": "{profile.label} {mm(profile.thicknessMm)}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { props.onProfile(profile.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 223,
+     "tipo": "button",
+     "texto": "Criar nos dentes visíveis",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "props.onAll",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 233,
+     "tipo": "button",
+     "texto": "{row.tooth}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { toggle(row.tooth); }",
+     "funcoesLocais": [
+      "toggle (linha 191)"
+     ],
+     "ligaEm": [
+      "veneerProfiles → src/lib/scan-restorations.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ClinicalDesignPanels.tsx",
+     "linha": 274,
+     "tipo": "button",
+     "texto": "Ver",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { props.onSelect(row.tooth); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/mapa-do-caso",
+   "botaoDaBarra": "Mapa do caso",
+   "dica": "O que fazer em cada dente",
+   "arquivoDaRota": "src/routes/clinica.mapa-do-caso.tsx",
+   "componentes": [
+    "src/components/case-map/CaseMap.tsx",
+    "src/components/ResultBar.tsx",
+    "src/components/case-map/ExamArch.tsx",
+    "src/components/odontogram/SharedArch.tsx",
+    "src/components/paint/PaintNotice.tsx",
+    "src/components/case-map/ToothPad.tsx"
+   ],
+   "motor": {
+    "src/integrations/supabase/client.ts": [
+     "supabase"
+    ],
+    "src/lib/arch-split.ts": [
+     "isFdi",
+     "splitExams"
+    ],
+    "src/lib/case-map-quote.ts": [
+     "caseTotals"
+    ],
+    "src/lib/case-map-store.ts": [
+     "clearPatientReport",
+     "confirmCaseMap",
+     "openCaseMap",
+     "readPatientReport",
+     "resetCaseMap",
+     "setCaseChoice",
+     "updateCaseDraft",
+     "useCaseMapState"
+    ],
+    "src/lib/case-map.ts": [
+     "allowedDecisions",
+     "applyPatientReport",
+     "archRows",
+     "assembleBridges",
+     "clearCervical",
+     "confirmCervical",
+     "confirmEstimated",
+     "confirmReported",
+     "draftIssues",
+     "fromCaseMap",
+     "hasTestCheck",
+     "keepAndComplete",
+     "lockAll",
+     "lockItems",
+     "lockModes",
+     "pieceKind",
+     "readCaseMap",
+     "referenceTeeth",
+     "replaceAllLenses",
+     "setDecision",
+     "setLock",
+     "setState",
+     "startFromExam",
+     "teethInPlan",
+     "toCaseMap",
+     "toothOf",
+     "toothStates"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exam-catalog.ts": [
+     "scanPair"
+    ],
+    "src/lib/exams.functions.ts": [
+     "examFileUrl",
+     "finishExamUpload",
+     "listExams",
+     "prepareExamUpload"
+    ],
+    "src/lib/painted-arch.ts": [
+     "NOT_PAINTED"
+    ],
+    "src/lib/pricing-config.ts": [
+     "usePricingConfig"
+    ],
+    "src/lib/scan-simulation.ts": [
+     "defaultSimulation"
+    ],
+    "src/lib/treatment-catalog.ts": [
+     "crownMaterials",
+     "lensMaterials",
+     "lensShades"
+    ],
+    "src/lib/treatment-quote.ts": [
+     "brl"
+    ],
+    "src/lib/viewer-navigation.ts": [
+     "arrowAngles",
+     "draggedAngles"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 67,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 80,
+     "tipo": "button",
+     "texto": "Girar à esquerda",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setYaw(yaw - 25); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 81,
+     "tipo": "button",
+     "texto": "Frente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setYaw(0); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 82,
+     "tipo": "button",
+     "texto": "Girar à direita",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setYaw(yaw + 25); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 83,
+     "tipo": "button",
+     "texto": "{open ? \"Fechar a boca\" : \"Abrir a boca\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setOpen(!open); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 97,
+     "tipo": "button",
+     "texto": "{lockIcons[mode]}{lockLabels[mode]}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { change({ ...lock, trava: mode }); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 110,
+     "tipo": "button",
+     "texto": "Aplicar a todas",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { applyAll(lock); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 134,
+     "tipo": "button",
+     "texto": "Conferi a cervical deste dente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((d) => confirmCervical(d, { fdi, por: \"dentista\", em: new Date().toISOString(), teste: test })); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "confirmCervical → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 140,
+     "tipo": "button",
+     "texto": "Desfazer conferência",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((d) => clearCervical(d, fdi)); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "clearCervical → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 160,
+     "tipo": "button",
+     "texto": "Confirmar ausência",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((d) => ({ ...d, estimated: d.estimated.filter((t) => t !== tooth.fdi) })); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 166,
+     "tipo": "button",
+     "texto": "{stateLabels[s]}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((d) => setState(d, tooth.fdi, s)); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "setState → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts",
+      "useCaseMapState (pelo estado state) → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 172,
+     "tipo": "button",
+     "texto": "{decisionLabels[d]}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((x) => setDecision(x, tooth.fdi, d, locks)); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "setDecision → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 207,
+     "tipo": "Link",
+     "texto": "Definir preço",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 277,
+     "tipo": "button",
+     "texto": "{save.isPending ? \"Gravando…\" : `Gravar versão ${String(confirmed.versao)} no espaço priva",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { save.mutate(confirmed); }",
+     "funcoesLocais": [
+      "save (linha 255)"
+     ],
+     "ligaEm": [
+      "fromCaseMap → src/lib/case-map.ts",
+      "openCaseMap → src/lib/case-map-store.ts",
+      "readCaseMap → src/lib/case-map.ts",
+      "supabase → src/integrations/supabase/client.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 278,
+     "tipo": "button",
+     "texto": "Abrir versão {latest.version} gravada",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { open.mutate(latest.id); }",
+     "funcoesLocais": [
+      "open (linha 264)"
+     ],
+     "ligaEm": [
+      "fromCaseMap → src/lib/case-map.ts",
+      "hasTestCheck → src/lib/case-map.ts",
+      "openCaseMap → src/lib/case-map-store.ts",
+      "readCaseMap → src/lib/case-map.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 324,
+     "tipo": "button",
+     "texto": "Confirmar mapa",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "confirm",
+     "funcoesLocais": [
+      "confirm (linha 315)"
+     ],
+     "ligaEm": [
+      "confirmCaseMap → src/lib/case-map-store.ts",
+      "toCaseMap → src/lib/case-map.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 325,
+     "tipo": "Link",
+     "texto": "Abrir estúdio de lentes",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 333,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 334,
+     "tipo": "Link",
+     "texto": "Preços e travas",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 335,
+     "tipo": "Link",
+     "texto": "Ver o resultado",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/resultado",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 336,
+     "tipo": "Link",
+     "texto": "Proposição de lentes",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/proposta-de-lentes",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 343,
+     "tipo": "button",
+     "texto": "Usar no mapa",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((d) => applyPatientReport(d, report)); clearPatientReport(); setReport(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "applyPatientReport → src/lib/case-map.ts",
+      "clearPatientReport → src/lib/case-map-store.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 344,
+     "tipo": "button",
+     "texto": "Dispensar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { clearPatientReport(); setReport(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "clearPatientReport → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 350,
+     "tipo": "button",
+     "texto": "Trocar todas as lentes",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((d) => replaceAllLenses(d, config.locks)); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "replaceAllLenses → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 351,
+     "tipo": "button",
+     "texto": "Manter as que tem e completar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft((d) => keepAndComplete(d, config.locks)); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "keepAndComplete → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 352,
+     "tipo": "button",
+     "texto": "Escolher dente a dente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setSelected(selected ?? 11); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 353,
+     "tipo": "button",
+     "texto": "Zona do sorriso · {draft.smileZone.length} dentes",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setZoneOpen(!zoneOpen); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 354,
+     "tipo": "button",
+     "texto": "Conferi o que o paciente informou",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft(confirmReported); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "confirmReported → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 355,
+     "tipo": "button",
+     "texto": "Conferi as ausências estimadas · {draft.estimated.length}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { updateCaseDraft(confirmEstimated); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "confirmEstimated → src/lib/case-map.ts",
+      "updateCaseDraft → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 396,
+     "tipo": "button",
+     "texto": "Baixar mapa do caso",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "download",
+     "funcoesLocais": [
+      "download (linha 319)"
+     ],
+     "ligaEm": [
+      "toCaseMap → src/lib/case-map.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/case-map/CaseMap.tsx",
+     "linha": 397,
+     "tipo": "button",
+     "texto": "Novo mapa",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { resetCaseMap(); setSelected(null); setMessage(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "resetCaseMap → src/lib/case-map-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 130,
+     "tipo": "Link",
+     "texto": "Ver histórico por data",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/vistorias",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 136,
+     "tipo": "button",
+     "texto": "{view.label}",
+     "aria": null,
+     "testid": "view-${view.id",
+     "destino": null,
+     "aoClicar": "(): void => { inertia.stop(); setYaw(view.yaw); setPitch(view.pitch); setOpen(view.open); setJaw(view.jaw); setResetKey((k) => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado pitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado yaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 141,
+     "tipo": "button",
+     "texto": "{item.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setJaw(item.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 142,
+     "tipo": "button",
+     "texto": "Abrir a boca",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOpen(!open); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 143,
+     "tipo": "button",
+     "texto": "Frente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { inertia.stop(); setYaw(0); setPitch(0); setResetKey((k) => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado pitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado yaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/paint/PaintNotice.tsx",
+     "linha": 26,
+     "tipo": "Link",
+     "texto": "Pintar 7 fotos · {String(state.perExam)} créditos",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/paint/PaintNotice.tsx",
+     "linha": 44,
+     "tipo": "button",
+     "texto": "Faixa INCERTO",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { onDoubt(doubt !== true); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/case-map/ToothPad.tsx",
+     "linha": 21,
+     "tipo": "button",
+     "texto": "{fdi} {t.locked ? : null} {t.flag === true ? : null}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { onPick(fdi); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/proposta-de-lentes",
+   "botaoDaBarra": "Lentes e gengiva",
+   "dica": "Altura, alinhamento e recorte",
+   "arquivoDaRota": "src/routes/clinica.proposta-de-lentes.tsx",
+   "componentes": [
+    "src/components/lens-proposal/LensProposal.tsx",
+    "src/components/ResultBar.tsx",
+    "src/components/odontogram/SharedArch.tsx",
+    "src/components/lens-proposal/MidlinePhoto.tsx",
+    "src/components/lens-proposal/ProposalHistory.tsx"
+   ],
+   "motor": {
+    "src/integrations/supabase/client.ts": [
+     "supabase"
+    ],
+    "src/lib/aligned-arch.ts": [
+     "alignArch"
+    ],
+    "src/lib/arch-measure.ts": [
+     "intercanineOf",
+     "measureArch"
+    ],
+    "src/lib/arch-split.ts": [
+     "isFdi"
+    ],
+    "src/lib/bite-room.ts": [
+     "biteRoom"
+    ],
+    "src/lib/case-map-store.ts": [
+     "useCaseMapState"
+    ],
+    "src/lib/case-map.ts": [
+     "pieceKind",
+     "toothOf"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exams.functions.ts": [
+     "examFileUrl",
+     "finishExamUpload",
+     "listExams",
+     "prepareExamUpload"
+    ],
+    "src/lib/lens-proposal.ts": [
+     "LENS_PROPOSAL_CONTRACT",
+     "anchorLabels",
+     "anchorsFromPhoto",
+     "exampleSettings",
+     "facialMidline",
+     "guideFromUpper",
+     "lensProposalSchema",
+     "modelHints",
+     "modelLabels",
+     "modelOrder",
+     "photoPointLabels",
+     "photoPoints",
+     "profileHints",
+     "profileLabels",
+     "profiles",
+     "proposalFile",
+     "proposeArch",
+     "roles",
+     "styleHints",
+     "styleLabels",
+     "styles",
+     "withGumCuts"
+    ],
+    "src/lib/scan-marking.ts": [
+     "GINGIVA"
+    ],
+    "src/lib/scan-simulation.ts": [
+     "defaultSimulation",
+     "toothSwatches"
+    ],
+    "src/lib/smile-anchors.functions.ts": [
+     "readSmileAnchors"
+    ],
+    "src/lib/smile-anchors.ts": [
+     "anchorPhotoMaxBytes",
+     "anchorPhotoTypes"
+    ],
+    "src/lib/treatment-catalog.ts": [
+     "lensShades"
+    ],
+    "src/lib/viewer-navigation.ts": [
+     "arrowAngles",
+     "draggedAngles"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 162,
+     "tipo": "Link",
+     "texto": "Mapa do caso",
+     "aria": "Voltar ao Mapa do caso",
+     "testid": null,
+     "destino": "/clinica/mapa-do-caso",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 163,
+     "tipo": "Link",
+     "texto": "Ver o resultado",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/resultado",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 176,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 181,
+     "tipo": "button",
+     "texto": "Hoje",
+     "aria": null,
+     "testid": "arch-today",
+     "destino": null,
+     "aoClicar": "(): void => { setOnArch(false); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 182,
+     "tipo": "button",
+     "texto": "Com a proposta",
+     "aria": null,
+     "testid": "arch-proposal",
+     "destino": null,
+     "aoClicar": "(): void => { setOnArch(true); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 192,
+     "tipo": "button",
+     "texto": "{jawLabels[id]}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setJaw(id); setSelected(null); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "guideFromUpper (pelo estado jaw) → src/lib/lens-proposal.ts",
+      "proposalFile (pelo estado jaw) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 196,
+     "tipo": "button",
+     "texto": "Seguir a proporção dos dentes de cima",
+     "aria": null,
+     "testid": "follow-upper",
+     "destino": null,
+     "aoClicar": "(): void => { setFollow(!follow); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "guideFromUpper (pelo estado follow) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 203,
+     "tipo": "button",
+     "texto": "{profileLabels[id]}",
+     "aria": null,
+     "testid": "profile-${id",
+     "destino": null,
+     "aoClicar": "(): void => { setProfile(id); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "proposeArch (pelo estado profile) → src/lib/lens-proposal.ts",
+      "styles (pelo estado profile) → src/lib/lens-proposal.ts",
+      "withGumCuts (pelo estado profile) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 210,
+     "tipo": "button",
+     "texto": "{modelLabels[id]}",
+     "aria": null,
+     "testid": "model-${id",
+     "destino": null,
+     "aoClicar": "(): void => { setModel(id); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "proposeArch (pelo estado model) → src/lib/lens-proposal.ts",
+      "styles (pelo estado model) → src/lib/lens-proposal.ts",
+      "withGumCuts (pelo estado model) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 216,
+     "tipo": "button",
+     "texto": "{styleLabels[p.style]} {styleHints[p.style]} Peças {p.summary.pieces} Gengiva {p.summary.g",
+     "aria": null,
+     "testid": "style-${p.style",
+     "destino": null,
+     "aoClicar": "(): void => { setStyle(p.style); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 252,
+     "tipo": "button",
+     "texto": "Foto do mesmo exame · usar {num(intercanine)} mm",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setScale(intercanine); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 262,
+     "tipo": "button",
+     "texto": "Manter todas as peças",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOverride({ ...override, ...Object.fromEntries(inputs.flatMap((m): Array<[number, ToothRole]> => (m.role === \"fora\" ? [] : [[m.fdi, \"mantida\"]]))) }); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 263,
+     "tipo": "button",
+     "texto": "Lente nova em todos",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOverride({ ...override, ...Object.fromEntries(measures.flatMap((m): Array<[number, ToothRole]> => (draft.smileZone.includes(m.fdi) ? [[m.fdi, \"lente\"]] : []))) }); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 264,
+     "tipo": "button",
+     "texto": "Voltar ao Mapa do caso",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOverride({}); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 269,
+     "tipo": "button",
+     "texto": "{roleLabels[role]}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOverride({ ...override, [selected]: role }); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 275,
+     "tipo": "button",
+     "texto": "Recortar menos",
+     "aria": null,
+     "testid": "gum-less",
+     "destino": null,
+     "aoClicar": "(): void => { setGumCuts({ ...gumCuts, [picked.fdi]: Math.max(0, Math.round((picked.gumCut - 0.5) * 10) / 10) }); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "proposeArch (pelo estado gumCuts) → src/lib/lens-proposal.ts",
+      "styles (pelo estado gumCuts) → src/lib/lens-proposal.ts",
+      "withGumCuts (pelo estado gumCuts) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 277,
+     "tipo": "button",
+     "texto": "Recortar mais",
+     "aria": null,
+     "testid": "gum-more",
+     "destino": null,
+     "aoClicar": "(): void => { setGumCuts({ ...gumCuts, [picked.fdi]: Math.min(settings.gumLimit, Math.round((picked.gumCut + 0.5) * 10) / 10) }); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "proposeArch (pelo estado gumCuts) → src/lib/lens-proposal.ts",
+      "styles (pelo estado gumCuts) → src/lib/lens-proposal.ts",
+      "withGumCuts (pelo estado gumCuts) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 278,
+     "tipo": "button",
+     "texto": "Voltar à sugestão",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setGumCuts(Object.fromEntries(Object.entries(gumCuts).filter(([fdi]): boolean => Number(fdi) !== picked.fdi))); setSaved(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "proposeArch (pelo estado gumCuts) → src/lib/lens-proposal.ts",
+      "styles (pelo estado gumCuts) → src/lib/lens-proposal.ts",
+      "withGumCuts (pelo estado gumCuts) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/LensProposal.tsx",
+     "linha": 326,
+     "tipo": "button",
+     "texto": "{store.isPending ? \"Gravando…\" : \"Gravar proposta\"}",
+     "aria": null,
+     "testid": "store-proposal",
+     "destino": null,
+     "aoClicar": "(): void => { store.mutate(); }",
+     "funcoesLocais": [
+      "store (linha 132)"
+     ],
+     "ligaEm": [
+      "LENS_PROPOSAL_CONTRACT → src/lib/lens-proposal.ts",
+      "proposalFile → src/lib/lens-proposal.ts",
+      "supabase → src/integrations/supabase/client.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 130,
+     "tipo": "Link",
+     "texto": "Ver histórico por data",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/vistorias",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 136,
+     "tipo": "button",
+     "texto": "{view.label}",
+     "aria": null,
+     "testid": "view-${view.id",
+     "destino": null,
+     "aoClicar": "(): void => { inertia.stop(); setYaw(view.yaw); setPitch(view.pitch); setOpen(view.open); setJaw(view.jaw); setResetKey((k) => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado pitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado yaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 141,
+     "tipo": "button",
+     "texto": "{item.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setJaw(item.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 142,
+     "tipo": "button",
+     "texto": "Abrir a boca",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOpen(!open); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 143,
+     "tipo": "button",
+     "texto": "Frente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { inertia.stop(); setYaw(0); setPitch(0); setResetKey((k) => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado pitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado yaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/MidlinePhoto.tsx",
+     "linha": 62,
+     "tipo": "button",
+     "texto": "{photoPoints.map((id) => { const m = marks[id]; return m === undefined ? null : ; })}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "place",
+     "funcoesLocais": [
+      "place (linha 50)"
+     ],
+     "ligaEm": [
+      "anchorPhotoTypes → src/lib/smile-anchors.ts",
+      "photoPointLabels → src/lib/lens-proposal.ts",
+      "photoPoints → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/MidlinePhoto.tsx",
+     "linha": 71,
+     "tipo": "button",
+     "texto": "{suggest.isPending ? \"Lendo a foto…\" : \"Sugerir os pontos pela foto\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { suggest.mutate(); }",
+     "funcoesLocais": [
+      "suggest (linha 28)"
+     ],
+     "ligaEm": [
+      "anchorPhotoMaxBytes → src/lib/smile-anchors.ts",
+      "anchorPhotoTypes → src/lib/smile-anchors.ts",
+      "photoPoints → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/MidlinePhoto.tsx",
+     "linha": 72,
+     "tipo": "button",
+     "texto": "Limpar pontos",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setMarks({}); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "anchorsFromPhoto (pelo estado marks) → src/lib/lens-proposal.ts",
+      "photoPoints (pelo estado marks) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/MidlinePhoto.tsx",
+     "linha": 79,
+     "tipo": "button",
+     "texto": "{photoPointLabels[id]} {marks[id] === undefined ? \"marcar\" : \"marcado\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setActive(id); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "photoPoints (pelo estado active) → src/lib/lens-proposal.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/ProposalHistory.tsx",
+     "linha": 46,
+     "tipo": "button",
+     "texto": "Abrir proposta",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { open.mutate(exam.id); }",
+     "funcoesLocais": [
+      "open (linha 23)"
+     ],
+     "ligaEm": [
+      "lensProposalSchema → src/lib/lens-proposal.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/resultado",
+   "botaoDaBarra": "Resultado",
+   "dica": "Antes e depois",
+   "arquivoDaRota": "src/routes/clinica.resultado.tsx",
+   "componentes": [
+    "src/components/lens-proposal/ProposalResult.tsx",
+    "src/components/odontogram/SharedArch.tsx"
+   ],
+   "motor": {
+    "src/lib/aligned-arch.ts": [
+     "alignArch"
+    ],
+    "src/lib/arch-split.ts": [
+     "isFdi"
+    ],
+    "src/lib/bite-room.ts": [
+     "biteRoom"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exams.functions.ts": [
+     "examFileUrl",
+     "listExams"
+    ],
+    "src/lib/lens-proposal.ts": [
+     "lensProposalSchema",
+     "modelLabels",
+     "profileHints",
+     "profileLabels",
+     "styleLabels"
+    ],
+    "src/lib/scan-marking.ts": [
+     "GINGIVA"
+    ],
+    "src/lib/scan-simulation.ts": [
+     "defaultSimulation",
+     "toothSwatches"
+    ],
+    "src/lib/viewer-navigation.ts": [
+     "arrowAngles",
+     "draggedAngles"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/lens-proposal/ProposalResult.tsx",
+     "linha": 111,
+     "tipo": "Link",
+     "texto": "Ir para a entrada",
+     "aria": null,
+     "testid": null,
+     "destino": "/acesso",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/ProposalResult.tsx",
+     "linha": 119,
+     "tipo": "Link",
+     "texto": "Montar a proposta",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/proposta-de-lentes",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/ProposalResult.tsx",
+     "linha": 151,
+     "tipo": "button",
+     "texto": "Hoje",
+     "aria": null,
+     "testid": "show-today",
+     "destino": null,
+     "aoClicar": "(): void => { setProposed(false); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/ProposalResult.tsx",
+     "linha": 152,
+     "tipo": "button",
+     "texto": "Com a proposta",
+     "aria": null,
+     "testid": "show-proposal",
+     "destino": null,
+     "aoClicar": "(): void => { setProposed(true); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/ProposalResult.tsx",
+     "linha": 155,
+     "tipo": "button",
+     "texto": "{swatch.label}",
+     "aria": null,
+     "testid": "shade-${swatch.label",
+     "destino": null,
+     "aoClicar": "(): void => { setPicked(swatch.label); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "toothSwatches (pelo estado picked) → src/lib/scan-simulation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/lens-proposal/ProposalResult.tsx",
+     "linha": 183,
+     "tipo": "Link",
+     "texto": "Mudar a proposta",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/proposta-de-lentes",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/lens-proposal/ProposalResult.tsx",
+     "linha": 184,
+     "tipo": "Link",
+     "texto": "Mapa do caso",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/mapa-do-caso",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 130,
+     "tipo": "Link",
+     "texto": "Ver histórico por data",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/vistorias",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 136,
+     "tipo": "button",
+     "texto": "{view.label}",
+     "aria": null,
+     "testid": "view-${view.id",
+     "destino": null,
+     "aoClicar": "(): void => { inertia.stop(); setYaw(view.yaw); setPitch(view.pitch); setOpen(view.open); setJaw(view.jaw); setResetKey((k) => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado pitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado yaw) → src/lib/viewer-navigation.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 141,
+     "tipo": "button",
+     "texto": "{item.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setJaw(item.id); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 142,
+     "tipo": "button",
+     "texto": "Abrir a boca",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setOpen(!open); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/SharedArch.tsx",
+     "linha": 143,
+     "tipo": "button",
+     "texto": "Frente",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { inertia.stop(); setYaw(0); setPitch(0); setResetKey((k) => k + 1); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "arrowAngles (pelo estado pitch) → src/lib/viewer-navigation.ts",
+      "arrowAngles (pelo estado yaw) → src/lib/viewer-navigation.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/prova",
+   "botaoDaBarra": "Prova na boca",
+   "dica": "Encaixe e correção",
+   "arquivoDaRota": "src/routes/clinica.prova.tsx",
+   "componentes": [
+    "src/components/FitProof.tsx",
+    "src/components/FitPlanSummary.tsx",
+    "src/components/paint/PaintNotice.tsx"
+   ],
+   "motor": {
+    "src/lib/case-map-store.ts": [
+     "useConfirmedCaseMap"
+    ],
+    "src/lib/case-map.ts": [
+     "teethInPlan"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exam-catalog.ts": [
+     "scanPair"
+    ],
+    "src/lib/exams.functions.ts": [
+     "examFileUrl",
+     "listExams"
+    ],
+    "src/lib/fit-case.ts": [
+     "LIFT_MAX_MM",
+     "caseExams",
+     "fitViews",
+     "liftLabel",
+     "originLabels",
+     "readCase"
+    ],
+    "src/lib/fit-defaults.ts": [
+     "fitDefaultOrigins"
+    ],
+    "src/lib/fit-planning.tsx": [
+     "useFitPlanning"
+    ],
+    "src/lib/painted-arch.ts": [
+     "NOT_PAINTED"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/FitProof.tsx",
+     "linha": 46,
+     "tipo": "button",
+     "texto": "{label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "change",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/FitProof.tsx",
+     "linha": 72,
+     "tipo": "button",
+     "texto": "{item.dentes.join(\"-\")}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { pick(index); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/FitProof.tsx",
+     "linha": 81,
+     "tipo": "Link",
+     "texto": "Padrões de folga e contato",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/FitProof.tsx",
+     "linha": 160,
+     "tipo": "button",
+     "texto": "Encaixar a peça",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { glideLift(lift < 0.01 ? LIFT_MAX_MM : lift, 0, SEAT_MS); }",
+     "funcoesLocais": [
+      "glideLift (linha 137)"
+     ],
+     "ligaEm": [
+      "LIFT_MAX_MM → src/lib/fit-case.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/FitProof.tsx",
+     "linha": 186,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/FitProof.tsx",
+     "linha": 200,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/FitPlanSummary.tsx",
+     "linha": 18,
+     "tipo": "Link",
+     "texto": "Ajustar padrões de geração",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/paint/PaintNotice.tsx",
+     "linha": 26,
+     "tipo": "Link",
+     "texto": "Pintar 7 fotos · {String(state.perExam)} créditos",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/paint/PaintNotice.tsx",
+     "linha": 44,
+     "tipo": "button",
+     "texto": "Faixa INCERTO",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { onDoubt(doubt !== true); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/avaliacao",
+   "botaoDaBarra": "Avaliação",
+   "dica": "Ficha clínica",
+   "arquivoDaRota": "src/routes/clinica.avaliacao.tsx",
+   "componentes": [
+    "src/components/ClinicalEvaluation.tsx",
+    "src/components/EvaluationLocation.tsx",
+    "src/components/VeneerPricing.tsx",
+    "src/components/PartialVeneerPreview.tsx"
+   ],
+   "motor": {
+    "src/lib/control.ts": [
+     "controlClass"
+    ],
+    "src/lib/evaluation.ts": [
+     "brazilLocations",
+     "citiesForState"
+    ],
+    "src/lib/partial-veneer.functions.ts": [
+     "simulatePartialVeneers"
+    ],
+    "src/lib/pricing-config.ts": [
+     "usePricingConfig"
+    ],
+    "src/lib/shade-images.ts": [
+     "shadeImage"
+    ],
+    "src/lib/smile-pricing.ts": [
+     "simulationPriceLabel"
+    ],
+    "src/lib/treatment-plan.ts": [
+     "createTreatmentPlanDraft",
+     "simulationOptions"
+    ],
+    "src/lib/veneer-materials.ts": [
+     "veneerMaterials"
+    ],
+    "src/lib/veneer-pricing.ts": [
+     "brl",
+     "cardPlans",
+     "ceilReal",
+     "mirrorCounts",
+     "mirroredTeeth",
+     "paymentPlans",
+     "quote"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 34,
+     "tipo": "Button",
+     "texto": "{selected ? : null} {shade} Opção 0{index + 1} Antes Simulação {description} {selected ? :",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "onSelect",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 99,
+     "tipo": "Link",
+     "texto": "Dr. Bruno Esteves Odontologia Estética de Precisão",
+     "aria": "Dr. Bruno Esteves — início",
+     "testid": null,
+     "destino": "/",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 107,
+     "tipo": "Button",
+     "texto": "Consulta",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 108,
+     "tipo": "Link",
+     "texto": "Consulta",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/consulta",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 110,
+     "tipo": "Button",
+     "texto": "Medidas",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 111,
+     "tipo": "Link",
+     "texto": "Medidas",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/medidas",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 113,
+     "tipo": "Button",
+     "texto": "Odontograma 3D",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 114,
+     "tipo": "Link",
+     "texto": "Odontograma 3D",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 116,
+     "tipo": "Button",
+     "texto": "Fotos e exames",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 117,
+     "tipo": "Link",
+     "texto": "Fotos e exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 119,
+     "tipo": "Button",
+     "texto": "Configuração",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 120,
+     "tipo": "Link",
+     "texto": "Configuração",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 122,
+     "tipo": "Button",
+     "texto": "Área restrita Voltar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 123,
+     "tipo": "Link",
+     "texto": "Área restrita Voltar",
+     "aria": null,
+     "testid": null,
+     "destino": "/acesso",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 213,
+     "tipo": "button",
+     "texto": "{a.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setArch(a.id); invalidatePreparedPlan(); }",
+     "funcoesLocais": [
+      "invalidatePreparedPlan (linha 81)"
+     ],
+     "ligaEm": [
+      "controlClass → src/lib/control.ts",
+      "createTreatmentPlanDraft → src/lib/treatment-plan.ts",
+      "mirroredTeeth (pelo estado arch) → src/lib/veneer-pricing.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 217,
+     "tipo": "button",
+     "texto": "{c === 14 ? \"Todos\" : c}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setMirror(c); invalidatePreparedPlan(); }",
+     "funcoesLocais": [
+      "invalidatePreparedPlan (linha 81)"
+     ],
+     "ligaEm": [
+      "controlClass → src/lib/control.ts",
+      "createTreatmentPlanDraft → src/lib/treatment-plan.ts",
+      "mirroredTeeth (pelo estado mirror) → src/lib/veneer-pricing.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 227,
+     "tipo": "Button",
+     "texto": "Revisar para envio",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 270,
+     "tipo": "Button",
+     "texto": "Voltar e editar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setReviewOpen(false); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalEvaluation.tsx",
+     "linha": 271,
+     "tipo": "Button",
+     "texto": "Preparar envio",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "preparePlan",
+     "funcoesLocais": [
+      "preparePlan (linha 90)"
+     ],
+     "ligaEm": [
+      "controlClass → src/lib/control.ts",
+      "createTreatmentPlanDraft → src/lib/treatment-plan.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/VeneerPricing.tsx",
+     "linha": 58,
+     "tipo": "Link",
+     "texto": "Configuração",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/configuracao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/VeneerPricing.tsx",
+     "linha": 117,
+     "tipo": "button",
+     "texto": "{o.label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setModeLabel(o.label); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/VeneerPricing.tsx",
+     "linha": 139,
+     "tipo": "button",
+     "texto": "{c.installments}x {c.feeFree ? \"Sem juros\" : \"Com taxa do cartão\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setInstallments(c.installments); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/PartialVeneerPreview.tsx",
+     "linha": 35,
+     "tipo": "button",
+     "texto": "{text}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { onChange(v); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/PartialVeneerPreview.tsx",
+     "linha": 78,
+     "tipo": "button",
+     "texto": "{busy ? : }{busy ? \"Gerando…\" : `Gerar · ${simulationPriceLabel}`}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { void generate(); }",
+     "funcoesLocais": [
+      "generate (linha 53)"
+     ],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/consulta",
+   "botaoDaBarra": "Consulta",
+   "dica": "Atendimento",
+   "arquivoDaRota": "src/routes/clinica.consulta.tsx",
+   "componentes": [
+    "src/components/ClinicalConsultation.tsx",
+    "src/components/GumSimulator.tsx"
+   ],
+   "motor": {
+    "src/lib/control.ts": [
+     "controlClass"
+    ],
+    "src/lib/cpf.ts": [
+     "formatCpf",
+     "isValidCpf"
+    ],
+    "src/lib/gum-simulation.functions.ts": [
+     "simulateGum",
+     "simulateGumVeneers"
+    ],
+    "src/lib/smile-pricing.ts": [
+     "gumSimulationPriceLabel",
+     "simulationPriceLabel"
+    ],
+    "src/lib/smile-simulation.ts": [
+     "simulationMaxBytes",
+     "simulationShades",
+     "simulationTypes"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/ClinicalConsultation.tsx",
+     "linha": 19,
+     "tipo": "Button",
+     "texto": "Avaliação clínica",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalConsultation.tsx",
+     "linha": 19,
+     "tipo": "Link",
+     "texto": "Avaliação clínica",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/avaliacao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ClinicalConsultation.tsx",
+     "linha": 42,
+     "tipo": "Button",
+     "texto": "Iniciar consulta",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/GumSimulator.tsx",
+     "linha": 19,
+     "tipo": "button",
+     "texto": "",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "onToggle",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/GumSimulator.tsx",
+     "linha": 22,
+     "tipo": "a",
+     "texto": "Baixar",
+     "aria": null,
+     "testid": null,
+     "destino": "src",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/GumSimulator.tsx",
+     "linha": 111,
+     "tipo": "Button",
+     "texto": "{photo === null ? \"Enviar foto\" : \"Trocar foto\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => picker.current?.click()",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/GumSimulator.tsx",
+     "linha": 112,
+     "tipo": "Button",
+     "texto": "{busy ? : }{busy ? \"Gerando…\" : \"Simular gengiva\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { void run(); }",
+     "funcoesLocais": [
+      "run (linha 54)"
+     ],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/GumSimulator.tsx",
+     "linha": 132,
+     "tipo": "Button",
+     "texto": "{busy ? : }Simular lentes sobre o resultado",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { void runVeneers(); }",
+     "funcoesLocais": [
+      "runVeneers (linha 75)"
+     ],
+     "ligaEm": [
+      "gumSimulationPriceLabel → src/lib/smile-pricing.ts",
+      "simulationPriceLabel → src/lib/smile-pricing.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/marcacao",
+   "botaoDaBarra": "Marcar dentes",
+   "dica": "Numeração",
+   "arquivoDaRota": "src/routes/clinica.marcacao.tsx",
+   "componentes": [
+    "src/components/odontogram/ToothMarking.tsx"
+   ],
+   "motor": {
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/scan-marking.ts": [
+     "GINGIVA",
+     "MARK_JAWS",
+     "UNMARKED",
+     "clearLabel",
+     "exportMarking",
+     "jawLabels",
+     "labelColor",
+     "labelCounts"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 55,
+     "tipo": "button",
+     "texto": "{l > GINGIVA ? 0 ? css(l) : \"transparent\" }} /> : null}{name(l)}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setLabel(l); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "GINGIVA (pelo estado label) → src/lib/scan-marking.ts",
+      "UNMARKED (pelo estado label) → src/lib/scan-marking.ts",
+      "labelColor (pelo estado label) → src/lib/scan-marking.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 62,
+     "tipo": "Link",
+     "texto": "Voltar ao odontograma",
+     "aria": "Voltar ao odontograma",
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 69,
+     "tipo": "button",
+     "texto": "{j === \"upper\" ? \"Superior\" : \"Inferior\"}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setJaw(j); setLabel(j === \"upper\" ? 11 : 41); setPitch(j === \"upper\" ? 60 : -60); setYaw(0); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "GINGIVA (pelo estado jaw) → src/lib/scan-marking.ts",
+      "GINGIVA (pelo estado label) → src/lib/scan-marking.ts",
+      "UNMARKED (pelo estado label) → src/lib/scan-marking.ts",
+      "jawLabels (pelo estado jaw) → src/lib/scan-marking.ts",
+      "labelColor (pelo estado label) → src/lib/scan-marking.ts",
+      "labelCounts (pelo estado jaw) → src/lib/scan-marking.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 72,
+     "tipo": "Link",
+     "texto": "Abrir central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 81,
+     "tipo": "button",
+     "texto": "Oclusal",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setYaw(0); setPitch(jaw === \"upper\" ? 60 : -60); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 82,
+     "tipo": "button",
+     "texto": "Frontal",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setYaw(0); setPitch(0); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 83,
+     "tipo": "button",
+     "texto": "Lateral",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setYaw(90); setPitch(0); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 90,
+     "tipo": "button",
+     "texto": "Gengiva",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setLabel(GINGIVA); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "GINGIVA → src/lib/scan-marking.ts",
+      "GINGIVA (pelo estado label) → src/lib/scan-marking.ts",
+      "UNMARKED (pelo estado label) → src/lib/scan-marking.ts",
+      "labelColor (pelo estado label) → src/lib/scan-marking.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 91,
+     "tipo": "button",
+     "texto": "Borracha",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setLabel(UNMARKED); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "GINGIVA (pelo estado label) → src/lib/scan-marking.ts",
+      "UNMARKED → src/lib/scan-marking.ts",
+      "UNMARKED (pelo estado label) → src/lib/scan-marking.ts",
+      "labelColor (pelo estado label) → src/lib/scan-marking.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 98,
+     "tipo": "button",
+     "texto": "Cervical exposta · {label % 100}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setLabel(label > 100 ? label - 100 : label + 100); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "GINGIVA (pelo estado label) → src/lib/scan-marking.ts",
+      "UNMARKED (pelo estado label) → src/lib/scan-marking.ts",
+      "labelColor (pelo estado label) → src/lib/scan-marking.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 101,
+     "tipo": "button",
+     "texto": "{[\"Fino\", \"Médio\", \"Largo\"][i]}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setRadius(r); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 110,
+     "tipo": "button",
+     "texto": "Limpar {name(label)}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "clearCurrent",
+     "funcoesLocais": [
+      "clearCurrent (linha 43)"
+     ],
+     "ligaEm": [
+      "GINGIVA → src/lib/scan-marking.ts",
+      "UNMARKED → src/lib/scan-marking.ts",
+      "clearLabel → src/lib/scan-marking.ts",
+      "exportMarking → src/lib/scan-marking.ts",
+      "jawLabels → src/lib/scan-marking.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/odontogram/ToothMarking.tsx",
+     "linha": 111,
+     "tipo": "button",
+     "texto": "Baixar marcação",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "download",
+     "funcoesLocais": [
+      "download (linha 47)"
+     ],
+     "ligaEm": [
+      "GINGIVA → src/lib/scan-marking.ts",
+      "exportMarking → src/lib/scan-marking.ts",
+      "jawLabels → src/lib/scan-marking.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/medidas",
+   "botaoDaBarra": "Medidas",
+   "dica": "Sondagem",
+   "arquivoDaRota": "src/routes/clinica.medidas.tsx",
+   "componentes": [
+    "src/components/PeriodontalMeasures.tsx"
+   ],
+   "motor": {
+    "src/lib/control.ts": [
+     "controlClass"
+    ],
+    "src/lib/periodontal-measures.ts": [
+     "biologicalWidthMm",
+     "planTooth"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/PeriodontalMeasures.tsx",
+     "linha": 110,
+     "tipo": "Button",
+     "texto": "Voltar à avaliação clínica",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/PeriodontalMeasures.tsx",
+     "linha": 110,
+     "tipo": "Link",
+     "texto": "Voltar à avaliação clínica",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/avaliacao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/tomografia",
+   "botaoDaBarra": "Tomografia",
+   "dica": "Imagem do osso",
+   "arquivoDaRota": "src/routes/clinica.tomografia.tsx",
+   "componentes": [
+    "src/components/Tomography.tsx"
+   ],
+   "motor": {
+    "src/lib/tomography-import.ts": [
+     "importTomography"
+    ],
+    "src/lib/tomography.ts": [
+     "assembleVolume",
+     "windowValue"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/Tomography.tsx",
+     "linha": 90,
+     "tipo": "button",
+     "texto": "Reconstruir em 3D",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setReconstruct(true); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/Tomography.tsx",
+     "linha": 95,
+     "tipo": "button",
+     "texto": "Centralizar vistas",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setReset((key) => key+1); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/Tomography.tsx",
+     "linha": 95,
+     "tipo": "button",
+     "texto": "Limpar sessão",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setSlices([]); setSeries(\"\"); setPremiumFile(null); setError(\"\"); setReconstruct(false); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "windowValue (pelo estado slices) → src/lib/tomography.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/Tomography.tsx",
+     "linha": 102,
+     "tipo": "Link",
+     "texto": "Voltar à central de exames",
+     "aria": "Voltar à central de exames",
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/Tomography.tsx",
+     "linha": 102,
+     "tipo": "Link",
+     "texto": "Odontograma 3D",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/separacao",
+   "botaoDaBarra": "Separação",
+   "dica": "Dente e gengiva",
+   "arquivoDaRota": "src/routes/clinica.separacao.tsx",
+   "componentes": [
+    "src/components/ArchSplit.tsx"
+   ],
+   "motor": {
+    "src/lib/arch-split.ts": [
+     "MATCH_OVERLAP",
+     "SPREAD_MAX_MM",
+     "readSplit",
+     "splitExams",
+     "splitViews"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exam-catalog.ts": [
+     "scanPair"
+    ],
+    "src/lib/exams.functions.ts": [
+     "examFileUrl",
+     "listExams"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/ArchSplit.tsx",
+     "linha": 28,
+     "tipo": "button",
+     "texto": "{label}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "change",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ArchSplit.tsx",
+     "linha": 183,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/ArchSplit.tsx",
+     "linha": 197,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/oral-scan",
+   "botaoDaBarra": "Oral Scan",
+   "dica": "Leitura do aparelho",
+   "arquivoDaRota": "src/routes/clinica.oral-scan.tsx",
+   "componentes": [
+    "src/components/OralScanBridge.tsx"
+   ],
+   "motor": {
+    "src/lib/device-access.ts": [
+     "accessLabels",
+     "defaultAccess",
+     "featureAccess"
+    ],
+    "src/lib/oral-scan-capture.ts": [
+     "coverage",
+     "originLabels",
+     "originOf",
+     "parsePacket",
+     "resolveReading",
+     "sensors",
+     "simulatedPacket"
+    ],
+    "src/lib/oral-scan-store.ts": [
+     "storeCapture",
+     "useCapture"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/OralScanBridge.tsx",
+     "linha": 23,
+     "tipo": "button",
+     "texto": "{tooth} {sensors.map((s) => )}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { pick(tooth); }",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/OralScanBridge.tsx",
+     "linha": 102,
+     "tipo": "button",
+     "texto": "Usar leitura simulada",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { storeCapture(simulatedPacket()); setErrors([]); setSelected(11); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "simulatedPacket → src/lib/oral-scan-capture.ts",
+      "storeCapture → src/lib/oral-scan-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/OralScanBridge.tsx",
+     "linha": 103,
+     "tipo": "button",
+     "texto": "Limpar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { storeCapture(null); setSelected(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "storeCapture → src/lib/oral-scan-store.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/OralScanBridge.tsx",
+     "linha": 104,
+     "tipo": "Link",
+     "texto": "Ver na arcada 3D",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/odontograma",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/OralScanBridge.tsx",
+     "linha": 147,
+     "tipo": "Link",
+     "texto": "Voltar à central de exames",
+     "aria": "Voltar à central de exames",
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/vistorias",
+   "botaoDaBarra": "Vistorias",
+   "dica": "Histórico por data",
+   "arquivoDaRota": "src/routes/clinica.vistorias.tsx",
+   "componentes": [
+    "src/components/EngineRuns.tsx",
+    "src/components/ReconstructionHistory.tsx"
+   ],
+   "motor": {
+    "src/lib/engine-comparisons.ts": [
+     "CEMENT_RANGE_MM",
+     "engineComparisons",
+     "versionSummary"
+    ],
+    "src/lib/engine-runs.ts": [
+     "FIT_LIMIT_MM",
+     "crownFidelity",
+     "crownImplant",
+     "engineRuns",
+     "lensMargin",
+     "lensSeat",
+     "runSummary",
+     "verdictLabels"
+    ],
+    "src/lib/exam-access.ts": [
+     "useExamAccess"
+    ],
+    "src/lib/exams.functions.ts": [
+     "examFileUrl",
+     "listExams"
+    ],
+    "src/lib/reconstruction-log.ts": [
+     "jawTrend",
+     "readReconstruction",
+     "reconstructionExams",
+     "trendLabels"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/EngineRuns.tsx",
+     "linha": 50,
+     "tipo": "a",
+     "texto": "Baixar registro",
+     "aria": null,
+     "testid": null,
+     "destino": "`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(run, null, 2))",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/EngineRuns.tsx",
+     "linha": 145,
+     "tipo": "a",
+     "texto": "Baixar comparação",
+     "aria": null,
+     "testid": null,
+     "destino": "`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(item, null, 2))",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/EngineRuns.tsx",
+     "linha": 161,
+     "tipo": "Link",
+     "texto": "Central de exames",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/exames",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/EngineRuns.tsx",
+     "linha": 170,
+     "tipo": "button",
+     "texto": "{when(item.executadoEm)}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { setIndex(i); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "engineRuns (pelo estado index) → src/lib/engine-runs.ts"
+     ]
+    }
+   ]
+  },
+  {
+   "rota": "/clinica/configuracao",
+   "botaoDaBarra": "Preços e travas",
+   "dica": "Regras da clínica",
+   "arquivoDaRota": "src/routes/clinica.configuracao.tsx",
+   "componentes": [
+    "src/components/PricingSettings.tsx",
+    "src/components/CatalogPriceSettings.tsx",
+    "src/components/FitDefaultSettings.tsx",
+    "src/components/DesignLockSettings.tsx"
+   ],
+   "motor": {
+    "src/lib/case-map.ts": [
+     "lockItems",
+     "lockModes"
+    ],
+    "src/lib/control.ts": [
+     "controlClass"
+    ],
+    "src/lib/fit-defaults.ts": [
+     "clinicFitDraft",
+     "exampleFitDefaults",
+     "fitDefaultOrigins",
+     "updateClinicFitDraft"
+    ],
+    "src/lib/fit-planning.tsx": [
+     "useFitPlanning"
+    ],
+    "src/lib/implants.ts": [
+     "implantMaterials",
+     "implantTypes"
+    ],
+    "src/lib/pricing-config.ts": [
+     "resetPricingConfig",
+     "savePricingConfig",
+     "usePricingConfig"
+    ],
+    "src/lib/treatment-catalog.ts": [
+     "complexities",
+     "crownMaterials",
+     "designContours",
+     "designModes",
+     "designWraps",
+     "extraLabel",
+     "implantDiameters",
+     "implantLengths",
+     "implantMatrix",
+     "lensMaterials",
+     "lensMatrix",
+     "lensShades",
+     "lensThicknesses"
+    ],
+    "src/lib/treatment-quote.ts": [
+     "brl"
+    ],
+    "src/lib/veneer-materials.ts": [
+     "veneerMaterials"
+    ]
+   },
+   "botoes": [
+    {
+     "arquivo": "src/components/PricingSettings.tsx",
+     "linha": 32,
+     "tipo": "Button",
+     "texto": "",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/PricingSettings.tsx",
+     "linha": 32,
+     "tipo": "Link",
+     "texto": "Voltar à avaliação",
+     "aria": "Voltar à avaliação",
+     "testid": null,
+     "destino": "/clinica/avaliacao",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/PricingSettings.tsx",
+     "linha": 61,
+     "tipo": "button",
+     "texto": "",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { edit({ ...draft, tiers: draft.tiers.filter((_, j) => j !== i) }); }",
+     "funcoesLocais": [
+      "edit (linha 26)"
+     ],
+     "ligaEm": [
+      "controlClass → src/lib/control.ts",
+      "veneerMaterials → src/lib/veneer-materials.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/PricingSettings.tsx",
+     "linha": 65,
+     "tipo": "button",
+     "texto": "Faixa",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { edit({ ...draft, tiers: [...draft.tiers, { minTeeth: 20, discount: 0.25 }] }); }",
+     "funcoesLocais": [
+      "edit (linha 26)"
+     ],
+     "ligaEm": [
+      "controlClass → src/lib/control.ts",
+      "veneerMaterials → src/lib/veneer-materials.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/PricingSettings.tsx",
+     "linha": 90,
+     "tipo": "button",
+     "texto": "{t}",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { edit({ ...draft, card: { ...draft.card, passFee: v } }); }",
+     "funcoesLocais": [
+      "edit (linha 26)"
+     ],
+     "ligaEm": [
+      "controlClass → src/lib/control.ts",
+      "veneerMaterials → src/lib/veneer-materials.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/PricingSettings.tsx",
+     "linha": 115,
+     "tipo": "Button",
+     "texto": "Salvar",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { savePricingConfig(draft); setSaved(true); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "savePricingConfig → src/lib/pricing-config.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/PricingSettings.tsx",
+     "linha": 116,
+     "tipo": "Button",
+     "texto": "Valores médios",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "() => { resetPricingConfig(); setSaved(false); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "resetPricingConfig → src/lib/pricing-config.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/FitDefaultSettings.tsx",
+     "linha": 51,
+     "tipo": "Button",
+     "texto": "Aplicar ao rascunho da clínica",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "apply",
+     "funcoesLocais": [
+      "apply (linha 30)"
+     ],
+     "ligaEm": [
+      "clinicFitDraft → src/lib/fit-defaults.ts",
+      "updateClinicFitDraft → src/lib/fit-defaults.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/FitDefaultSettings.tsx",
+     "linha": 52,
+     "tipo": "Button",
+     "texto": "Restaurar exemplos",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(): void => { setCement(String(exampleFitDefaults.cementMm)); setContact(String(exampleFitDefaults.contactMm)); setPrescribed(false); setApplied(null); setError(null); }",
+     "funcoesLocais": [],
+     "ligaEm": [
+      "exampleFitDefaults → src/lib/fit-defaults.ts",
+      "updateClinicFitDraft (pelo estado cement) → src/lib/fit-defaults.ts",
+      "updateClinicFitDraft (pelo estado contact) → src/lib/fit-defaults.ts",
+      "updateClinicFitDraft (pelo estado prescribed) → src/lib/fit-defaults.ts"
+     ]
+    },
+    {
+     "arquivo": "src/components/FitDefaultSettings.tsx",
+     "linha": 53,
+     "tipo": "Button",
+     "texto": "Ver padrões na prova",
+     "aria": null,
+     "testid": null,
+     "destino": null,
+     "aoClicar": "(sem onClick direto: formulário ou componente pai)",
+     "funcoesLocais": [],
+     "ligaEm": []
+    },
+    {
+     "arquivo": "src/components/FitDefaultSettings.tsx",
+     "linha": 53,
+     "tipo": "Link",
+     "texto": "Ver padrões na prova",
+     "aria": null,
+     "testid": null,
+     "destino": "/clinica/prova",
+     "aoClicar": "",
+     "funcoesLocais": [],
+     "ligaEm": []
+    }
+   ]
+  }
+ ]
+}
