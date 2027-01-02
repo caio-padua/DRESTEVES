@@ -74,4 +74,42 @@ describe("peças alinhadas na arcada do exame", () => {
     for (let i = 0; i < (moved?.length ?? 0); i += 3) { if ((source[i + 2] ?? 1) === 0) { drift = Math.max(drift, Math.abs((moved?.[i + 1] ?? 0) - (source[i + 1] ?? 0))); } }
     expect(drift).toBeLessThan(0.05);
   });
+
+  const shellRange = (out: ReturnType<typeof alignArch>, fdi: number): [number, number] => {
+    const points = out.pieces.get(fdi) ?? new Float32Array(0);
+    const tone = out.tones.get(fdi) ?? new Uint8Array(0);
+    let low = Number.POSITIVE_INFINITY;
+    let high = Number.NEGATIVE_INFINITY;
+    for (let i = 0; i < points.length; i += 3) { if (tone[Math.floor(i / 9)] === 2) { low = Math.min(low, points[i] ?? 0); high = Math.max(high, points[i] ?? 0); } }
+    return [low, high];
+  };
+
+  it("não sobra espaço entre uma peça e a seguinte: as duas terminam no mesmo contato", () => {
+    const out = alignArch(crowns, plan);
+    for (const [left, right] of [[42, 41], [41, 31], [31, 32], [32, 33]] as const) {
+      expect(Math.abs(shellRange(out, left)[1] - shellRange(out, right)[0])).toBeLessThan(0.15);
+    }
+  });
+
+  it("abaixo da linha da gengiva da peça, na face, a superfície é gengiva", () => {
+    const out = alignArch(crowns, plan);
+    const points = out.pieces.get(31) ?? new Float32Array(0);
+    const tone = out.tones.get(31) ?? new Uint8Array(0);
+    const gum = [...tone.keys()].filter((f): boolean => tone[f] === 1);
+    expect(gum.length).toBeGreaterThan(0);
+    // The gum line rises from the middle of the tooth to the papilla at each contact, never above 2.8 mm.
+    expect(Math.max(...gum.map((f): number => ((points[f * 9 + 2] ?? 0) + (points[f * 9 + 5] ?? 0) + (points[f * 9 + 8] ?? 0)) / 3))).toBeLessThan(2.9);
+  });
+
+  it("a coroa sobre toco vem do dente do outro lado, espelhado, e fica na altura dele", () => {
+    const stump = boxes.map((box): CrownInput => crown(box.fdi === 35 ? { ...box, top: 3 } : box));
+    const withCrown = plan.map((t): ToothProposal => (t.fdi === 35 ? { ...t, piece: "coroa" } : t));
+    const out = alignArch(stump, withCrown);
+    const own = stump.find((c): boolean => c.fdi === 35)?.points.length ?? 0;
+    expect(out.report.pieces).toBe(10);
+    expect((out.pieces.get(35)?.length ?? 0)).toBeGreaterThan(own);
+    expect(Math.abs(topOf(out.pieces.get(35) ?? new Float32Array(0)) - topOf(out.pieces.get(45) ?? new Float32Array(0)))).toBeLessThan(0.1);
+    // It stands in its own place, on the left side of the arch.
+    expect(shellRange(out, 35)[0]).toBeGreaterThan(shellRange(out, 34)[0]);
+  });
 });

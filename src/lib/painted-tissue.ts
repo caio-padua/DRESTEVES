@@ -258,6 +258,45 @@ function neighbours(positions: Float32Array, faces: number): Int32Array {
 
 const tissueOf = (mark: number): number => (mark === 0 ? 0 : mark === GINGIVA ? 1 : 2);
 
+/**
+ * Settles islands after the painting refined the engine's crowns: tooth that touches no engine crown goes back to gum, and a small patch of gum closed inside a crown becomes tooth.
+ * @param positions Nine numbers per triangle.
+ * @param marks Tissue per triangle, GINGIVA or a tooth; changed in place.
+ * @param crown Per triangle, 1 where the engine itself says crown.
+ * @param holeMm2 Largest patch of gum closed inside tooth that becomes tooth.
+ * @returns How many triangles changed tissue.
+ */
+export function settleIslands(positions: Float32Array, marks: Uint8Array, crown: Uint8Array, holeMm2: number): number {
+  const faces = marks.length;
+  const across = neighbours(positions, faces);
+  const seen = new Uint8Array(faces);
+  let changed = 0;
+  for (let start = 0; start < faces; start += 1) {
+    if (seen[start] === 1) { continue; }
+    const gum = (marks[start] ?? 0) === GINGIVA;
+    const patch = [start];
+    seen[start] = 1;
+    let area = 0;
+    let anchored = false;
+    let open = false;
+    for (let at = 0; at < patch.length; at += 1) {
+      const f = patch[at] ?? 0;
+      area += faceArea(positions, f * 9);
+      if (crown[f] === 1) { anchored = true; }
+      for (let k = 0; k < 3; k += 1) {
+        const n = across[f * 3 + k] ?? -1;
+        if (n < 0) { open = true; continue; }
+        if (((marks[n] ?? 0) === GINGIVA) === gum && seen[n] === 0) { seen[n] = 1; patch.push(n); }
+      }
+    }
+    if (gum ? area < holeMm2 && !open : !anchored) {
+      for (const f of patch) { marks[f] = gum ? 11 : GINGIVA; }
+      changed += patch.length;
+    }
+  }
+  return changed;
+}
+
 /** Smallest patch of gum inside tooth, or of tooth inside gum, that the painting is trusted on; smaller ones are paint speckle. */
 export const SPECKLE_MM2 = 1.5;
 

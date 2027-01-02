@@ -13,6 +13,9 @@ import { GINGIVA } from "@/lib/scan-marking";
 import type { SimJaw } from "@/lib/scan-simulation";
 
 type Props = {
+  tissue?: Uint8Array | undefined;
+  gumColor?: string | undefined;
+  toothColor?: string | undefined;
   reviewed?: Uint8Array | undefined;
   part: ScanPart;
   jaw: SimJaw;
@@ -30,6 +33,9 @@ type Props = {
 
 // One pickable STL region; edits to visibility or opacity keep its GPU geometry intact.
 export function ScanLayer({
+  tissue,
+  gumColor,
+  toothColor,
   reviewed,
   part,
   jaw,
@@ -64,16 +70,17 @@ export function ScanLayer({
   );
   const attribute = useMemo(
     (): BufferAttribute | null =>
-      tooth
+      tooth || tissue !== undefined
         ? new BufferAttribute(new Float32Array(part.positions.length), 3)
         : null,
-    [part, tooth],
+    [part, tooth, tissue],
   );
   useLayoutEffect((): void => {
     if (!natural || attribute === null) {
       return;
     }
-    const shade = new Color(color);
+    const shade = new Color(tissue === undefined ? color : toothColor ?? color);
+    const gum = new Color(gumColor ?? color);
     const mix = new Color();
     const sign = jaw === "upper" ? -1 : 1;
     const peak = toothTip(part.positions, sign);
@@ -82,18 +89,26 @@ export function ScanLayer({
     for (let i = 0; i < colors.length; i += 3) {
       const confirmed = confirmedFaces[Math.floor(i / 9)] === 1;
       const z = part.positions[i + 2] ?? 0;
-      if (confirmed) {
+      // The saved AI painting gives the tone of each triangle; the part itself stays the engine's.
+      const painted = tissue?.[Math.floor(i / 9)];
+      if (painted === 1) {
+        mix.copy(gum);
+      } else if (confirmed) {
         mix.set(CERVICAL_TONE);
-      } else {
+      } else if (tooth) {
         enamelColor(mix, shade, peak - sign * z, 0, 0, 0, false);
+      } else {
+        mix.copy(shade);
       }
       mix.toArray(colors, i);
     }
     attribute.needsUpdate = true;
     geometry.setAttribute("color", attribute);
-    enamelCoordinates(geometry, sign, confirmedFaces);
+    if (tooth) {
+      enamelCoordinates(geometry, sign, confirmedFaces);
+    }
     invalidate();
-  }, [part, geometry, attribute, natural, color, jaw, invalidate, reviewed]);
+  }, [part, geometry, attribute, natural, color, jaw, invalidate, reviewed, tissue, gumColor, toothColor, tooth]);
   useEffect((): void => {
     if (part.label !== GINGIVA) {
       return;
@@ -158,7 +173,7 @@ export function ScanLayer({
     target.current.visible = true;
     invalidate();
   };
-  const colored = natural && tooth;
+  const colored = natural && (tooth || tissue !== undefined);
   return (
     <group visible={visible}>
       <mesh
@@ -184,15 +199,15 @@ export function ScanLayer({
         }}
       >
         <meshPhysicalMaterial
-          key={colored ? "enamel" : "surface"}
+          key={colored ? (tooth ? "enamel" : "painted") : "surface"}
           color={colored ? "#ffffff" : color}
           vertexColors={colored}
           transparent={translucent}
           opacity={translucent ? 0.38 : 1}
           depthWrite={!translucent}
           roughness={tooth ? 0.27 : 0.48}
-          {...(colored ? pearlMaterial : { clearcoat: tooth ? 0.65 : 0.12 })}
-          transmission={colored && !translucent ? pearlMaterial.transmission : 0}
+          {...(colored && tooth ? pearlMaterial : { clearcoat: tooth ? 0.65 : 0.12 })}
+          transmission={colored && tooth && !translucent ? pearlMaterial.transmission : 0}
           side={DoubleSide}
         />
         {selected && visible && tooth ? (

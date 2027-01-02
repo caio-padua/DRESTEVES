@@ -6,7 +6,7 @@ import { setCrownAnchor, crownSite } from "./anatomical-proposal";
 import { RawComparison } from "./RawComparison";
 import { SeatPulse } from "./ScanFeedback";
 import type { SeatFeedback } from "./ScanFeedback";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
@@ -43,9 +43,11 @@ import type { DraftBook } from "./piece-state";
 import type { VeneerReform } from "@/lib/veneer-reform";
 import { useDesignedLens, useLensGeometry } from "./reformed-lens";
 import { warmScan, useScanImplantSeat } from "./filled-tooth";
+import { usePaintedTissue } from "../paint/painted-mouth";
+import type { ReadyPaint } from "../paint/painted-mouth";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
-export type Props = { pieces?: Partial<Record<SimJaw, ReadonlyMap<number, Float32Array>>> | undefined; pieceColor?: string | undefined; frame?: number | undefined; screen?: string; onLogged?: (state: "gravado" | "igual" | "falhou") => void; drafts?: DraftBook; split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef; tissueVersion?: number };
+export type Props = { pieceTones?: Partial<Record<SimJaw, ReadonlyMap<number, Uint8Array>>> | undefined; paint?: ReadyPaint | null | undefined; pieces?: Partial<Record<SimJaw, ReadonlyMap<number, Float32Array>>> | undefined; pieceColor?: string | undefined; frame?: number | undefined; screen?: string; onLogged?: (state: "gravado" | "igual" | "falhou") => void; drafts?: DraftBook; split?: number | undefined; feedback?: SeatFeedback | undefined; landmarks?: boolean; onHoverLandmark?: (name: string | null) => void; selected?: number | null; natural?: boolean; showPulp?: boolean; gumXray?: boolean; implantMode?: boolean; anchorTooth?: number | null; onAnchor?: (id: number) => void; marking?: Marking; token: string; yaw: number; pitch: number; open: boolean; resetKey: number; reducedMotion: boolean; jaw: string; surface: string; simulation?: Simulation | undefined; onReady: (ready: boolean) => void; hidden?: ReadonlyArray<number>; implants?: Readonly<Record<number, PlacedImplant>>; crownOpen?: boolean; onPickTooth?: (tooth: number) => void; onHoverTooth?: (tooth: number | null) => void; hovered?: number | null; onScan?: (scan: JawScan) => void; onReleaseScan?: (scan: JawScan) => void; tissueView?: TissueView; gumCuts?: Readonly<Record<number, number>>; veneers?: Readonly<Record<number, VeneerProfileId>>; captureRef?: ScanMaskCaptureRef; tissueVersion?: number };
 const reviewKeys = new WeakMap<BufferGeometry, string>();
 type ScanGeometry = { upper: BufferGeometry | null; lower: BufferGeometry | null; center: Vector3; scale: number };
 
@@ -102,7 +104,7 @@ function VeneerShell({ scan, tooth, profile, color, onPick, design }: { design: 
 
 const EMPTY_CUTS: Readonly<Record<number, number>> = {};
 
-export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGeometry; data: ArchCompilation; jaw: SimJaw; props: Props }): ReactNode {
+export function CompiledJaw({ geometry, data, jaw, props, tissue }: { geometry: BufferGeometry; data: ArchCompilation; jaw: SimJaw; props: Props; tissue?: ReadonlyMap<number, Uint8Array> | undefined }): ReactNode {
   const bodies = useMemo((): Map<number, ToothBody> => toBodies(data.solids), [data]);
   const capture = useCapture();
   useDisposeBodies(bodies);
@@ -155,8 +157,8 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
           <mesh key={i} name={id + " · " + m.name} position={m.point} onPointerOver={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }} onPointerOut={(): void => props.onHoverLandmark?.(null)} onClick={(e): void => { e.stopPropagation(); props.onHoverLandmark?.(id + " · " + m.name); }}><sphereGeometry args={[0.32, 10, 8]} /><meshBasicMaterial color="#674615" /></mesh>) : null}
         {visible && props.landmarks === true && inspection?.wear !== undefined ? <WearMark tooth={id} wear={inspection.wear} onHover={props.onHoverLandmark} /> : null}
         {visible && isTooth && props.landmarks === true && capture !== null ? <CaptureMark tooth={id} packet={capture} positions={part.positions} onHover={props.onHoverLandmark} /> : null}
-        {shown && piece !== undefined ? <ProposedPiece tooth={id} jaw={jaw} positions={piece} gum={!isTooth} color={isTooth ? props.pieceColor ?? sim?.toothColor ?? "#f2ead8" : tint} onPick={props.onPickTooth} /> : null}
-        <ScanLayer reviewed={reviewedFaces(reviewKeys.get(geometry))} part={part} jaw={jaw} color={tint} natural={natural} visible={visible} translucent={id === GINGIVA ? gumTransparent : pulp}
+        {shown && piece !== undefined ? <ProposedPiece tooth={id} jaw={jaw} positions={piece} gum={!isTooth} tissue={tissue?.get(id)} tone={props.pieceTones?.[jaw]?.get(id)} gumColor={sim?.gumColor ?? "#d9828f"} color={props.pieceColor ?? sim?.toothColor ?? "#f2ead8"} onPick={props.onPickTooth} /> : null}
+        <ScanLayer tissue={natural ? tissue?.get(id) : undefined} gumColor={sim?.gumColor ?? "#d9828f"} toothColor={sim?.toothColor ?? "#f8f6f0"} reviewed={reviewedFaces(reviewKeys.get(geometry))} part={part} jaw={jaw} color={tint} natural={natural} visible={visible} translucent={id === GINGIVA ? gumTransparent : pulp}
           selected={props.selected === id} cuts={removed} capture={props.captureRef} onPick={props.onPickTooth} onHover={props.onHoverTooth} onAnchor={canAnchor ? setAnchor : undefined} />
         {visible && body !== undefined && (pulp || sim?.roots === true) ? <group matrixAutoUpdate={false} matrix={body.matrix}>
           {pulp ? <mesh name="polpa-de-referencia" geometry={body.pulp}><meshStandardMaterial color="#b84256" /></mesh> : null}
@@ -183,12 +185,13 @@ export function CompiledJaw({ geometry, data, jaw, props }: { geometry: BufferGe
   </>;
 }
 
-export function JawContent({ geometry, jaw, props }: { geometry: BufferGeometry | null; jaw: SimJaw; props: Props }): ReactNode {
+export function JawContent({ geometry, jaw, props, tissue, onCompiled }: { geometry: BufferGeometry | null; jaw: SimJaw; props: Props; tissue?: ReadonlyMap<number, Uint8Array> | undefined; onCompiled?: (jaw: SimJaw, data: ArchCompilation) => void }): ReactNode {
   const compiled = useArchCompilation(props.marking === undefined ? geometry : null, jaw, props.simulation?.gumLine ?? 0.45, geometry === null ? undefined : reviewedFaces(reviewKeys.get(geometry)));
+  useEffect((): void => { if (compiled !== null) { onCompiled?.(jaw, compiled); } }, [compiled, jaw, onCompiled]);
   if (geometry === null) { return null; }
   if (props.marking !== undefined) { return <MarkingMesh geometry={geometry} marking={props.marking} jaw={jaw} surface={props.surface} />; }
   if (compiled === null) { return null; }
-  return <CompiledJaw geometry={geometry} jaw={jaw} data={compiled} props={props} />;
+  return <CompiledJaw geometry={geometry} jaw={jaw} data={compiled} props={props} tissue={tissue} />;
 }
 
 function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props }): ReactNode {
@@ -196,6 +199,11 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
   const turn = useRef<Group>(null);
   const top = useRef<Group>(null);
   const bottom = useRef<Group>(null);
+  const [compiled, setCompiled] = useState<Partial<Record<SimJaw, ArchCompilation>>>({});
+  const onCompiled = useCallback((jaw: SimJaw, data: ArchCompilation): void => { setCompiled((all) => (all[jaw] === data ? all : { ...all, [jaw]: data })); }, []);
+  // The saved AI painting gives the tone of every triangle once both arches are separated; it never changes the separation.
+  const waiting = (geometries.upper !== null && compiled.upper === undefined) || (geometries.lower !== null && compiled.lower === undefined);
+  const tissue = usePaintedTissue(compiled.upper ?? null, compiled.lower ?? null, props.paint ?? null, waiting);
   useEffect((): () => void => { props.onReady(true); return (): void => { props.onReady(false); }; }, [props.onReady]);
   useFrame((state, delta): void => {
     if (turn.current !== null) { state.gl.domElement.dataset["scanYaw"] = String(Math.round(MathUtils.radToDeg(turn.current.rotation.y))); state.gl.domElement.dataset["scanPitch"] = String(Math.round(MathUtils.radToDeg(turn.current.rotation.x))); }
@@ -208,8 +216,8 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
 
   const offset: [number, number, number] = [-geometries.center.x, -geometries.center.y, -geometries.center.z];
   return <group ref={turn} rotation={[MathUtils.degToRad(props.pitch), MathUtils.degToRad(props.yaw), 0]}>
-    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={upperFrame} position={offset}><JawContent geometry={geometries.upper} jaw="upper" props={props} /></group></group></group>
-    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={lowerFrame} position={offset}><JawContent geometry={geometries.lower} jaw="lower" props={props} /></group></group></group>
+    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={upperFrame} position={offset}><JawContent geometry={geometries.upper} jaw="upper" props={props} tissue={tissue?.upper} onCompiled={onCompiled} /></group></group></group>
+    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={lowerFrame} position={offset}><JawContent geometry={geometries.lower} jaw="lower" props={props} tissue={tissue?.lower} onCompiled={onCompiled} /></group></group></group>
     {props.split === undefined ? null : <RawComparison split={props.split} upper={{ geometry: geometries.upper, frame: upperFrame, visible: props.jaw !== "lower" }} lower={{ geometry: geometries.lower, frame: lowerFrame, visible: props.jaw !== "upper" }} />}
   </group>;
 }

@@ -19,7 +19,7 @@ const logLabels: Readonly<Record<LogState, string>> = { gravado: "Reconstrução
 export type ArchTeeth = { upper: Array<number> | null; lower: Array<number> | null };
 /** Planned pieces that stand in place of their scanned teeth, per arch, already brought to the line. */
 export type ArchPieces = Partial<Record<"upper" | "lower", ReadonlyMap<number, Float32Array>>>;
-type Props = { token: string; screen: string; selected: number | null; onPick: (fdi: number) => void; onTeeth?: (teeth: ArchTeeth) => void; onScans?: (scans: ArchScans) => void; pieces?: ArchPieces | undefined; pieceColor?: string | undefined; presets?: boolean; frame?: number };
+type Props = { token: string; screen: string; selected: number | null; onPick: (fdi: number) => void; onTeeth?: (teeth: ArchTeeth) => void; onScans?: (scans: ArchScans) => void; tones?: Partial<Record<"upper" | "lower", ReadonlyMap<number, Uint8Array>>> | undefined; pieces?: ArchPieces | undefined; pieceColor?: string | undefined; presets?: boolean; frame?: number };
 type JawId = (typeof jaws)[number]["id"];
 /** One fixed view of the result. */
 export type ArchView = { id: string; label: string; yaw: number; pitch: number; open: boolean; jaw: JawId };
@@ -51,7 +51,7 @@ function teethOf(scan: JawScan | undefined): Array<number> | null {
  * @returns The arch with its view controls.
  */
 export function SharedArch(props: Props): ReactNode {
-  const { token, screen, selected, onPick, onTeeth, onScans, pieces, pieceColor, presets = false, frame } = props;
+  const { token, screen, selected, onPick, onTeeth, onScans, pieces, tones, pieceColor, presets = false, frame } = props;
   const [yaw, setYaw] = useState(0);
   const [pitch, setPitch] = useState(0);
   const [jaw, setJaw] = useState<JawId>("both");
@@ -119,7 +119,7 @@ export function SharedArch(props: Props): ReactNode {
       <div className="pax-stage relative h-[62vh] max-h-[46rem] min-h-80 touch-none overflow-hidden rounded-md" data-testid="case-arch" data-arch="exame" tabIndex={0} role="application" aria-label="Arcada do exame: arraste para girar, role para aproximar, setas giram" onKeyDown={key} onPointerDown={down} onPointerMove={move} onPointerUpCapture={up} onPointerCancelCapture={up} onContextMenu={(event): void => { event.preventDefault(); }}>
         <ClientOnly fallback={null}>
           <Suspense fallback={<p role="status" className="p-3">Abrindo a arcada do exame…</p>}>
-            <ScannedArch pieces={pieces} pieceColor={pieceColor} frame={frame} token={token} screen={screen} onLogged={setLogged} yaw={yaw} pitch={pitch} open={open} resetKey={resetKey} reducedMotion={reduced} jaw={jaw} surface={PLASTER} natural={set !== null} simulation={simulation} onReady={setReady} selected={selected} hovered={hover} onHoverTooth={setHover} onPickTooth={onPick} onScan={onScan} />
+            <ScannedArch paint={paint.status === "ready" ? paint.paint : null} pieces={pieces} pieceTones={tones} pieceColor={pieceColor} frame={frame} token={token} screen={screen} onLogged={setLogged} yaw={yaw} pitch={pitch} open={open} resetKey={resetKey} reducedMotion={reduced} jaw={jaw} surface={PLASTER} natural={set !== null} simulation={simulation} onReady={setReady} selected={selected} hovered={hover} onHoverTooth={setHover} onPickTooth={onPick} onScan={onScan} />
           </Suspense>
         </ClientOnly>
         <p role="status" className="pax-well absolute left-2 top-2" data-testid="exam-arch-status">{ready ? (found === 0 ? "Separando e preenchendo os dentes…" : "Arcada do exame · toque num dente") : "Abrindo a arcada do exame…"}</p>

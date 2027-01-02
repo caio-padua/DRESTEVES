@@ -7,10 +7,11 @@ import type { ToothProposal } from "./lens-proposal";
 /** How far the planned teeth are from one line, before and after, in millimetres. */
 export type AlignmentReport = { faceBefore: number; faceAfter: number; edgeBefore: number; edgeAfter: number; pieces: number };
 /** Moved surfaces keyed by the engine's label: each planned tooth, plus the gum and any other non-tooth surface that follows them. */
-export type AlignedArch = { pieces: Map<number, Float32Array>; report: AlignmentReport };
+export type AlignedArch = { pieces: Map<number, Float32Array>; tones: Map<number, Uint8Array>; report: AlignmentReport };
 
 const isLeft = (fdi: number): boolean => Math.floor(fdi / 10) === 2 || Math.floor(fdi / 10) === 3;
 const position = (fdi: number): number => fdi % 10;
+const twinOf = (fdi: number): number => (Math.floor(fdi / 10) % 2 === 1 ? fdi + 10 : fdi - 10);
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 const ease = (t: number): number => { const v = clamp(t, 0, 1); return v * v * (3 - 2 * v); };
 // How much of its own edge outline a tooth gives up for the straight line: incisors fully, the canine keeps most of its tip, back teeth keep their cusps.
@@ -22,6 +23,8 @@ function quantile(values: ReadonlyArray<number>, fraction: number): number {
   const sorted = values.toSorted((a, b): number => a - b);
   return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(fraction * (sorted.length - 1))))] ?? 0;
 }
+
+const median = (values: ReadonlyArray<number>): number => quantile(values, 0.5);
 
 type Rail = { along: (x: number, y: number) => [number, number]; back: (s: number, d: number) => [number, number] };
 
@@ -128,9 +131,95 @@ function cornerDrop(distance: number, chamfer: number): number {
 type Goal = { face: number; lean: number; edge: number; mesial: number; distal: number; piece: ToothProposal };
 type Tooth = { read: CrownRead; goal: Goal };
 // What one tooth's rule asks of a point: where it goes along the arch and in height, and the face it is measured against.
-type Ask = { s: number; h: number; line: number; own: number; wanted: number; grip: number; depth: number; bulge: number };
+type Ask = { s: number; h: number; line: number; own: number; wanted: number; grip: number; depth: number; bulge: number; rise: number };
 const SEAM = 0.8;
-const ABOVE = 0.15;
+const ABOVE = 0.05;
+const OVER = 0.15;
+
+// The designed face of a piece: on the line of the arch, rounded toward the two contacts and toward the gum and the edge.
+function envelope(fdi: number, goal: Goal, u: number, rise: number): number {
+  const round = position(fdi) <= 2 ? 0.7 : position(fdi) === 3 ? 1.1 : 1.3;
+  return goal.face + goal.lean * (rise - TILT_AT) - round * Math.abs(2 * u - 1) ** 2.5 - 0.35 * (2 * (rise - 0.55)) ** 2;
+}
+
+// Edge line of a piece across its width: the planned edge, its two softened corners, and the cusp outline a back tooth keeps.
+function edgeAt({ read, goal }: Tooth, u: number): number {
+  const width = Math.abs(goal.distal - goal.mesial);
+  const span = clamp(u, 0, 1) * width;
+  return goal.edge - cornerDrop(span, goal.piece.edge.chamferMesial) - cornerDrop(width - span, goal.piece.edge.chamferDistal) - (1 - levelling(read.fdi)) * (Math.max(...read.top) - topAt(read, u));
+}
+
+const turned = (column: ReadonlyArray<[number, number, number]>): Array<[number, number, number]> => column.map(([s, d, h]): [number, number, number] => [s, d - 0.7, h]);
+const ACROSS = 14;
+const UP = 16;
+
+// The piece itself, as one clean surface over the patient's tooth: from the gum line, arched between the two papillae, up to the edge line, from contact to contact.
+// Its neck comes out of the tooth where the tooth is; the rest is the designed face. Two neighbours end on the same contact, so a fine groove separates them and no space is left.
+// Lowest point of the gum margin on the face of one tooth, read across the middle of the tooth so a stray strip at one side does not pull it down.
+function zenithOf({ read }: Tooth, at: Coords): number {
+  const side = quantile(Array.from(at.d), 0.6);
+  const lows = Array.from({ length: 8 }, (): number => Number.POSITIVE_INFINITY);
+  for (let i = 0; i < at.s.length; i += 1) {
+    const u = ((at.s[i] ?? 0) - read.mesial) / (read.distal - read.mesial);
+    if (u < 0.2 || u >= 0.8 || (at.d[i] ?? 0) < side) { continue; }
+    const k = Math.floor((u - 0.2) / 0.075);
+    lows[k] = Math.min(lows[k] ?? 0, at.h[i] ?? 0);
+  }
+  const seen = lows.filter((v): boolean => Number.isFinite(v));
+  return seen.length === 0 ? read.gum : quantile(seen, 0.5);
+}
+
+// The gum line of a piece: lowest at the middle of the tooth, rising to the papilla at each contact.
+function neckOf({ goal }: Tooth, zenith: number): (u: number) => number {
+  const papilla = clamp(0.28 * (goal.edge - zenith), 1, 2.8);
+  return (u): number => zenith + papilla * Math.abs(2 * clamp(u, 0, 1) - 1) ** 2;
+}
+
+function shellOf(tooth: Tooth, at: Coords, neckAt: (u: number) => number, sign: number, rail: Rail, unflat: (p: readonly [number, number]) => [number, number]): Array<number> {
+  const { read, goal } = tooth;
+  const uOf = (s: number): number => (s - read.mesial) / (read.distal - read.mesial);
+  // Where the tooth's own surface is at the gum line, so the piece comes out of the tooth and not out of the air.
+  const necks = Array.from({ length: ACROSS + 1 }, (): number => Number.NEGATIVE_INFINITY);
+  for (let i = 0; i < at.s.length; i += 1) {
+    const u = uOf(at.s[i] ?? 0);
+    const k = Math.round(u * ACROSS);
+    if (k < 0 || k > ACROSS || Math.abs((at.h[i] ?? 0) - neckAt(u)) > 0.6) { continue; }
+    necks[k] = Math.max(necks[k] ?? 0, at.d[i] ?? 0);
+  }
+  const grid: Array<Array<[number, number, number]>> = [];
+  for (let iu = 0; iu <= ACROSS; iu += 1) {
+    const u = iu / ACROSS;
+    const foot = neckAt(u);
+    const top = Math.max(foot + 0.5, edgeAt(tooth, u));
+    const s = goal.mesial + u * (goal.distal - goal.mesial);
+    const column: Array<[number, number, number]> = [];
+    for (let iv = 0; iv <= UP; iv += 1) {
+      const v = iv / UP;
+      const face = envelope(read.fdi, goal, u, v) + OVER;
+      const own = necks[iu] ?? Number.NEGATIVE_INFINITY;
+      const neck = Number.isFinite(own) ? Math.min(own + 0.05, face) : face - 0.8;
+      column.push([s, neck + (face - neck) * ease(v / 0.22), foot + v * (top - foot)]);
+    }
+    // The edge turns toward the tongue side, so the piece has a thickness seen from above.
+    const last = column[UP] ?? [s, 0, top];
+    column.push([s, last[1] - 0.5, top + 0.03], [s, last[1] - 1.1, top - 0.3]);
+    grid.push(column);
+  }
+  // The two ends turn toward the tongue side too, closing the piece against its neighbour.
+  const columns = [turned(grid[0] ?? []), ...grid, turned(grid[ACROSS] ?? [])];
+  const out: Array<number> = [];
+  const put = ([s, d, h]: [number, number, number]): void => { const [x, y] = unflat(rail.back(s, d)); out.push(x, y, sign * h); };
+  for (let c = 0; c + 1 < columns.length; c += 1) {
+    const a = columns[c] ?? [];
+    const b = columns[c + 1] ?? [];
+    for (let r = 0; r + 1 < a.length; r += 1) {
+      const p00 = a[r]; const p01 = a[r + 1]; const p10 = b[r]; const p11 = b[r + 1];
+      if (p00 === undefined || p01 === undefined || p10 === undefined || p11 === undefined) { continue; }
+      put(p00); put(p10); put(p11); put(p00); put(p11); put(p01);
+    }
+  }
+  return out;
+}
 
 function ask({ read, goal }: Tooth, s: number, h: number): Ask {
   const u = (s - read.mesial) / (read.distal - read.mesial);
@@ -147,16 +236,33 @@ function ask({ read, goal }: Tooth, s: number, h: number): Ask {
     h: h <= read.gum ? h : read.gum + (h - read.gum) * stretch,
     line,
     own: read.face[0] + read.face[1] * (clamp(u, 0, 1) - 0.5) + read.face[2] * (rise - TILT_AT),
-    wanted: goal.face + goal.lean * (rise - TILT_AT),
+    wanted: envelope(read.fdi, goal, clamp(u, 0, 1), rise),
     grip,
     // A lens changes the face and the edge; a crown rebuilds the tooth almost to the tongue side.
     depth: goal.piece.piece === "coroa" ? 7 : 4,
     // The natural roundness a face keeps in front of its own plane: little on an incisor, more on a canine or a premolar.
-    bulge: position(read.fdi) <= 2 ? 0.25 : 0.7,
+    // The tooth itself stays under the face its piece is designed with.
+    bulge: 0,
+    rise,
   };
 }
 
 type Blend = Ask;
+// A moved surface: its points in scan millimetres and the same points along the arch.
+type Moved = { out: Float32Array; now: Coords };
+const GROOVE = 0.3;
+const FILL_REACH = 1.8;
+
+// How far behind the face line a point near a contact may stay: a fine groove at the contact itself, a little more toward the gum (where the papilla sits)
+// and at the edge (the small notch between two corners), and nothing asked away from the contact.
+function closed(behind: number, fromContact: number, rise: number): number {
+  if (fromContact >= FILL_REACH) { return behind; }
+  const deep = 4.5 - 2.7 * ease((rise - 0.6) / 0.4);
+  const groove = GROOVE + 0.9 * (1 - ease(rise / 0.3)) + 0.7 * ease((rise - 0.85) / 0.15);
+  const floor = -(groove + (deep - GROOVE) * (fromContact / FILL_REACH) ** 2);
+  if (behind >= floor || behind <= -deep || deep + floor <= 0) { return behind; }
+  return floor - (floor - behind) ** 2 / (deep + floor);
+}
 const pressed = (value: number, limit: number): number => (value > limit ? limit + ABOVE * (value - limit) : value);
 
 // Across a contact the two teeth's rules melt into each other, and what is measured is the lower of the two faces and the higher of the two edges.
@@ -167,20 +273,21 @@ function across(a: Ask, b: Ask, offset: number): Blend {
   const own = mix(a.own, b.own);
   const h = mix(a.h, b.h);
   const line = mix(a.line, b.line);
-  return { s: mix(a.s, b.s), depth: mix(a.depth, b.depth), bulge: mix(a.bulge, b.bulge) * (1 - close), grip: mix(a.grip, b.grip), wanted: mix(a.wanted, b.wanted), own: own + (Math.min(a.own, b.own) - own) * close, h: h + (Math.max(a.h, b.h) - h) * close, line: line + (Math.max(a.line, b.line) - line) * close };
+  return { rise: mix(a.rise, b.rise), s: mix(a.s, b.s), depth: mix(a.depth, b.depth), bulge: mix(a.bulge, b.bulge) * (1 - close), grip: mix(a.grip, b.grip), wanted: mix(a.wanted, b.wanted), own: own + (Math.min(a.own, b.own) - own) * close, h: h + (Math.max(a.h, b.h) - h) * close, line: line + (Math.max(a.line, b.line) - line) * close };
 }
 
 // At the end of the plan the tooth comes back to where it is, so it stays attached to the neighbour that does not change.
 function fading(rule: Ask, s: number, h: number, offset: number): Blend {
   const keep = 1 - clamp(1 - Math.abs(offset) / SEAM, 0, 1);
   const full = pressed(rule.h, rule.line);
-  return { s: s + keep * (rule.s - s), depth: rule.depth, bulge: rule.bulge, grip: rule.grip * keep, wanted: rule.wanted, own: rule.own, h: h + keep * (full - h), line: Number.POSITIVE_INFINITY };
+  return { rise: rule.rise, s: s + keep * (rule.s - s), depth: rule.depth, bulge: rule.bulge, grip: rule.grip * keep, wanted: rule.wanted, own: rule.own, h: h + keep * (full - h), line: Number.POSITIVE_INFINITY };
 }
 
 // One rule for the whole planned stretch of the arch, so two neighbours never tear apart. What stands in front of the face or above the edge line
 // is pressed onto it, which is what removes a step between two teeth.
-function moved(teeth: ReadonlyArray<Tooth>, seams: ReadonlyArray<number>, joined: ReadonlyArray<boolean>, at: Coords, sign: number, rail: Rail, unflat: (p: readonly [number, number]) => [number, number]): Float32Array {
+function moved(teeth: ReadonlyArray<Tooth>, seams: ReadonlyArray<number>, joined: ReadonlyArray<boolean>, at: Coords, sign: number, rail: Rail, unflat: (p: readonly [number, number]) => [number, number]): Moved {
   const out = new Float32Array(at.s.length * 3);
+  const now: Coords = { s: new Float64Array(at.s.length), d: new Float64Array(at.s.length), h: new Float64Array(at.s.length) };
   for (let i = 0; i < at.s.length; i += 1) {
     const s = at.s[i] ?? 0;
     const d = at.d[i] ?? 0;
@@ -191,20 +298,23 @@ function moved(teeth: ReadonlyArray<Tooth>, seams: ReadonlyArray<number>, joined
     const low = teeth[near - 1];
     const high = teeth[near];
     const inside = offset < 0 ? low : high;
-    let blend: Blend = { s, h, line: Number.POSITIVE_INFINITY, own: d, wanted: d, grip: 0, depth: 4, bulge: 0 };
+    let blend: Blend = { s, h, line: Number.POSITIVE_INFINITY, own: d, wanted: d, grip: 0, depth: 4, bulge: 0, rise: 0 };
+    const contact = joined[near] === true && low !== undefined && high !== undefined;
     if (joined[near] === true && low !== undefined && high !== undefined) { blend = across(ask(low, s, h), ask(high, s, h), offset); }
     else if (inside !== undefined) { blend = fading(ask(inside, s, h), s, h, offset); }
     const above = d - blend.own;
     // The face and what lies just behind it move together; the tongue side of the tooth, and its gum, stay where they are.
     const facial = ease((above + blend.depth) / (blend.depth * 0.6));
-    const newD = d + blend.grip * facial * clamp(blend.wanted - blend.own - (above > blend.bulge ? (1 - ABOVE) * (above - blend.bulge) : 0), -4, 4);
-    const [x, y] = unflat(rail.back(s + facial * (blend.s - s), newD));
-    out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = sign * (h + facial * (pressed(blend.h, blend.line) - h));
+    const onLine = d + blend.grip * facial * clamp(blend.wanted - blend.own - (above > blend.bulge ? (1 - ABOVE) * (above - blend.bulge) : 0), -4, 4);
+    // Two pieces meet in a contact: the crease between them is filled up to a fine groove, so no space is left between one piece and the next.
+    const newD = contact ? onLine + blend.grip * facial * (closed(onLine - blend.wanted, Math.abs(offset), blend.rise) - (onLine - blend.wanted)) : onLine;
+    now.s[i] = s + facial * (blend.s - s); now.d[i] = newD; now.h[i] = h + facial * (pressed(blend.h, blend.line) - h);
+    const [x, y] = unflat(rail.back(now.s[i] ?? s, newD));
+    out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = sign * (now.h[i] ?? h);
   }
-  return out;
+  return { out, now };
 }
 
-const median = (values: ReadonlyArray<number>): number => quantile(values, 0.5);
 const spread = (values: ReadonlyArray<number>): number => (values.length === 0 ? 0 : Math.max(...values) - Math.min(...values));
 
 type Line = { face: number; edge: number };
@@ -224,10 +334,14 @@ function lineOf(reads: ReadonlyArray<CrownRead>): Line {
  * @returns The moved surface of each planned tooth, in scan millimetres, and how far from one line the teeth were and are.
  */
 export function alignArch(crowns: ReadonlyArray<CrownInput>, teeth: ReadonlyArray<ToothProposal>, soft?: ReadonlyMap<number, ArrayLike<number>>): AlignedArch {
-  const empty: AlignedArch = { pieces: new Map(), report: { faceBefore: 0, faceAfter: 0, edgeBefore: 0, edgeAfter: 0, pieces: 0 } };
+  const empty: AlignedArch = { pieces: new Map(), tones: new Map(), report: { faceBefore: 0, faceAfter: 0, edgeBefore: 0, edgeAfter: 0, pieces: 0 } };
   const curve = archCurve(crowns);
-  const plan = teeth.filter((t): boolean => t.piece !== "mantida");
-  if (curve === null || plan.length === 0) { return empty; }
+  const planned = teeth.filter((t): boolean => t.piece !== "mantida");
+  if (curve === null || planned.length === 0) { return empty; }
+  const has = (fdi: number): boolean => crowns.some((c): boolean => c.fdi === fdi);
+  // A crown over a stump is not the stump stretched: it is the patient's own tooth of the other side, mirrored into the place.
+  const rebuilt = planned.filter((t): boolean => t.piece === "coroa" && has(t.fdi) && has(twinOf(t.fdi)));
+  const plan = planned.filter((t): boolean => !rebuilt.includes(t));
   const rail = railOf(curve.value, 45);
   const found = plan.flatMap((piece): Array<{ piece: ToothProposal; read: CrownRead; at: Coords; sign: number }> => {
     const crown = crowns.find((c): boolean => c.fdi === piece.fdi);
@@ -237,7 +351,7 @@ export function alignArch(crowns: ReadonlyArray<CrownInput>, teeth: ReadonlyArra
     const read = readCrown(piece.fdi, at);
     return read === null ? [] : [{ piece, read, at, sign }];
   }).toSorted((a, b): number => a.read.mesial + a.read.distal - b.read.mesial - b.read.distal);
-  if (found.length === 0) { return empty; }
+  if (found.length === 0 && rebuilt.length === 0) { return empty; }
   // One face for every piece: each tooth asks for its own position plus its lens, and the arch takes the middle of what they ask.
   const face = median(found.map(({ piece, read }): number => read.face[0] + piece.thickness - piece.prepFacial));
   const lean = median(found.map(({ read }): number => read.face[2]));
@@ -270,18 +384,96 @@ export function alignArch(crowns: ReadonlyArray<CrownInput>, teeth: ReadonlyArra
     return { read, goal: { face, lean, edge: read.edge + piece.incisalAdd - piece.incisalCut, mesial: end[0], distal: end[1], piece } };
   });
   const pieces = new Map<number, Float32Array>();
+  const tones = new Map<number, Uint8Array>();
   const after: Array<CrownRead> = [];
-  for (const { piece, at, sign } of found) {
+  // One gum line for the pieces: a mirrored pair ends at the same height, and no piece goes far under the line of the others.
+  const lowest = found.map(({ at }, i): number => { const rule = rules[i]; return rule === undefined ? 0 : zenithOf(rule, at); });
+  const usual = median(lowest);
+  const necks = found.map(({ piece }, i): ((u: number) => number) => {
+    const twin = found.findIndex((other): boolean => other.piece.fdi === twinOf(piece.fdi));
+    const rule = rules[i];
+    const zenith = Math.max(lowest[i] ?? usual, lowest[twin] ?? Number.NEGATIVE_INFINITY, usual - 1.2);
+    return rule === undefined ? (): number => zenith : neckOf(rule, zenith);
+  });
+  // Under the gum line of its piece, on the face side, the surface is gum: that is what delimits the gum around every piece.
+  const toneOf = (now: Coords): Uint8Array => {
+    const tone = new Uint8Array(Math.floor(now.s.length / 3));
+    for (let f = 0; f < tone.length; f += 1) {
+      const sAt = ((now.s[f * 3] ?? 0) + (now.s[f * 3 + 1] ?? 0) + (now.s[f * 3 + 2] ?? 0)) / 3;
+      const k = rules.findIndex(({ goal }): boolean => sAt >= Math.min(goal.mesial, goal.distal) && sAt <= Math.max(goal.mesial, goal.distal));
+      const goal = rules[k]?.goal;
+      if (goal === undefined || ((now.d[f * 3] ?? 0) + (now.d[f * 3 + 1] ?? 0) + (now.d[f * 3 + 2] ?? 0)) / 3 < goal.face - 2.5) { continue; }
+      const under = ((now.h[f * 3] ?? 0) + (now.h[f * 3 + 1] ?? 0) + (now.h[f * 3 + 2] ?? 0)) / 3 < (necks[k]?.((sAt - goal.mesial) / (goal.distal - goal.mesial)) ?? Number.NEGATIVE_INFINITY);
+      tone[f] = under ? 1 : 0;
+    }
+    return tone;
+  };
+  for (const [i, { piece, at, sign }] of found.entries()) {
     const skin = moved(rules, seams, joined, at, sign, rail, curve.unflat);
-    pieces.set(piece.fdi, skin);
-    const again = readCrown(piece.fdi, coordsOf(skin, sign, curve.flat, rail));
+    const rule = rules[i];
+    const neck = necks[i];
+    const shell = rule === undefined || neck === undefined ? [] : shellOf(rule, at, neck, sign, rail, curve.unflat);
+    const whole = new Float32Array(skin.out.length + shell.length);
+    whole.set(skin.out);
+    whole.set(shell, skin.out.length);
+    pieces.set(piece.fdi, whole);
+    const tone = new Uint8Array(whole.length / 9).fill(2);
+    tone.set(toneOf(skin.now));
+    tones.set(piece.fdi, tone);
+    const again = readCrown(piece.fdi, coordsOf(whole, sign, curve.flat, rail));
     if (again !== null) { after.push(again); }
   }
   const was = lineOf(found.map(({ read }): CrownRead => read));
   const is = lineOf(after);
-  const sign = found[0]?.sign ?? 1;
-  for (const [label, points] of soft ?? []) {
-    if (!pieces.has(label)) { pieces.set(label, moved(rules, seams, joined, coordsOf(points, sign, curve.flat, rail), sign, rail, curve.unflat)); }
+  const first = crowns.find((c): boolean => has(c.fdi));
+  const sign = found[0]?.sign ?? ((first?.z[2] ?? 1) >= 0 ? 1 : -1);
+  const readOf = (fdi: number): CrownRead | null => {
+    const crown = crowns.find((c): boolean => c.fdi === fdi);
+    return crown === undefined ? null : readCrown(fdi, coordsOf(crown.points, sign, curve.flat, rail));
+  };
+  let mirrored = 0;
+  for (const piece of rebuilt) {
+    const own = crowns.find((c): boolean => c.fdi === piece.fdi);
+    const twin = twinOf(piece.fdi);
+    const source = pieces.get(twin) ?? crowns.find((c): boolean => c.fdi === twin)?.points;
+    if (own === undefined || source === undefined) { continue; }
+    const at = coordsOf(source, sign, curve.flat, rail);
+    const read = readCrown(twin, at);
+    const side = Math.floor(piece.fdi / 10) * 10;
+    const other = Math.floor(twin / 10) * 10;
+    const centreA = readOf(side + 1)?.mesial;
+    const centreB = readOf(other + 1)?.mesial;
+    if (read === null || centreA === undefined || centreB === undefined) { continue; }
+    const centre = centreA + centreB;
+    const from = centre - read.mesial;
+    const width = centre - read.distal - from;
+    const before = rules.find((rule): boolean => rule.read.fdi === piece.fdi - 1)?.goal.distal ?? readOf(piece.fdi - 1)?.distal ?? from;
+    const behind = readOf(piece.fdi + 1)?.mesial ?? before + width;
+    // It fills its own place: from the neighbour in front to the neighbour behind, within what keeps its shape.
+    const scale = clamp((behind - before) / width, 0.85, 1.2);
+    const lift = (readOf(piece.fdi - 1)?.gum ?? 0) - (readOf(twin - 1)?.gum ?? readOf(piece.fdi - 1)?.gum ?? 0);
+    const crown = Array.from(own.points);
+    const twinTone = tones.get(twin);
+    const tone: Array<number> = Array.from({ length: Math.floor(own.points.length / 9) }, (): number => 0);
+    for (let i = 0; i + 2 < at.s.length; i += 3) {
+      // The crown ends a little under the gum line of the tooth it comes from; the gum that came with that tooth stays out.
+      if (Math.max(at.h[i] ?? 0, at.h[i + 1] ?? 0, at.h[i + 2] ?? 0) < read.gum - 0.8) { continue; }
+      // Mirroring turns every triangle inside out, so two of its corners trade places.
+      for (const k of [i, i + 2, i + 1]) {
+        const [x, y] = curve.unflat(rail.back(before + (centre - (at.s[k] ?? 0) - from) * scale, at.d[k] ?? 0));
+        crown.push(x, y, sign * ((at.h[k] ?? 0) + lift));
+      }
+      tone.push(twinTone?.[i / 3] === 1 ? 1 : 2);
+    }
+    pieces.set(piece.fdi, Float32Array.from(crown));
+    tones.set(piece.fdi, Uint8Array.from(tone));
+    mirrored += 1;
   }
-  return { pieces, report: { faceBefore: was.face, faceAfter: is.face, edgeBefore: was.edge, edgeAfter: is.edge, pieces: found.length } };
+  for (const [label, points] of soft ?? []) {
+    if (pieces.has(label)) { continue; }
+    const skin = moved(rules, seams, joined, coordsOf(points, sign, curve.flat, rail), sign, rail, curve.unflat);
+    pieces.set(label, skin.out);
+    tones.set(label, toneOf(skin.now));
+  }
+  return { pieces, tones, report: { faceBefore: was.face, faceAfter: is.face, edgeBefore: was.edge, edgeAfter: is.edge, pieces: found.length + mirrored } };
 }

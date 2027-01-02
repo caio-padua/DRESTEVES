@@ -15,6 +15,7 @@ import { finishExamUpload, prepareExamUpload } from "@/lib/exams.functions";
 import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, profileHints, profileLabels, profiles, proposalFile, proposeArch, roles, styleHints, styleLabels, styles } from "@/lib/lens-proposal";
 import type { Anchor, ArchProposal, LensProposalRecord, ProposalProfile, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
 import { alignArch } from "@/lib/aligned-arch";
+import type { AlignedArch } from "@/lib/aligned-arch";
 import { GINGIVA } from "@/lib/scan-marking";
 import { toothSwatches } from "@/lib/scan-simulation";
 import { lensShades } from "@/lib/treatment-catalog";
@@ -107,12 +108,14 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   const teeth = current?.teeth ?? [];
   // The chosen proposal is shown on the exam's own scanned teeth, brought to the line; the arch of today is one tap away.
   const [onArch, setOnArch] = useState(true);
-  const pieces = useMemo((): ArchPieces | undefined => {
+  const alignedArch = useMemo((): AlignedArch | undefined => {
     if (!onArch || scan === undefined || current === undefined) { return undefined; }
     const soft = new Map([...(scan.surfaces ?? [])].filter(([label]): boolean => label <= GINGIVA));
     const result = alignArch(crownsOf(scan), current.teeth, soft);
-    return result.report.pieces === 0 ? undefined : { [jaw]: result.pieces };
-  }, [onArch, scan, current, jaw]);
+    return result.report.pieces === 0 ? undefined : result;
+  }, [onArch, scan, current]);
+  const pieces = useMemo((): ArchPieces | undefined => (alignedArch === undefined ? undefined : { [jaw]: alignedArch.pieces }), [alignedArch, jaw]);
+  const tones = useMemo((): Partial<Record<"upper" | "lower", ReadonlyMap<number, Uint8Array>>> | undefined => (alignedArch === undefined ? undefined : { [jaw]: alignedArch.tones }), [alignedArch, jaw]);
   const shadeColor = toothSwatches.find((swatch): boolean => swatch.label === shade)?.color ?? "#f2ead8";
   const picked = teeth.find((t): boolean => t.fdi === selected);
   const pickedRole = inputs.find((t): boolean => t.fdi === selected)?.role;
@@ -169,7 +172,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
                 <button type="button" data-testid="arch-today" aria-pressed={!onArch} className={onArch ? "pax-key" : "pax-key pax-primary"} onClick={(): void => { setOnArch(false); }}>Hoje</button>
                 <button type="button" data-testid="arch-proposal" aria-pressed={onArch} className={onArch ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setOnArch(true); }}>Com a proposta</button>
               </div>
-              <SharedArch token={token} screen="Proposição de lentes" selected={selected} onPick={setSelected} onScans={onScans} pieces={pieces} pieceColor={shadeColor} presets />
+              <SharedArch token={token} screen="Proposição de lentes" selected={selected} onPick={setSelected} onScans={onScans} pieces={pieces} tones={tones} pieceColor={shadeColor} presets />
             </>}
             {real && measures.length === 0 ? <p role="status" className="text-sm">Medindo os dentes assim que a arcada terminar de separar…</p> : null}
           </section>

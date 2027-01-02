@@ -76,6 +76,7 @@ export function ProposalResult(): ReactNode {
     return result.report.pieces === 0 ? [] : [{ jaw, result }];
   }), [records, scans]);
   const pieces = useMemo((): ArchPieces => Object.fromEntries(aligned.map(({ jaw, result }): [string, ReadonlyMap<number, Float32Array>] => [jaw.id, result.pieces])), [aligned]);
+  const tones = useMemo((): Partial<Record<"upper" | "lower", ReadonlyMap<number, Uint8Array>>> => Object.fromEntries(aligned.map(({ jaw, result }): [string, ReadonlyMap<number, Uint8Array>] => [jaw.id, result.tones])), [aligned]);
   const recorded = first?.cor;
   const shade = picked ?? toothSwatches.find((swatch): boolean => swatch.label === recorded)?.label ?? "BL2";
   const shadeColor = toothSwatches.find((swatch): boolean => swatch.label === shade)?.color ?? "#f2ead8";
@@ -139,7 +140,7 @@ export function ProposalResult(): ReactNode {
                 {toothSwatches.map((swatch) => <button key={swatch.label} type="button" data-testid={`shade-${swatch.label}`} aria-pressed={shade === swatch.label} className={shade === swatch.label ? "pax-key pax-primary" : "pax-key"} onClick={(): void => { setPicked(swatch.label); }}>{swatch.label}</button>)}
               </div>
             </div>
-            <SharedArch token={token} screen="Resultado" selected={selected} onPick={setSelected} onScans={onScans} pieces={proposed ? pieces : undefined} pieceColor={shadeColor} presets frame={19} />
+            <SharedArch token={token} screen="Resultado" selected={selected} onPick={setSelected} onScans={onScans} pieces={proposed ? pieces : undefined} tones={proposed ? tones : undefined} pieceColor={shadeColor} presets frame={19} />
             <p className="text-sm" role="status" data-testid="alignment">
               {aligned.length === 0 ? (first === undefined ? "Sem proposta gravada para simular" : "Peças entram quando a arcada terminar de separar os dentes…") : aligned.map(({ jaw, result }): string => `${jaw.label}: ${String(result.report.pieces)} peças nos seus dentes · face fora da curva ${num(result.report.faceBefore)} → ${num(result.report.faceAfter)} mm · degrau das bordas ${num(result.report.edgeBefore)} → ${num(result.report.edgeAfter)} mm`).join(" · ")}
             </p>
