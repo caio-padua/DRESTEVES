@@ -139,8 +139,14 @@ const OVER = 0.15;
 // The designed face of a piece: on the line of the arch, rounded toward the two contacts and toward the gum and the edge.
 function envelope(fdi: number, goal: Goal, u: number, rise: number): number {
   const round = position(fdi) <= 2 ? 0.7 : position(fdi) === 3 ? 1.1 : 1.3;
-  return goal.face + goal.lean * (rise - TILT_AT) - round * Math.abs(2 * u - 1) ** 2.5 - 0.35 * (2 * (rise - 0.55)) ** 2;
+  // Two shallow grooves between the three lobes of an incisor, in the half toward the edge, and the edge third leaning toward the tongue.
+  const lobes = goal.piece.edge.lobes >= 3 ? 0.09 * (Math.exp(-(((u - 0.34) / 0.07) ** 2)) + Math.exp(-(((u - 0.66) / 0.07) ** 2))) * ease((rise - 0.4) / 0.4) : 0;
+  return goal.face + goal.lean * (rise - TILT_AT) - round * Math.abs(2 * u - 1) ** 2.5 - 0.35 * (2 * (rise - 0.55)) ** 2 - lobes - 0.25 * ease((rise - 0.72) / 0.28);
 }
+
+// How much narrower than at its contacts a piece is at the gum line: a tooth is widest near the edge and tapers to its neck, which opens the room for the papilla.
+const taperOf = (fdi: number): number => (position(fdi) <= 2 ? (fdi >= 30 ? 0.24 : 0.16) : position(fdi) === 3 ? 0.24 : 0.18);
+const TAPER_UP = 0.6;
 
 // Edge line of a piece across its width: the planned edge, its two softened corners, and the cusp outline a back tooth keeps.
 function edgeAt({ read, goal }: Tooth, u: number): number {
@@ -150,8 +156,8 @@ function edgeAt({ read, goal }: Tooth, u: number): number {
 }
 
 const turned = (column: ReadonlyArray<[number, number, number]>): Array<[number, number, number]> => column.map(([s, d, h]): [number, number, number] => [s, d - 0.7, h]);
-const ACROSS = 14;
-const UP = 16;
+const ACROSS = 24;
+const UP = 20;
 
 // The piece itself, as one clean surface over the patient's tooth: from the gum line, arched between the two papillae, up to the edge line, from contact to contact.
 // Its neck comes out of the tooth where the tooth is; the rest is the designed face. Two neighbours end on the same contact, so a fine groove separates them and no space is left.
@@ -180,10 +186,14 @@ function shellOf(tooth: Tooth, at: Coords, neckAt: (u: number) => number, sign: 
   const uOf = (s: number): number => (s - read.mesial) / (read.distal - read.mesial);
   // Where the tooth's own surface is at the gum line, so the piece comes out of the tooth and not out of the air.
   const necks = Array.from({ length: ACROSS + 1 }, (): number => Number.NEGATIVE_INFINITY);
+  const taper = taperOf(read.fdi);
+  // Where the gum is to be lowered the tooth has no scanned surface yet: the piece then comes out of the tooth at the lowest level the scan shows.
+  const floor = quantile(Array.from(at.h), 0.03) + 0.3;
   for (let i = 0; i < at.s.length; i += 1) {
     const u = uOf(at.s[i] ?? 0);
-    const k = Math.round(u * ACROSS);
-    if (k < 0 || k > ACROSS || Math.abs((at.h[i] ?? 0) - neckAt(u)) > 0.6) { continue; }
+    // The piece is narrower at the gum line, so each of its columns stands over a point a little nearer the middle of the tooth.
+    const k = Math.round((0.5 + (u - 0.5) / (1 - taper)) * ACROSS);
+    if (k < 0 || k > ACROSS || Math.abs((at.h[i] ?? 0) - Math.max(neckAt(u), floor)) > 0.6) { continue; }
     necks[k] = Math.max(necks[k] ?? 0, at.d[i] ?? 0);
   }
   const grid: Array<Array<[number, number, number]>> = [];
@@ -191,18 +201,25 @@ function shellOf(tooth: Tooth, at: Coords, neckAt: (u: number) => number, sign: 
     const u = iu / ACROSS;
     const foot = neckAt(u);
     const top = Math.max(foot + 0.5, edgeAt(tooth, u));
-    const s = goal.mesial + u * (goal.distal - goal.mesial);
+    const middle = (goal.mesial + goal.distal) / 2;
+    let s = middle;
     const column: Array<[number, number, number]> = [];
     for (let iv = 0; iv <= UP; iv += 1) {
       const v = iv / UP;
       const face = envelope(read.fdi, goal, u, v) + OVER;
       const own = necks[iu] ?? Number.NEGATIVE_INFINITY;
-      const neck = Number.isFinite(own) ? Math.min(own + 0.05, face) : face - 0.8;
-      column.push([s, neck + (face - neck) * ease(v / 0.22), foot + v * (top - foot)]);
+      // The margin comes out of the tooth, never from deep behind the face: a stray reading of the neck does not cave the piece in.
+      const neck = Number.isFinite(own) ? Math.max(face - 1, Math.min(own + 0.05, face)) : face - 0.5;
+      // Full width from the contact up; narrower toward the gum.
+      s = middle + (u - 0.5) * (goal.distal - goal.mesial) * (1 - taper * (1 - ease(v / TAPER_UP)));
+      // A thin margin at the gum that gains its thickness over the first third of the tooth.
+      column.push([s, neck + (face - neck) * ease(v / 0.34), foot + v * (top - foot)]);
     }
-    // The edge turns toward the tongue side, so the piece has a thickness seen from above.
+    // The edge turns toward the tongue side, so the piece has a thickness seen from above. Where the bite leaves room it goes over the edge
+    // and a short way down behind it: the small hook that seats the piece on the tip of the tooth.
     const last = column[UP] ?? [s, 0, top];
-    column.push([s, last[1] - 0.5, top + 0.03], [s, last[1] - 1.1, top - 0.3]);
+    if (goal.piece.edge.wrap === "envolve") { column.push([s, last[1] - 0.5, top + 0.05], [s, last[1] - 1.2, top - 0.1], [s, last[1] - 1.5, top - 0.9]); }
+    else { column.push([s, last[1] - 0.5, top + 0.03], [s, last[1] - 1.1, top - 0.3], [s, last[1] - 1.1, top - 0.3]); }
     grid.push(column);
   }
   // The two ends turn toward the tongue side too, closing the piece against its neighbour.
@@ -389,22 +406,28 @@ export function alignArch(crowns: ReadonlyArray<CrownInput>, teeth: ReadonlyArra
   // One gum line for the pieces: a mirrored pair ends at the same height, and no piece goes far under the line of the others.
   const lowest = found.map(({ at }, i): number => { const rule = rules[i]; return rule === undefined ? 0 : zenithOf(rule, at); });
   const usual = median(lowest);
-  const necks = found.map(({ piece }, i): ((u: number) => number) => {
+  const today = found.map(({ piece }, i): ((u: number) => number) => {
     const twin = found.findIndex((other): boolean => other.piece.fdi === twinOf(piece.fdi));
     const rule = rules[i];
     const zenith = Math.max(lowest[i] ?? usual, lowest[twin] ?? Number.NEGATIVE_INFINITY, usual - 1.2);
     return rule === undefined ? (): number => zenith : neckOf(rule, zenith);
   });
+  // A planned gingivoplasty lowers the gum line of its piece toward the root by what the proposal asks.
+  const necks = today.map((line, i): ((u: number) => number) => { const cut = found[i]?.piece.gumCut ?? 0; return (u): number => line(u) - cut; });
   // Under the gum line of its piece, on the face side, the surface is gum: that is what delimits the gum around every piece.
-  const toneOf = (now: Coords): Uint8Array => {
+  const toneOf = (now: Coords, gum = false): Uint8Array => {
     const tone = new Uint8Array(Math.floor(now.s.length / 3));
     for (let f = 0; f < tone.length; f += 1) {
       const sAt = ((now.s[f * 3] ?? 0) + (now.s[f * 3 + 1] ?? 0) + (now.s[f * 3 + 2] ?? 0)) / 3;
       const k = rules.findIndex(({ goal }): boolean => sAt >= Math.min(goal.mesial, goal.distal) && sAt <= Math.max(goal.mesial, goal.distal));
       const goal = rules[k]?.goal;
       if (goal === undefined || ((now.d[f * 3] ?? 0) + (now.d[f * 3 + 1] ?? 0) + (now.d[f * 3 + 2] ?? 0)) / 3 < goal.face - 2.5) { continue; }
-      const under = ((now.h[f * 3] ?? 0) + (now.h[f * 3 + 1] ?? 0) + (now.h[f * 3 + 2] ?? 0)) / 3 < (necks[k]?.((sAt - goal.mesial) / (goal.distal - goal.mesial)) ?? Number.NEGATIVE_INFINITY);
-      tone[f] = under ? 1 : 0;
+      const hAt = ((now.h[f * 3] ?? 0) + (now.h[f * 3 + 1] ?? 0) + (now.h[f * 3 + 2] ?? 0)) / 3;
+      const uAt = (sAt - goal.mesial) / (goal.distal - goal.mesial);
+      const under = hAt < (necks[k]?.(uAt) ?? Number.NEGATIVE_INFINITY);
+      // Gum that a gingivoplasty takes away shows the tooth that was under it.
+      const uncovered = gum && !under && goal.piece.gumCut > 0 && hAt < (today[k]?.(uAt) ?? Number.NEGATIVE_INFINITY) + 0.2;
+      tone[f] = under ? 1 : uncovered ? 2 : 0;
     }
     return tone;
   };
@@ -473,7 +496,7 @@ export function alignArch(crowns: ReadonlyArray<CrownInput>, teeth: ReadonlyArra
     if (pieces.has(label)) { continue; }
     const skin = moved(rules, seams, joined, coordsOf(points, sign, curve.flat, rail), sign, rail, curve.unflat);
     pieces.set(label, skin.out);
-    tones.set(label, toneOf(skin.now));
+    tones.set(label, toneOf(skin.now, true));
   }
   return { pieces, tones, report: { faceBefore: was.face, faceAfter: is.face, edgeBefore: was.edge, edgeAfter: is.edge, pieces: found.length + mirrored } };
 }

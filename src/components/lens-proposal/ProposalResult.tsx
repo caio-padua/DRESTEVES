@@ -8,6 +8,7 @@ import { examFileUrl, listExams } from "@/lib/exams.functions";
 import { lensProposalSchema, profileHints, profileLabels, styleLabels } from "@/lib/lens-proposal";
 import type { LensProposalRecord, ToothProposal } from "@/lib/lens-proposal";
 import { alignArch } from "@/lib/aligned-arch";
+import { biteRoom } from "@/lib/bite-room";
 import type { AlignedArch } from "@/lib/aligned-arch";
 import { GINGIVA } from "@/lib/scan-marking";
 import { toothSwatches } from "@/lib/scan-simulation";
@@ -77,6 +78,19 @@ export function ProposalResult(): ReactNode {
   }), [records, scans]);
   const pieces = useMemo((): ArchPieces => Object.fromEntries(aligned.map(({ jaw, result }): [string, ReadonlyMap<number, Float32Array>] => [jaw.id, result.pieces])), [aligned]);
   const tones = useMemo((): Partial<Record<"upper" | "lower", ReadonlyMap<number, Uint8Array>>> => Object.fromEntries(aligned.map(({ jaw, result }): [string, ReadonlyMap<number, Uint8Array>] => [jaw.id, result.tones])), [aligned]);
+  // The bite as the scan registered it, against what the stored proposal adds to each edge.
+  const bite = useMemo((): Array<string> => records.flatMap(({ jaw, record }): Array<string> => {
+    const other = scans[jaw.id === "lower" ? "upper" : "lower"]?.surfaces;
+    const mine = scans[jaw.id];
+    const planned = fresh(record);
+    if (other === undefined || mine === undefined || planned.length === 0) { return []; }
+    const room = biteRoom(crownsOf(mine), [...other.values()]);
+    const read = planned.flatMap((t): Array<{ fdi: number; left: number }> => { const r = room.get(t.fdi); return r === undefined || !Number.isFinite(r) ? [] : [{ fdi: t.fdi, left: r - t.incisalAdd + t.incisalCut }]; });
+    if (read.length === 0) { return [`${jaw.label}: nenhum dente da outra arcada sobre as bordas novas`]; }
+    const hit = read.filter((t): boolean => t.left < 0);
+    const tight = Math.min(...read.map((t): number => t.left));
+    return [`${jaw.label}: mordida lida em ${String(read.length)} de ${String(planned.length)} peças · ${hit.length === 0 ? `nenhuma borda passa do dente oposto · menor folga ${num(Math.max(0, tight))} mm` : `borda passa do dente oposto em ${hit.map((t): string => String(t.fdi)).toSorted().join(", ")} · regrave a proposta`}`];
+  }), [records, scans]);
   const recorded = first?.cor;
   const shade = picked ?? toothSwatches.find((swatch): boolean => swatch.label === recorded)?.label ?? "BL2";
   const shadeColor = toothSwatches.find((swatch): boolean => swatch.label === shade)?.color ?? "#f2ead8";
@@ -130,7 +144,7 @@ export function ProposalResult(): ReactNode {
 
         {token === null ? null : (
           <section className="pax-panel grid gap-3" aria-label="Simulação na sua arcada">
-            <div className="pax-head"><h2 className="pax-plate">Simulação nos seus dentes</h2><span className="pax-hint">É a sua arcada escaneada · cada peça é o seu próprio dente levado à linha</span></div>
+            <div className="pax-head"><h2 className="pax-plate">Simulação nos seus dentes</h2><span className="pax-hint">É a sua arcada escaneada · cada peça é desenhada sobre o seu próprio dente</span></div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex flex-wrap gap-2" role="group" aria-label="Antes e depois">
                 <button type="button" data-testid="show-today" aria-pressed={!proposed} className={proposed ? "pax-key" : "pax-key pax-primary"} onClick={(): void => { setProposed(false); }}>Hoje</button>
@@ -144,6 +158,7 @@ export function ProposalResult(): ReactNode {
             <p className="text-sm" role="status" data-testid="alignment">
               {aligned.length === 0 ? (first === undefined ? "Sem proposta gravada para simular" : "Peças entram quando a arcada terminar de separar os dentes…") : aligned.map(({ jaw, result }): string => `${jaw.label}: ${String(result.report.pieces)} peças nos seus dentes · face fora da curva ${num(result.report.faceBefore)} → ${num(result.report.faceAfter)} mm · degrau das bordas ${num(result.report.edgeBefore)} → ${num(result.report.edgeAfter)} mm`).join(" · ")}
             </p>
+            {bite.map((line) => <p key={line} className="text-sm" role="status" data-testid="bite">{line} · folga na vertical, como o escaneamento registrou a mordida · ESTIMADO</p>)}
           </section>
         )}
 
@@ -166,7 +181,7 @@ export function ProposalResult(): ReactNode {
           <footer className="flex flex-wrap items-center gap-2">
             <Link to="/clinica/proposta-de-lentes" className="pax-key">Mudar a proposta</Link>
             <Link to="/clinica/mapa-do-caso" className="pax-key">Mapa do caso</Link>
-            <span className="pax-hint">Simulação de apresentação · alturas estimadas · confirmar em boca · mordida e osso não medidos</span>
+            <span className="pax-hint">Simulação de apresentação · alturas estimadas · confirmar em boca · osso não medido · mordida só na vertical</span>
           </footer>
         )}
       </div>

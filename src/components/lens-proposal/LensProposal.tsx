@@ -12,9 +12,10 @@ import type { CaseDraft } from "@/lib/case-map";
 import { useCaseMapState } from "@/lib/case-map-store";
 import { useExamAccess } from "@/lib/exam-access";
 import { finishExamUpload, prepareExamUpload } from "@/lib/exams.functions";
-import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, profileHints, profileLabels, profiles, proposalFile, proposeArch, roles, styleHints, styleLabels, styles } from "@/lib/lens-proposal";
+import { anchorLabels, exampleSettings, facialMidline, guideFromUpper, LENS_PROPOSAL_CONTRACT, profileHints, profileLabels, profiles, proposalFile, proposeArch, roles, styleHints, styleLabels, styles, withGumCuts } from "@/lib/lens-proposal";
 import type { Anchor, ArchProposal, LensProposalRecord, ProposalProfile, ProposalSettings, ProposalStyle, ToothInput, ToothMeasure, ToothProposal, ToothRole } from "@/lib/lens-proposal";
 import { alignArch } from "@/lib/aligned-arch";
+import { biteRoom } from "@/lib/bite-room";
 import type { AlignedArch } from "@/lib/aligned-arch";
 import { GINGIVA } from "@/lib/scan-marking";
 import { toothSwatches } from "@/lib/scan-simulation";
@@ -24,7 +25,6 @@ import type { ArchPieces, ArchScans } from "../odontogram/SharedArch";
 import { crownsOf } from "./crowns";
 import { exampleMeasures } from "./example";
 import { MidlinePhoto } from "./MidlinePhoto";
-import { ProposalDiagram } from "./ProposalDiagram";
 import { ProposalHistory } from "./ProposalHistory";
 
 type Jaw = "upper" | "lower";
@@ -81,6 +81,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   const [typed, setTyped] = useState(0);
   const [override, setOverride] = useState<Readonly<Record<number, ToothRole>>>({});
   const [follow, setFollow] = useState(true);
+  const [gumCuts, setGumCuts] = useState<Readonly<Record<number, number>>>({});
   const [profile, setProfile] = useState<ProposalProfile>("feminino");
   const [saved, setSaved] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -103,7 +104,14 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
   // The lower arch follows the upper one as it is today: the owner keeps the upper pieces and wants the lower in their proportion.
   const upperNow = useMemo((): Array<ToothMeasure> => (real ? measureArch(crownsOf(scans.upper)) : exampleMeasures("upper")), [real, scans.upper]);
   const guide = useMemo(() => (jaw === "lower" && follow && upperNow.length > 0 ? guideFromUpper(upperNow) : undefined), [jaw, follow, upperNow]);
-  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => proposeArch(inputs, s, settings, planned, false, guide, profile)), [inputs, settings, planned, guide, profile]);
+  // The bite as the scan registered it: how far each edge of this arch is from the teeth of the other one. Read only on the open exam.
+  const other = scans[jaw === "lower" ? "upper" : "lower"];
+  const bite = useMemo((): Map<number, number> | undefined => {
+    if (scan === undefined || other?.surfaces === undefined) { return undefined; }
+    const room = biteRoom(crownsOf(scan), [...other.surfaces.values()]);
+    return room.size === 0 ? undefined : room;
+  }, [scan, other]);
+  const all = useMemo((): Array<ArchProposal> => styles.map((s): ArchProposal => withGumCuts(proposeArch(inputs, s, settings, planned, false, guide, profile, bite), gumCuts, settings.gumLimit)), [inputs, settings, planned, guide, profile, bite, gumCuts]);
   const current = all.find((p): boolean => p.style === style);
   const teeth = current?.teeth ?? [];
   // The chosen proposal is shown on the exam's own scanned teeth, brought to the line; the arch of today is one tap away.
@@ -220,11 +228,6 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
           </section>
         </div>
 
-        <section className="pax-panel grid min-w-0 gap-3" aria-label="Hoje e proposta">
-          <div className="pax-head"><h2 className="pax-plate">Hoje e proposta</h2><span className="pax-hint">{jawLabels[jaw]} · {styleLabels[style]} · toque num dente</span></div>
-          <ProposalDiagram jaw={jaw} measures={measures} teeth={teeth} shift={current?.summary.midlineShift ?? 0} selected={selected} onPick={setSelected} />
-        </section>
-
         <section className="pax-panel grid min-w-0 gap-3" aria-label="Linha média">
           <div className="pax-head"><h2 className="pax-plate">Linha média pelo rosto</h2><span className="pax-hint">Média das âncoras que concordam · dentro do limite</span></div>
           <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
@@ -259,6 +262,16 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
             </div>
           )}
           {picked === undefined || picked.piece === "mantida" ? null : (
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label={`Gengiva do dente ${String(picked.fdi)}`} data-testid="gum-control">
+              <span className="pax-label">Gengiva do dente {picked.fdi}</span>
+              <button type="button" className="pax-key" data-testid="gum-less" disabled={picked.gumCut <= 0} onClick={(): void => { setGumCuts({ ...gumCuts, [picked.fdi]: Math.max(0, Math.round((picked.gumCut - 0.5) * 10) / 10) }); setSaved(null); }}>Recortar menos</button>
+              <span className="pax-num tabular-nums" data-testid="gum-value">{num(picked.gumCut)} mm</span>
+              <button type="button" className="pax-key" data-testid="gum-more" disabled={picked.gumCut >= settings.gumLimit} onClick={(): void => { setGumCuts({ ...gumCuts, [picked.fdi]: Math.min(settings.gumLimit, Math.round((picked.gumCut + 0.5) * 10) / 10) }); setSaved(null); }}>Recortar mais</button>
+              {gumCuts[picked.fdi] === undefined ? null : <button type="button" className="pax-key" onClick={(): void => { setGumCuts(Object.fromEntries(Object.entries(gumCuts).filter(([fdi]): boolean => Number(fdi) !== picked.fdi))); setSaved(null); }}>Voltar à sugestão</button>}
+              <span className="pax-hint">Aparece na sua arcada acima · proposta · sondagem e osso se conferem no ato</span>
+            </div>
+          )}
+          {picked === undefined || picked.piece === "mantida" ? null : (
             <ul className="grid gap-1 text-sm sm:grid-cols-2" data-testid="picked-edge">
               <li>Quina mesial {num(picked.edge.chamferMesial)} mm · distal {num(picked.edge.chamferDistal)} mm</li>
               <li>Borda {picked.edge.lobes === 0 ? "lisa" : `com ${String(picked.edge.lobes)} ${picked.edge.lobes === 1 ? "lóbulo" : "lóbulos"} · serrilhado ${picked.edge.serration.toFixed(2).replace(".", ",")} mm`}</li>
@@ -288,7 +301,7 @@ function ProposalWorkspace({ access }: { access: ReturnType<typeof useExamAccess
           </div>
           <ul className="grid gap-1 text-xs sm:grid-cols-3">
             <li>Gengiva lida na borda do recorte do dente · conferir em boca</li>
-            <li>Mordida não medida · sem gancho na borda</li>
+            <li>{bite === undefined ? "Mordida não medida · sem gancho na borda" : "Mordida lida no escaneamento como foi registrada · só a folga na vertical · ESTIMADO"}</li>
             <li>Osso e raiz só se veem na sondagem e no ato</li>
           </ul>
         </section>

@@ -17,7 +17,8 @@ import type { MarkJaw, MarkStore } from "@/lib/scan-marking";
 import { useArchCompilation } from "./use-arch-compilation";
 import { editableFaces, reviewedFaces, scanReview, setReviewedFaces } from "@/lib/tissue-review";
 import { addVotes, shadeSaturation, votesToMarks } from "@/lib/tissue-projection";
-import { cleanSpeckle } from "@/lib/painted-tissue";
+import { isFdi } from "@/lib/arch-split";
+import { cleanSpeckle, projectPaint, settleCervical } from "@/lib/painted-tissue";
 import type { ViewCamera } from "@/lib/tissue-projection";
 import { fitBox, PAINT_SIZE } from "@/lib/paint-frame";
 import { ScanLayer } from "./ScanLayer";
@@ -43,7 +44,6 @@ import type { DraftBook } from "./piece-state";
 import type { VeneerReform } from "@/lib/veneer-reform";
 import { useDesignedLens, useLensGeometry } from "./reformed-lens";
 import { warmScan, useScanImplantSeat } from "./filled-tooth";
-import { usePaintedTissue } from "../paint/painted-mouth";
 import type { ReadyPaint } from "../paint/painted-mouth";
 
 export type Marking = { store: MarkStore; label: number; radius: number; version: number; onPaint: () => void };
@@ -201,9 +201,38 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
   const bottom = useRef<Group>(null);
   const [compiled, setCompiled] = useState<Partial<Record<SimJaw, ArchCompilation>>>({});
   const onCompiled = useCallback((jaw: SimJaw, data: ArchCompilation): void => { setCompiled((all) => (all[jaw] === data ? all : { ...all, [jaw]: data })); }, []);
-  // The saved AI painting gives the tone of every triangle once both arches are separated; it never changes the separation.
-  const waiting = (geometries.upper !== null && compiled.upper === undefined) || (geometries.lower !== null && compiled.lower === undefined);
-  const tissue = usePaintedTissue(compiled.upper ?? null, compiled.lower ?? null, props.paint ?? null, waiting);
+  const [, setMarked] = useState(0);
+  const paint = props.paint ?? null;
+  // The saved AI painting is taken to the triangles exactly as the Odontograma does after painting: its gum, tooth and cervical marks
+  // go to the engine as reviewed tissue, and the engine separates and fills again with them. Both arches are seen together, as the cameras saw them.
+  useEffect((): (() => void) => {
+    if (paint === null) { return (): void => {}; }
+    const jaws = (["upper", "lower"] as const).flatMap((name): Array<{ name: SimJaw; geometry: BufferGeometry; data: ArchCompilation | undefined; key: string | undefined }> => {
+      const geometry = geometries[name];
+      return geometry === null ? [] : [{ name, geometry, data: compiled[name], key: reviewKeys.get(geometry) }];
+    });
+    if (jaws.length === 0 || jaws.some((jaw): boolean => jaw.data === undefined || jaw.key === undefined) || jaws.every((jaw): boolean => reviewedFaces(jaw.key) !== undefined)) { return (): void => {}; }
+    const timer = setTimeout((): void => {
+      const inputs: Partial<Record<SimJaw, { positions: Float32Array; auto: Uint8Array }>> = {};
+      for (const jaw of jaws) {
+        const positions = Float32Array.from(jaw.geometry.getAttribute("position").array);
+        const auto = new Uint8Array(positions.length / 9);
+        for (const part of jaw.data?.parts ?? []) { if (isFdi(part.label)) { part.faces.forEach((face): void => { auto[face] = part.label; }); } }
+        inputs[jaw.name] = { positions, auto };
+      }
+      const projected = projectPaint(inputs, paint.views, paint.set.toothColor);
+      for (const jaw of jaws) {
+        const marks = projected[jaw.name]?.marks;
+        const positions = inputs[jaw.name]?.positions;
+        if (marks === undefined || positions === undefined || jaw.key === undefined || reviewedFaces(jaw.key) !== undefined) { continue; }
+        cleanSpeckle(positions, marks);
+        settleCervical(positions, marks, 0.8);
+        setReviewedFaces(jaw.key, marks);
+      }
+      setMarked((count): number => count + 1);
+    }, 30);
+    return (): void => { clearTimeout(timer); };
+  }, [paint, compiled, geometries]);
   useEffect((): () => void => { props.onReady(true); return (): void => { props.onReady(false); }; }, [props.onReady]);
   useFrame((state, delta): void => {
     if (turn.current !== null) { state.gl.domElement.dataset["scanYaw"] = String(Math.round(MathUtils.radToDeg(turn.current.rotation.y))); state.gl.domElement.dataset["scanPitch"] = String(Math.round(MathUtils.radToDeg(turn.current.rotation.x))); }
@@ -216,8 +245,8 @@ function Meshes({ geometries, props }: { geometries: ScanGeometry; props: Props 
 
   const offset: [number, number, number] = [-geometries.center.x, -geometries.center.y, -geometries.center.z];
   return <group ref={turn} rotation={[MathUtils.degToRad(props.pitch), MathUtils.degToRad(props.yaw), 0]}>
-    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={upperFrame} position={offset}><JawContent geometry={geometries.upper} jaw="upper" props={props} tissue={tissue?.upper} onCompiled={onCompiled} /></group></group></group>
-    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={lowerFrame} position={offset}><JawContent geometry={geometries.lower} jaw="lower" props={props} tissue={tissue?.lower} onCompiled={onCompiled} /></group></group></group>
+    <group ref={top} visible={props.jaw !== "lower"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={upperFrame} position={offset}><JawContent geometry={geometries.upper} jaw="upper" props={props} onCompiled={onCompiled} /></group></group></group>
+    <group ref={bottom} visible={props.jaw !== "upper"}><group rotation={[-Math.PI / 2, 0, 0]} scale={geometries.scale}><group ref={lowerFrame} position={offset}><JawContent geometry={geometries.lower} jaw="lower" props={props} onCompiled={onCompiled} /></group></group></group>
     {props.split === undefined ? null : <RawComparison split={props.split} upper={{ geometry: geometries.upper, frame: upperFrame, visible: props.jaw !== "lower" }} lower={{ geometry: geometries.lower, frame: lowerFrame, visible: props.jaw !== "upper" }} />}
   </group>;
 }

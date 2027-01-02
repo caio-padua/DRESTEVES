@@ -113,6 +113,8 @@ export function SharedArch(props: Props): ReactNode {
   useEffect((): void => { onScans?.(scans); }, [scans, onScans]);
   const found = (teethOf(upper)?.length ?? 0) + (teethOf(lower)?.length ?? 0);
   const filled = (upper?.bodies.size ?? 0) + (lower?.bodies.size ?? 0);
+  // The arch is final once the engine separated it again with the saved painting's gum, tooth and cervical marks.
+  const painted = found > 0 && [upper, lower].every((scan): boolean => scan === undefined || scan.reviewed === true);
 
   return (
     <div className="grid gap-2">
@@ -124,7 +126,7 @@ export function SharedArch(props: Props): ReactNode {
         </ClientOnly>
         <p role="status" className="pax-well absolute left-2 top-2" data-testid="exam-arch-status">{ready ? (found === 0 ? "Separando e preenchendo os dentes…" : "Arcada do exame · toque num dente") : "Abrindo a arcada do exame…"}</p>
       </div>
-      <p className="text-sm" data-testid="exam-teeth">{found === 0 ? "Dentes ainda em separação" : `${String(found)} dentes separados · ${String(filled)} preenchidos · em cima ${String(teethOf(upper)?.length ?? 0)} · embaixo ${String(teethOf(lower)?.length ?? 0)}`}</p>
+      <p className="text-sm" data-testid="exam-teeth" data-painted={painted ? "sim" : "nao"}>{found === 0 ? "Dentes ainda em separação" : `${String(found)} dentes separados · ${String(filled)} preenchidos · em cima ${String(teethOf(upper)?.length ?? 0)} · embaixo ${String(teethOf(lower)?.length ?? 0)} · ${painted ? "gengiva, dente e cervical pela pintura de IA salva" : set === null ? "sem pintura salva: corte só do motor" : "aplicando a pintura de IA salva…"}`}</p>
       <p className="text-sm" data-testid="reconstruction-log">{logged === null ? "Registro datado · aguardando a reconstrução" : logLabels[logged]} · <Link to="/clinica/vistorias" className="underline">Ver histórico por data</Link></p>
       {presets ? archViews.map(({ group, views }) => (
         <div key={group} className="flex flex-wrap items-center gap-2" role="group" aria-label={group}>

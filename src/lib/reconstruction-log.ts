@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ClinicalExam } from "./exam-catalog";
 
 /** Stamp of the separation and fill in use; change it whenever either changes, so the history shows which engine produced a record. */
-export const ENGINE_STAMP = "motor-2026-12-28-arcada-unica";
+export const ENGINE_STAMP = "motor-2027-01-02-pintura-como-tecido-revisado";
 
 const jaw = z.object({
   arcada: z.enum(["upper", "lower"]),

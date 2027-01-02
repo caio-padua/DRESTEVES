@@ -34,3 +34,15 @@ describe("ilhas depois que a pintura refina as coroas do motor", () => {
     expect(marks[square(0, 0)[0]]).toBe(GINGIVA);
   });
 });
+
+describe("cervical exposta só onde é cervical", () => {
+  it("cervical solta no meio da coroa volta a esmalte; a faixa junto da gengiva fica", async () => {
+    const { settleCervical } = await import("@/lib/painted-tissue");
+    const marks = new Uint8Array(SIZE * SIZE * 2).fill(11);
+    for (let x = 0; x < SIZE; x += 1) { for (const f of square(x, 0)) { marks[f] = GINGIVA; } for (const f of square(x, 1)) { marks[f] = 111; } }
+    for (const f of square(4, 6)) { marks[f] = 111; }
+    settleCervical(sheet(), marks, 0.8);
+    expect(marks[square(4, 6)[0]]).toBe(11);
+    expect(marks[square(3, 1)[0]]).toBe(111);
+  });
+});

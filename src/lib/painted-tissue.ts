@@ -297,6 +297,41 @@ export function settleIslands(positions: Float32Array, marks: Uint8Array, crown:
   return changed;
 }
 
+const code = (x: number, y: number, z: number): string => `${String(x)},${String(y)},${String(z)}`;
+
+/**
+ * Keeps the exposed cervical only where it is one: beside the gum and among other cervical triangles. A loose cervical triangle in the middle of a crown is enamel in shadow.
+ * @param positions Nine numbers per triangle.
+ * @param marks Painted tissue per triangle; changed in place.
+ * @param reach How far, in millimetres, a cervical triangle looks for gum and for its neighbours.
+ * @returns How many cervical triangles went back to enamel.
+ */
+export function settleCervical(positions: Float32Array, marks: Uint8Array, reach: number): number {
+  const centre = centroids(positions);
+  const cell = (f: number): [number, number, number] => [Math.floor((centre[f * 3] ?? 0) / reach), Math.floor((centre[f * 3 + 1] ?? 0) / reach), Math.floor((centre[f * 3 + 2] ?? 0) / reach)];
+  const grid = new Map<string, Array<number>>();
+  for (let f = 0; f < marks.length; f += 1) {
+    if ((marks[f] ?? 0) === 0) { continue; }
+    const [x, y, z] = cell(f);
+    const list = grid.get(code(x, y, z)) ?? [];
+    list.push(f);
+    grid.set(code(x, y, z), list);
+  }
+  const around = [-1, 0, 1].flatMap((dx): Array<[number, number, number]> => [-1, 0, 1].flatMap((dy): Array<[number, number, number]> => [-1, 0, 1].map((dz): [number, number, number] => [dx, dy, dz])));
+  const apart = (a: number, b: number): number => Math.hypot((centre[a * 3] ?? 0) - (centre[b * 3] ?? 0), (centre[a * 3 + 1] ?? 0) - (centre[b * 3 + 1] ?? 0), (centre[a * 3 + 2] ?? 0) - (centre[b * 3 + 2] ?? 0));
+  const back: Array<number> = [];
+  for (let f = 0; f < marks.length; f += 1) {
+    if ((marks[f] ?? 0) <= 100) { continue; }
+    const [x, y, z] = cell(f);
+    const near = around.flatMap(([dx, dy, dz]): Array<number> => (grid.get(code(x + dx, y + dy, z + dz)) ?? []).filter((n): boolean => apart(n, f) <= reach));
+    const gum = near.filter((n): boolean => (marks[n] ?? 0) === GINGIVA).length;
+    const cervical = near.filter((n): boolean => (marks[n] ?? 0) > 100).length;
+    if (gum === 0 || cervical < near.length - gum - cervical) { back.push(f); }
+  }
+  for (const f of back) { marks[f] = (marks[f] ?? 0) - 100; }
+  return back.length;
+}
+
 /** Smallest patch of gum inside tooth, or of tooth inside gum, that the painting is trusted on; smaller ones are paint speckle. */
 export const SPECKLE_MM2 = 1.5;
 

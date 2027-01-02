@@ -8,8 +8,8 @@ import { isFdi } from "@/lib/arch-split";
 import { PAINT_SIZE } from "@/lib/paint-frame";
 import { loadSavedPaint } from "@/lib/painted-arch.functions";
 import type { PaintStatus } from "@/lib/painted-arch";
-import { cleanSpeckle, doubtfulTeeth, fillUnvoted, paintDoubt, projectPaint, settleIslands } from "@/lib/painted-tissue";
-import type { PaintInput, PaintJaw, PaintSet, PaintView } from "@/lib/painted-tissue";
+import { doubtfulTeeth, fillUnvoted, paintDoubt, projectPaint } from "@/lib/painted-tissue";
+import type { PaintJaw, PaintSet, PaintView } from "@/lib/painted-tissue";
 import { GINGIVA } from "@/lib/scan-marking";
 
 /** A saved painted set decoded for projection. */
@@ -116,94 +116,6 @@ export function usePaintedMouth(upper: ArchCompilation | null, lower: ArchCompil
     return (): void => { clearTimeout(timer); };
   }, [upper, lower, paint, showDoubt]);
   return mouth;
-}
-
-/** Tissue the saved painting gives each triangle of one part. */
-export const PAINTED = { gum: 1, tooth: 2 } as const;
-/** Per arch and per engine part, the painted tissue of each triangle: the painting gives the tone, the parts stay the engine's. */
-export type PaintedTissue = Partial<Record<PaintJaw, Map<number, Uint8Array>>>;
-
-function tissueOfMouth(jaws: Readonly<Partial<Record<PaintJaw, ArchCompilation>>>, paint: ReadyPaint): PaintedTissue {
-  const names: ReadonlyArray<PaintJaw> = ["upper", "lower"];
-  const inputs: Partial<Record<PaintJaw, PaintInput>> = {};
-  for (const name of names) {
-    const compiled = jaws[name];
-    if (compiled === undefined) { continue; }
-    const total = compiled.parts.reduce((sum, part) => sum + part.positions.length, 0);
-    const positions = new Float32Array(total);
-    const auto = new Uint8Array(total / 9);
-    let at = 0;
-    for (const part of compiled.parts) {
-      positions.set(part.positions, at);
-      if (isFdi(part.label)) { auto.fill(part.label, at / 9, (at + part.positions.length) / 9); }
-      at += part.positions.length;
-    }
-    inputs[name] = { positions, auto };
-  }
-  // Both arches are seen together, so a tooth hidden behind the other arch takes no colour from it.
-  const projected = projectPaint(inputs, paint.views, paint.set.toothColor);
-  const out: PaintedTissue = {};
-  for (const name of names) {
-    const compiled = jaws[name];
-    const input = inputs[name];
-    const marks = projected[name]?.marks;
-    if (compiled === undefined || input === undefined || marks === undefined) { continue; }
-    const sign = name === "upper" ? -1 : 1;
-    const p = input.positions;
-    // The engine keeps every crown; the painting only refines it: it takes gum off the neck of a crown and gives back the wall of a crown the engine left in the gum.
-    const merged = new Uint8Array(marks.length);
-    let face = 0;
-    for (const part of compiled.parts) {
-      const tooth = isFdi(part.label);
-      let low = Infinity;
-      let high = -Infinity;
-      for (let i = 2; i < part.positions.length; i += 3) { const z = sign * (part.positions[i] ?? 0); low = Math.min(low, z); high = Math.max(high, z); }
-      for (let local = 0; local * 9 < part.positions.length; local += 1, face += 1) {
-        const mark = marks[face] ?? 0;
-        const o = face * 9;
-        const ux = (p[o + 3] ?? 0) - (p[o] ?? 0); const uy = (p[o + 4] ?? 0) - (p[o + 1] ?? 0); const uz = (p[o + 5] ?? 0) - (p[o + 2] ?? 0);
-        const vx = (p[o + 6] ?? 0) - (p[o] ?? 0); const vy = (p[o + 7] ?? 0) - (p[o + 1] ?? 0); const vz = (p[o + 8] ?? 0) - (p[o + 2] ?? 0);
-        const nz = ux * vy - uy * vx;
-        const wall = Math.abs(nz) < 0.6 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, nz);
-        const neck = sign * ((p[o + 2] ?? 0) + (p[o + 5] ?? 0) + (p[o + 8] ?? 0)) / 3 < low + 0.35 * (high - low);
-        merged[face] = tooth ? (mark === GINGIVA && neck ? GINGIVA : part.label) : mark > GINGIVA && wall ? 11 : GINGIVA;
-      }
-    }
-    cleanSpeckle(p, merged);
-    settleIslands(p, merged, input.auto.map((label): number => (label > 0 ? 1 : 0)), 30);
-    const parts = new Map<number, Uint8Array>();
-    face = 0;
-    for (const part of compiled.parts) {
-      const tissue = new Uint8Array(part.positions.length / 9);
-      for (let local = 0; local < tissue.length; local += 1, face += 1) { tissue[local] = (merged[face] ?? 0) === GINGIVA ? PAINTED.gum : PAINTED.tooth; }
-      parts.set(part.label, tissue);
-    }
-    out[name] = parts;
-  }
-  return out;
-}
-
-/** The saved painting as the tone of each triangle of the separated arches, computed once both arches are separated.
- * @param upper Separated upper arch.
- * @param lower Separated lower arch.
- * @param paint Saved painted set, or null.
- * @param waiting Whether an arch of the exam is still being separated.
- * @returns Painted tissue per part, or null while there is none.
- */
-export function usePaintedTissue(upper: ArchCompilation | null, lower: ArchCompilation | null, paint: ReadyPaint | null, waiting: boolean): PaintedTissue | null {
-  const [tissue, setTissue] = useState<PaintedTissue | null>(null);
-  useEffect((): (() => void) => {
-    setTissue(null);
-    if (paint === null || waiting || (upper === null && lower === null)) { return (): void => {}; }
-    const timer = setTimeout((): void => {
-      const jaws: Partial<Record<PaintJaw, ArchCompilation>> = {};
-      if (upper !== null) { jaws.upper = upper; }
-      if (lower !== null) { jaws.lower = lower; }
-      setTissue(tissueOfMouth(jaws, paint));
-    }, 30);
-    return (): void => { clearTimeout(timer); };
-  }, [upper, lower, paint, waiting]);
-  return tissue;
 }
 
 /** A part's surface with smooth shading and, when given, one painted colour per triangle.
