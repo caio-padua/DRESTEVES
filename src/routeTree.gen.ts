@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AcessoRouteImport } from './routes/acesso'
 import { Route as AvaliacaoRouteImport } from './routes/avaliacao'
+import { Route as ClinicaRouteImport } from './routes/clinica'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ClinicaIndexRouteImport } from './routes/clinica.index'
 import { Route as ClinicaAvaliacaoRouteImport } from './routes/clinica.avaliacao'
 import { Route as ClinicaConfiguracaoRouteImport } from './routes/clinica.configuracao'
 import { Route as ClinicaConsultaRouteImport } from './routes/clinica.consulta'
@@ -46,6 +48,11 @@ const AvaliacaoRoute = AvaliacaoRouteImport.update({
   path: '/avaliacao',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaRoute = ClinicaRouteImport.update({
+  id: '/clinica',
+  path: '/clinica',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -56,91 +63,97 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClinicaIndexRoute = ClinicaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ClinicaRoute,
+} as any)
 const ClinicaAvaliacaoRoute = ClinicaAvaliacaoRouteImport.update({
-  id: '/clinica/avaliacao',
-  path: '/clinica/avaliacao',
-  getParentRoute: () => rootRouteImport,
+  id: '/avaliacao',
+  path: '/avaliacao',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaConfiguracaoRoute = ClinicaConfiguracaoRouteImport.update({
-  id: '/clinica/configuracao',
-  path: '/clinica/configuracao',
-  getParentRoute: () => rootRouteImport,
+  id: '/configuracao',
+  path: '/configuracao',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaConsultaRoute = ClinicaConsultaRouteImport.update({
-  id: '/clinica/consulta',
-  path: '/clinica/consulta',
-  getParentRoute: () => rootRouteImport,
+  id: '/consulta',
+  path: '/consulta',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaExamesRoute = ClinicaExamesRouteImport.update({
-  id: '/clinica/exames',
-  path: '/clinica/exames',
-  getParentRoute: () => rootRouteImport,
+  id: '/exames',
+  path: '/exames',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaFotosRoute = ClinicaFotosRouteImport.update({
-  id: '/clinica/fotos',
-  path: '/clinica/fotos',
-  getParentRoute: () => rootRouteImport,
+  id: '/fotos',
+  path: '/fotos',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaMapaDoCasoRoute = ClinicaMapaDoCasoRouteImport.update({
-  id: '/clinica/mapa-do-caso',
-  path: '/clinica/mapa-do-caso',
-  getParentRoute: () => rootRouteImport,
+  id: '/mapa-do-caso',
+  path: '/mapa-do-caso',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaMarcacaoRoute = ClinicaMarcacaoRouteImport.update({
-  id: '/clinica/marcacao',
-  path: '/clinica/marcacao',
-  getParentRoute: () => rootRouteImport,
+  id: '/marcacao',
+  path: '/marcacao',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaMedidasRoute = ClinicaMedidasRouteImport.update({
-  id: '/clinica/medidas',
-  path: '/clinica/medidas',
-  getParentRoute: () => rootRouteImport,
+  id: '/medidas',
+  path: '/medidas',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaOdontogramaRoute = ClinicaOdontogramaRouteImport.update({
-  id: '/clinica/odontograma',
-  path: '/clinica/odontograma',
-  getParentRoute: () => rootRouteImport,
+  id: '/odontograma',
+  path: '/odontograma',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaOralScanRoute = ClinicaOralScanRouteImport.update({
-  id: '/clinica/oral-scan',
-  path: '/clinica/oral-scan',
-  getParentRoute: () => rootRouteImport,
+  id: '/oral-scan',
+  path: '/oral-scan',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaPropostaDeLentesRoute = ClinicaPropostaDeLentesRouteImport.update({
-  id: '/clinica/proposta-de-lentes',
-  path: '/clinica/proposta-de-lentes',
-  getParentRoute: () => rootRouteImport,
+  id: '/proposta-de-lentes',
+  path: '/proposta-de-lentes',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaProvaRoute = ClinicaProvaRouteImport.update({
-  id: '/clinica/prova',
-  path: '/clinica/prova',
-  getParentRoute: () => rootRouteImport,
+  id: '/prova',
+  path: '/prova',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaResultadoRoute = ClinicaResultadoRouteImport.update({
-  id: '/clinica/resultado',
-  path: '/clinica/resultado',
-  getParentRoute: () => rootRouteImport,
+  id: '/resultado',
+  path: '/resultado',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaSeparacaoRoute = ClinicaSeparacaoRouteImport.update({
-  id: '/clinica/separacao',
-  path: '/clinica/separacao',
-  getParentRoute: () => rootRouteImport,
+  id: '/separacao',
+  path: '/separacao',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaTomografiaRoute = ClinicaTomografiaRouteImport.update({
-  id: '/clinica/tomografia',
-  path: '/clinica/tomografia',
-  getParentRoute: () => rootRouteImport,
+  id: '/tomografia',
+  path: '/tomografia',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 const ClinicaVistoriasRoute = ClinicaVistoriasRouteImport.update({
-  id: '/clinica/vistorias',
-  path: '/clinica/vistorias',
-  getParentRoute: () => rootRouteImport,
+  id: '/vistorias',
+  path: '/vistorias',
+  getParentRoute: () => ClinicaRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acesso': typeof AcessoRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/clinica': typeof ClinicaRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
@@ -159,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
+  '/clinica/': typeof ClinicaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -182,12 +196,14 @@ export interface FileRoutesByTo {
   '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
+  '/clinica': typeof ClinicaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/acesso': typeof AcessoRoute
   '/avaliacao': typeof AvaliacaoRoute
+  '/clinica': typeof ClinicaRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/clinica/avaliacao': typeof ClinicaAvaliacaoRoute
@@ -206,6 +222,7 @@ export interface FileRoutesById {
   '/clinica/separacao': typeof ClinicaSeparacaoRoute
   '/clinica/tomografia': typeof ClinicaTomografiaRoute
   '/clinica/vistorias': typeof ClinicaVistoriasRoute
+  '/clinica/': typeof ClinicaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -213,6 +230,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acesso'
     | '/avaliacao'
+    | '/clinica'
     | '/reset-password'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
@@ -231,6 +249,7 @@ export interface FileRouteTypes {
     | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
+    | '/clinica/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -254,11 +273,13 @@ export interface FileRouteTypes {
     | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
+    | '/clinica'
   id:
     | '__root__'
     | '/'
     | '/acesso'
     | '/avaliacao'
+    | '/clinica'
     | '/reset-password'
     | '/sitemap.xml'
     | '/clinica/avaliacao'
@@ -277,30 +298,16 @@ export interface FileRouteTypes {
     | '/clinica/separacao'
     | '/clinica/tomografia'
     | '/clinica/vistorias'
+    | '/clinica/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AcessoRoute: typeof AcessoRoute
   AvaliacaoRoute: typeof AvaliacaoRoute
+  ClinicaRoute: typeof ClinicaRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
-  ClinicaAvaliacaoRoute: typeof ClinicaAvaliacaoRoute
-  ClinicaConfiguracaoRoute: typeof ClinicaConfiguracaoRoute
-  ClinicaConsultaRoute: typeof ClinicaConsultaRoute
-  ClinicaExamesRoute: typeof ClinicaExamesRoute
-  ClinicaFotosRoute: typeof ClinicaFotosRoute
-  ClinicaMapaDoCasoRoute: typeof ClinicaMapaDoCasoRoute
-  ClinicaMarcacaoRoute: typeof ClinicaMarcacaoRoute
-  ClinicaMedidasRoute: typeof ClinicaMedidasRoute
-  ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
-  ClinicaOralScanRoute: typeof ClinicaOralScanRoute
-  ClinicaPropostaDeLentesRoute: typeof ClinicaPropostaDeLentesRoute
-  ClinicaProvaRoute: typeof ClinicaProvaRoute
-  ClinicaResultadoRoute: typeof ClinicaResultadoRoute
-  ClinicaSeparacaoRoute: typeof ClinicaSeparacaoRoute
-  ClinicaTomografiaRoute: typeof ClinicaTomografiaRoute
-  ClinicaVistoriasRoute: typeof ClinicaVistoriasRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -326,6 +333,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AvaliacaoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica': {
+      id: '/clinica'
+      path: '/clinica'
+      fullPath: '/clinica'
+      preLoaderRoute: typeof ClinicaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -340,127 +354,149 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clinica/': {
+      id: '/clinica/'
+      path: '/'
+      fullPath: '/clinica/'
+      preLoaderRoute: typeof ClinicaIndexRouteImport
+      parentRoute: typeof ClinicaRoute
+    }
     '/clinica/avaliacao': {
       id: '/clinica/avaliacao'
-      path: '/clinica/avaliacao'
+      path: '/avaliacao'
       fullPath: '/clinica/avaliacao'
       preLoaderRoute: typeof ClinicaAvaliacaoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/configuracao': {
       id: '/clinica/configuracao'
-      path: '/clinica/configuracao'
+      path: '/configuracao'
       fullPath: '/clinica/configuracao'
       preLoaderRoute: typeof ClinicaConfiguracaoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/consulta': {
       id: '/clinica/consulta'
-      path: '/clinica/consulta'
+      path: '/consulta'
       fullPath: '/clinica/consulta'
       preLoaderRoute: typeof ClinicaConsultaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/exames': {
       id: '/clinica/exames'
-      path: '/clinica/exames'
+      path: '/exames'
       fullPath: '/clinica/exames'
       preLoaderRoute: typeof ClinicaExamesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/fotos': {
       id: '/clinica/fotos'
-      path: '/clinica/fotos'
+      path: '/fotos'
       fullPath: '/clinica/fotos'
       preLoaderRoute: typeof ClinicaFotosRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/mapa-do-caso': {
       id: '/clinica/mapa-do-caso'
-      path: '/clinica/mapa-do-caso'
+      path: '/mapa-do-caso'
       fullPath: '/clinica/mapa-do-caso'
       preLoaderRoute: typeof ClinicaMapaDoCasoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/marcacao': {
       id: '/clinica/marcacao'
-      path: '/clinica/marcacao'
+      path: '/marcacao'
       fullPath: '/clinica/marcacao'
       preLoaderRoute: typeof ClinicaMarcacaoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/medidas': {
       id: '/clinica/medidas'
-      path: '/clinica/medidas'
+      path: '/medidas'
       fullPath: '/clinica/medidas'
       preLoaderRoute: typeof ClinicaMedidasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/odontograma': {
       id: '/clinica/odontograma'
-      path: '/clinica/odontograma'
+      path: '/odontograma'
       fullPath: '/clinica/odontograma'
       preLoaderRoute: typeof ClinicaOdontogramaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/oral-scan': {
       id: '/clinica/oral-scan'
-      path: '/clinica/oral-scan'
+      path: '/oral-scan'
       fullPath: '/clinica/oral-scan'
       preLoaderRoute: typeof ClinicaOralScanRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/proposta-de-lentes': {
       id: '/clinica/proposta-de-lentes'
-      path: '/clinica/proposta-de-lentes'
+      path: '/proposta-de-lentes'
       fullPath: '/clinica/proposta-de-lentes'
       preLoaderRoute: typeof ClinicaPropostaDeLentesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/prova': {
       id: '/clinica/prova'
-      path: '/clinica/prova'
+      path: '/prova'
       fullPath: '/clinica/prova'
       preLoaderRoute: typeof ClinicaProvaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/resultado': {
       id: '/clinica/resultado'
-      path: '/clinica/resultado'
+      path: '/resultado'
       fullPath: '/clinica/resultado'
       preLoaderRoute: typeof ClinicaResultadoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/separacao': {
       id: '/clinica/separacao'
-      path: '/clinica/separacao'
+      path: '/separacao'
       fullPath: '/clinica/separacao'
       preLoaderRoute: typeof ClinicaSeparacaoRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/tomografia': {
       id: '/clinica/tomografia'
-      path: '/clinica/tomografia'
+      path: '/tomografia'
       fullPath: '/clinica/tomografia'
       preLoaderRoute: typeof ClinicaTomografiaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
     '/clinica/vistorias': {
       id: '/clinica/vistorias'
-      path: '/clinica/vistorias'
+      path: '/vistorias'
       fullPath: '/clinica/vistorias'
       preLoaderRoute: typeof ClinicaVistoriasRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ClinicaRoute
     }
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AcessoRoute: AcessoRoute,
-  AvaliacaoRoute: AvaliacaoRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
-  SitemapDotxmlRoute: SitemapDotxmlRoute,
+interface ClinicaRouteChildren {
+  ClinicaAvaliacaoRoute: typeof ClinicaAvaliacaoRoute
+  ClinicaConfiguracaoRoute: typeof ClinicaConfiguracaoRoute
+  ClinicaConsultaRoute: typeof ClinicaConsultaRoute
+  ClinicaExamesRoute: typeof ClinicaExamesRoute
+  ClinicaFotosRoute: typeof ClinicaFotosRoute
+  ClinicaMapaDoCasoRoute: typeof ClinicaMapaDoCasoRoute
+  ClinicaMarcacaoRoute: typeof ClinicaMarcacaoRoute
+  ClinicaMedidasRoute: typeof ClinicaMedidasRoute
+  ClinicaOdontogramaRoute: typeof ClinicaOdontogramaRoute
+  ClinicaOralScanRoute: typeof ClinicaOralScanRoute
+  ClinicaPropostaDeLentesRoute: typeof ClinicaPropostaDeLentesRoute
+  ClinicaProvaRoute: typeof ClinicaProvaRoute
+  ClinicaResultadoRoute: typeof ClinicaResultadoRoute
+  ClinicaSeparacaoRoute: typeof ClinicaSeparacaoRoute
+  ClinicaTomografiaRoute: typeof ClinicaTomografiaRoute
+  ClinicaVistoriasRoute: typeof ClinicaVistoriasRoute
+  ClinicaIndexRoute: typeof ClinicaIndexRoute
+}
+
+const ClinicaRouteChildren: ClinicaRouteChildren = {
   ClinicaAvaliacaoRoute: ClinicaAvaliacaoRoute,
   ClinicaConfiguracaoRoute: ClinicaConfiguracaoRoute,
   ClinicaConsultaRoute: ClinicaConsultaRoute,
@@ -477,6 +513,19 @@ const rootRouteChildren: RootRouteChildren = {
   ClinicaSeparacaoRoute: ClinicaSeparacaoRoute,
   ClinicaTomografiaRoute: ClinicaTomografiaRoute,
   ClinicaVistoriasRoute: ClinicaVistoriasRoute,
+  ClinicaIndexRoute: ClinicaIndexRoute,
+}
+
+const ClinicaRouteWithChildren =
+  ClinicaRoute._addFileChildren(ClinicaRouteChildren)
+
+const rootRouteChildren: RootRouteChildren = {
+  IndexRoute: IndexRoute,
+  AcessoRoute: AcessoRoute,
+  AvaliacaoRoute: AvaliacaoRoute,
+  ClinicaRoute: ClinicaRouteWithChildren,
+  ResetPasswordRoute: ResetPasswordRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

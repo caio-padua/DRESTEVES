@@ -102,3 +102,4 @@ them unused.
 - Case map: decisions show on the numbered pad beside the shared arch; startFromExam suggests absences once per exam as ESTIMADO, pending dentist confirmation. Why: the plan starts from the real mouth without auto-diagnosis.
 
 - Lens proposals: see src/components/lens-proposal/AGENTS.md. Why: keep estimated design separate.
+- Clinical routes sit under the /clinica layout and its one sliding bar (src/lib/clinic-screens.ts); the profile switch only filters. Why: no scattered screens.
